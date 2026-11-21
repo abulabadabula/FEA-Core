@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-21",
+  "scope": "synthetic private storage in the explicitly approved shared Supabase project",
+  "bucket": "fea-core-artifacts",
+  "max_object_bytes": 1048576,
+  "s3_probe": {
+    "deployment_id": "dpl_2JW81ukKkrRd2Zs844WB1Purj8ZW",
+    "status": "incompatible",
+    "server_sha256": false,
+    "range_matches": true,
+    "overwrite_refused": false,
+    "content_unchanged": false
+  },
+  "supabase_rest_probe": {
+    "deployment_id": "dpl_9L2nB5z6xCPraiq19Sa3ph1GgthT",
+    "status": "passed",
+    "full_sha256": true,
+    "repeat_read": true,
+    "verified_range": true,
+    "overwrite_refused": true,
+    "content_unchanged": true,
+    "anonymous_read_refused": true,
+    "concurrent_one_winner": true,
+    "tamper_refused": true
+  },
+  "cross_deployment_probe": {
+    "writer_deployment_id": "dpl_JE4cDdzkMnSMUGVrBY2FkXDy6C6N",
+    "reader_deployment_id": "dpl_4rMx2nPKSsUZB22NCG9ia3hzQ2kA",
+    "shared_content_verified": true,
+    "cleanup": "completed"
+  },
+  "credentials": "not included; configured as Vercel Secrets",
+  "cloud_analysis": "disabled; Sandbox and Queues acceptance pending"
+}

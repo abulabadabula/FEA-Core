@@ -1,6 +1,7 @@
 """Execution selection and real ASGI boundaries without external credentials."""
 
 import importlib.util
+import traceback
 from pathlib import Path
 
 import pytest
@@ -73,6 +74,43 @@ def test_cloud_cannot_store_durable_results_in_temporary_local_files():
 
     with pytest.raises(BackendError, match="private remote"):
         artifact_store(cloud_settings())
+
+
+def test_supabase_storage_configuration_is_bounded_and_secret_safe():
+    config = cloud_settings(
+        artifact_backend="supabase",
+        artifact_supabase_url="https://storage.invalid",
+        artifact_supabase_bucket="private",
+        artifact_supabase_key="TEST_ONLY_STORAGE_SECRET",
+        artifact_max_bytes=1_048_576,
+    )
+    assert "TEST_ONLY_STORAGE_SECRET" not in str(config.diagnostic())
+    assert "TEST_ONLY_STORAGE_SECRET" not in repr(config)
+    with pytest.raises(ValueError, match="1 MiB"):
+        cloud_settings(
+            artifact_backend="supabase",
+            artifact_supabase_url="https://storage.invalid",
+            artifact_supabase_bucket="private",
+            artifact_supabase_key="TEST_ONLY_STORAGE_SECRET",
+            artifact_max_bytes=1_048_577,
+        )
+
+
+def test_vercel_startup_validation_does_not_log_raw_secret_input(monkeypatch):
+    def invalid_app():
+        return cloud_settings(
+            artifact_supabase_key="TEST_ONLY_STORAGE_SECRET", max_input_bytes=2_000_000
+        )
+
+    monkeypatch.setattr("fea_backend.api.app.create_app", invalid_app)
+    spec = importlib.util.spec_from_file_location(
+        "fea_vercel_invalid_entry_test", Path(__file__).resolve().parents[2] / "main.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    with pytest.raises(RuntimeError, match="CONFIG_INVALID") as error:
+        spec.loader.exec_module(module)
+    rendered = "".join(traceback.format_exception(error.value))
+    assert "TEST_ONLY_STORAGE_SECRET" not in rendered
 
 
 def test_vercel_entry_liveness_auth_hosts_and_preflight(monkeypatch):

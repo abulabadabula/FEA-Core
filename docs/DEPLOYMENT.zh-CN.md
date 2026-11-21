@@ -40,8 +40,13 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 | --- | --- |
 | `AWS_ACCESS_KEY_ID` | Supabase Storage → S3 → Access Key ID |
 | `AWS_SECRET_ACCESS_KEY` | 同一组 Secret Access Key |
+| `FEA_ARTIFACT_SUPABASE_KEY` | Supabase API Keys 的服务器 Secret key；专用 REST 适配器使用 |
 
 密钥在 [所选 Supabase 的 S3 页面](https://supabase.com/dashboard/project/lokiupxjwajjrpafcweu/storage/s3)生成，直接填入 [Vercel 后端环境变量](https://vercel.com/jaysonren-6008s-projects/fea-core-backend/settings/environment-variables)，不发送至聊天或提交 Git。该类密钥具有服务器端存储权限，探针固定只访问新桶。
+
+用户已配置上述敏感变量。真实 S3 验收发现缺少完整 SHA-256，`If-None-Match` 写入也没有阻止覆盖；因此保留标准 S3 的严格校验，新增 `artifact_backend=supabase` 专用 REST 适配器。该适配器禁止 upsert，先暂存有上限的完整输入，再上传并完整读回计算 SHA-256；范围读取先校验整个对象，最多 1 MiB，不依赖供应商的 ETag/MD5 作为内容校验。
+
+专用适配器已在独立 Preview 通过完整哈希、重复读取、范围读取、禁止覆盖、并发单一成功、匿名拒绝和篡改拒绝；另用两个不同部署实例完成同一对象的写入和校验读回，合成对象已清理。对应配置将使用 `FEA_ARTIFACT_BACKEND=supabase`、`FEA_ARTIFACT_MAX_BYTES=1048576` 及 URL/桶名。此配置激活被自动审批暂时拦截，要求先部署新适配器并明确批准 Production/Preview 的持久切换；当前部署继续仅建模。
 
 ## 实测结果
 
@@ -56,6 +61,7 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 - 真实 session pooler 客户端 TLS 验证通过。API 角色不是队列角色，Worker 属于队列角色；两者都不能 SELECT 原有 `public.projects`。
 - 实际受限角色可解析指定 OIDC 绑定，完成合成模型创建、读取、改名、软删除；陌生 principal 读取返回 `RESOURCE_NOT_FOUND`。这是数据库/服务层验收，尚未替代真实浏览器登录验收。
 - 已加固新 `fea` schema 函数的 search_path，保留既有 public/Auth 配置。
+- 专用存储适配器及相关边界共 44 项检查通过；后续存储和启动日志脱敏 25 项检查通过，3 个源文件的严格类型检查通过。S3 不兼容和 REST 实测结果见 `backend/examples/cloud-deployment/storage-evidence.json`。
 
 ## 原计划的剩余工作
 
@@ -64,7 +70,7 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 | 1 运行识别与 Windows 基线 | 模式和关键回归已通过；完整独立 Windows PostgreSQL 安装验收尚未重跑 |
 | 2 Vercel HTTP | 已实际部署并通过 liveness/readiness |
 | 3 Supabase DB/Auth | schema、受限角色、TLS、ES256、指定账户绑定与服务层 CRUD 已验证；双真实账号/浏览器尚未验收 |
-| 4 私有存储 | 私有桶和独立 Preview 探针已建立；实测探针返回 `S3_CREDENTIALS_MISSING`，等待真实 S3 凭据 |
+| 4 私有存储 | S3 兼容性拒绝；专用 REST 适配器及两个部署实例读回已实测通过，待新代码部署后的配置激活 |
 | 5 Sandbox 求解 | 未实现及验收；无求解快照 |
 | 6 Queues/outbox/恢复/预算 | 未实现及验收；没有把现有 Windows 轮询替换为队列 |
 | 7 前后端与反馈 | 环境配置、受限角色、建模 readiness 已通过；完整浏览器和分析反馈待验收 |

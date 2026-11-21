@@ -21,11 +21,14 @@ class Settings(BaseSettings):
     host: str = "127.0.0.1"
     port: int = Field(default=8000, ge=1, le=65535)
     data_dir: Path = Path(".fea-data")
-    artifact_backend: Literal["local", "s3"] = "local"
+    artifact_backend: Literal["local", "s3", "supabase"] = "local"
     artifact_max_bytes: int = Field(default=268_435_456, ge=1024, le=1_073_741_824)
     artifact_s3_bucket: str | None = None
     artifact_s3_region: str | None = None
     artifact_s3_endpoint: str | None = None
+    artifact_supabase_url: str | None = None
+    artifact_supabase_bucket: str | None = None
+    artifact_supabase_key: SecretStr | None = None
     database_url: SecretStr | None = None
     worker_database_url: SecretStr | None = None
     queue_policy: QueuePolicy = QueuePolicy()
@@ -71,6 +74,22 @@ class Settings(BaseSettings):
                 raise ValueError("CONFIG_VERCEL_INPUT_LIMIT: maximum inline input is 1 MiB")
         if len(set(self.solver_allowlist)) != len(self.solver_allowlist):
             raise ValueError("CONFIG_SOLVER_ALLOWLIST: duplicate engine names are forbidden")
+        if self.artifact_backend == "supabase":
+            if (
+                not self.artifact_supabase_url
+                or not self.artifact_supabase_bucket
+                or not self.artifact_supabase_key
+                or self.artifact_max_bytes > 1_048_576
+            ):
+                raise ValueError("CONFIG_ARTIFACT: Supabase settings and 1 MiB limit required")
+            from fea_backend.infrastructure.artifacts.supabase import SupabaseArtifactStore
+
+            SupabaseArtifactStore(
+                self.artifact_supabase_url,
+                self.artifact_supabase_bucket,
+                self.artifact_supabase_key.get_secret_value(),
+                max_bytes=self.artifact_max_bytes,
+            )
         if self.artifact_backend == "s3":
             if not self.artifact_s3_bucket or not self.artifact_s3_region:
                 raise ValueError("CONFIG_REQUIRED: private S3 bucket and region required")

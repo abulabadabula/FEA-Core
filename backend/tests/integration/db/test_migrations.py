@@ -10,6 +10,7 @@ from sqlalchemy.engine import make_url
 
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.serialization import canonical_bytes, digest
+from fea_backend.infrastructure.backup.common import HEAD
 from fea_backend.infrastructure.db.engine import make_engine
 from fea_backend.infrastructure.db.mappings import BranchRow, DraftRow, ModelRow, RevisionRow
 from fea_backend.infrastructure.db.migrate import migration_config, upgrade
@@ -20,10 +21,7 @@ pytestmark = pytest.mark.postgres
 def test_empty_database_upgrade_is_idempotent_and_metadata_matches(admin_engine):
     upgrade(admin_engine)
     with admin_engine.begin() as conn:
-        assert (
-            conn.scalar(text("SELECT version_num FROM fea.alembic_version"))
-            == "0012_result_exports"
-        )
+        assert conn.scalar(text("SELECT version_num FROM fea.alembic_version")) == HEAD
         config = migration_config()
         config.attributes["connection"] = conn
         command.check(config)

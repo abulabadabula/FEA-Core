@@ -16,6 +16,18 @@ def artifact_store(settings: Settings) -> ArtifactStore:
         return LocalArtifactStore(
             settings.data_dir / "artifacts", max_bytes=settings.artifact_max_bytes
         )
+    if settings.artifact_backend == "supabase":
+        from fea_backend.infrastructure.artifacts.supabase import SupabaseArtifactStore
+
+        assert settings.artifact_supabase_url is not None
+        assert settings.artifact_supabase_bucket is not None
+        assert settings.artifact_supabase_key is not None
+        return SupabaseArtifactStore(
+            settings.artifact_supabase_url,
+            settings.artifact_supabase_bucket,
+            settings.artifact_supabase_key.get_secret_value(),
+            max_bytes=settings.artifact_max_bytes,
+        )
     try:
         import boto3
         from botocore.config import Config
