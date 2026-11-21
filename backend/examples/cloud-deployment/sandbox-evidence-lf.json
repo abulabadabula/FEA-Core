@@ -1,0 +1,38 @@
+{
+  "status": "function_sdk_verified",
+  "source_commit": "39d861a",
+  "source_archive_sha256": "35e4a1d7680e277cdbf6d0e2052e606c39045021e53e7b99528f96113e43f0f4",
+  "source_archive_command": "git -c core.autocrlf=false archive --format=tar <commit> backend/src backend/pyproject.toml backend/uv.lock backend/alembic.ini backend/migrations",
+  "wheel_sha256": "2901b424596280311ad8b9b8131c563079455cdfa7b367ddf32ef6e85e41d095",
+  "snapshot_id": "snap_UBTu9HnkDcL37UHcU6QuyJvEwj3B",
+  "snapshot_size_bytes": 953855965,
+  "snapshot_expires_at_ms": 1795854712027,
+  "deployment_id": "dpl_DBm2DLV36zC3E7ocQSJ6KD7CaSxz",
+  "frozen_function_plan": {
+    "status": "passed",
+    "quality": "passed",
+    "tip_uy_m": -0.005402160864345739,
+    "measurements": {
+      "isolation": "vercel-sandbox-linux/1",
+      "pid": 646,
+      "exit_code": 0,
+      "elapsed_ms": 899,
+      "cpu_ms": 738,
+      "peak_memory_bytes": 85041152,
+      "log_bytes": 0,
+      "output_bytes": 34182,
+      "error_code": null
+    },
+    "elapsed_ms": 11043,
+    "verification": {
+      "capabilities_hash": "sha256:b9b744a2ddc60a68cdaf0b1e087abe56280866307247f80e866f6b84d3b4ef7e",
+      "rule_ids": [
+        "native-planar-linear/1"
+      ],
+      "suite_version": "native-analytic-acceptance/1",
+      "evidence_hash": "sha256:cf84b042307b7f13d2e5f8aa5ccc4e49a3bfcd81e6e3e88f286c83f540d8f4bb"
+    }
+  },
+  "snapshot_destroy_on_attempt_exit": true,
+  "database_or_storage_credentials_in_vm": false
+}

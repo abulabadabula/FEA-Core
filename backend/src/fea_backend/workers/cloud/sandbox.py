@@ -198,14 +198,19 @@ class SandboxExecutor:
                             stderr=subprocess.DEVNULL,
                         )
                         progress(ProgressEvent(phase="solving"))
-                        while True:
-                            if cancel():
-                                raise BackendError("CANCELLED", "Attempt cancelled during solve")
-                            await command.refresh()
-                            if command.returncode is not None:
-                                break
-                            await anyio.sleep(0.25)
-                        if command.returncode != 0:
+                        waiter = asyncio.create_task(command.wait())
+                        try:
+                            while not waiter.done():
+                                if cancel():
+                                    raise BackendError(
+                                        "CANCELLED", "Attempt cancelled during solve"
+                                    )
+                                await anyio.sleep(0.25)
+                            returncode = await waiter
+                        finally:
+                            waiter.cancel()
+                            await asyncio.gather(waiter, return_exceptions=True)
+                        if returncode != 0:
                             raise BackendError("PROCESS_CRASH", "Sandbox supervisor failed")
                         return await download(runtime, context, output)
                 finally:
