@@ -1,0 +1,119 @@
+{
+  "format": "Test-PDF 3D Preprocessor",
+  "units": {
+    "force": "kN",
+    "length": "m"
+  },
+  "model": {
+    "version": 2,
+    "nodes": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      },
+      {
+        "id": 2,
+        "x": 3,
+        "y": 0,
+        "z": 0,
+        "restraints": []
+      }
+    ],
+    "frames": [
+      {
+        "id": 1,
+        "nodes": [
+          1,
+          2
+        ],
+        "sectionId": "sec-sdk-circle",
+        "rotation": 0,
+        "releasesI": [],
+        "releasesJ": []
+      }
+    ],
+    "shells": [],
+    "shellSections": [],
+    "constraints": [],
+    "groups": [],
+    "massSources": [],
+    "functions": [],
+    "combinations": [],
+    "patterns": [
+      {
+        "id": 1,
+        "name": "TIP",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "Tip",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "loads": [
+      {
+        "id": 1,
+        "patternId": 1,
+        "target": "node:2",
+        "values": [
+          0,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "library": {
+    "materials": [
+      {
+        "id": "mat-sdk-steel",
+        "name": "Benchmark steel",
+        "type": "Steel",
+        "youngsModulus": 200000,
+        "poissonRatio": 0.3,
+        "density": 7850,
+        "source": "user",
+        "createdAt": "2026-10-23T00:00:00Z"
+      }
+    ],
+    "sections": [
+      {
+        "id": "sec-sdk-circle",
+        "name": "100 mm solid circle",
+        "type": "Circular",
+        "materialId": "mat-sdk-steel",
+        "area": 7853.981633974483,
+        "Ix": 4908738.521234051,
+        "Iy": 4908738.521234051,
+        "dimensions": {
+          "diameter": 100
+        },
+        "source": "user",
+        "createdAt": "2026-10-23T00:00:00Z"
+      }
+    ]
+  }
+}

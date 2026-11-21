@@ -1,0 +1,174 @@
+{
+  "version": "fea-milestone-profile/2",
+  "milestone": "S2-Windows-local-modal-spectrum",
+  "platform": "win32",
+  "deployment": "local",
+  "analyses": [
+    "modal",
+    "response_spectrum"
+  ],
+  "engines": [
+    "native-modal-3d"
+  ],
+  "required_nodes": {
+    "G1-N": [
+      "tests/numerical/native3d/test_spectrum_quality.py::test_cancellation_prevents_verified_result[freeze]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_cancellation_prevents_verified_result[reference]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_cancellation_prevents_verified_result[run]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_cancellation_prevents_verified_result[verify]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_existing_local_api_rebuilds_poisoned_modal_state_arrays",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_explicit_pseudo_acceleration_units_and_function_limits[double_g]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_explicit_pseudo_acceleration_units_and_function_limits[ordinate]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_explicit_pseudo_acceleration_units_and_function_limits[point_budget]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_explicit_pseudo_acceleration_units_and_function_limits[wrong_function]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_foreign_identity_or_metadata_is_rejected[channel]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_foreign_identity_or_metadata_is_rejected[input]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_foreign_identity_or_metadata_is_rejected[modal_hash]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_foreign_identity_or_metadata_is_rejected[settings]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_foreign_identity_or_metadata_is_rejected[warnings]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_independent_interpolation_endpoints_constant_and_range_rejection",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_independently_failing_modal_cannot_be_refrozen_as_success",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_invalid_quadratic_inputs_fail_closed[rho0]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_invalid_quadratic_inputs_fail_closed[rho1]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_local_api_exports_separate_verified_spectrum_quality",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_mass_coverage_is_an_exact_business_threshold_not_numerical_slack",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_mesh_selection_is_part_of_the_frozen_modal_raw_binding",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_receipt_hashes_cannot_be_relabelled_after_verification",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_reference_covariance_matches_independent_lyapunov_system[omega0-0.05]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_reference_covariance_matches_independent_lyapunov_system[omega1-0.05]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_reference_covariance_matches_independent_lyapunov_system[omega2-0.005]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_reference_covariance_matches_independent_lyapunov_system[omega3-0.2]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_reference_covariance_matches_independent_lyapunov_system[omega4-0.9]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_sdof_analytical_peaks_and_scale_exactly_once[1.0-CQC]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_sdof_analytical_peaks_and_scale_exactly_once[1.0-SRSS]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_sdof_analytical_peaks_and_scale_exactly_once[2.0-CQC]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_sdof_analytical_peaks_and_scale_exactly_once[2.0-SRSS]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_sdof_analytical_peaks_and_scale_exactly_once[9.81-CQC]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_sdof_analytical_peaks_and_scale_exactly_once[9.81-SRSS]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_stale_or_modified_modal_dependency_is_rejected[compiler]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_stale_or_modified_modal_dependency_is_rejected[implementation]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_stale_or_modified_modal_dependency_is_rejected[mass]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_stale_or_modified_modal_dependency_is_rejected[revision]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_stale_or_modified_modal_dependency_is_rejected[shape]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_statistical_contract_rejects_invalid_shape_or_semantics[changes0]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_statistical_contract_rejects_invalid_shape_or_semantics[changes1]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_statistical_contract_rejects_invalid_shape_or_semantics[changes2]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_statistical_contract_rejects_invalid_shape_or_semantics[changes3]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_statistical_contract_rejects_invalid_shape_or_semantics[changes4]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_subnormal_peaks_do_not_disappear_and_zero_is_exact",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_support_resultant_is_combined_after_signed_modal_sum",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[acceleration-0.0]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[acceleration-0.5]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[acceleration-9.81]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[combined-0.0]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[combined-0.5]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[combined-9.81]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[direction-0.0]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[direction-0.5]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tampered_scale_or_peak_cannot_pass_quality[direction-9.81]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tiny_positive_damping_and_exact_repeated_roots[1e-10]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tiny_positive_damping_and_exact_repeated_roots[1e-200]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_tiny_positive_damping_and_exact_repeated_roots[5e-324]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_two_story_drift_formed_before_statistical_combination",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verification_failure_never_returns_local_success",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verified_beam_shell_building_response_recovery",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verified_complete_repeated_modal_group",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verified_multidirection_combination_and_metadata[ABS]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verified_multidirection_combination_and_metadata[SRSS]",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verified_raw_reuse_never_resolves_eigenpairs_again",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_verifier_does_not_call_production_spectrum_or_correlation",
+      "tests/numerical/native3d/test_spectrum_quality.py::test_zero_damping_and_close_root_refusals"
+    ],
+    "G1-D": [
+      "tests/integration/db/test_r14_api.py::test_public_spectrum_http_worker_and_sdk",
+      "tests/integration/db/test_r14_csv.py::test_spectrum_csv_queue_sdk_publication",
+      "tests/integration/db/test_r14_waiting.py::test_deferred_spectrum_real_parent_queue_and_sdk"
+    ],
+    "G1-S": [
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_active_cancellation_and_revocation[cancel-child]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_active_cancellation_and_revocation[cancel-publication]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_active_cancellation_and_revocation[credential-child]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_active_cancellation_and_revocation[credential-publication]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_active_cancellation_and_revocation[membership-child]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_active_cancellation_and_revocation[membership-publication]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_real_resource_refusal[memory]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_real_resource_refusal[wall]",
+      "tests/integration/db/test_r14_qualification.py::test_spectrum_rejects_changed_modal_references_before_job"
+    ],
+    "G1-L": [
+      "tests/integration/db/test_r14_current_installed.py::test_installed_waiting_spectrum_and_csv",
+      "tests/integration/db/test_spectrum_release_restore.py::test_installed_spectrum_restore_and_rotated_pending_authority"
+    ],
+    "G1-R": [
+      "tests/integration/db/test_spectrum_release_restore.py::test_installed_spectrum_restore_and_rotated_pending_authority"
+    ],
+    "G1-U": [
+      "tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[csv]",
+      "tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[map]",
+      "tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[wait]"
+    ],
+    "G3-response-spectrum": [
+      "tests/integration/db/test_r14_api.py::test_public_spectrum_http_worker_and_sdk",
+      "tests/integration/db/test_r14_csv.py::test_spectrum_csv_queue_sdk_publication"
+    ]
+  },
+  "scope": {
+    "modal": {
+      "geometry": "Frozen 3m spatial EB cantilever, original DOFs and explicit constraints",
+      "material": "Linear elastic E/G with explicit section properties",
+      "scale": "Small synthetic fixtures; API ceilings are not engineering capacity",
+      "loads": "Explicit frozen nodal mass; three saved modes",
+      "outputs": "Typed modal summary/context and protected frozen dependency"
+    },
+    "response_spectrum": {
+      "geometry": "Frozen 3m spatial EB cantilever, original DOFs and explicit constraints",
+      "material": "Linear elastic E/G with explicit section properties",
+      "scale": "Small synthetic fixtures; API ceilings are not engineering capacity",
+      "loads": "Frozen pseudo-acceleration functions, scale_m_s2, damping, directions, coverage and extrapolation; native SRSS/CQC",
+      "outputs": "Unsigned nonsimultaneous scalar peaks, protected JSON/CSV and undeformed nodal-sample map; no signed static/vector substitution"
+    }
+  },
+  "limits": {
+    "resources": "Unchanged per-job limits; real wall3s/memory32MiB refusal",
+    "map": "UX/UY/UZ sampled nodal translation; bounded frozen geometry/pages",
+    "qualification": "Windows/local only; no capacity/SLA or clean-VM claim"
+  },
+  "disabled_features": [
+    "100_30",
+    "cloud",
+    "code_spectra",
+    "deployment",
+    "expanded_capacity",
+    "filled_contours",
+    "linux",
+    "missing_mass",
+    "static_spectrum_envelopes",
+    "wall_pier_spectrum"
+  ],
+  "excluded": [
+    "Missing-mass correction,100/30,code spectra,static-spectrum envelopes,wall-pier spectra",
+    "Filled contours, expanded capacity, Linux/cloud/clean VM and deployment",
+    "Unselected nonlinear physics and asynchronous domain reports",
+    "Full original G1 and user acceptance"
+  ],
+  "required_profiles": [
+    "ordinary",
+    "qualification-2026-11-16-c",
+    "api-2026-11-16-a",
+    "waiting-2026-11-16-a",
+    "csv-2026-11-16-a",
+    "installed-2026-11-16-a",
+    "browser-map-2026-11-16-a",
+    "browser-wait-2026-11-16-a",
+    "browser-csv-2026-11-16-a",
+    "spectrum-restore"
+  ],
+  "browser_receipts": {
+    "map": "backend/examples/native-completion/R14/browser-map-2026-11-16-a/browser-spectrum.json",
+    "wait": "backend/examples/native-completion/R14/browser-wait-2026-11-16-a/browser-spectrum.json",
+    "csv": "backend/examples/native-completion/R14/browser-csv-2026-11-16-a/browser-spectrum.json"
+  },
+  "wheel": "backend/.tools/r30-advanced-2026-11-16/wheels/fea_backend-0.1.0-py3-none-any.whl",
+  "component_manifest": "backend/examples/native-completion/R14/current-qualification-2026-11-16.json",
+  "restore_receipt": "backend/examples/native-completion/R30/spectrum-restore-2026-11-16-a/r14-replay/installed-restore.json"
+}

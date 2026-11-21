@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="6" time="111.030" timestamp="2026-11-06T12:56:56.267586+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r24_recovery" name="test_reference_inventory_roundtrip_exports_blocks_and_pending_authority[2d]" time="25.739"><failure message="AssertionError: {&quot;code&quot;:&quot;RESOURCE_NOT_FOUND&quot;,&quot;message&quot;:&quot;HTTP request cannot be served&quot;,&quot;trace_id&quot;:&quot;2c1396fbf7c44d459226d78ec51977cc&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">admin_url = 'postgresql://fea_test_admin:g68QfIFYlceOznCzQWvq-y79nE9kNYcibk4L1E9OWO8@127.0.0.1:57797/fea_test_b172e5bff223462f85c902d0e1b72ba1'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-519/test_reference_inventory_round0')
+cantilever = {'schema_version': 'fea-model/1.0', 'dimension': 2, 'units': {'force': 'N', 'length': 'm', 'mass': 'kg', 'time': 's', ...}, 'coordinate_system': {'plane': 'XY', 'up_axis': 'Y', 'handedness': 'right'}, ...}
+kind = '2d'
+
+    @pytest.mark.parametrize("kind", ["2d", "3d", "mesh"])
+    def test_reference_inventory_roundtrip_exports_blocks_and_pending_authority(
+        admin_url, tmp_path, cantilever, kind
+    ):
+        engines = ("native-2d", "native-3d", "native-plane-2d")
+        with empty_database(admin_url) as source_url, empty_database(admin_url) as target_url:
+            source = tmp_path / "source"
+            initialize(source, source_url, engines)
+            settings = Settings(_env_file=source / ".env")
+            identity = json.loads((source / "credential.json").read_text())
+            headers = {"Authorization": "Bearer " + identity["token"]}
+            operator = make_engine(source_url)
+            try:
+                document = (
+                    cantilever
+                    if kind == "2d"
+                    else CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json")
+                    if kind == "3d"
+                    else source_model("plane-stress").model_dump(mode="json")
+                )
+                with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
+                    prefix, job_id, body = publish(
+                        client,
+                        headers,
+                        identity["tenant_id"],
+                        document,
+                        request_factory=mesh_request(headers, tmp_path) if kind == "mesh" else None,
+                    )
+                    run_worker(settings, once=True)
+                    result = client.get(prefix + f"/analysis-jobs/{job_id}/result", headers=headers)
+                    assert result.status_code == 200, result.text
+                    result_base = prefix + f"/results/{result.json()['result_id']}"
+                    before = capture(client, headers, result_base)
+                    exports = {}
+                    for format in ("csv", "json"):
+                        submitted = client.post(
+                            result_base + "/exports",
+                            headers={**headers, "Idempotency-Key": "r24-export-" + format},
+                            json={
+                                "format": format,
+                                "query": {"field": "nodal_translation", "limit": 2},
+                            },
+                        )
+                        assert submitted.status_code == 202, submitted.text
+                        run_worker(settings, once=True)
+                        path = submitted.headers["Location"]
+                        status = client.get(path, headers=headers)
+                        assert (
+                            status.status_code == 200 and status.json()["job"]["state"] == "succeeded"
+                        ), status.text
+                        download = client.get(path + "/download", headers=headers)
+&gt;                       assert download.status_code == 200, download.text
+E                       AssertionError: {"code":"RESOURCE_NOT_FOUND","message":"HTTP request cannot be served","trace_id":"2c1396fbf7c44d459226d78ec51977cc","retryable":false,"issues":[]}
+E                       assert 404 == 200
+E                        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\integration\db\test_r24_recovery.py:139: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r24_recovery" name="test_reference_inventory_roundtrip_exports_blocks_and_pending_authority[3d]" time="22.500"><failure message="AssertionError: {&quot;code&quot;:&quot;RESOURCE_NOT_FOUND&quot;,&quot;message&quot;:&quot;HTTP request cannot be served&quot;,&quot;trace_id&quot;:&quot;e6e2373aa5874fcfa87b511a406a09f8&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">admin_url = 'postgresql://fea_test_admin:g68QfIFYlceOznCzQWvq-y79nE9kNYcibk4L1E9OWO8@127.0.0.1:57797/fea_test_b172e5bff223462f85c902d0e1b72ba1'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-519/test_reference_inventory_round1')
+cantilever = {'schema_version': 'fea-model/1.0', 'dimension': 2, 'units': {'force': 'N', 'length': 'm', 'mass': 'kg', 'time': 's', ...}, 'coordinate_system': {'plane': 'XY', 'up_axis': 'Y', 'handedness': 'right'}, ...}
+kind = '3d'
+
+    @pytest.mark.parametrize("kind", ["2d", "3d", "mesh"])
+    def test_reference_inventory_roundtrip_exports_blocks_and_pending_authority(
+        admin_url, tmp_path, cantilever, kind
+    ):
+        engines = ("native-2d", "native-3d", "native-plane-2d")
+        with empty_database(admin_url) as source_url, empty_database(admin_url) as target_url:
+            source = tmp_path / "source"
+            initialize(source, source_url, engines)
+            settings = Settings(_env_file=source / ".env")
+            identity = json.loads((source / "credential.json").read_text())
+            headers = {"Authorization": "Bearer " + identity["token"]}
+            operator = make_engine(source_url)
+            try:
+                document = (
+                    cantilever
+                    if kind == "2d"
+                    else CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json")
+                    if kind == "3d"
+                    else source_model("plane-stress").model_dump(mode="json")
+                )
+                with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
+                    prefix, job_id, body = publish(
+                        client,
+                        headers,
+                        identity["tenant_id"],
+                        document,
+                        request_factory=mesh_request(headers, tmp_path) if kind == "mesh" else None,
+                    )
+                    run_worker(settings, once=True)
+                    result = client.get(prefix + f"/analysis-jobs/{job_id}/result", headers=headers)
+                    assert result.status_code == 200, result.text
+                    result_base = prefix + f"/results/{result.json()['result_id']}"
+                    before = capture(client, headers, result_base)
+                    exports = {}
+                    for format in ("csv", "json"):
+                        submitted = client.post(
+                            result_base + "/exports",
+                            headers={**headers, "Idempotency-Key": "r24-export-" + format},
+                            json={
+                                "format": format,
+                                "query": {"field": "nodal_translation", "limit": 2},
+                            },
+                        )
+                        assert submitted.status_code == 202, submitted.text
+                        run_worker(settings, once=True)
+                        path = submitted.headers["Location"]
+                        status = client.get(path, headers=headers)
+                        assert (
+                            status.status_code == 200 and status.json()["job"]["state"] == "succeeded"
+                        ), status.text
+                        download = client.get(path + "/download", headers=headers)
+&gt;                       assert download.status_code == 200, download.text
+E                       AssertionError: {"code":"RESOURCE_NOT_FOUND","message":"HTTP request cannot be served","trace_id":"e6e2373aa5874fcfa87b511a406a09f8","retryable":false,"issues":[]}
+E                       assert 404 == 200
+E                        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\integration\db\test_r24_recovery.py:139: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r24_recovery" name="test_reference_inventory_roundtrip_exports_blocks_and_pending_authority[mesh]" time="32.843"><failure message="AssertionError: {&quot;code&quot;:&quot;RESOURCE_NOT_FOUND&quot;,&quot;message&quot;:&quot;HTTP request cannot be served&quot;,&quot;trace_id&quot;:&quot;b26bcd716ef14e31aef8b082c32de430&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 404 == 200&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">admin_url = 'postgresql://fea_test_admin:g68QfIFYlceOznCzQWvq-y79nE9kNYcibk4L1E9OWO8@127.0.0.1:57797/fea_test_b172e5bff223462f85c902d0e1b72ba1'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-519/test_reference_inventory_round2')
+cantilever = {'schema_version': 'fea-model/1.0', 'dimension': 2, 'units': {'force': 'N', 'length': 'm', 'mass': 'kg', 'time': 's', ...}, 'coordinate_system': {'plane': 'XY', 'up_axis': 'Y', 'handedness': 'right'}, ...}
+kind = 'mesh'
+
+    @pytest.mark.parametrize("kind", ["2d", "3d", "mesh"])
+    def test_reference_inventory_roundtrip_exports_blocks_and_pending_authority(
+        admin_url, tmp_path, cantilever, kind
+    ):
+        engines = ("native-2d", "native-3d", "native-plane-2d")
+        with empty_database(admin_url) as source_url, empty_database(admin_url) as target_url:
+            source = tmp_path / "source"
+            initialize(source, source_url, engines)
+            settings = Settings(_env_file=source / ".env")
+            identity = json.loads((source / "credential.json").read_text())
+            headers = {"Authorization": "Bearer " + identity["token"]}
+            operator = make_engine(source_url)
+            try:
+                document = (
+                    cantilever
+                    if kind == "2d"
+                    else CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json")
+                    if kind == "3d"
+                    else source_model("plane-stress").model_dump(mode="json")
+                )
+                with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
+                    prefix, job_id, body = publish(
+                        client,
+                        headers,
+                        identity["tenant_id"],
+                        document,
+                        request_factory=mesh_request(headers, tmp_path) if kind == "mesh" else None,
+                    )
+                    run_worker(settings, once=True)
+                    result = client.get(prefix + f"/analysis-jobs/{job_id}/result", headers=headers)
+                    assert result.status_code == 200, result.text
+                    result_base = prefix + f"/results/{result.json()['result_id']}"
+                    before = capture(client, headers, result_base)
+                    exports = {}
+                    for format in ("csv", "json"):
+                        submitted = client.post(
+                            result_base + "/exports",
+                            headers={**headers, "Idempotency-Key": "r24-export-" + format},
+                            json={
+                                "format": format,
+                                "query": {"field": "nodal_translation", "limit": 2},
+                            },
+                        )
+                        assert submitted.status_code == 202, submitted.text
+                        run_worker(settings, once=True)
+                        path = submitted.headers["Location"]
+                        status = client.get(path, headers=headers)
+                        assert (
+                            status.status_code == 200 and status.json()["job"]["state"] == "succeeded"
+                        ), status.text
+                        download = client.get(path + "/download", headers=headers)
+&gt;                       assert download.status_code == 200, download.text
+E                       AssertionError: {"code":"RESOURCE_NOT_FOUND","message":"HTTP request cannot be served","trace_id":"b26bcd716ef14e31aef8b082c32de430","retryable":false,"issues":[]}
+E                       assert 404 == 200
+E                        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\integration\db\test_r24_recovery.py:139: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r24_recovery" name="test_reference_digest_mismatch_preserves_failed_target_and_source" time="6.987" /><testcase classname="tests.integration.db.test_proposal_recovery" name="test_legacy_0010_backup_upgrades_only_isolated_target_and_accepts_proposals[0010_lifecycle]" time="9.361" /><testcase classname="tests.integration.db.test_proposal_recovery" name="test_legacy_0010_backup_upgrades_only_isolated_target_and_accepts_proposals[0011_model_proposals]" time="10.289" /></testsuite></testsuites>

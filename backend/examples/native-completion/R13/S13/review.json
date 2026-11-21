@@ -1,0 +1,18 @@
+{
+  "react_review": {
+    "component": "frontend/src/features/fea/shared/ModalResultTable.tsx",
+    "scope": "One existing result component; no new hooks, effects, fetching, derived state, event subscriptions or inputs.",
+    "data": "Published typed summary; conditional diagnostics and explicit historical absence.",
+    "layout": "Existing continuous left workflow; collapsible details, labeled tables and horizontal table overflow; shared toolbar and right library unchanged.",
+    "numeric_semantics": "Full precision backend values retained; display precision only. ARPACK inverse applications explicitly distinguished from iterations, normalized admission bounds labeled, timing exclusions explicit.",
+    "browser_visual_qa": "Passed after range-cell spacing/six-significant-digit display adjustment; actual final screenshot solver-range.png inspected, all columns readable. Backend precision unchanged."
+  },
+  "initial_regression": {
+    "passed": 937,
+    "failed": 1,
+    "deselected": 1,
+    "seconds": 405.69,
+    "failure": "test_wrong_reported_method_cannot_pass_quality: new inner result validator rejects a deliberately mismatched method before the historical verifier assertion.",
+    "resolution": "Test now asserts early ValidationError, then omits diagnostics to retain the independent MODAL_QUALITY_BINDING rejection assertion. No application code changed."
+  }
+}

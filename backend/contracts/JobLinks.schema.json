@@ -1,0 +1,34 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "title": "Status",
+      "type": "string"
+    },
+    "events": {
+      "title": "Events",
+      "type": "string"
+    },
+    "event_history": {
+      "title": "Event History",
+      "type": "string"
+    },
+    "cancel": {
+      "title": "Cancel",
+      "type": "string"
+    },
+    "result": {
+      "title": "Result",
+      "type": "string"
+    }
+  },
+  "required": [
+    "status",
+    "events",
+    "event_history",
+    "cancel",
+    "result"
+  ],
+  "title": "JobLinks",
+  "type": "object"
+}

@@ -1,0 +1,194 @@
+{
+  "$defs": {
+    "CompileSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "shell_policy": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "mitc4_rectangular_cartesian",
+            "rectangular_surface_cartesian",
+            "planar_surface_cartesian"
+          ],
+          "title": "Shell Policy",
+          "type": "string"
+        },
+        "constraint_policy": {
+          "default": "reject",
+          "enum": [
+            "body_rigid_offline",
+            "body_rigid_2d",
+            "reject",
+            "equal_2d_offline",
+            "equal_2d",
+            "diaphragm_xy_2d_offline",
+            "diaphragm_xy_2d",
+            "spatial_rigid_3d"
+          ],
+          "title": "Constraint Policy",
+          "type": "string"
+        },
+        "length_tolerance": {
+          "default": 1e-09,
+          "maximum": 1.0,
+          "minimum": 1e-15,
+          "title": "Length Tolerance",
+          "type": "number"
+        },
+        "jacobian_tolerance": {
+          "default": 1e-14,
+          "maximum": 10000.0,
+          "minimum": 1e-30,
+          "title": "Jacobian Tolerance",
+          "type": "number"
+        },
+        "reference_axis": {
+          "default": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Reference Axis",
+          "type": "array"
+        },
+        "coordinate_limit": {
+          "default": 1000000000000.0,
+          "maximum": 1000000000000000.0,
+          "minimum": 1.0,
+          "title": "Coordinate Limit",
+          "type": "number"
+        },
+        "max_nodes": {
+          "default": 10000,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Max Nodes",
+          "type": "integer"
+        },
+        "max_elements": {
+          "default": 10000,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Max Elements",
+          "type": "integer"
+        },
+        "max_cases": {
+          "default": 1000,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Cases",
+          "type": "integer"
+        },
+        "max_loads": {
+          "default": 50000,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Max Loads",
+          "type": "integer"
+        },
+        "topology_check_budget": {
+          "default": 100000,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Topology Check Budget",
+          "type": "integer"
+        },
+        "prescribed_displacements": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PrescribedDisplacement"
+          },
+          "title": "Prescribed Displacements",
+          "type": "array"
+        }
+      },
+      "title": "CompileSettings",
+      "type": "object"
+    },
+    "PrescribedDisplacement": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "dof",
+        "value"
+      ],
+      "title": "PrescribedDisplacement",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "compiler": {
+      "$ref": "#/$defs/CompileSettings",
+      "default": {
+        "length_tolerance": 1e-09,
+        "jacobian_tolerance": 1e-14,
+        "reference_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "coordinate_limit": 1000000000000.0,
+        "max_nodes": 10000,
+        "max_elements": 10000,
+        "max_cases": 1000,
+        "max_loads": 50000,
+        "topology_check_budget": 100000,
+        "prescribed_displacements": []
+      }
+    },
+    "maximum_items": {
+      "default": 10000,
+      "maximum": 50000,
+      "minimum": 1,
+      "title": "Maximum Items",
+      "type": "integer"
+    },
+    "maximum_work": {
+      "default": 200000,
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Maximum Work",
+      "type": "integer"
+    }
+  },
+  "title": "ConnectionCheckSettings",
+  "type": "object"
+}

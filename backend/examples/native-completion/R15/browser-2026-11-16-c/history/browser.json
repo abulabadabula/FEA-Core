@@ -1,0 +1,563 @@
+{
+  "status": "failed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.60",
+  "settings": {
+    "id": "history:qualification",
+    "mass": {
+      "model": "lumped_translation_with_rigid_line_inertia/1",
+      "element_self_mass": false,
+      "nodal": [
+        {
+          "node_id": "node:2",
+          "mass_kg": 1000
+        }
+      ],
+      "load_patterns": [],
+      "projection": null,
+      "gravity_m_s2": null
+    },
+    "modal": {
+      "max_reduced_dofs": 600,
+      "residual_tolerance": 1e-8,
+      "orthogonality_tolerance": 1e-8,
+      "modes": 3
+    },
+    "grid": {
+      "dt": 0.005,
+      "steps": 780,
+      "output_stride": 3,
+      "excitations": [
+        {
+          "direction": "UY",
+          "function": {
+            "id": "nonuniform",
+            "kind": "time_history",
+            "damping": 0,
+            "points": [
+              [
+                0.03,
+                1
+              ],
+              [
+                0.071,
+                -0.4
+              ],
+              [
+                0.19,
+                0.5
+              ],
+              [
+                0.333,
+                -0.6
+              ],
+              [
+                0.83,
+                0.2
+              ]
+            ]
+          },
+          "scale_m_s2": 2,
+          "extrapolation": "zero"
+        }
+      ]
+    },
+    "damping": 0.05,
+    "initial_coordinates": [],
+    "initial_velocities": [],
+    "minimum_mass_ratio": 0.9,
+    "insufficient_mass": "reject"
+  },
+  "undoJsonReload": true,
+  "revisionId": "cd22cb26-7bef-4907-8c17-d8cc94090cb8",
+  "parentJobId": "fa08ee0c-4eef-4a3e-a26b-05fa624705db",
+  "review": {
+    "context": {
+      "result_id": "6c3fca00-996f-4f8e-915f-25b547700cba",
+      "job_id": "fa08ee0c-4eef-4a3e-a26b-05fa624705db",
+      "revision_id": "cd22cb26-7bef-4907-8c17-d8cc94090cb8",
+      "plan_id": "31a006a5-8355-4439-9d9f-6998078a44da",
+      "attempt_id": "1848dad3-073b-4387-9761-721d50f533ed",
+      "created_at": "2026-11-16T11:47:47.589183+13:00",
+      "quality": "passed",
+      "analysis": "modal",
+      "provenance": {
+        "version": "native-modal-quality/1",
+        "revision_hash": "sha256:af4e51eee2384209025b9bafc8c05debd5a6b1e3249b44561d38b6a9e78b36e2",
+        "plan_hash": "sha256:357ef1c844e3be02cb8b94bf3372aceffb15fde9580cea58e9743d509659edd4",
+        "compiled_hash": "sha256:c134a9064596b8aa5caae4058665c5901f7d4f45bcb4db9f06be2d999631f837",
+        "implementation_hash": "sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c",
+        "raw_checksum": "sha256:ef0732b68fd133e09e3f9f386cdfee735b8ad63806a2c5a73e8d1453b8308aa6",
+        "mesh": null,
+        "summary": {
+          "analysis": "modal",
+          "case_id": "modal:1",
+          "mass_definition": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "node:2",
+                "mass_kg": 1000
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "settings": {
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-8,
+            "orthogonality_tolerance": 1e-8
+          },
+          "modes": [
+            {
+              "mode_id": "mode:1",
+              "index": 1,
+              "frequency_hz": 1.6622595016726347,
+              "period_s": 0.6015907859114407,
+              "eigenvalue_rad2_s2": 109.08307824964541,
+              "modal_mass_kg": 1000,
+              "participation_xyz": [
+                0,
+                1,
+                0
+              ],
+              "effective_mass_xyz_kg": [
+                0,
+                1000,
+                0
+              ],
+              "residual_relative": 1.2585131984038615e-15
+            },
+            {
+              "mode_id": "mode:2",
+              "index": 2,
+              "frequency_hz": 1.6622595016726347,
+              "period_s": 0.6015907859114407,
+              "eigenvalue_rad2_s2": 109.08307824964541,
+              "modal_mass_kg": 1000,
+              "participation_xyz": [
+                0,
+                0,
+                1
+              ],
+              "effective_mass_xyz_kg": [
+                0,
+                0,
+                1000
+              ],
+              "residual_relative": 1.2585131984038615e-15
+            },
+            {
+              "mode_id": "mode:3",
+              "index": 3,
+              "frequency_hz": 115.16471649044517,
+              "period_s": 0.008683215054699212,
+              "eigenvalue_rad2_s2": 523598.7755982989,
+              "modal_mass_kg": 1000,
+              "participation_xyz": [
+                1,
+                0,
+                0
+              ],
+              "effective_mass_xyz_kg": [
+                1000,
+                0,
+                0
+              ],
+              "residual_relative": 0
+            }
+          ],
+          "direction_mass": [
+            {
+              "direction": "UX",
+              "represented_mass_kg": 1000,
+              "accessible_mass_kg": 1000.0000000000001,
+              "captured_mass_kg": 1000,
+              "accessible_ratio": 0.9999999999999999
+            },
+            {
+              "direction": "UY",
+              "represented_mass_kg": 1000,
+              "accessible_mass_kg": 1000.0000000000003,
+              "captured_mass_kg": 1000,
+              "accessible_ratio": 0.9999999999999997
+            },
+            {
+              "direction": "UZ",
+              "represented_mass_kg": 1000,
+              "accessible_mass_kg": 1000.0000000000003,
+              "captured_mass_kg": 1000,
+              "accessible_ratio": 0.9999999999999997
+            }
+          ],
+          "physical_dofs": 12,
+          "reduced_dofs": 6,
+          "resolved_finite_modes": 3,
+          "normalization": "max_translation_one; translation=1,rotation=1/m",
+          "shape_is_physical_displacement": false
+        },
+        "quality": {
+          "schema_version": "fea-modal-quality/1",
+          "quality_version": "native-modal-quality/1",
+          "status": "passed",
+          "input_hash": "sha256:9bd30d082145e2a748021212ba065f930d5e4e8f5c188cb06573f8253ac10cd8",
+          "raw_hash": "sha256:5819fe71b9754b66776cff0e9f3dce5145ef70d1ab5ed606ac5ba025c7fe05a4",
+          "runtime_source_hash": "sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c",
+          "metrics": [
+            {
+              "name": "constraint_shape",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "normalization",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "eigen_residual",
+              "error": 1.2585131984038615e-15,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "reported_residual",
+              "error": 0,
+              "limit": 1e-12,
+              "mode_index": 1
+            },
+            {
+              "name": "frequency",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "period",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "lowest_eigenvalue",
+              "error": 4.440892098500626e-16,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "modal_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "participation",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "effective_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 1
+            },
+            {
+              "name": "constraint_shape",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "normalization",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "eigen_residual",
+              "error": 1.2585131984038615e-15,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "reported_residual",
+              "error": 0,
+              "limit": 1e-12,
+              "mode_index": 2
+            },
+            {
+              "name": "frequency",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "period",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "lowest_eigenvalue",
+              "error": 6.661338147750939e-16,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "modal_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "participation",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "effective_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 2
+            },
+            {
+              "name": "constraint_shape",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "normalization",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "eigen_residual",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "reported_residual",
+              "error": 0,
+              "limit": 1e-12,
+              "mode_index": 3
+            },
+            {
+              "name": "frequency",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "period",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "lowest_eigenvalue",
+              "error": 4.440892098500626e-16,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "modal_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "participation",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "effective_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": 3
+            },
+            {
+              "name": "mass_orthogonality",
+              "error": 1.1102230246251565e-16,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "stiffness_orthogonality",
+              "error": 1.3322676295501878e-15,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "reported_orthogonality",
+              "error": 0,
+              "limit": 1e-12,
+              "mode_index": null
+            },
+            {
+              "name": "represented_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "accessible_mass",
+              "error": 3.4106051316484795e-16,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "captured_mass",
+              "error": 0,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "UX_mass_ratio",
+              "error": 1.1102230246251565e-16,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "UY_mass_ratio",
+              "error": 3.3306690738754696e-16,
+              "limit": 1e-8,
+              "mode_index": null
+            },
+            {
+              "name": "UZ_mass_ratio",
+              "error": 3.3306690738754696e-16,
+              "limit": 1e-8,
+              "mode_index": null
+            }
+          ],
+          "shape_is_physical_displacement": false
+        }
+      },
+      "mass": {
+        "input_hash": "sha256:9bd30d082145e2a748021212ba065f930d5e4e8f5c188cb06573f8253ac10cd8",
+        "mass_hash": "sha256:e96c2bb046e34d427fd80cb829e21edad83150a0a8489066d0774b8c64901dc0",
+        "dependency_hash": "sha256:3a771b323360f6966bc750a39bcda052c66d5cfdb7e74bdde0bda2239206c7b5",
+        "coverage": null,
+        "contribution_count": 1
+      }
+    },
+    "query": {
+      "modal": {
+        "revision_id": "cd22cb26-7bef-4907-8c17-d8cc94090cb8",
+        "input": {
+          "case_id": "modal:1",
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "node:2",
+                "mass_kg": 1000
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "settings": {
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-8,
+            "orthogonality_tolerance": 1e-8
+          }
+        },
+        "input_hash": "sha256:9bd30d082145e2a748021212ba065f930d5e4e8f5c188cb06573f8253ac10cd8",
+        "mass_hash": "sha256:e96c2bb046e34d427fd80cb829e21edad83150a0a8489066d0774b8c64901dc0",
+        "dependency_hash": "sha256:3a771b323360f6966bc750a39bcda052c66d5cfdb7e74bdde0bda2239206c7b5",
+        "compiled_hash": "sha256:c134a9064596b8aa5caae4058665c5901f7d4f45bcb4db9f06be2d999631f837",
+        "mesh_hash": null,
+        "implementation_hash": "sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c"
+      },
+      "settings": {
+        "id": "history:qualification",
+        "mass": {
+          "model": "lumped_translation_with_rigid_line_inertia/1",
+          "element_self_mass": false,
+          "nodal": [
+            {
+              "node_id": "node:2",
+              "mass_kg": 1000
+            }
+          ],
+          "load_patterns": [],
+          "projection": null,
+          "gravity_m_s2": null
+        },
+        "modal": {
+          "modes": 3,
+          "max_reduced_dofs": 600,
+          "residual_tolerance": 1e-8,
+          "orthogonality_tolerance": 1e-8
+        },
+        "grid": {
+          "dt": 0.005,
+          "steps": 780,
+          "output_stride": 3,
+          "excitations": [
+            {
+              "direction": "UY",
+              "function": {
+                "id": "nonuniform",
+                "kind": "time_history",
+                "damping": 0,
+                "points": [
+                  [
+                    0.03,
+                    1
+                  ],
+                  [
+                    0.071,
+                    -0.4
+                  ],
+                  [
+                    0.19,
+                    0.5
+                  ],
+                  [
+                    0.333,
+                    -0.6
+                  ],
+                  [
+                    0.83,
+                    0.2
+                  ]
+                ]
+              },
+              "scale_m_s2": 2,
+              "extrapolation": "zero"
+            }
+          ]
+        },
+        "damping": 0.05,
+        "initial_coordinates": [],
+        "initial_velocities": [],
+        "minimum_mass_ratio": 0.9,
+        "insufficient_mass": "reject"
+      }
+    },
+    "source_manifest_checksum": "sha256:541f7b471f628f7efe4d0df7013316b0cd9e79c6aac4874b7d8c19452b9965a6",
+    "source_raw_checksum": "sha256:ef0732b68fd133e09e3f9f386cdfee735b8ad63806a2c5a73e8d1453b8308aa6",
+    "review_hash": "sha256:a8cc17ca89a73ea420cc7ecd85edad876926078e67a062737cba078032df7085",
+    "warnings": []
+  },
+  "jobId": "e51fdb9f-d304-4dfb-ac73-5202ceab7c8f",
+  "error": "AssertionError [ERR_ASSERTION]: {\"job\":{\"kind\":\"modal_history\",\"job_id\":\"e51fdb9f-d304-4dfb-ac73-5202ceab7c8f\",\"tenant_id\":\"8ea0cdce-fc9a-4e47-96fb-cf58d580b8cb\",\"project_id\":\"c31194a2-9332-4a1e-bc18-c70643a59ff2\",\"created_by\":\"89974604-1a9a-4433-a221-7f05710e831a\",\"revision_id\":\"cd22cb26-7bef-4907-8c17-d8cc94090cb8\",\"plan_id\":\"31a006a5-8355-4439-9d9f-6998078a44da\",\"plan_hash\":\"sha256:357ef1c844e3be02cb8b94bf3372aceffb15fde9580cea58e9743d509659edd4\",\"state\":\"running\",\"phase\":\"loading\",\"progress\":null,\"resource_class\":\"interactive\",\"max_attempts\":1,\"attempt_count\":1,\"fencing_token\":1,\"active_attempt_id\":\"4c986266-57ec-4bb4-8e82-944ddc83ff2e\",\"event_sequence\":2,\"reserved_ms\":30000,\"spent_ms\":0,\"created_at\":\"2026-11-16T11:47:55.424134+13:00\",\"available_at\":\"2026-11-16T11:47:55.424134+13:00\",\"finished_at\":null,\"error_code\":null},\"source\":{\"version\":\"fea-history-task/1\",\"source_result_id\":\"6c3fca00-996f-4f8e-915f-25b547700cba\",\"source_manifest_checksum\":\"sha256:541f7b471f628f7efe4d0df7013316b0cd9e79c6aac4874b7d8c19452b9965a6\",\"source_raw_checksum\":\"sha256:ef0732b68fd133e09e3f9f386cdfee735b8ad63806a2c5a73e8d1453b8308aa6\",\"query\":{\"modal\":{\"revision_id\":\"cd22cb26-7bef-4907-8c17-d8cc94090cb8\",\"input\":{\"case_id\":\"modal:1\",\"mass\":{\"model\":\"lumped_translation_with_rigid_line_inertia/1\",\"element_self_mass\":false,\"nodal\":[{\"node_id\":\"node:2\",\"mass_kg\":1000}],\"load_patterns\":[],\"projection\":null,\"gravity_m_s2\":null},\"settings\":{\"modes\":3,\"max_reduced_dofs\":600,\"residual_tolerance\":1e-8,\"orthogonality_tolerance\":1e-8}},\"input_hash\":\"sha256:9bd30d082145e2a748021212ba065f930d5e4e8f5c188cb06573f8253ac10cd8\",\"mass_hash\":\"sha256:e96c2bb046e34d427fd80cb829e21edad83150a0a8489066d0774b8c64901dc0\",\"dependency_hash\":\"sha256:3a771b323360f6966bc750a39bcda052c66d5cfdb7e74bdde0bda2239206c7b5\",\"compiled_hash\":\"sha256:c134a9064596b8aa5caae4058665c5901f7d4f45bcb4db9f06be2d999631f837\",\"mesh_hash\":null,\"implementation_hash\":\"sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c\"},\"settings\":{\"id\":\"history:qualification\",\"mass\":{\"model\":\"lumped_translation_with_rigid_line_inertia/1\",\"element_self_mass\":false,\"nodal\":[{\"node_id\":\"node:2\",\"mass_kg\":1000}],\"load_patterns\":[],\"projection\":null,\"gravity_m_s2\":null},\"modal\":{\"modes\":3,\"max_reduced_dofs\":600,\"residual_tolerance\":1e-8,\"orthogonality_tolerance\":1e-8},\"grid\":{\"dt\":0.005,\"steps\":780,\"output_stride\":3,\"excitations\":[{\"direction\":\"UY\",\"function\":{\"id\":\"nonuniform\",\"kind\":\"time_history\",\"damping\":0,\"points\":[[0.03,1],[0.071,-0.4],[0.19,0.5],[0.333,-0.6],[0.83,0.2]]},\"scale_m_s2\":2,\"extrapolation\":\"zero\"}]},\"damping\":0.05,\"initial_coordinates\":[],\"initial_velocities\":[],\"minimum_mass_ratio\":0.9,\"insufficient_mass\":\"reject\"}},\"wall_time_seconds\":30,\"memory_mib\":256},\"output\":null}\n+ actual - expected\n\n+ 'running'\n- 'succeeded'\n\n    at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_history_acceptance.mjs:78:10"
+}

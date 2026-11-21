@@ -1,0 +1,30 @@
+{
+  "profile": "surface_membrane_ui",
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "scripts/run_postgres_tests.py",
+    "--timeout-seconds",
+    "300",
+    "--run-browser",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-stress]",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-strain]",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[membrane]",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plate-thin]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 168.625,
+  "frozen_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f",
+  "source_run": "run-3b75b6bdc1f34edfbb94bb3035d750cf",
+  "totals": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stopped": true,
+  "data_retained": false
+}

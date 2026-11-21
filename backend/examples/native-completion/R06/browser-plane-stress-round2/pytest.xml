@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="81.728" timestamp="2026-11-04T23:25:39.849680+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r06_surfaces_browser" name="test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-stress]" time="77.964"><failure message="AssertionError: node:internal/modules/run_main:107&#10;      triggerUncaughtException(&#10;      ^&#10;  &#10;  locator.fill: Timeout 30000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByLabel('Thickness (m)', { exact: true })#x1B[22m&#10;  &#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_surfaces_acceptance.mjs:117:41 {&#10;    log: [ &quot;  - waiting for getByLabel('Thickness (m)', { exact: true })&quot; ],&#10;    name: 'TimeoutError'&#10;  }&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_surfaces_acceptance.mjs'], returncode=1, stdout='', stderr='node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.fill: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByLabel(\'Thickness (m)\', { exact: true })\x1b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_surfaces_acceptance.mjs:117:41 {\n  log: [ &quot;  - waiting for getByLabel(\'Thickness (m)\', { exact: true })&quot; ],\n  name: \'TimeoutError\'\n}\n\nNode.js v24.19.0\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x000001E5CAD73F20&gt;, [{'Authorization': 'Bearer fea_wBDkRhlXJq0wzkMBTGpZBZ...orkers.runner.worker.Worker object at 0x000001E5CAD73F80&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5CA6D5340&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5C94C2660&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5C5443D80&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-392/test_r06_real_surface_ui_loads0')
+kind = 'plane-stress'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result(
+        http, pipeline, tmp_path, kind
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        server_thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        http[2].tick()
+                        return
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = "R06 synthetic browser " + kind
+        prefix = f"/api/v1/projects/{project}"
+        assert http[0].patch(prefix, headers=http[1][0], json=dict(name=name)).status_code == 200
+        receipt = tmp_path / "browser.json"
+        screenshot = tmp_path / "browser.png"
+        component, expected = browser_tip(kind)
+        token = http[1][0]["Authorization"].removeprefix("Bearer ")
+        env = {
+            **os.environ,
+            "FEA_BROWSER_ORIGIN": origin,
+            "FEA_BROWSER_SURFACE_KIND": kind,
+            "FEA_BROWSER_DIMENSION": str(dimension(kind)),
+            "FEA_BROWSER_COMPONENT": component,
+            "FEA_BROWSER_EXPECTED": str(expected),
+            "FEA_BROWSER_PROJECT": str(project),
+            "FEA_BROWSER_PROJECT_NAME": name,
+            "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+            "FEA_BROWSER_TOKEN": token,
+            "FEA_BROWSER_FIXTURE": str(
+                BACKEND / f"examples/native-completion/R06/browser-source-{kind}.json"
+            ),
+            "FEA_BROWSER_START_WORKER": str(start),
+            "FEA_BROWSER_RECEIPT": str(receipt),
+            "FEA_BROWSER_SCREENSHOT": str(screenshot),
+        }
+        server_thread.start()
+        worker.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(
+                ["node", str(BACKEND / "scripts/browser_surfaces_acceptance.mjs")],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: node:internal/modules/run_main:107
+E                 triggerUncaughtException(
+E                 ^
+E             
+E             locator.fill: Timeout 30000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByLabel('Thickness (m)', { exact: true })#x1B[22m
+E             
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_surfaces_acceptance.mjs:117:41 {
+E               log: [ "  - waiting for getByLabel('Thickness (m)', { exact: true })" ],
+E               name: 'TimeoutError'
+E             }
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_surfaces_acceptance.mjs'], returncode=1, stdout='', stderr='node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.fill: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByLabel(\'Thickness (m)\', { exact: true })\x1b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_surfaces_acceptance.mjs:117:41 {\n  log: [ "  - waiting for getByLabel(\'Thickness (m)\', { exact: true })" ],\n  name: \'TimeoutError\'\n}\n\nNode.js v24.19.0\n').returncode
+
+tests\integration\db\test_r06_surfaces_browser.py:111: AssertionError</failure></testcase></testsuite></testsuites>

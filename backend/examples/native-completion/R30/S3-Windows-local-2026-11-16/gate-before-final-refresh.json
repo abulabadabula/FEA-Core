@@ -1,0 +1,125 @@
+{
+  "status": "PARTIAL",
+  "exit_code": 2,
+  "checker_stdout": "{\"code\": \"MILESTONE_EVIDENCE_INVALID\", \"full_g1_release_allowed\": false}",
+  "reason": "Current declared PG/browser/frontend evidence remains incomplete; the only complete ordinary execution is retained failed, followed by a separate15-case correction",
+  "ordinary_profile": "current-native-2026-11-16-a",
+  "ordinary_passed": 2813,
+  "ordinary_failed": 1,
+  "runtime_correction_passed": 15,
+  "pending_profiles": [
+    {
+      "label": "test_r16_browser",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r16_browser.py"
+      ]
+    },
+    {
+      "label": "test_r16_limits",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r16_limits.py"
+      ]
+    },
+    {
+      "label": "test_r16_refusals",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r16_refusals.py"
+      ]
+    },
+    {
+      "label": "test_r17_axial",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r17_axial.py"
+      ]
+    },
+    {
+      "label": "test_r17_browser",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r17_browser.py"
+      ]
+    },
+    {
+      "label": "test_r17_limits",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r17_limits.py"
+      ]
+    },
+    {
+      "label": "test_r18_browser",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r18_browser.py"
+      ]
+    },
+    {
+      "label": "test_r18_limits",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r18_limits.py"
+      ]
+    },
+    {
+      "label": "test_r18_material_static",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r18_material_static.py"
+      ]
+    },
+    {
+      "label": "test_r19_browser",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r19_browser.py"
+      ]
+    },
+    {
+      "label": "test_r19_layers",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r19_layers.py"
+      ]
+    },
+    {
+      "label": "test_r19_revocation",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r19_revocation.py"
+      ]
+    },
+    {
+      "label": "test_r20_browser",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r20_browser.py"
+      ]
+    },
+    {
+      "label": "test_r20_direct",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r20_direct.py"
+      ]
+    },
+    {
+      "label": "test_r20_limits",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r20_limits.py"
+      ]
+    },
+    {
+      "label": "test_s3_installed_restore",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_s3_installed_restore.py"
+      ]
+    }
+  ],
+  "full_g1_release_allowed": false
+}

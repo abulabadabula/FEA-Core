@@ -1,0 +1,20 @@
+{
+  "reason": "Preserve parameter suffix containing double colons when matching genuine JUnit names",
+  "changes": [
+    {
+      "group": "scripts",
+      "path": "backend/scripts/check_milestone.py",
+      "before": "62ed96393d8971078adb579cf6a21fc8b4ae211c808a2d4335c17d1b1f6d3423",
+      "after": "6c5ede82eb5fd19a0f940a1f9d4ef185513a1fa0b40b69b37af822b30b110650"
+    },
+    {
+      "group": "drivers",
+      "path": "backend/tests/reliability/test_milestone_gate.py",
+      "before": "5913eed56324704df1b3e5ff0e9c89d088d71351f30c611179da4ab83fca2288",
+      "after": "7f90a5bc275d73913d17bb1d6343b01d5833523fd99e959565ee92c1320ad824"
+    }
+  ],
+  "application_frontend_contracts_migrations_locks_unchanged": true,
+  "integration_profiles_rerun": false,
+  "integration_completed_before_tool_fix": true
+}

@@ -1,0 +1,90 @@
+{
+  "status": {
+    "job": {
+      "kind": "unilateral_axial",
+      "job_id": "5dcf9a2d-2454-469e-98eb-c39d79b58180",
+      "tenant_id": "22588e85-8470-4821-8070-75122f1b94ac",
+      "project_id": "044e9260-73a6-4e99-9de8-e9ee29c8ece5",
+      "created_by": "e6590884-a4b5-47d5-9831-6abd5a899c22",
+      "revision_id": "6be5b135-b039-4459-bf9b-5ab84252b3a1",
+      "plan_id": "35d76632-6f7c-4ef3-aa77-ca58bf4d1d24",
+      "plan_hash": "sha256:4128284838aca5536bcb118249dc40e6938a5374605c55fb787826019d9728c9",
+      "state": "succeeded",
+      "phase": "publishing",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 3976,
+      "created_at": "2026-11-16T16:32:27.067365+13:00",
+      "available_at": "2026-11-16T16:32:27.067365+13:00",
+      "finished_at": "2026-11-16T16:32:31.551079+13:00",
+      "error_code": null
+    },
+    "source": {
+      "settings": {
+        "id": "axial",
+        "idealization": "axial_only_from_eb_geometry/1",
+        "assignments": [
+          {
+            "element_id": "e0",
+            "behavior": "tension_only"
+          },
+          {
+            "element_id": "e1",
+            "behavior": "compression_only"
+          }
+        ],
+        "case_ids": [
+          "case:1",
+          "case:reverse"
+        ],
+        "max_iterations": 40,
+        "force_tolerance_n": 1e-07,
+        "extension_tolerance_m": 1e-12,
+        "member_load_policy": "reject_member_loads_and_active_self_weight",
+        "mass_policy": "not_used_in_static_axial_analysis",
+        "geometric_policy": "fixed_geometry_no_pdelta"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-axial-task/1",
+      "source_plan_id": "35d76632-6f7c-4ef3-aa77-ca58bf4d1d24",
+      "source_plan_hash": "sha256:4128284838aca5536bcb118249dc40e6938a5374605c55fb787826019d9728c9",
+      "revision_id": "6be5b135-b039-4459-bf9b-5ab84252b3a1",
+      "compiled_hash": "sha256:3c3816bbb24bf58c74c1c4da215adf38217972e731bda75bbab313e5f56ceaca",
+      "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+    },
+    "output": {
+      "version": "fea-axial-output/1",
+      "artifact": {
+        "artifact_id": "7894ef11-fa9f-4071-8fae-2ddb9db61508",
+        "checksum": "sha256:c761ecce53eef545d3ad3d75bcdf6d1d08af53278d99f3cba6aebb6e3731e46f",
+        "byte_length": 2536,
+        "media_type": "application/json"
+      },
+      "task_hash": "sha256:197d65260b0aaa03ff63e6cf512d005c65a0130cd918a03be392e3db0601dd32",
+      "receipt_hash": "sha256:c761ecce53eef545d3ad3d75bcdf6d1d08af53278d99f3cba6aebb6e3731e46f",
+      "dependency_hash": "sha256:7dd9868d5bb25ac4837c2610d1db8a37c3fb7160a896ecedf70156eaf7bbe446",
+      "axial_input_hash": "sha256:f9b95b9d2f5569ae5879b29c7bb36a6f83b642c78c3772291160f13a97c517cc",
+      "measurements": {
+        "isolation": "windows-job-object/1",
+        "pid": 1120,
+        "exit_code": 0,
+        "elapsed_ms": 3109,
+        "cpu_ms": 2703,
+        "peak_memory_bytes": 113799168,
+        "log_bytes": 0,
+        "output_bytes": 2992,
+        "error_code": null
+      }
+    },
+    "diagnostic": null
+  },
+  "independent_cases": true,
+  "no_fallback": true
+}

@@ -1,0 +1,14 @@
+{
+  "analysis": {
+    "kind": "linear_static",
+    "case_ids": ["case:1"],
+    "output_fields": [
+      "nodal_translation", "nodal_rotation", "support_force", "support_moment",
+      "member_force", "member_displacement"
+    ],
+    "wall_time_seconds": 120,
+    "memory_mib": 512
+  },
+  "solver": {"mode": "auto", "allowed_engines": ["native-3d"]},
+  "settings": {"postprocessing": {}}
+}

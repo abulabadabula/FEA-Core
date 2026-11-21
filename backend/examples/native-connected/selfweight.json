@@ -1,0 +1,130 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": [
+    0.0,
+    -10.0,
+    0.0
+  ],
+  "nodes": [
+    {
+      "id": "node:i",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:j",
+      "coordinates": [
+        3.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:1",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": 0.3,
+      "mass_density": 7850.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:1",
+      "kind": "frame3d",
+      "material_id": "mat:1",
+      "A": 0.01,
+      "Iy": 4e-6,
+      "Iz": 8e-6,
+      "J": 0.00001
+    }
+  ],
+  "elements": [
+    {
+      "id": "member:1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "node:i",
+        "node:j"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "end_geometry": {
+        "offset_i": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "offset_j": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rigid_length_i": 0.4,
+        "rigid_length_j": 0.3
+      }
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:i",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 1.0
+    }
+  ],
+  "loads": [],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

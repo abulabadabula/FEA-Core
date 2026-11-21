@@ -1,0 +1,155 @@
+{
+  "$defs": {
+    "PlaneIntegrationPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "natural_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Natural Coordinates",
+          "type": "array"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "integration_measure": {
+          "exclusiveMinimum": 0,
+          "title": "Integration Measure",
+          "type": "number"
+        },
+        "strain": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Strain",
+          "type": "array"
+        },
+        "stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Stress",
+          "type": "array"
+        },
+        "epsilon_zz": {
+          "title": "Epsilon Zz",
+          "type": "number"
+        },
+        "sigma_zz": {
+          "title": "Sigma Zz",
+          "type": "number"
+        }
+      },
+      "required": [
+        "natural_coordinates",
+        "coordinates",
+        "integration_measure",
+        "strain",
+        "stress",
+        "epsilon_zz",
+        "sigma_zz"
+      ],
+      "title": "PlaneIntegrationPoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "topology": {
+      "enum": [
+        "plane3",
+        "plane4"
+      ],
+      "title": "Topology",
+      "type": "string"
+    },
+    "formulation": {
+      "enum": [
+        "plane-stress",
+        "plane-strain"
+      ],
+      "title": "Formulation",
+      "type": "string"
+    },
+    "basis": {
+      "const": "raw_integration_points_global_XY",
+      "default": "raw_integration_points_global_XY",
+      "title": "Basis",
+      "type": "string"
+    },
+    "smoothed": {
+      "const": false,
+      "default": false,
+      "title": "Smoothed",
+      "type": "boolean"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/PlaneIntegrationPoint"
+      },
+      "title": "Points",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entity_id",
+    "case_id",
+    "topology",
+    "formulation",
+    "points"
+  ],
+  "title": "PlaneElementResult",
+  "type": "object"
+}

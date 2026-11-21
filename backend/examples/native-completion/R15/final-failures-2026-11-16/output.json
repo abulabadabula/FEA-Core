@@ -1,0 +1,126 @@
+{
+  "status": {
+    "job": {
+      "kind": "modal_history",
+      "job_id": "f70c713b-6626-4b8b-957f-5bec4dcdc4ca",
+      "tenant_id": "1b5eef98-a908-428b-93de-74fd34dc956b",
+      "project_id": "f993fafb-a86c-46c0-aef7-46b958809a4c",
+      "created_by": "372e5978-3499-4fbe-a31b-8a9c6db6e2fc",
+      "revision_id": "9ed532ee-e12c-45e1-adf2-9564184e1502",
+      "plan_id": "bb14524b-20a7-4c6c-8089-c4f1c9040f37",
+      "plan_hash": "sha256:f06e009a728835ce4387d4e1d4a46807b9e44428150968844c1b36c2efaf16e0",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 23161,
+      "created_at": "2026-11-16T11:48:35.666923+13:00",
+      "available_at": "2026-11-16T11:48:35.666923+13:00",
+      "finished_at": "2026-11-16T11:48:59.589017+13:00",
+      "error_code": "HISTORY_RESOURCE_LIMIT"
+    },
+    "source": {
+      "version": "fea-history-task/1",
+      "source_result_id": "731473cd-7672-4ec9-a36b-ff9466f0a54f",
+      "source_manifest_checksum": "sha256:ccb884ccd876268ca56205ef626bbfc43b65cbc270d6bdb533be41498c370311",
+      "source_raw_checksum": "sha256:507ffb66779438ae11019847303989410d1c7b8dee28bc401ea45fa48ae9b7cd",
+      "query": {
+        "modal": {
+          "revision_id": "9ed532ee-e12c-45e1-adf2-9564184e1502",
+          "input": {
+            "case_id": "modal:1",
+            "mass": {
+              "model": "lumped_translation_with_rigid_line_inertia/1",
+              "element_self_mass": false,
+              "nodal": [
+                {
+                  "node_id": "node:j",
+                  "mass_kg": 1000.0
+                }
+              ],
+              "load_patterns": [],
+              "projection": null,
+              "gravity_m_s2": null
+            },
+            "settings": {
+              "modes": 3,
+              "max_reduced_dofs": 600,
+              "residual_tolerance": 1e-08,
+              "orthogonality_tolerance": 1e-08
+            }
+          },
+          "input_hash": "sha256:3b4ea9c54b7d10956446c098489ebb7f2c567dcd7527a1f4b51fde0d777813d3",
+          "mass_hash": "sha256:77689b6cb8f1dfec51cc83478e1c6f297fa92960f5adf0a377b17cbe59bdae99",
+          "dependency_hash": "sha256:ae22f6f32aa84347c90f8f96a1d771dc10cdfff926bd87684421dd82e6548667",
+          "compiled_hash": "sha256:8c898ca485a9b8cc51b4e9abea2068491b6a92a00a6d60b4569dcc65d7ae0c1f",
+          "mesh_hash": null,
+          "implementation_hash": "sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c"
+        },
+        "settings": {
+          "id": "history:qualification",
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "node:j",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "modal": {
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-08,
+            "orthogonality_tolerance": 1e-08
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 50000,
+            "output_stride": 1,
+            "excitations": []
+          },
+          "damping": 0.05,
+          "initial_coordinates": [],
+          "initial_velocities": [],
+          "minimum_mass_ratio": 0.9,
+          "insufficient_mass": "reject"
+        }
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512
+    },
+    "output": null
+  },
+  "process": {
+    "isolation": "windows-job-object/1",
+    "pid": 13196,
+    "exit_code": 0,
+    "elapsed_ms": 20157,
+    "cpu_ms": 13796,
+    "peak_memory_bytes": 122105856,
+    "log_bytes": 0,
+    "output_bytes": 92,
+    "error_code": null
+  },
+  "limits": {
+    "wall_seconds": 57.022227,
+    "cpu_seconds": 57.022227,
+    "memory_mib": 512,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "no_published_result": true,
+  "reaper_recovery": false
+}

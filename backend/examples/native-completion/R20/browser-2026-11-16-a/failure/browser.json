@@ -1,0 +1,87 @@
+{
+  "status": "failed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.60",
+  "revisionId": "65fdd09c-95d1-4ecc-a5ea-22867435a1c3",
+  "settings": {
+    "material_policy": "fixed_geometry_bilinear_hinge_dynamics",
+    "settings": {
+      "id": "direct",
+      "constitutive": {
+        "hinges": [
+          {
+            "id": "hinge",
+            "element_id": "frame:1",
+            "end": "I",
+            "axis": "RZ",
+            "stiffness_nm_rad": 10000000,
+            "yield_moment_nm": 1e+30,
+            "hardening_ratio": 0.02
+          }
+        ],
+        "shells": [],
+        "max_dofs": 300
+      },
+      "newton": {
+        "max_iterations": 2,
+        "force_tolerance": 1e-8,
+        "displacement_tolerance": 1e-9
+      },
+      "mass": {
+        "model": "lumped_translation_with_rigid_line_inertia/1",
+        "element_self_mass": false,
+        "nodal": [
+          {
+            "node_id": "node:2",
+            "mass_kg": 1000
+          }
+        ],
+        "load_patterns": [],
+        "projection": null,
+        "gravity_m_s2": null
+      },
+      "grid": {
+        "dt": 0.01,
+        "steps": 80,
+        "output_stride": 3,
+        "excitations": [
+          {
+            "direction": "UY",
+            "function": {
+              "id": "a",
+              "kind": "time_history",
+              "damping": 0,
+              "points": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            },
+            "scale_m_s2": 2,
+            "extrapolation": "reject"
+          }
+        ]
+      },
+      "damping_mass_per_s": 0
+    },
+    "hinge_sources": [
+      {
+        "hinge_id": "hinge",
+        "stiffness_basis": "independent series spring benchmark",
+        "yield_basis": "elastic-limit benchmark",
+        "hardening_basis": "explicit benchmark"
+      }
+    ],
+    "initial_state": "zero_displacement_zero_velocity_unstrained",
+    "line_search": "armijo_20_halvings_fixed_time_step"
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "error": "locator.click: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Create EB source input scope', exact: true })\u001b[22m\n\u001b[2m    - locator resolved to <button disabled class=\"inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3\">Create EB source input scope</button>\u001b[22m\n\u001b[2m  - attempting click action\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m    - waiting 20ms\u001b[22m\n\u001b[2m    2 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m      - element is not enabled\u001b[22m\n\u001b[2m    - retrying click action\u001b[22m\n\u001b[2m      - waiting 100ms\u001b[22m\n\u001b[2m    36 × waiting for element to be visible, enabled and stable\u001b[22m\n\u001b[2m       - element is not enabled\u001b[22m\n\u001b[2m     - retrying click action\u001b[22m\n\u001b[2m       - waiting 500ms\u001b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_direct_acceptance.mjs:53:90"
+}

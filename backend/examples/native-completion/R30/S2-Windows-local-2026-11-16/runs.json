@@ -1,0 +1,44 @@
+{
+  "ordinary": {
+    "kind": "ordinary",
+    "junit": "backend/examples/native-completion/R30/current-native-2026-11-16-b/junit.xml",
+    "native": "backend/examples/native-completion/R30/current-native-2026-11-16-b/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/current-native-2026-11-16-b/runner.json"
+  },
+  "s2-installed": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_history_installed_restore.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s2-installed-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s2-installed-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s2-installed-2026-11-16-a/acceptance.json"
+  },
+  "s2-history": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r15_history.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s2-history-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s2-history-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s2-history-2026-11-16-a/acceptance.json"
+  },
+  "s2-failures": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r15_failures.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s2-failures-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s2-failures-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s2-failures-2026-11-16-a/acceptance.json"
+  },
+  "s2-browser": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r15_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s2-browser-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s2-browser-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s2-browser-2026-11-16-a/acceptance.json"
+  }
+}

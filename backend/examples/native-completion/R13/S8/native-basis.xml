@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="17" time="3.554" timestamp="2026-11-07T17:37:29.800318+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_coordinate_null_mass_spectrum_and_accessible_mass" time="0.073" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_repeated_group_and_lowest_order_are_independently_verified" time="0.161" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_independent_dense_reference_matches_coupled_massless_system" time="0.070" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_axial_chain_independent_analytic_brackets[16]" time="0.048"><failure message="fea_backend.errors.BackendError: Inertia uncertainty includes zero">n = 16
+
+    @pytest.mark.parametrize("n", [16, 64, 240])
+    def test_axial_chain_independent_analytic_brackets(n):
+        k = 200e9 * 0.01 * n / 3
+        diagonal = np.full(n, 2 * k)
+        diagonal[-1] = k
+        K = diags([-k * np.ones(n - 1), diagonal, -k * np.ones(n - 1)], [-1, 0, 1])
+        M = diags(np.full(n, 1000.0))
+        values = 4 * k / 1000 * np.sin((2 * np.arange(1, 4) - 1) * np.pi / (4 * n + 2)) ** 2
+        b = np.zeros((n, 3))
+        b[:, 0] = 1000
+&gt;       result = sparse_modal_reference(K, M, b, values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_sparse_reference.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\postprocessing\modal_sparse_reference.py:222: in sparse_modal_reference
+    before, after = count(low), count(high)
+                    ^^^^^^^^^^
+src\fea_backend\postprocessing\modal_sparse_reference.py:218: in count
+    return inertia((A - shift * B).tocsc(), formation_error)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+H = &lt;Compressed Sparse Column sparse matrix of dtype 'float64'
+	with 118 stored elements and shape (16, 16)&gt;
+extra_error = np.float64(9.470477685238221e-15)
+
+    def inertia(H: Any, extra_error: float = 0.0) -&gt; tuple[int, float, Any]:
+        nonlocal used, peak_fill
+        check_cancel(cancelled)
+        used += 1
+        if used &gt; max_factorizations:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Factorization count exceeded")
+        # A sparse change of coordinates avoids structured leading-minor poles.
+        # Congruence preserves inertia; it does not alter physical K or M.
+        size = H.shape[0]
+        permutation = np.random.default_rng(1308).permutation(size)
+        qr, qc, qv = [], [], []
+        for i in range(0, size - 1, 2):
+            a, b = permutation[i : i + 2]
+            qr.extend([a, a, b, b])
+            qc.extend([a, b, a, b])
+            qv.extend([0.8, -0.6, 0.6, 0.8])
+        if size % 2:
+            qr.append(permutation[-1])
+            qc.append(permutation[-1])
+            qv.append(1.0)
+        Q = coo_matrix((qv, (qr, qc)), shape=(size, size)).tocsc()
+        norm_q_squared = _norm(Q) * _norm(Q.T)
+        rotated_magnitude = _norm(abs(Q.T) @ abs(H) @ abs(Q))
+        extra_error = extra_error * norm_q_squared + _gamma(6) * rotated_magnitude
+        H = (Q.T @ H @ Q).tocsc()
+        try:
+            factor = splu(
+                H,
+                permc_spec="NATURAL",
+                diag_pivot_thresh=0,
+                options={"Equil": False, "SymmetricMode": True},
+            )
+        except RuntimeError as exc:
+            raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia factor failed"
+            ) from exc
+        check_cancel(cancelled)
+        L, U = factor.L, factor.U
+        d = U.diagonal()
+        fill = L.nnz + U.nnz
+        peak_fill = max(peak_fill, fill)
+        if (
+            fill &gt; max_factor_nnz
+            or not np.array_equal(factor.perm_r, factor.perm_c)
+            or not np.isfinite(d).all()
+            or np.any(d == 0)
+        ):
+            raise BackendError("MODAL_SPARSE_REFERENCE_UNRESOLVED", "Symmetric inertia unresolved")
+        columns = np.diff(L.indptr).astype(np.int64)
+        if int(columns @ columns) &gt; 1_000_000:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Reconstruction work exceeded")
+        P = L @ diags(d) @ L.T
+        order = np.argsort(factor.perm_r)
+        difference = _norm(H[order, :][:, order] - P)
+        magnitude = _norm(abs(L) @ diags(abs(d)) @ abs(L.T))
+        row_length = int(np.max(np.diff(L.tocsr().indptr)))
+        row_sum = int(max(np.max(np.diff(H.tocsr().indptr)), np.max(np.diff(P.tocsr().indptr))))
+        error = (
+            difference
+            + _gamma(row_length + 3) * magnitude
+            + np.finfo(float).eps * _norm(H)
+            + extra_error
+        ) * (1 + _gamma(row_sum + 2))
+        # |L^-1| &lt;= (I-|L-I|)^-1. Keep the |D| weights inside the bound.
+        C = eye(H.shape[0], format="csc") - abs(L - eye(H.shape[0], format="csc"))
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            first = spsolve_triangular(C, np.ones(len(d)), lower=True, unit_diagonal=True)
+            rows = spsolve_triangular(C.T.tocsr(), first / abs(d), lower=False, unit_diagonal=True)
+            inverse_bound = float(np.max(rows)) * (1 + _gamma(64 * len(d)))
+            gap = 1 / inverse_bound - error
+        if (
+            not np.isfinite([gap, error, inverse_bound]).all()
+            or gap &lt;= 0
+            or np.any(first &lt;= 0)
+            or np.any(rows &lt;= 0)
+        ):
+&gt;           raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia uncertainty includes zero"
+            )
+E           fea_backend.errors.BackendError: Inertia uncertainty includes zero
+
+src\fea_backend\postprocessing\modal_sparse_reference.py:165: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_axial_chain_independent_analytic_brackets[64]" time="0.063"><failure message="fea_backend.errors.BackendError: Inertia uncertainty includes zero">n = 64
+
+    @pytest.mark.parametrize("n", [16, 64, 240])
+    def test_axial_chain_independent_analytic_brackets(n):
+        k = 200e9 * 0.01 * n / 3
+        diagonal = np.full(n, 2 * k)
+        diagonal[-1] = k
+        K = diags([-k * np.ones(n - 1), diagonal, -k * np.ones(n - 1)], [-1, 0, 1])
+        M = diags(np.full(n, 1000.0))
+        values = 4 * k / 1000 * np.sin((2 * np.arange(1, 4) - 1) * np.pi / (4 * n + 2)) ** 2
+        b = np.zeros((n, 3))
+        b[:, 0] = 1000
+&gt;       result = sparse_modal_reference(K, M, b, values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_sparse_reference.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\postprocessing\modal_sparse_reference.py:222: in sparse_modal_reference
+    before, after = count(low), count(high)
+                    ^^^^^^^^^^
+src\fea_backend\postprocessing\modal_sparse_reference.py:218: in count
+    return inertia((A - shift * B).tocsc(), formation_error)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+H = &lt;Compressed Sparse Column sparse matrix of dtype 'float64'
+	with 604 stored elements and shape (64, 64)&gt;
+extra_error = np.float64(9.373976513300588e-15)
+
+    def inertia(H: Any, extra_error: float = 0.0) -&gt; tuple[int, float, Any]:
+        nonlocal used, peak_fill
+        check_cancel(cancelled)
+        used += 1
+        if used &gt; max_factorizations:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Factorization count exceeded")
+        # A sparse change of coordinates avoids structured leading-minor poles.
+        # Congruence preserves inertia; it does not alter physical K or M.
+        size = H.shape[0]
+        permutation = np.random.default_rng(1308).permutation(size)
+        qr, qc, qv = [], [], []
+        for i in range(0, size - 1, 2):
+            a, b = permutation[i : i + 2]
+            qr.extend([a, a, b, b])
+            qc.extend([a, b, a, b])
+            qv.extend([0.8, -0.6, 0.6, 0.8])
+        if size % 2:
+            qr.append(permutation[-1])
+            qc.append(permutation[-1])
+            qv.append(1.0)
+        Q = coo_matrix((qv, (qr, qc)), shape=(size, size)).tocsc()
+        norm_q_squared = _norm(Q) * _norm(Q.T)
+        rotated_magnitude = _norm(abs(Q.T) @ abs(H) @ abs(Q))
+        extra_error = extra_error * norm_q_squared + _gamma(6) * rotated_magnitude
+        H = (Q.T @ H @ Q).tocsc()
+        try:
+            factor = splu(
+                H,
+                permc_spec="NATURAL",
+                diag_pivot_thresh=0,
+                options={"Equil": False, "SymmetricMode": True},
+            )
+        except RuntimeError as exc:
+            raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia factor failed"
+            ) from exc
+        check_cancel(cancelled)
+        L, U = factor.L, factor.U
+        d = U.diagonal()
+        fill = L.nnz + U.nnz
+        peak_fill = max(peak_fill, fill)
+        if (
+            fill &gt; max_factor_nnz
+            or not np.array_equal(factor.perm_r, factor.perm_c)
+            or not np.isfinite(d).all()
+            or np.any(d == 0)
+        ):
+            raise BackendError("MODAL_SPARSE_REFERENCE_UNRESOLVED", "Symmetric inertia unresolved")
+        columns = np.diff(L.indptr).astype(np.int64)
+        if int(columns @ columns) &gt; 1_000_000:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Reconstruction work exceeded")
+        P = L @ diags(d) @ L.T
+        order = np.argsort(factor.perm_r)
+        difference = _norm(H[order, :][:, order] - P)
+        magnitude = _norm(abs(L) @ diags(abs(d)) @ abs(L.T))
+        row_length = int(np.max(np.diff(L.tocsr().indptr)))
+        row_sum = int(max(np.max(np.diff(H.tocsr().indptr)), np.max(np.diff(P.tocsr().indptr))))
+        error = (
+            difference
+            + _gamma(row_length + 3) * magnitude
+            + np.finfo(float).eps * _norm(H)
+            + extra_error
+        ) * (1 + _gamma(row_sum + 2))
+        # |L^-1| &lt;= (I-|L-I|)^-1. Keep the |D| weights inside the bound.
+        C = eye(H.shape[0], format="csc") - abs(L - eye(H.shape[0], format="csc"))
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            first = spsolve_triangular(C, np.ones(len(d)), lower=True, unit_diagonal=True)
+            rows = spsolve_triangular(C.T.tocsr(), first / abs(d), lower=False, unit_diagonal=True)
+            inverse_bound = float(np.max(rows)) * (1 + _gamma(64 * len(d)))
+            gap = 1 / inverse_bound - error
+        if (
+            not np.isfinite([gap, error, inverse_bound]).all()
+            or gap &lt;= 0
+            or np.any(first &lt;= 0)
+            or np.any(rows &lt;= 0)
+        ):
+&gt;           raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia uncertainty includes zero"
+            )
+E           fea_backend.errors.BackendError: Inertia uncertainty includes zero
+
+src\fea_backend\postprocessing\modal_sparse_reference.py:165: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_axial_chain_independent_analytic_brackets[240]" time="0.011"><failure message="fea_backend.errors.BackendError: Reconstruction work exceeded">n = 240
+
+    @pytest.mark.parametrize("n", [16, 64, 240])
+    def test_axial_chain_independent_analytic_brackets(n):
+        k = 200e9 * 0.01 * n / 3
+        diagonal = np.full(n, 2 * k)
+        diagonal[-1] = k
+        K = diags([-k * np.ones(n - 1), diagonal, -k * np.ones(n - 1)], [-1, 0, 1])
+        M = diags(np.full(n, 1000.0))
+        values = 4 * k / 1000 * np.sin((2 * np.arange(1, 4) - 1) * np.pi / (4 * n + 2)) ** 2
+        b = np.zeros((n, 3))
+        b[:, 0] = 1000
+&gt;       result = sparse_modal_reference(K, M, b, values)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_sparse_reference.py:59: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\postprocessing\modal_sparse_reference.py:176: in sparse_modal_reference
+    negative, stiffness_lower, _ = inertia(A, 2 * np.finfo(float).eps * _norm(A))
+                                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+H = &lt;Compressed Sparse Column sparse matrix of dtype 'float64'
+	with 2328 stored elements and shape (240, 240)&gt;
+extra_error = np.float64(7.452619888287357e-15)
+
+    def inertia(H: Any, extra_error: float = 0.0) -&gt; tuple[int, float, Any]:
+        nonlocal used, peak_fill
+        check_cancel(cancelled)
+        used += 1
+        if used &gt; max_factorizations:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Factorization count exceeded")
+        # A sparse change of coordinates avoids structured leading-minor poles.
+        # Congruence preserves inertia; it does not alter physical K or M.
+        size = H.shape[0]
+        permutation = np.random.default_rng(1308).permutation(size)
+        qr, qc, qv = [], [], []
+        for i in range(0, size - 1, 2):
+            a, b = permutation[i : i + 2]
+            qr.extend([a, a, b, b])
+            qc.extend([a, b, a, b])
+            qv.extend([0.8, -0.6, 0.6, 0.8])
+        if size % 2:
+            qr.append(permutation[-1])
+            qc.append(permutation[-1])
+            qv.append(1.0)
+        Q = coo_matrix((qv, (qr, qc)), shape=(size, size)).tocsc()
+        norm_q_squared = _norm(Q) * _norm(Q.T)
+        rotated_magnitude = _norm(abs(Q.T) @ abs(H) @ abs(Q))
+        extra_error = extra_error * norm_q_squared + _gamma(6) * rotated_magnitude
+        H = (Q.T @ H @ Q).tocsc()
+        try:
+            factor = splu(
+                H,
+                permc_spec="NATURAL",
+                diag_pivot_thresh=0,
+                options={"Equil": False, "SymmetricMode": True},
+            )
+        except RuntimeError as exc:
+            raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia factor failed"
+            ) from exc
+        check_cancel(cancelled)
+        L, U = factor.L, factor.U
+        d = U.diagonal()
+        fill = L.nnz + U.nnz
+        peak_fill = max(peak_fill, fill)
+        if (
+            fill &gt; max_factor_nnz
+            or not np.array_equal(factor.perm_r, factor.perm_c)
+            or not np.isfinite(d).all()
+            or np.any(d == 0)
+        ):
+            raise BackendError("MODAL_SPARSE_REFERENCE_UNRESOLVED", "Symmetric inertia unresolved")
+        columns = np.diff(L.indptr).astype(np.int64)
+        if int(columns @ columns) &gt; 1_000_000:
+&gt;           raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Reconstruction work exceeded")
+E           fea_backend.errors.BackendError: Reconstruction work exceeded
+
+src\fea_backend\postprocessing\modal_sparse_reference.py:139: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[negative_k]" time="0.016" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[singular_k]" time="0.013" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[dependent_mass]" time="0.018" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[negative_mass]" time="0.002" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[inactive_excitation]" time="0.015" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[wrong_root]" time="0.029" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[range]" time="0.016" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[fill]" time="0.009" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_refusals[count]" time="0.002" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_cancelled_before_factorization" time="0.001" /><testcase classname="tests.numerical.native3d.test_sparse_reference" name="test_ambiguous_nearby_boundary_is_not_silently_accepted" time="0.040" /></testsuite></testsuites>

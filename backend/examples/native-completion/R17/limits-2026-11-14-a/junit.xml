@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="177.825" timestamp="2026-11-14T11:52:26.231854+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r17_limits" name="test_active_axial_cancellation[solving]" time="46.937" /><testcase classname="tests.integration.db.test_r17_limits" name="test_active_axial_cancellation[publication]" time="34.171" /><testcase classname="tests.integration.db.test_r17_limits" name="test_actual_axial_resource_failure[wall]" time="36.889" /><testcase classname="tests.integration.db.test_r17_limits" name="test_actual_axial_resource_failure[memory]" time="24.130" /><testcase classname="tests.integration.db.test_r17_limits" name="test_axial_review_refuses_301_free_translations" time="30.548"><failure message="AssertionError: {'task': None, 'review_hash': None, 'issues': [{'code': 'UNILATERAL_DOF_LIMIT', 'message': 'Require1–300 explicit free translations', 'pointer': '', 'entity_ids': [], ...}], 'analysis': 'unilateral_axial'}&#10;assert (None is None and False)&#10; +  where False = any(&lt;generator object test_axial_review_refuses_301_free_translations.&lt;locals&gt;.&lt;genexpr&gt; at 0x0000029976126330&gt;)">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002997576CDD0&gt;, [{'Authorization': 'Bearer fea_1SEDhODnGXmiCW_qpk_nFZ...orkers.runner.worker.Worker object at 0x000002997576E420&gt;, &lt;fastapi.applications.FastAPI object at 0x00000299716FF470&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000029977B40470&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000299757BA340&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:61561/fea_test_5bd0bfea2daf46c3b785f67cb194cbf1)
+
+    def test_axial_review_refuses_301_free_translations(direct_http,pipeline,admin_engine):
+        document,settings = definition(199)
+        for support in document['supports'][1:103]: support['fixed_dofs'].remove('UY')
+        client,headers,_,_ = direct_http
+        prefix,url = scope(direct_http,pipeline,document,settings['case_ids'])
+        response = client.post(url+'/axial-review',headers=headers[0],json=dict(settings=settings,wall_time_seconds=60,memory_mib=512))
+        assert response.status_code == 200,response.text
+&gt;       review = response.json();assert review['task'] is None and any(i['code']=='UNILATERAL_DOF_LIMIT' for i in review['issues']),review
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: {'task': None, 'review_hash': None, 'issues': [{'code': 'UNILATERAL_DOF_LIMIT', 'message': 'Require1–300 explicit free translations', 'pointer': '', 'entity_ids': [], ...}], 'analysis': 'unilateral_axial'}
+E       assert (None is None and False)
+E        +  where False = any(&lt;generator object test_axial_review_refuses_301_free_translations.&lt;locals&gt;.&lt;genexpr&gt; at 0x0000029976126330&gt;)
+
+tests\integration\db\test_r17_limits.py:141: AssertionError</failure></testcase></testsuite></testsuites>

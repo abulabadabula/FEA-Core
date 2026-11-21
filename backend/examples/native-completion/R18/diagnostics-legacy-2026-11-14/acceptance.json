@@ -1,0 +1,23 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "test_timeout_seconds": 360,
+  "periodic_traceback_seconds": 0,
+  "periodic_traceback_mode": "disabled",
+  "database": "fea_test_0472a47a8b714a52abcf97dd225a1d5a",
+  "runtime": "postgres (PostgreSQL) 17.11",
+  "stopped_after_tests": true,
+  "test_totals": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_test_paths": [
+    "tests/integration/db/test_r16_refusals.py::test_pdelta_instability_has_no_successful_publication",
+    "tests/integration/db/test_r20_direct.py::test_actual_pdelta_failure_trace",
+    "tests/integration/db/test_r20_direct.py::test_actual_direct_job_publication_failure_or_cancellation[fail]"
+  ],
+  "database_data_cleanup": "removed_after_success",
+  "database_data_retained": false
+}

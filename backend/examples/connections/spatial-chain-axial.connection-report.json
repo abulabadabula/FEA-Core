@@ -1,0 +1,347 @@
+{
+  "schema_version": "fea-connections/1.0",
+  "revision_id": "00000000-0000-0000-0000-0000000008fd",
+  "revision_hash": "sha256:2977992e8d573253f44d2b2e440e81b635e22ab7c26e7a58d98eff945b3f8f60",
+  "source_dimension": 3,
+  "node_count": 3,
+  "element_count": 2,
+  "settings_hash": "sha256:f5b253179c8eae52db348d081c14b5a5738674a5584dd7027b3e4f92c5a2fc68",
+  "report_hash": "sha256:7451f58a5ea2f812b42a61b687dd95680f37c2c11487d273c6764d1ad4e2f158",
+  "catalog": {
+    "version": "source-connections/1",
+    "implementation_hash": "sha256:c0a1d738e63a5f3cea4abec90647fb98e62d3a1908cab80c84b8e1f14d1c6b0f",
+    "profiles": [
+      {
+        "profile_id": "frame-frame-2d/1",
+        "dimension": 2,
+        "families": [
+          "frame2d"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY",
+          "RZ"
+        ],
+        "rotation_relation": "shared_global_rotation_subject_to_local_end_releases",
+        "candidate_rule_ids": [
+          "native-planar-linear/1"
+        ],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "truss-truss-2d/1",
+        "dimension": 2,
+        "families": [
+          "truss2d"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY"
+        ],
+        "rotation_relation": "no_rotational_dofs",
+        "candidate_rule_ids": [
+          "native-planar-linear/1"
+        ],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "frame-truss-2d/1",
+        "dimension": 2,
+        "families": [
+          "frame2d",
+          "truss2d"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY"
+        ],
+        "rotation_relation": "frame_rotation_is_independent_of_truss",
+        "candidate_rule_ids": [
+          "native-planar-linear/1"
+        ],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "plane-plane-2d/1",
+        "dimension": 2,
+        "families": [
+          "plane"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY"
+        ],
+        "rotation_relation": "no_rotational_dofs",
+        "candidate_rule_ids": [
+          "native-pure-plane-linear/1"
+        ],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "members-plane-2d/1",
+        "dimension": 2,
+        "families": [
+          "frame2d",
+          "truss2d",
+          "plane"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY"
+        ],
+        "rotation_relation": "plane_has_no_direct_nodal_moment_transfer",
+        "candidate_rule_ids": [
+          "native-mixed-plane-linear/1"
+        ],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "frame-frame-3d/1",
+        "dimension": 3,
+        "families": [
+          "frame3d"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "rotation_relation": "shared_global_rotations_subject_to_local_end_releases",
+        "candidate_rule_ids": [
+          "pynite-spatial-linear/1"
+        ],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "equal-2d/1",
+        "dimension": 2,
+        "families": [
+          "frame2d",
+          "truss2d"
+        ],
+        "shared_dofs": null,
+        "rotation_relation": "only_explicitly_declared_equal_dofs",
+        "candidate_rule_ids": [
+          "native-equal-frame-truss-static/1"
+        ],
+        "production_compiler_policy": "equal_2d",
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "diaphragm-2d/1",
+        "dimension": 2,
+        "families": [
+          "frame2d",
+          "truss2d"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY"
+        ],
+        "rotation_relation": "geometric_reference_rz_slave_rotations_independent",
+        "candidate_rule_ids": [
+          "native-xy-diaphragm-frame-truss-static/1"
+        ],
+        "production_compiler_policy": "diaphragm_xy_2d",
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "body-2d/1",
+        "dimension": 2,
+        "families": [
+          "frame2d"
+        ],
+        "shared_dofs": [
+          "UX",
+          "UY",
+          "RZ"
+        ],
+        "rotation_relation": "geometric_rigid_motion_slave_rz_equals_reference",
+        "candidate_rule_ids": [
+          "native-body-frame-truss-static/1"
+        ],
+        "production_compiler_policy": "body_rigid_2d",
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "mpc-3d-unverified/1",
+        "dimension": 3,
+        "families": [
+          "frame3d"
+        ],
+        "shared_dofs": null,
+        "rotation_relation": "spatial_mpc_production_not_verified",
+        "candidate_rule_ids": [],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "frame-surface-3d-unverified/1",
+        "dimension": 3,
+        "families": [
+          "frame3d",
+          "surface3d"
+        ],
+        "shared_dofs": null,
+        "rotation_relation": "surface_dofs_and_moment_transfer_not_verified",
+        "candidate_rule_ids": [],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "frame-solid-3d-unverified/1",
+        "dimension": 3,
+        "families": [
+          "frame3d",
+          "solid"
+        ],
+        "shared_dofs": null,
+        "rotation_relation": "solid_formulation_and_connection_not_implemented",
+        "candidate_rule_ids": [],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "unverified-2d/1",
+        "dimension": 2,
+        "families": [],
+        "shared_dofs": null,
+        "rotation_relation": "connection_not_verified",
+        "candidate_rule_ids": [],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      },
+      {
+        "profile_id": "unverified-3d/1",
+        "dimension": 3,
+        "families": [],
+        "shared_dofs": null,
+        "rotation_relation": "connection_not_verified",
+        "candidate_rule_ids": [],
+        "production_compiler_policy": null,
+        "analysis_enabled_by_profile": false,
+        "whole_model_rule_required": true
+      }
+    ],
+    "solver_selection_performed": false,
+    "production_enabled_by_report": false,
+    "implicit_node_merge": false,
+    "implicit_member_split": false
+  },
+  "validation": {
+    "revision_hash": "sha256:2977992e8d573253f44d2b2e440e81b635e22ab7c26e7a58d98eff945b3f8f60",
+    "validator_version": "fea-validator/1",
+    "settings_hash": "sha256:6894015761483682956f8bf712ef0efcebf0e107c4faaee0b01b0dcb8ae989d5",
+    "issues": [
+      {
+        "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+        "message": "No stiffness rank, conditioning or solver capability certification in M07",
+        "pointer": "",
+        "entity_ids": [],
+        "stage": "numerical",
+        "severity": "warning",
+        "retryable": false
+      }
+    ],
+    "compilation_ready": true,
+    "analysis_ready": false,
+    "stability_checked": false
+  },
+  "complete": true,
+  "coincidence_checked": true,
+  "work_used": 11,
+  "node_connections": [
+    {
+      "node_id": "b",
+      "profile_id": "frame-frame-3d/1",
+      "attachments": [
+        {
+          "element_id": "frame1",
+          "element_kind": "frame3d",
+          "formulation": "euler_bernoulli",
+          "family": "frame3d",
+          "active_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "released_local_dofs": [],
+          "release_coordinate_system": "element_local"
+        },
+        {
+          "element_id": "frame2",
+          "element_kind": "frame3d",
+          "formulation": "euler_bernoulli",
+          "family": "frame3d",
+          "active_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "released_local_dofs": [],
+          "release_coordinate_system": "element_local"
+        }
+      ],
+      "active_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "known_active_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "shared_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "declared_fixed_dofs": [],
+      "constraint_ids": [],
+      "releases_remove_global_dofs": false
+    }
+  ],
+  "coincident_pairs": [],
+  "mpc_connections": [],
+  "analysis_ready": false,
+  "stability_checked": false,
+  "solver_selection_performed": false
+}

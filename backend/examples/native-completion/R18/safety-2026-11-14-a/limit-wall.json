@@ -1,0 +1,106 @@
+{
+  "status": {
+    "job": {
+      "kind": "material_static",
+      "job_id": "6aaa9ee2-e7d0-44aa-bb9a-f3e35d7a8c66",
+      "tenant_id": "355a9b33-5447-45fb-89a0-43af21e6fc78",
+      "project_id": "dbee78aa-1fc1-48fd-91be-1044b798c8e9",
+      "created_by": "2a70c09d-c8fe-49c7-9c76-82f3f441ced2",
+      "revision_id": "b025e189-d678-4ff9-9067-f52bd219be2a",
+      "plan_id": "bb847e56-81d2-42ff-a95a-24cff755dc19",
+      "plan_hash": "sha256:905370c64d48a768db073729c219b20dfaf1876179aef9433e48177163d6d3d1",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 3000,
+      "created_at": "2026-11-14T17:25:35.333531+13:00",
+      "available_at": "2026-11-14T17:25:35.333531+13:00",
+      "finished_at": "2026-11-14T17:25:39.213858+13:00",
+      "error_code": "WALL_TIME_LIMIT"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinges",
+        "settings": {
+          "id": "hinge:path",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge:RZ",
+                "element_id": "e0",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000000000000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 600
+          },
+          "case_id": "case:1",
+          "control": "load",
+          "targets": [
+            100.0,
+            400.0
+          ],
+          "control_node": null,
+          "control_dof": null,
+          "preload_case_id": null,
+          "preload_steps": 5,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge:RZ",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment My",
+            "hardening_basis": "Explicit bilinear benchmark ratio"
+          }
+        ]
+      },
+      "wall_time_seconds": 3.0,
+      "memory_mib": 512,
+      "version": "fea-material-static-task/1",
+      "source_plan_id": "bb847e56-81d2-42ff-a95a-24cff755dc19",
+      "source_plan_hash": "sha256:905370c64d48a768db073729c219b20dfaf1876179aef9433e48177163d6d3d1",
+      "revision_id": "b025e189-d678-4ff9-9067-f52bd219be2a",
+      "compiled_hash": "sha256:033fd71954c9b714b4cf7eeb2c7163077ca36a16d5bbfb7bc3fadfc00e779d8f",
+      "runtime_source_hash": "sha256:ce5cf9e499dd36c696611a179af0d954b1af114a98c7b59155eda952d35319cc"
+    },
+    "output": null,
+    "diagnostic": null
+  },
+  "reaper_recovery": true,
+  "configured": {
+    "wall_seconds": 2.455676,
+    "cpu_seconds": 2.455676,
+    "memory_mib": 512,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 13660,
+    "exit_code": 4074,
+    "elapsed_ms": 2484,
+    "cpu_ms": 1593,
+    "peak_memory_bytes": 59437056,
+    "log_bytes": 0,
+    "output_bytes": 0,
+    "error_code": "WALL_TIME_LIMIT"
+  }
+}

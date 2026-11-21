@@ -1,0 +1,41 @@
+{
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/contracts",
+    "tests/security",
+    "tests/integration/artifacts",
+    "tests/preprocessing",
+    "tests/unit",
+    "tests/numerical/frame2d",
+    "tests/numerical/plane2d",
+    "tests/numerical/shells",
+    "tests/numerical/meshing",
+    "tests/numerical/native3d/test_native3d_pipeline.py",
+    "tests/numerical/postprocessing/test_native_shared_static.py",
+    "tests/numerical/postprocessing/test_native_combinations_quality.py",
+    "--tb=short",
+    "--junitxml=examples/native-completion/R10/regression-final.xml",
+    "--native-report=examples/native-completion/R10/regression-final-native.json"
+  ],
+  "targets": [
+    "tests/contracts",
+    "tests/security",
+    "tests/integration/artifacts",
+    "tests/preprocessing",
+    "tests/unit",
+    "tests/numerical/frame2d",
+    "tests/numerical/plane2d",
+    "tests/numerical/shells",
+    "tests/numerical/meshing",
+    "tests/numerical/native3d/test_native3d_pipeline.py",
+    "tests/numerical/postprocessing/test_native_shared_static.py",
+    "tests/numerical/postprocessing/test_native_combinations_quality.py"
+  ],
+  "timeout_seconds": 600,
+  "timed_out": false,
+  "exit_code": 0,
+  "elapsed_seconds": 576.780999999959
+}

@@ -1,0 +1,32 @@
+{
+  "scope": "Read-only diagnosis; floating dense inverse is not a bound/certificate/production fallback",
+  "vendor_modules_imported": [],
+  "observations": [
+    {
+      "stations": 8,
+      "status": "passed",
+      "bounds": []
+    },
+    {
+      "stations": 16,
+      "status": "passed",
+      "bounds": []
+    },
+    {
+      "stations": 32,
+      "status": "refused",
+      "code": "MODAL_SPARSE_REFERENCE_UNRESOLVED",
+      "bounds": [
+        {
+          "shift": 2.870130360902826,
+          "gap": -2.4040936079366634e-15,
+          "error": 3.152899427592858e-15,
+          "inverse_bound": 1335459706308289.8,
+          "exact_residual": 2.641054745936345e-16,
+          "formation_error": 2.8887939529991733e-15,
+          "diagnostic_signed_inverse_bound": 1335459706312083.8
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# Dependencies and generated output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+/frontend/vite.config.js
+/frontend/vite.config.d.ts
+
+# Local credentials; commit placeholders only
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# Local backups, patches and deployment metadata
+*.zip
+*.dump
+.fea-backups/
+*.patch
+.vercel/
+*.log
+.DS_Store
+Thumbs.db
+
+# Backend virtual environments, caches and local databases
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.sqlite
+*.sqlite3
+.venv-*/
+.mypy_cache/
+.ruff_cache/
+.fea-data/
+*.egg-info/
+# Workspace-only disposable database runtimes and test state
+/backend/.tools/
+/backend/.pg-test/

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="19.898" timestamp="2026-11-08T13:58:25.857001+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_mesh_selection_is_part_of_the_frozen_modal_raw_binding" time="0.591"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenMeshBinding&#10;checksum&#10;  Field required [type=missing, input_value={'artifact_id': UUID('000..., member_span_m=None),)}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/missing&#10;byte_length&#10;  Field required [type=missing, input_value={'artifact_id': UUID('000..., member_span_m=None),)}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/missing&#10;cache_key&#10;  Field required [type=missing, input_value={'artifact_id': UUID('000..., member_span_m=None),)}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/missing">def test_mesh_selection_is_part_of_the_frozen_modal_raw_binding():
+        model, modal, modal_raw, _ = dependency()
+&gt;       mesh = FrozenMeshBinding(
+            artifact_id=UUID(int=77),
+            mesh_hash="sha256:" + "1" * 64,
+            source_revision_hash=model.revision_hash,
+            analysis_model_hash=model.revision_hash,
+            implementation_hash="sha256:" + "2" * 64,
+            generator_version="binding-test/1",
+            elements=tuple(
+                MeshElementBinding(
+                    analysis_id=e.analysis_id, input_id=e.source_id, source_id=e.source_id
+                )
+                for e in model.elements
+            ),
+        )
+E       pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenMeshBinding
+E       checksum
+E         Field required [type=missing, input_value={'artifact_id': UUID('000..., member_span_m=None),)}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       byte_length
+E         Field required [type=missing, input_value={'artifact_id': UUID('000..., member_span_m=None),)}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       cache_key
+E         Field required [type=missing, input_value={'artifact_id': UUID('000..., member_span_m=None),)}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+
+tests\numerical\native3d\test_spectrum_quality.py:598: ValidationError</failure></testcase><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_verified_multidirection_combination_and_metadata[SRSS]" time="2.457" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_verified_multidirection_combination_and_metadata[ABS]" time="3.999" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_verified_complete_repeated_modal_group" time="4.492" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_verified_beam_shell_building_response_recovery" time="5.065" /></testsuite></testsuites>

@@ -1,0 +1,305 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="11" time="10.740" timestamp="2026-11-05T12:08:38.234507+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_r08_layout" name="test_actual_fields_roundtrip_all_metadata_masks_and_float64_bits[0]" time="6.977" /><testcase classname="tests.contracts.test_r08_layout" name="test_actual_fields_roundtrip_all_metadata_masks_and_float64_bits[1]" time="0.227" /><testcase classname="tests.contracts.test_r08_layout" name="test_directory_bounds_do_not_drop_actual_matching_rows" time="0.122" /><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[truncate]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Invalid bounded NPY result block'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'truncate'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Invalid bounded NPY result block'
+
+tests\contracts\test_r08_layout.py:154: AssertionError</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[trailing]" time="0.001"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Invalid bounded NPY result block'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'trailing'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Invalid bounded NPY result block'
+
+tests\contracts\test_r08_layout.py:154: AssertionError</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[object]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Invalid bounded NPY result block'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'object'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Invalid bounded NPY result block'
+
+tests\contracts\test_r08_layout.py:154: AssertionError</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[fortran]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Invalid bounded NPY result block'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'fortran'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Invalid bounded NPY result block'
+
+tests\contracts\test_r08_layout.py:154: AssertionError</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[shape]" time="0.002"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Invalid bounded NPY result block'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'shape'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Invalid bounded NPY result block'
+
+tests\contracts\test_r08_layout.py:154: AssertionError</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[nonfinite]" time="0.003"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Invalid bounded NPY result block'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'nonfinite'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Invalid bounded NPY result block'
+
+tests\contracts\test_r08_layout.py:154: AssertionError</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_hostile_binary_blocks_fail_without_pickle_or_oversized_array[mask]" time="0.002"><failure message="Failed: DID NOT RAISE BackendError">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+fault = 'mask'
+
+    @pytest.mark.parametrize(
+        "fault", ["truncate", "trailing", "object", "fortran", "shape", "nonfinite", "mask"]
+    )
+    def test_hostile_binary_blocks_fail_without_pickle_or_oversized_array(native_fields, fault):
+        rows = native_fields[0].fields[:3]
+        data = encode_rows(rows)
+        length = struct.unpack_from("&lt;I", data)[0]
+        prefix = data[: 4 + length]
+        stream = io.BytesIO()
+        if fault == "object":
+            np.lib.format.write_array(
+                stream, np.array([object()], dtype=object), version=(2, 0), allow_pickle=True
+            )
+            data = prefix + stream.getvalue()
+        elif fault == "fortran":
+            np.lib.format.write_array(stream, np.asfortranarray(np.ones((3, 6))), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "shape":
+            np.lib.format.write_array(stream, np.zeros((1, 6)), version=(2, 0))
+            data = prefix + stream.getvalue()
+        elif fault == "nonfinite":
+            data = data[:-8] + struct.pack("&lt;d", float("nan"))
+        elif fault == "mask":
+            meta = json.loads(data[4 : 4 + length])
+            meta["rows"][0]["availability"] = [False, False, False]
+            encoded = json.dumps(meta).encode()
+            data = struct.pack("&lt;I", len(encoded)) + encoded + data[4 + length :]
+        elif fault == "trailing":
+            data += b"x"
+        else:
+            data = data[:-1]
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackendError
+
+tests\contracts\test_r08_layout.py:154: Failed</failure></testcase><testcase classname="tests.contracts.test_r08_layout" name="test_exact_private_windows_detect_changed_bytes_and_length_without_full_scan" time="0.070"><failure message="AssertionError: Regex pattern did not match.&#10;  Expected regex: 'ARTIFACT_CORRUPT'&#10;  Actual message: 'Result window checksum differs'">native_fields = [ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-0000000...es_and_existing_field_candidates', stress_scope='shell_top_bottom_plane_stress_and_member_axial_only'), envelopes=()))]
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-429/test_exact_private_windows_det0')
+
+    def test_exact_private_windows_detect_changed_bytes_and_length_without_full_scan(
+        native_fields, tmp_path
+    ):
+        bundle = native_fields[0]
+        path, ref, count = pack(tmp_path, bundle)
+        store = LocalArtifactStore(tmp_path / "private")
+        key = "/".join(["1" * 32, "2" * 32, "3" * 32, "4" * 32]) + ".bin"
+        with path.open("rb") as stream:
+            stored = store.put_new(key, stream)
+        data = store.read_verified_range(
+            key, offset=ref.offset, length=ref.byte_length, expected=stored, checksum=ref.checksum
+        )
+        assert len(data) == ref.byte_length
+        target = store.root / key
+        with target.open("r+b") as stream:
+            stream.seek(ref.offset)
+            stream.write(b"x")
+&gt;       with pytest.raises(BackendError, match="ARTIFACT_CORRUPT"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'ARTIFACT_CORRUPT'
+E         Actual message: 'Result window checksum differs'
+
+tests\contracts\test_r08_layout.py:175: AssertionError</failure></testcase></testsuite></testsuites>

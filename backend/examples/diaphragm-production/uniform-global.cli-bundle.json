@@ -1,0 +1,7570 @@
+{
+  "manifest": {
+    "schema_version": "fea-result/1.0",
+    "result_id": "31962e85-9a1c-471d-9d86-113621161751",
+    "revision_id": "7334ec6e-9aac-4069-a443-c2ce108af1a7",
+    "plan_id": "1fb41d48-3b15-46ed-9309-45b01d81c723",
+    "attempt_id": "5315ecaa-4636-45cb-80fc-0cba82e54bfd",
+    "engine": "native-diaphragm-2d",
+    "engine_version": "0.1.0",
+    "adapter_version": "native-diaphragm-2d/1+np2.5.4.sp1.18.1",
+    "artifacts": [],
+    "postprocessor_version": "fea-post/1",
+    "raw_checksum": "sha256:4975528e6acdf252f0f30d989756fb5b5f076bc352965cf7ec3f820f53d4b60b"
+  },
+  "quality": "passed",
+  "fields": [
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a0",
+      "case_id": "c",
+      "components": [
+        0.0,
+        0.0,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.0
+      ],
+      "component_names": [
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "a0",
+      "case_id": "c",
+      "components": [
+        -31.66666666666665,
+        7.777777777777777,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "a0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        10.555555555555548
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a1",
+      "case_id": "c",
+      "components": [
+        0.0,
+        0.0,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.0
+      ],
+      "component_names": [
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "a1",
+      "case_id": "c",
+      "components": [
+        31.666666666666643,
+        2.222222222222224,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "a1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -31.666666666666654
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "r",
+      "case_id": "c",
+      "components": [
+        -7.166458808248764e-19,
+        -0.007777777777777777,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "r",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.005277777777777776
+      ],
+      "component_names": [
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "r",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "r",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "r",
+      "case_id": "c",
+      "components": [
+        31.666666666666643,
+        -7.777777777777776,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "r",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -78.88888888888884
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "s",
+      "case_id": "c",
+      "components": [
+        -0.010555555555555552,
+        0.0027777777777777757,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "s",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.01583333333333333
+      ],
+      "component_names": [
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "s",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "s",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "s",
+      "case_id": "c",
+      "components": [
+        -31.666666666666643,
+        7.777777777777776,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "field": "constraint_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "s",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.0,
+      "subelement_id": "an:element:0",
+      "side": "right",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -10.555555555555548
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.0,
+      "subelement_id": "an:element:0",
+      "side": "right",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.0,
+      "subelement_id": "an:element:0",
+      "side": "right",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        0.0,
+        0.0,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.0,
+      "subelement_id": "an:element:0",
+      "side": "right",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -1.5071585716352719e-19
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.0,
+      "subelement_id": "an:element:0",
+      "side": "right",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.1,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -7.388888888888883
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.1,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.1,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.0007777777777777777,
+        -0.00004749999999999999,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.1,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.0008972222222222218
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.1,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.2,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -4.222222222222218
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.2,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.2,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.0015555555555555555,
+        -0.0001688888888888888,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.2,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.001477777777777777
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.2,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.30000000000000004,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -1.0555555555555518
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.30000000000000004,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.30000000000000004,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.0023333333333333335,
+        -0.00033249999999999995,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.30000000000000004,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.0017416666666666657
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.30000000000000004,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.3333333333333333,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.3333333333333333,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        1.7763568394002505e-15
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.3333333333333333,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.3333333333333333,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.3333333333333333,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.3333333333333333,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.002592592592592592,
+        -0.0003909465020576129,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.3333333333333333,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.3333333333333333,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.0017592592592592584
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.3333333333333333,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.3333333333333333,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.4,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        2.1111111111111125
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.4,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.4,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.003111111111111111,
+        -0.0005066666666666664,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.4,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.001688888888888888
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.4,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.5,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        5.277777777777777
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.5,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.5,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.0038888888888888883,
+        -0.0006597222222222218,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.5,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.0013194444444444436
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.5,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        8.444444444444445
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.004666666666666667,
+        -0.0007599999999999995,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -0.0006333333333333318
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6666666666666666,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6666666666666666,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        10.555555555555552
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6666666666666666,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6666666666666666,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6666666666666666,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6666666666666666,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.005185185185185184,
+        -0.0007818930041152257,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6666666666666666,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6666666666666666,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -1.5071585716352719e-19
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.6666666666666666,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.6666666666666666,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.7000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        11.611111111111109
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.7000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.7000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.0054444444444444445,
+        -0.0007758333333333328,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.7000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.00036944444444444573
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.7000000000000001,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.8,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        14.777777777777773
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.8,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.8,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.006222222222222222,
+        -0.000675555555555555,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.8,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.0016888888888888882
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.8,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.9,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        17.944444444444436
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.9,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.9,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.006999999999999999,
+        -0.000427499999999999,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.9,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.0033249999999999985
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 0.9,
+      "subelement_id": "an:element:0",
+      "side": "interior",
+      "coordinates": [
+        0.0,
+        0.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777,
+        -31.66666666666665,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 1.0,
+      "subelement_id": "an:element:0",
+      "side": "left",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        21.1111111111111
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 1.0,
+      "subelement_id": "an:element:0",
+      "side": "left",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -7.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 1.0,
+      "subelement_id": "an:element:0",
+      "side": "left",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        -0.007777777777777777,
+        7.166458808248764e-19,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 1.0,
+      "subelement_id": "an:element:0",
+      "side": "left",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e0",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.005277777777777775
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "station": 1.0,
+      "subelement_id": "an:element:0",
+      "side": "left",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -2.222222222222224,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.0,
+      "subelement_id": "an:element:1",
+      "side": "right",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        31.666666666666654
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.0,
+      "subelement_id": "an:element:1",
+      "side": "right",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -2.222222222222224
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.0,
+      "subelement_id": "an:element:1",
+      "side": "right",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.0,
+        0.0,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.0,
+      "subelement_id": "an:element:1",
+      "side": "right",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        -1.734723475976807e-18
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.0,
+      "subelement_id": "an:element:1",
+      "side": "right",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -1.222222222222224,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.1,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        28.49999999999999
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.1,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -1.222222222222224
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.1,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.0001722222222222224,
+        0.00015305555555555534,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.1,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.0030083333333333307
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.1,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.1,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.2222222222222241,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        25.333333333333325
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.2222222222222241
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.0002444444444444448,
+        0.0005911111111111107,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.005699999999999997
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.0,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2222222222222224,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2222222222222223,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        24.629629629629616
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2222222222222224,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2222222222222223,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.0
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2222222222222224,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2222222222222223,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.00024691358024691397,
+        0.0007239750038103952,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2222222222222224,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2222222222222223,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.006255144032921812
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.2222222222222224,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.2222222222222223,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.7777777777777763,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.3,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        22.166666666666657
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.3,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.7777777777777763
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.3,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.00021666666666666714,
+        0.0012824999999999994,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.3,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.008074999999999997
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.30000000000000004,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.3,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        1.777777777777776,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.4,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        18.999999999999996
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.4,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        1.777777777777776
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.4,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        -0.00008888888888888957,
+        0.0021955555555555543,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.4,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.01013333333333333
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.4,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.4,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        2.777777777777776,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.5,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        15.833333333333332
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.5,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        2.777777777777776
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.5,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.00013888888888888805,
+        0.0032986111111111094,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.5,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.011874999999999995
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.5,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        3.777777777777777,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.6,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        12.666666666666664
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.6,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        3.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.6,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.000466666666666666,
+        0.004559999999999999,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.6,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.013299999999999998
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.6000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.6,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        4.777777777777777,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.7,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        9.5
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.7,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        4.777777777777777
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.7,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.0008944444444444437,
+        0.0059480555555555545,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.7,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.01440833333333333
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.7000000000000001,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.7,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        5.777777777777776,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.8,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        6.333333333333339
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.8,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        5.777777777777776
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.8,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.001422222222222221,
+        0.007431111111111108,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.8,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.015199999999999997
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.8,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.8,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        6.777777777777776,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.9,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        3.166666666666675
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.9,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        6.777777777777776
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.9,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.002049999999999999,
+        0.008977499999999996,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.9,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.015675
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 0.9,
+      "subelement_id": "an:element:1",
+      "side": "interior",
+      "coordinates": [
+        2.0,
+        2.9,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        7.777777777777776,
+        31.666666666666643,
+        null
+      ],
+      "component_names": [
+        "N",
+        "Vy",
+        "Vz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 1.0,
+      "subelement_id": "an:element:1",
+      "side": "left",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_moment",
+      "unit": "N*m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        1.0658141036401503e-14
+      ],
+      "component_names": [
+        "T",
+        "My",
+        "Mz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 1.0,
+      "subelement_id": "an:element:1",
+      "side": "left",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_axial_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        7.777777777777776
+      ],
+      "component_names": [
+        "sigma_x_axial"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 1.0,
+      "subelement_id": "an:element:1",
+      "side": "left",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_displacement",
+      "unit": "m",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        0.002777777777777776,
+        0.010555555555555552,
+        null
+      ],
+      "component_names": [
+        "dx",
+        "dy",
+        "dz"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 1.0,
+      "subelement_id": "an:element:1",
+      "side": "left",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_rotation",
+      "unit": "rad",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "e1",
+      "case_id": "c",
+      "components": [
+        null,
+        null,
+        0.01583333333333333
+      ],
+      "component_names": [
+        "rx",
+        "ry",
+        "rz"
+      ],
+      "availability": [
+        false,
+        false,
+        true
+      ],
+      "analysis_entity_id": "an:element:1",
+      "station": 1.0,
+      "subelement_id": "an:element:1",
+      "side": "left",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "code": "RAW_RESULT_UNCERTIFIED",
+      "message": "Diaphragm raw requires independent shared checking",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "info",
+      "retryable": false
+    }
+  ],
+  "normalization": {
+    "version": "fea-post/1",
+    "implementation_hash": "sha256:446fd6a8a0590f521b94627d8251b111d1158dc95b326a5ae458ddf37e07347d",
+    "policy_hash": "sha256:e609d3b7f04132ce11db7e9361ca5fceafe90189288e02ab926035aa029ebf51",
+    "raw_checksum": "sha256:4975528e6acdf252f0f30d989756fb5b5f076bc352965cf7ec3f820f53d4b60b",
+    "revision_hash": "sha256:b242cf3af896aea7f9c0ae9905c26e44ccebd7694a96d31c7425acc1e98a3b20",
+    "plan_hash": "sha256:b30fba96c404248a50048b5aa4cd1bace1bb13b26c0366ded3a0ca850b757408",
+    "compiled_hash": "sha256:5cec347c068b6b927293f7daf857c21363034bea2b5107ab942a0b415dea03d6",
+    "axes": [
+      "static_case",
+      "entity",
+      "station",
+      "component"
+    ],
+    "dtype": "float64",
+    "member_signs": "traction_on_positive_x_cut_face",
+    "quality": {
+      "policy": {
+        "version": "static-quality/1",
+        "warning_relative": 1e-10,
+        "failure_relative": 1e-8,
+        "force_absolute": 1e-7,
+        "moment_absolute": 1e-7,
+        "translation_absolute": 1e-12,
+        "rotation_absolute": 1e-12,
+        "energy_absolute": 1e-9
+      },
+      "status": "passed",
+      "metrics": [
+        {
+          "name": "stiffness_symmetry",
+          "case_id": null,
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-8,
+          "status": "passed",
+          "basis": "entrywise work-conjugate Kij/Kji ratio; no mixed-unit matrix norm"
+        },
+        {
+          "name": "free_residual_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 1.4210854715202004e-14,
+          "scale": 31.666666666666654,
+          "warning_limit": 1.0316666666666666e-7,
+          "failure_limit": 4.1666666666666656e-7,
+          "status": "passed",
+          "basis": "K*u-f on free DOFs"
+        },
+        {
+          "name": "reported_reaction_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 1.4210854715202004e-14,
+          "scale": 31.666666666666654,
+          "warning_limit": 1.0316666666666666e-7,
+          "failure_limit": 4.1666666666666656e-7,
+          "status": "passed",
+          "basis": "raw reaction versus independently recomputed K*u-f"
+        },
+        {
+          "name": "free_residual_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 5.684341886080802e-14,
+          "scale": 31.666666666666654,
+          "warning_limit": 1.0316666666666666e-7,
+          "failure_limit": 4.1666666666666656e-7,
+          "status": "passed",
+          "basis": "K*u-f on free DOFs"
+        },
+        {
+          "name": "reported_reaction_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 5.684341886080802e-14,
+          "scale": 31.666666666666654,
+          "warning_limit": 1.0316666666666666e-7,
+          "failure_limit": 4.1666666666666656e-7,
+          "status": "passed",
+          "basis": "raw reaction versus independently recomputed K*u-f"
+        },
+        {
+          "name": "global_balance_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 7.105427357601002e-15,
+          "scale": 78.88888888888884,
+          "warning_limit": 1.0788888888888888e-7,
+          "failure_limit": 8.888888888888884e-7,
+          "status": "passed",
+          "basis": "compiled physical nodal/UDL/selfweight loads plus constrained reactions"
+        },
+        {
+          "name": "equivalent_load_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 78.88888888888884,
+          "warning_limit": 1.0788888888888888e-7,
+          "failure_limit": 8.888888888888884e-7,
+          "status": "passed",
+          "basis": "consistent/condensed RHS resultant versus compiled physical loads"
+        },
+        {
+          "name": "global_balance_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 5.684341886080802e-14,
+          "scale": 284.4379339532701,
+          "warning_limit": 1.28443793395327e-7,
+          "failure_limit": 2.944379339532701e-6,
+          "status": "passed",
+          "basis": "compiled physical nodal/UDL/selfweight loads plus constrained reactions"
+        },
+        {
+          "name": "equivalent_load_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 284.4379339532701,
+          "warning_limit": 1.28443793395327e-7,
+          "failure_limit": 2.944379339532701e-6,
+          "status": "passed",
+          "basis": "consistent/condensed RHS resultant versus compiled physical loads"
+        },
+        {
+          "name": "prescribed_translation",
+          "case_id": "c",
+          "unit": "m",
+          "error": 0.0,
+          "scale": 0.010555555555555552,
+          "warning_limit": 2.0555555555555555e-12,
+          "failure_limit": 1.0655555555555552e-10,
+          "status": "passed",
+          "basis": "specified boundary values; releases do not change joint constraints"
+        },
+        {
+          "name": "prescribed_rotation",
+          "case_id": "c",
+          "unit": "rad",
+          "error": 0.0,
+          "scale": 0.01583333333333333,
+          "warning_limit": 2.5833333333333333e-12,
+          "failure_limit": 1.593333333333333e-10,
+          "status": "passed",
+          "basis": "specified boundary values; releases do not change joint constraints"
+        },
+        {
+          "name": "nodal_energy_identity",
+          "case_id": "c",
+          "unit": "J",
+          "error": 4.440892098500626e-16,
+          "scale": 0.5138888888888887,
+          "warning_limit": 1.0513888888888889e-9,
+          "failure_limit": 6.138888888888887e-9,
+          "status": "passed",
+          "basis": "condensed nodal uKu=u*f+u_c*r_c; excludes load bubbles"
+        },
+        {
+          "name": "nonnegative_nodal_energy",
+          "case_id": "c",
+          "unit": "J",
+          "error": 0.0,
+          "scale": 0.25694444444444414,
+          "warning_limit": 1.0256944444444445e-9,
+          "failure_limit": 3.5694444444444414e-9,
+          "status": "passed",
+          "basis": "discrete strain energy only; not a stability proof"
+        },
+        {
+          "name": "member_coverage",
+          "case_id": "c",
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 0.0,
+          "failure_limit": 0.0,
+          "status": "passed",
+          "basis": "source members and requested samples must be present"
+        },
+        {
+          "name": "member_recovery_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 78.88888888888884,
+          "warning_limit": 1.0788888888888888e-7,
+          "failure_limit": 8.888888888888884e-7,
+          "status": "passed",
+          "basis": "positive-x cut equilibrium/constitutive recovery versus raw samples/end actions"
+        },
+        {
+          "name": "member_recovery_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 3.58046925441613e-15,
+          "scale": 284.4379339532701,
+          "warning_limit": 1.28443793395327e-7,
+          "failure_limit": 2.944379339532701e-6,
+          "status": "passed",
+          "basis": "positive-x cut equilibrium/constitutive recovery versus raw samples/end actions"
+        },
+        {
+          "name": "member_recovery_translation",
+          "case_id": "c",
+          "unit": "m",
+          "error": 2.6020852139652106e-18,
+          "scale": 0.010555555555555552,
+          "warning_limit": 2.0555555555555555e-12,
+          "failure_limit": 1.0655555555555552e-10,
+          "status": "passed",
+          "basis": "positive-x cut equilibrium/constitutive recovery versus raw samples/end actions"
+        },
+        {
+          "name": "member_recovery_rotation",
+          "case_id": "c",
+          "unit": "rad",
+          "error": 1.734723475976807e-18,
+          "scale": 0.01583333333333333,
+          "warning_limit": 2.5833333333333333e-12,
+          "failure_limit": 1.593333333333333e-10,
+          "status": "passed",
+          "basis": "positive-x cut equilibrium/constitutive recovery versus raw samples/end actions"
+        },
+        {
+          "name": "diaphragm_original_stiffness",
+          "case_id": null,
+          "unit": "relative",
+          "error": 1.3127425272378461e-16,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-8,
+          "status": "passed",
+          "basis": "independent three-point EB/axial quadrature and release elimination"
+        },
+        {
+          "name": "diaphragm_affine_null_space",
+          "case_id": null,
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-8,
+          "status": "passed",
+          "basis": "source C*T=0 and complete independent basis"
+        },
+        {
+          "name": "diaphragm_offset_compatibility",
+          "case_id": null,
+          "unit": "m",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-12,
+          "failure_limit": 1e-12,
+          "status": "passed",
+          "basis": "source C*u0=0"
+        },
+        {
+          "name": "diaphragm_transformed_stiffness",
+          "case_id": null,
+          "unit": "relative",
+          "error": 1.2153634175430144e-16,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-8,
+          "status": "passed",
+          "basis": "independently integrated original K and declared complete affine basis"
+        },
+        {
+          "name": "diaphragm_member_original_stiffness",
+          "case_id": null,
+          "unit": "relative",
+          "error": 1.3127425272378461e-16,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-8,
+          "status": "passed",
+          "basis": "independent uncondensed member quadrature"
+        },
+        {
+          "name": "diaphragm_member_consistent_N",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_effective_N",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_consistent_N*m",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_effective_N*m",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_distributed_load",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "source intensity integrated over member length"
+        },
+        {
+          "name": "diaphragm_member_original_stiffness",
+          "case_id": null,
+          "unit": "relative",
+          "error": 1.3127425272378461e-16,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-8,
+          "status": "passed",
+          "basis": "independent uncondensed member quadrature"
+        },
+        {
+          "name": "diaphragm_member_consistent_N",
+          "case_id": "c",
+          "unit": "N",
+          "error": 8.881784197001252e-16,
+          "scale": 5.0,
+          "warning_limit": 1.0049999999999999e-7,
+          "failure_limit": 1.5e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_effective_N",
+          "case_id": "c",
+          "unit": "N",
+          "error": 8.881784197001252e-16,
+          "scale": 5.0,
+          "warning_limit": 1.0049999999999999e-7,
+          "failure_limit": 1.5e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_consistent_N*m",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_effective_N*m",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 0.0,
+          "warning_limit": 1e-7,
+          "failure_limit": 1e-7,
+          "status": "passed",
+          "basis": "independent integrated and released physical load"
+        },
+        {
+          "name": "diaphragm_member_distributed_load",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 10.0,
+          "warning_limit": 1.0099999999999999e-7,
+          "failure_limit": 2e-7,
+          "status": "passed",
+          "basis": "source intensity integrated over member length"
+        },
+        {
+          "name": "diaphragm_applied_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 8.881784197001252e-16,
+          "scale": 5.0,
+          "warning_limit": 1.0049999999999999e-7,
+          "failure_limit": 1.5e-7,
+          "status": "passed",
+          "basis": "independent source loads/release condensation"
+        },
+        {
+          "name": "diaphragm_constraint_action_force",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 31.666666666666643,
+          "warning_limit": 1.0316666666666666e-7,
+          "failure_limit": 4.1666666666666645e-7,
+          "status": "passed",
+          "basis": "reported actions equal source C.T*lambda"
+        },
+        {
+          "name": "diaphragm_applied_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 100.0,
+          "warning_limit": 1.0999999999999999e-7,
+          "failure_limit": 1.1e-6,
+          "status": "passed",
+          "basis": "independent source loads/release condensation"
+        },
+        {
+          "name": "diaphragm_constraint_action_moment",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 78.88888888888884,
+          "warning_limit": 1.0788888888888888e-7,
+          "failure_limit": 8.888888888888884e-7,
+          "status": "passed",
+          "basis": "reported actions equal source C.T*lambda"
+        },
+        {
+          "name": "diaphragm_affine_recovery_m",
+          "case_id": "c",
+          "unit": "m",
+          "error": 0.0,
+          "scale": 0.010555555555555552,
+          "warning_limit": 2.0555555555555555e-12,
+          "failure_limit": 1.0655555555555552e-10,
+          "status": "passed",
+          "basis": "original u=T*q+u0"
+        },
+        {
+          "name": "diaphragm_affine_recovery_rad",
+          "case_id": "c",
+          "unit": "rad",
+          "error": 0.0,
+          "scale": 0.01583333333333333,
+          "warning_limit": 2.5833333333333333e-12,
+          "failure_limit": 1.593333333333333e-10,
+          "status": "passed",
+          "basis": "original u=T*q+u0"
+        },
+        {
+          "name": "diaphragm_compatibility",
+          "case_id": "c",
+          "unit": "m",
+          "error": 0.0,
+          "scale": 0.021111111111111105,
+          "warning_limit": 3.1111111111111103e-12,
+          "failure_limit": 2.1211111111111104e-10,
+          "status": "passed",
+          "basis": "source positions: ux=uxr-dy*theta, uy=uyr+dx*theta"
+        },
+        {
+          "name": "diaphragm_constraint_work",
+          "case_id": "c",
+          "unit": "J",
+          "error": 6.938893903907228e-18,
+          "scale": 0.5138888888888887,
+          "warning_limit": 1.0513888888888889e-9,
+          "failure_limit": 6.138888888888887e-9,
+          "status": "passed",
+          "basis": "compatible diaphragm actions perform zero work"
+        },
+        {
+          "name": "diaphragm_internal_force_resultant",
+          "case_id": "c",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 78.88888888888884,
+          "warning_limit": 1.0788888888888888e-7,
+          "failure_limit": 8.888888888888884e-7,
+          "status": "passed",
+          "basis": "geometric rigid-group actions are self-equilibrated"
+        },
+        {
+          "name": "diaphragm_internal_moment_resultant",
+          "case_id": "c",
+          "unit": "N*m",
+          "error": 2.6645352591003757e-15,
+          "scale": 157.7777777777777,
+          "warning_limit": 1.1577777777777776e-7,
+          "failure_limit": 1.677777777777777e-6,
+          "status": "passed",
+          "basis": "reference moments balance slave force arms"
+        }
+      ],
+      "equilibrium_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scope": "linear_static_numerical_checks",
+      "design_code_checked": false
+    },
+    "summary": {
+      "field_rows": 149,
+      "case_ids": [
+        "c"
+      ],
+      "extrema": [
+        {
+          "field": "constraint_force",
+          "component": "FX",
+          "unit": "N",
+          "minimum": {
+            "value": -31.666666666666643,
+            "case_id": "c",
+            "entity_id": "s",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 31.666666666666643,
+            "case_id": "c",
+            "entity_id": "r",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "constraint_force",
+          "component": "FY",
+          "unit": "N",
+          "minimum": {
+            "value": -7.777777777777776,
+            "case_id": "c",
+            "entity_id": "r",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 7.777777777777776,
+            "case_id": "c",
+            "entity_id": "s",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "constraint_moment",
+          "component": "MZ",
+          "unit": "N*m",
+          "minimum": {
+            "value": -78.88888888888884,
+            "case_id": "c",
+            "entity_id": "r",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": -78.88888888888884,
+            "case_id": "c",
+            "entity_id": "r",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "member_axial_stress",
+          "component": "sigma_x_axial",
+          "unit": "Pa",
+          "minimum": {
+            "value": -7.777777777777777,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 0.0,
+            "subelement_id": "an:element:0",
+            "side": "right"
+          },
+          "maximum": {
+            "value": 7.777777777777776,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 1.0,
+            "subelement_id": "an:element:1",
+            "side": "left"
+          }
+        },
+        {
+          "field": "member_displacement",
+          "component": "dx",
+          "unit": "m",
+          "minimum": {
+            "value": -0.007777777777777777,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 1.0,
+            "subelement_id": "an:element:0",
+            "side": "left"
+          },
+          "maximum": {
+            "value": 0.002777777777777776,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 1.0,
+            "subelement_id": "an:element:1",
+            "side": "left"
+          }
+        },
+        {
+          "field": "member_displacement",
+          "component": "dy",
+          "unit": "m",
+          "minimum": {
+            "value": -0.0007818930041152257,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 0.6666666666666666,
+            "subelement_id": "an:element:0",
+            "side": "interior"
+          },
+          "maximum": {
+            "value": 0.010555555555555552,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 1.0,
+            "subelement_id": "an:element:1",
+            "side": "left"
+          }
+        },
+        {
+          "field": "member_force",
+          "component": "N",
+          "unit": "N",
+          "minimum": {
+            "value": -7.777777777777777,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 0.0,
+            "subelement_id": "an:element:0",
+            "side": "right"
+          },
+          "maximum": {
+            "value": 7.777777777777776,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 1.0,
+            "subelement_id": "an:element:1",
+            "side": "left"
+          }
+        },
+        {
+          "field": "member_force",
+          "component": "Vy",
+          "unit": "N",
+          "minimum": {
+            "value": -31.66666666666665,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 0.0,
+            "subelement_id": "an:element:0",
+            "side": "right"
+          },
+          "maximum": {
+            "value": 31.666666666666643,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 0.0,
+            "subelement_id": "an:element:1",
+            "side": "right"
+          }
+        },
+        {
+          "field": "member_moment",
+          "component": "Mz",
+          "unit": "N*m",
+          "minimum": {
+            "value": -10.555555555555548,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 0.0,
+            "subelement_id": "an:element:0",
+            "side": "right"
+          },
+          "maximum": {
+            "value": 31.666666666666654,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 0.0,
+            "subelement_id": "an:element:1",
+            "side": "right"
+          }
+        },
+        {
+          "field": "member_rotation",
+          "component": "rz",
+          "unit": "rad",
+          "minimum": {
+            "value": -0.0017592592592592584,
+            "case_id": "c",
+            "entity_id": "e0",
+            "station": 0.3333333333333333,
+            "subelement_id": "an:element:0",
+            "side": "interior"
+          },
+          "maximum": {
+            "value": 0.01583333333333333,
+            "case_id": "c",
+            "entity_id": "e1",
+            "station": 1.0,
+            "subelement_id": "an:element:1",
+            "side": "left"
+          }
+        },
+        {
+          "field": "nodal_rotation",
+          "component": "RZ",
+          "unit": "rad",
+          "minimum": {
+            "value": 0.0,
+            "case_id": "c",
+            "entity_id": "a0",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 0.01583333333333333,
+            "case_id": "c",
+            "entity_id": "s",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "nodal_translation",
+          "component": "UX",
+          "unit": "m",
+          "minimum": {
+            "value": -0.010555555555555552,
+            "case_id": "c",
+            "entity_id": "s",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 0.0,
+            "case_id": "c",
+            "entity_id": "a0",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "nodal_translation",
+          "component": "UY",
+          "unit": "m",
+          "minimum": {
+            "value": -0.007777777777777777,
+            "case_id": "c",
+            "entity_id": "r",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 0.0027777777777777757,
+            "case_id": "c",
+            "entity_id": "s",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "support_force",
+          "component": "FX",
+          "unit": "N",
+          "minimum": {
+            "value": -31.66666666666665,
+            "case_id": "c",
+            "entity_id": "a0",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 31.666666666666643,
+            "case_id": "c",
+            "entity_id": "a1",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "support_force",
+          "component": "FY",
+          "unit": "N",
+          "minimum": {
+            "value": 2.222222222222224,
+            "case_id": "c",
+            "entity_id": "a1",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 7.777777777777777,
+            "case_id": "c",
+            "entity_id": "a0",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "support_moment",
+          "component": "MZ",
+          "unit": "N*m",
+          "minimum": {
+            "value": -31.666666666666654,
+            "case_id": "c",
+            "entity_id": "a1",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 10.555555555555548,
+            "case_id": "c",
+            "entity_id": "a0",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        }
+      ],
+      "extrema_basis": "uniform_EB_polynomial_candidates",
+      "stress_scope": "axial_contribution_only_no_fibers"
+    },
+    "envelopes": []
+  }
+}

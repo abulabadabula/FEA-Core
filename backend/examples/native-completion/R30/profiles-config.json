@@ -1,0 +1,190 @@
+{
+  "core_long": {
+    "targets": [
+      "tests/integration/db/test_http_jobs.py",
+      "tests/integration/db/test_workers.py",
+      "tests/integration/db/test_sdk.py",
+      "tests/integration/db/test_deployment.py",
+      "tests/integration/db/test_recovery.py",
+      "tests/integration/db/test_web_workspace.py",
+      "tests/integration/db/test_r22_runtime.py",
+      "tests/integration/db/test_runtime_health.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 1800,
+    "receipts": []
+  },
+  "access_queue": {
+    "targets": [
+      "tests/integration/db/test_security.py",
+      "tests/integration/db/test_jobs.py",
+      "tests/integration/db/test_artifacts.py",
+      "tests/integration/db/test_storage.py"
+    ],
+    "browser": false,
+    "timeout_seconds": 300,
+    "receipts": []
+  },
+  "lifecycle_publication": {
+    "targets": [
+      "tests/integration/db/test_publication.py",
+      "tests/integration/db/test_lifecycle.py",
+      "tests/integration/db/test_r24_lifecycle.py",
+      "tests/integration/db/test_r23_scopes.py"
+    ],
+    "browser": false,
+    "timeout_seconds": 300,
+    "receipts": []
+  },
+  "indexed_results": {
+    "targets": [
+      "tests/integration/db/test_r08_results.py"
+    ],
+    "browser": false,
+    "timeout_seconds": 300,
+    "receipts": []
+  },
+  "exports_faults": {
+    "targets": [
+      "tests/integration/db/test_r21_exports.py",
+      "tests/integration/db/test_observability.py"
+    ],
+    "browser": false,
+    "timeout_seconds": 300,
+    "receipts": []
+  },
+  "extra_recovery": {
+    "targets": [
+      "tests/integration/db/test_r24_recovery.py",
+      "tests/integration/db/test_proposal_recovery.py"
+    ],
+    "browser": false,
+    "timeout_seconds": 300,
+    "receipts": []
+  },
+  "validation": {
+    "targets": [
+      "tests/integration/db/test_r06_surface_production.py::test_r06_unverified_surface_request_never_publishes_success",
+      "tests/integration/db/test_r07_production.py::test_r07_invalid_spatial_and_building_plans_are_located_without_job"
+    ],
+    "browser": false,
+    "timeout_seconds": 300,
+    "receipts": []
+  },
+  "sections_ui": {
+    "targets": [
+      "tests/integration/db/test_r03_sections_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r03-replay/browser.json"
+    ]
+  },
+  "frames_ui": {
+    "targets": [
+      "tests/integration/db/test_r05_frames_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r05-replay/browser-2d.json",
+      "r05-replay/browser-3d.json"
+    ]
+  },
+  "surface_membrane_ui": {
+    "targets": [
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-stress]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-strain]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[membrane]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plate-thin]"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r06-replay/browser-plane-stress.json",
+      "r06-replay/browser-plane-strain.json",
+      "r06-replay/browser-membrane.json",
+      "r06-replay/browser-plate-thin.json"
+    ]
+  },
+  "surface_bending_ui": {
+    "targets": [
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[shell-thin]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[shell-thick]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[mixed]"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r06-replay/browser-shell-thin.json",
+      "r06-replay/browser-shell-thick.json",
+      "r06-replay/browser-mixed.json"
+    ]
+  },
+  "connected_ui": {
+    "targets": [
+      "tests/integration/db/test_r07_connected_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r07-replay/browser-floor.json",
+      "r07-replay/browser-body.json",
+      "r07-replay/browser-building.json"
+    ]
+  },
+  "viewer_ui": {
+    "targets": [
+      "tests/integration/db/test_r09_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r09-replay/browser-beam2d-round1.json",
+      "r09-replay/browser-building-round1.json",
+      "r09-replay/browser-plane-stress-round1.json"
+    ]
+  },
+  "mesh_ui": {
+    "targets": [
+      "tests/integration/db/test_r10_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r10-replay/browser-plane-stress-round1.json",
+      "r10-replay/browser-shell-thick-round1.json"
+    ]
+  },
+  "export_ui": {
+    "targets": [
+      "tests/integration/db/test_r21_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r21-replay/browser-round1.json"
+    ]
+  },
+  "runtime_ui": {
+    "targets": [
+      "tests/integration/db/test_r22_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r22-replay/browser-round1.json"
+    ]
+  },
+  "restored_ui": {
+    "targets": [
+      "tests/integration/db/test_r24_browser.py"
+    ],
+    "browser": true,
+    "timeout_seconds": 300,
+    "receipts": [
+      "r24-replay/restored-browser.json"
+    ]
+  }
+}

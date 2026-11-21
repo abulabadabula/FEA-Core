@@ -1,0 +1,1032 @@
+{
+  "kind": "building",
+  "job_id": "3da1e835-6e4f-4569-80ca-c02b6a36ccac",
+  "revision_id": "316b112c-18f2-439c-90d8-d5216ead1745",
+  "plan_id": "8983dc93-4035-4310-b1a2-171ecb43d866",
+  "engine": {
+    "engine": "native-connected-3d",
+    "engine_version": "0.1.0",
+    "adapter_version": "native-connected3d/3+np2.5.4.sp1.18.1",
+    "verified_rules": [
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-frame-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement"
+        ],
+        "rule_id": "spatial-effective-frame/2",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "frame3d:euler_bernoulli",
+          "frame3d:timoshenko"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-membrane-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_surface_stress"
+        ],
+        "rule_id": "spatial-effective-membrane/2",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Membrane",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Membrane"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-plate-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress"
+        ],
+        "rule_id": "spatial-effective-plate/2",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Plate-Thin",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Plate-Thin"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-mixed-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress"
+        ],
+        "rule_id": "spatial-effective-mixed/2",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Membrane",
+          "surface:Plate-Thin",
+          "surface:Shell-Thin",
+          "surface:Shell-Thick",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Shell-Thin",
+          "surface:Shell-Thick"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-frame-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment"
+        ],
+        "rule_id": "spatial-effective-frame/2-building",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "frame3d:euler_bernoulli",
+          "frame3d:timoshenko"
+        ],
+        "requires_materials": [
+          "building_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-frame-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment",
+          "pier_force",
+          "pier_moment"
+        ],
+        "rule_id": "spatial-effective-frame/2-piers",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "frame3d:euler_bernoulli",
+          "frame3d:timoshenko"
+        ],
+        "requires_materials": [
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-membrane-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_surface_stress",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment"
+        ],
+        "rule_id": "spatial-effective-membrane/2-building",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Membrane",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Membrane"
+        ],
+        "requires_materials": [
+          "building_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-membrane-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_surface_stress",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment",
+          "pier_force",
+          "pier_moment"
+        ],
+        "rule_id": "spatial-effective-membrane/2-piers",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Membrane",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Membrane"
+        ],
+        "requires_materials": [
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-plate-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment"
+        ],
+        "rule_id": "spatial-effective-plate/2-building",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Plate-Thin",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Plate-Thin"
+        ],
+        "requires_materials": [
+          "building_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-plate-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment",
+          "pier_force",
+          "pier_moment"
+        ],
+        "rule_id": "spatial-effective-plate/2-piers",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Plate-Thin",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Plate-Thin"
+        ],
+        "requires_materials": [
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-mixed-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment"
+        ],
+        "rule_id": "spatial-effective-mixed/2-building",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Membrane",
+          "surface:Plate-Thin",
+          "surface:Shell-Thin",
+          "surface:Shell-Thick",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Shell-Thin",
+          "surface:Shell-Thick"
+        ],
+        "requires_materials": [
+          "building_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "exact-spatial-effective-mixed-eb-timoshenko",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ",
+          "mpc:Equal",
+          "mpc:Body",
+          "mpc:Diaphragm",
+          "mpc:rigid_end_geometry"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "constraint_force",
+          "constraint_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress",
+          "story_translation",
+          "story_rotation",
+          "story_drift",
+          "story_drift_ratio",
+          "story_max_drift_ratio",
+          "story_force",
+          "story_moment",
+          "pier_force",
+          "pier_moment"
+        ],
+        "rule_id": "spatial-effective-mixed/2-piers",
+        "elements": [
+          "frame3d:euler_bernoulli",
+          "surface:Membrane",
+          "surface:Plate-Thin",
+          "surface:Shell-Thin",
+          "surface:Shell-Thick",
+          "frame3d:timoshenko"
+        ],
+        "materials": [
+          "isotropic_elastic",
+          "element_stiffness_modifiers",
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Shell-Thin",
+          "surface:Shell-Thick"
+        ],
+        "requires_materials": [
+          "building_aggregation",
+          "pier_aggregation"
+        ],
+        "shell_policies": [
+          "reject",
+          "planar_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "spatial_rigid_3d"
+        ]
+      }
+    ],
+    "result_stage": "raw",
+    "recovery_version": "native-connected3d-recovery/3",
+    "default_options": [
+      {
+        "name": "condition_limit",
+        "value": 1000000000000.0
+      },
+      {
+        "name": "member_stations",
+        "value": 11
+      },
+      {
+        "name": "residual_tolerance",
+        "value": 1e-08
+      },
+      {
+        "name": "split_at_existing_nodes",
+        "value": false
+      }
+    ],
+    "raw_schema_version": "fea-connected3d-raw/1.0"
+  },
+  "quality": "passed",
+  "process_exit_code": 0,
+  "prescribed_displacements": [
+    {
+      "node_id": "node:1",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:1",
+      "dof": "UZ",
+      "value": -1e-05
+    },
+    {
+      "node_id": "node:17",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:18",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:2",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:25",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:26",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:3",
+      "dof": "UX",
+      "value": 0.002
+    },
+    {
+      "node_id": "node:4",
+      "dof": "UX",
+      "value": 0.002
+    }
+  ],
+  "measurements": [
+    {
+      "story": 1,
+      "field": "cut_wrench",
+      "expected": [
+        6000.0,
+        1800.0,
+        0.0,
+        -12600.0,
+        42000.0,
+        200.0
+      ],
+      "actual": [
+        6000.000000006455,
+        1799.9999999997135,
+        2.9194779926910996e-09,
+        -12600.000000003552,
+        42000.00000001402,
+        200.00000001727244
+      ],
+      "absolute_errors": [
+        6.454683898482472e-09,
+        2.864908310584724e-10,
+        2.9194779926910996e-09,
+        3.5524863051250577e-09,
+        1.4020770322531462e-08,
+        1.7272441255045123e-08
+      ]
+    },
+    {
+      "story": 2,
+      "field": "cut_wrench",
+      "expected": [
+        5000.0,
+        1500.0,
+        0.0,
+        -7200.0,
+        24000.0,
+        200.0
+      ],
+      "actual": [
+        5000.000000001536,
+        1499.9999999997367,
+        4.420144250616431e-10,
+        -7199.999999999503,
+        24000.00000000187,
+        200.00000000262366
+      ],
+      "absolute_errors": [
+        1.5361365512944758e-09,
+        2.632987161632627e-10,
+        4.420144250616431e-10,
+        4.965841071680188e-10,
+        1.8699211068451405e-09,
+        2.6236648409394547e-09
+      ]
+    },
+    {
+      "story": 3,
+      "field": "cut_wrench",
+      "expected": [
+        3000.0,
+        900.0,
+        0.0,
+        -2700.0,
+        9000.0,
+        200.0
+      ],
+      "actual": [
+        3000.0000000026357,
+        899.9999999998661,
+        5.95719029661268e-10,
+        -2700.0000000006353,
+        9000.000000003045,
+        200.00000000748605
+      ],
+      "absolute_errors": [
+        2.635715645737946e-09,
+        1.3392309483606368e-10,
+        5.95719029661268e-10,
+        6.352820491883904e-10,
+        3.0449882615357637e-09,
+        7.486050890292972e-09
+      ]
+    }
+  ]
+}

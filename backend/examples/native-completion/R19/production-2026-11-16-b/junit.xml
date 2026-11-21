@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="50.636" timestamp="2026-11-16T10:05:47.826650+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r19_layers" name="test_layered_worker_sdk_exact_state_pages_and_bounded_failure[cyclic]" time="24.402"><failure message="AssertionError: assert 3.117621204648397e-32 == 0.0&#10; +  where 3.117621204648397e-32 = MaterialPathRow(step=3, phase='path', target=0.0, load_factor=-13.626115086756997, control_displacement=3.117621204648397e-32, monitor_displacement=3.117621204648397e-32, base_wrench_global_origin=(13.626115086756984, 5.32803238922511e-15, 0.0, 5.411863143728133e-32, 1.3444106938820255e-17, -6.813057543378489), residual=1.9066055085974823e-15).monitor_displacement&#10; +  and   0.0 = MaterialPathRow(step=3, phase='path', target=0.0, load_factor=-13.626115086756997, control_displacement=3.117621204648397e-32, monitor_displacement=3.117621204648397e-32, base_wrench_global_origin=(13.626115086756984, 5.32803238922511e-15, 0.0, 5.411863143728133e-32, 1.3444106938820255e-17, -6.813057543378489), residual=1.9066055085974823e-15).target">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002370DBA4EF0&gt;, [{'Authorization': 'Bearer fea_4oqeKP5i4P-Uqg2dSHp5kP...orkers.runner.worker.Worker object at 0x000002370DBC1EE0&gt;, &lt;fastapi.applications.FastAPI object at 0x000002370F0BFBC0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002370EDD4440&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002377FDF3100&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:53705/fea_test_13ba8a237339432abfcd29d991516771)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-765/test_layered_worker_sdk_exact_0')
+mode = 'cyclic'
+
+    @pytest.mark.parametrize('mode',['cyclic','output_budget'])
+    def test_layered_worker_sdk_exact_state_pages_and_bounded_failure(direct_http,pipeline,admin_engine,tmp_path,mode):
+        client,headers,_,app=direct_http
+        request=settings(32,targets=[0.0]*1000) if mode=='output_budget' else settings()
+        prefix,url=scope(direct_http,pipeline,document())
+        project=pipeline[3][0].project_id;plan=UUID(url.rsplit('/',1)[1]);key='r19-'+uuid4().hex
+        token=headers[0]['Authorization'].removeprefix('Bearer ')
+        with FEAClient('http://127.0.0.1',token,transport=client._transport) as sdk:
+            review=sdk.review_material_static(project,plan,MaterialStaticRequest(definition=definition(request),wall_time_seconds=60,memory_mib=512))
+            assert review.task is not None and not review.issues,review
+            submission=MaterialStaticSubmission(task=review.task,expected_review_hash=review.review_hash)
+            job=sdk.submit_material_static(project,plan,submission,key).job.job_id
+            worker=runner(direct_http,tmp_path);result=worker.tick()
+            assert result is not None and result.job_id==job
+            status=sdk.material_static_status(project,job);endpoint=prefix+'/material-static-jobs/'+str(job)
+            pages=[]
+            if mode=='output_budget':
+                assert status.job.state=='failed' and status.job.error_code=='INELASTIC_RESOURCE_LIMIT',status
+                assert status.output is None and status.diagnostic is None
+                terminal(direct_http,admin_engine,prefix,str(job),'failed')
+                response=client.post(endpoint+'/layers',headers=headers[0],json=dict(step=0,element_id='shell'))
+                assert response.status_code&gt;=400
+            else:
+                assert status.job.state=='succeeded' and status.output is not None,status
+                assert status.output.measurements.isolation=='windows-job-object/1'
+                path=sdk.material_static_path(project,job,MaterialPathQuery(monitor_node='n1',monitor_dof='UX'))
+                for sample,(stress,plastic,accumulated) in zip(path.rows,uniaxial_path(request.targets),strict=True):
+&gt;                   assert sample.monitor_displacement==sample.target
+E                   AssertionError: assert 3.117621204648397e-32 == 0.0
+E                    +  where 3.117621204648397e-32 = MaterialPathRow(step=3, phase='path', target=0.0, load_factor=-13.626115086756997, control_displacement=3.117621204648397e-32, monitor_displacement=3.117621204648397e-32, base_wrench_global_origin=(13.626115086756984, 5.32803238922511e-15, 0.0, 5.411863143728133e-32, 1.3444106938820255e-17, -6.813057543378489), residual=1.9066055085974823e-15).monitor_displacement
+E                    +  and   0.0 = MaterialPathRow(step=3, phase='path', target=0.0, load_factor=-13.626115086756997, control_displacement=3.117621204648397e-32, monitor_displacement=3.117621204648397e-32, base_wrench_global_origin=(13.626115086756984, 5.32803238922511e-15, 0.0, 5.411863143728133e-32, 1.3444106938820255e-17, -6.813057543378489), residual=1.9066055085974823e-15).target
+
+tests\integration\db\test_r19_layers.py:64: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r19_layers" name="test_layered_worker_sdk_exact_state_pages_and_bounded_failure[output_budget]" time="13.701" /><testcase classname="tests.integration.db.test_r19_layers" name="test_review_rejects_physical_thickness_conflict_without_job" time="10.284" /></testsuite></testsuites>

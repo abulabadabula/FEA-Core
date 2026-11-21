@@ -1,0 +1,226 @@
+{
+  "status": {
+    "job": {
+      "kind": "material_static",
+      "job_id": "447517ef-6b8e-439d-a136-34d206c19c47",
+      "tenant_id": "6980d6f2-35f6-4983-a4f9-126f4318a6c1",
+      "project_id": "32c844d5-1b8f-4a92-add1-322b3cf184ad",
+      "created_by": "93ac1d41-3673-4644-9f36-5e2dcbee366e",
+      "revision_id": "bf0216b6-6b97-45a2-affe-f595fc238283",
+      "plan_id": "aab4aaf5-a5f1-4390-ab5d-c2f26be58ffe",
+      "plan_hash": "sha256:05b2a16019b6163cca6c8269fb0a94e097122402c3ac732af1d4916ce66840bd",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 17342,
+      "created_at": "2026-11-16T10:16:33.352234+13:00",
+      "available_at": "2026-11-16T10:16:33.352234+13:00",
+      "finished_at": "2026-11-16T10:16:52.205684+13:00",
+      "error_code": "NONLINEAR_NONCONVERGENCE"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_j2_mitc4_layers",
+        "settings": {
+          "id": "metal:path",
+          "constitutive": {
+            "hinges": [],
+            "shells": [
+              {
+                "element_id": "shell",
+                "layers": [
+                  {
+                    "thickness": 0.016666666666666666,
+                    "E": 10000000.0,
+                    "nu": 0.0,
+                    "yield_stress": 100.0,
+                    "hardening_pa": 100000.0,
+                    "points": 3
+                  },
+                  {
+                    "thickness": 0.016666666666666666,
+                    "E": 10000000.0,
+                    "nu": 0.0,
+                    "yield_stress": 100.0,
+                    "hardening_pa": 100000.0,
+                    "points": 3
+                  },
+                  {
+                    "thickness": 0.016666666666666666,
+                    "E": 10000000.0,
+                    "nu": 0.0,
+                    "yield_stress": 100.0,
+                    "hardening_pa": 100000.0,
+                    "points": 3
+                  },
+                  {
+                    "thickness": 0.016666666666666666,
+                    "E": 10000000.0,
+                    "nu": 0.0,
+                    "yield_stress": 100.0,
+                    "hardening_pa": 100000.0,
+                    "points": 3
+                  },
+                  {
+                    "thickness": 0.016666666666666666,
+                    "E": 10000000.0,
+                    "nu": 0.0,
+                    "yield_stress": 100.0,
+                    "hardening_pa": 100000.0,
+                    "points": 3
+                  },
+                  {
+                    "thickness": 0.016666666666666666,
+                    "E": 10000000.0,
+                    "nu": 0.0,
+                    "yield_stress": 100.0,
+                    "hardening_pa": 100000.0,
+                    "points": 3
+                  }
+                ]
+              }
+            ],
+            "max_dofs": 300
+          },
+          "case_id": "case",
+          "control": "displacement",
+          "targets": [
+            1e-06,
+            0.0001,
+            0.0002,
+            0.0,
+            -0.0002
+          ],
+          "control_node": "n1",
+          "control_dof": "UX",
+          "preload_case_id": null,
+          "preload_steps": 5,
+          "newton": {
+            "max_iterations": 2,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "layer_sources": [
+          {
+            "element_id": "shell",
+            "layer_index": 0,
+            "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+            "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+            "yield_basis": "Explicit synthetic uniaxial yield",
+            "hardening_basis": "Explicit isotropic H",
+            "integration_basis": "Three-point Gauss thickness quadrature"
+          },
+          {
+            "element_id": "shell",
+            "layer_index": 1,
+            "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+            "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+            "yield_basis": "Explicit synthetic uniaxial yield",
+            "hardening_basis": "Explicit isotropic H",
+            "integration_basis": "Three-point Gauss thickness quadrature"
+          },
+          {
+            "element_id": "shell",
+            "layer_index": 2,
+            "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+            "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+            "yield_basis": "Explicit synthetic uniaxial yield",
+            "hardening_basis": "Explicit isotropic H",
+            "integration_basis": "Three-point Gauss thickness quadrature"
+          },
+          {
+            "element_id": "shell",
+            "layer_index": 3,
+            "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+            "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+            "yield_basis": "Explicit synthetic uniaxial yield",
+            "hardening_basis": "Explicit isotropic H",
+            "integration_basis": "Three-point Gauss thickness quadrature"
+          },
+          {
+            "element_id": "shell",
+            "layer_index": 4,
+            "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+            "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+            "yield_basis": "Explicit synthetic uniaxial yield",
+            "hardening_basis": "Explicit isotropic H",
+            "integration_basis": "Three-point Gauss thickness quadrature"
+          },
+          {
+            "element_id": "shell",
+            "layer_index": 5,
+            "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+            "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+            "yield_basis": "Explicit synthetic uniaxial yield",
+            "hardening_basis": "Explicit isotropic H",
+            "integration_basis": "Three-point Gauss thickness quadrature"
+          }
+        ],
+        "mass_policy": "not_used_in_static_material_path",
+        "transverse_shear": "elastic_layer_integrated_5_over_6"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-material-static-task/1",
+      "source_plan_id": "aab4aaf5-a5f1-4390-ab5d-c2f26be58ffe",
+      "source_plan_hash": "sha256:05b2a16019b6163cca6c8269fb0a94e097122402c3ac732af1d4916ce66840bd",
+      "revision_id": "bf0216b6-6b97-45a2-affe-f595fc238283",
+      "compiled_hash": "sha256:e89e15506033a96ac04346d1cd5e17c2cb608bae9792a067af14830cb28c0daf",
+      "runtime_source_hash": "sha256:5bfdde288633be422cc4fea793ccb97b4707908262b6fae077ccfddd66410e4a"
+    },
+    "output": null,
+    "diagnostic": {
+      "attempt_id": "c2eb4211-412d-4e99-b281-2f9197be1bb2",
+      "report": {
+        "version": "fea-material-static-failure/1",
+        "context_hash": "sha256:7445e4d324be9cc899e3e4841e325058a453e7e9e5af10b59656c57f8162f9fe",
+        "task_hash": "sha256:c0766f1bbc1e15a6e116d4ecc85cfe73e560e4a23ab71cb81bbdedc1ff8e4edb",
+        "revision_id": "bf0216b6-6b97-45a2-affe-f595fc238283",
+        "compiled_hash": "sha256:e89e15506033a96ac04346d1cd5e17c2cb608bae9792a067af14830cb28c0daf",
+        "runtime_source_hash": "sha256:5bfdde288633be422cc4fea793ccb97b4707908262b6fae077ccfddd66410e4a",
+        "diagnostic": {
+          "error_code": "NONLINEAR_NONCONVERGENCE",
+          "case_id": "case",
+          "phase": "path",
+          "target": 1e-06,
+          "failed_step": 0,
+          "last_committed_step": -1,
+          "failed_iteration": 1,
+          "recorded_iterations": 2,
+          "iterations": [
+            {
+              "step": 0,
+              "iteration": 0,
+              "residual": 0.5448623679425844,
+              "control_error": 0.0,
+              "displacement_change": null,
+              "accepted_fraction": 1.0
+            },
+            {
+              "step": 0,
+              "iteration": 1,
+              "residual": 7.239616517768242e-16,
+              "control_error": -2.117582368135751e-22,
+              "displacement_change": 0.7071067811865477,
+              "accepted_fraction": 1.0
+            }
+          ],
+          "hinge_count": 0,
+          "hinge_ids": [],
+          "state_policy": "uncommitted_trial_discarded"
+        }
+      }
+    }
+  },
+  "exact_sdk_http_readback": true,
+  "pages": [],
+  "no_duplicate_jobs": true
+}

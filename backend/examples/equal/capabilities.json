@@ -1,0 +1,27 @@
+{
+  "version": "offline-equal-2d/1",
+  "dimension": 2,
+  "elements": [
+    "frame2d",
+    "truss2d"
+  ],
+  "dofs": [
+    "UX",
+    "UY",
+    "RZ"
+  ],
+  "constraints": [
+    "Equal"
+  ],
+  "nonzero_supported_displacements": true,
+  "mass_congruence_interface": true,
+  "production_enabled": false,
+  "pynite_enabled": false,
+  "diaphragm_enabled": false,
+  "body_enabled": false,
+  "publication_ready": false,
+  "maximum_dofs": 50000,
+  "maximum_member_samples": 100000,
+  "maximum_quality_work": 1000000,
+  "maximum_raw_bytes": 67108864
+}

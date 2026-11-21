@@ -1,0 +1,28 @@
+"""Historical source-display edit executed from backend/scripts; do not rerun."""
+from pathlib import Path
+
+root=Path(__file__).resolve().parents[2]/"frontend/src/features"
+path=root/"fea3d/model.ts"
+s=path.read_text(encoding="utf-8").replace("import { validateMeshDefinition }", "import { cartesianOpeningLoops, validateMeshDefinition }")
+s=s.replace("shellGeometry(nodes: Node3D[])","shellGeometry(nodes: Node3D[], openings: RectangularOpening[] = [])")
+s=s.replace("  const triangles = THREE.ShapeUtils.triangulateShape(flat, []);\n  if (triangles.length !== points.length - 2)","""  const holePoints=cartesianOpeningLoops(nodes.map(n=>[n.x,n.y,n.z]),openings).map(loop=>loop.map(p=>new THREE.Vector3(p[0],p[1],p[2])));
+  const holes=holePoints.map(loop=>loop.map(p=>{const d=p.clone().sub(origin);return new THREE.Vector2(d.dot(u),d.dot(v));}));
+  const triangles = THREE.ShapeUtils.triangulateShape(flat, holes);
+  points.push(...holePoints.flat());
+  if (triangles.length !== points.length + 2*holes.length - 2)""")
+s=s.replace("shellGeometry(s.nodes.map(id => model.nodes.find(n => n.id === id)!))", "shellGeometry(s.nodes.map(id => model.nodes.find(n => n.id === id)!),s.openings)")
+path.write_text(s,encoding="utf-8")
+path=root/"fea3d/ThreeViewport.tsx"
+s=path.read_text(encoding="utf-8").replace("shellGeometry(s.nodes.map(id => model.nodes.find(n => n.id === id)!))", "shellGeometry(s.nodes.map(id => model.nodes.find(n => n.id === id)!),s.openings)")
+path.write_text(s,encoding="utf-8")
+path=root/"fea2d/TwoWorkspace.tsx"
+s=path.read_text(encoding="utf-8")
+s="import { sourceAreaPath } from '@/features/fea/shared/meshDefinition';\n"+s
+old="{model.areas.map(a=><g key={`a${a.id}`}"
+new="{model.areas.map(a=>{const points=a.nodes.map(id=>{const n=model.nodes.find(n=>n.id===id)!;return [n.x,n.y,0];});const outline=sourceAreaPath(points,a.openings,p=>modelToCanvas(p[0],p[1]));return <g key={`a${a.id}`}"
+assert old in s
+s=s.replace(old,new)
+s=s.replace("<polygon points={a.nodes.map(id=>{const p=point(id);return `${p.x},${p.y}`;}).join(' ')} data-testid=\"area-element\"", "<path d={outline.path} fillRule=\"evenodd\" data-testid=\"area-element\"")
+s=s.replace("fill={surfaceStyle(selected('area',a.id)).fill}","fill={outline.valid?surfaceStyle(selected('area',a.id)).fill:'none'}")
+s=s.replace("A{a.id}</text></g>)}", "A{a.id}</text></g>;})}")
+path.write_text(s,encoding="utf-8")

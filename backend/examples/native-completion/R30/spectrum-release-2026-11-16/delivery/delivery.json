@@ -1,0 +1,71 @@
+{
+  "status": "READY_FOR_REVIEW_SELECTED_WINDOWS_LOCAL",
+  "platform": "win32",
+  "deployment": "local",
+  "ready_scopes": {
+    "S2": "S2-Windows-local-modal-history",
+    "S3": "S3-Windows-local-selected-nonlinear",
+    "S2-spectrum": "S2-Windows-local-modal-spectrum"
+  },
+  "ordinary_passed_reused": 2814,
+  "frontend_passed_reused": 225,
+  "postgres_passed_distinct": 102,
+  "postgres_passing_profiles": 30,
+  "browser_workflows_included": 15,
+  "spectrum_postgres_cases": 17,
+  "fresh_runtime_cases_this_update": 1,
+  "operator_parser_checks": 9,
+  "original_declarations_and_receipts": {
+    "S2": {
+      "profile.json": "bdab4c22d65944cf42f75e2bfbc7c5cb90901c882aaaed4c769e0e8a18f67299",
+      "frozen-inputs.json": "c4cff0ed8f06170d58e3c5528196e9ee6669288e962cf00e17d8049e48ea5973",
+      "milestone.json": "e4f738e75e761b0e7a250b045aef5516d38abe7bc30876d5c6e50eea1fd28bfd"
+    },
+    "S3": {
+      "profile.json": "282b02d7284f3bcb1f88932e10e460b733ee111d5b0bcd3abf814deb4e74f166",
+      "frozen-inputs.json": "c4cff0ed8f06170d58e3c5528196e9ee6669288e962cf00e17d8049e48ea5973",
+      "milestone.json": "86c8c2d6d850b1cfe2eec6ad95dacd30ecc1503d729d2f0d087f6771c368c76e"
+    },
+    "S2-spectrum": {
+      "profile.json": "2b9304cce2e3b7046fbaee08bdadd5737325d56e8818ef3b5b84d458c042b41a",
+      "frozen-inputs.json": "ad12a46a860a7327d6598ce81ce5ff6c8ef35026f21b3a0954179f0098de9678",
+      "milestone.json": "b1c6fb34965b3b3a99e44059e86757de427a2f3c45566075b9c51c7971767a4d"
+    }
+  },
+  "full_g1_release_allowed": false,
+  "application_changed": false,
+  "schema_head": "0027_material_static_diagnostics",
+  "package_version": "0.1.0",
+  "files": {
+    "base-sdk-requirements.txt": {
+      "sha256": "a31a4d06a35a4b8a220fac0fcec691275e5a2dfdf85c79cee500503d1379611a",
+      "bytes": 18363
+    },
+    "fea_backend-0.1.0-py3-none-any.whl": {
+      "sha256": "d36f633aa38752a35e289c5bad7a4a5ff9ebed41bbd3aa5c6352db48c0cc8527",
+      "bytes": 852548
+    },
+    "frontend-local.zip": {
+      "sha256": "a0dbe64432519e131663d2fffc3c55b3dbe79e906a161115fa8bfd96d6850473",
+      "bytes": 1087261
+    }
+  },
+  "previous_delivery": "backend\\examples\\native-completion\\R30\\final-refresh-2026-11-16\\delivery",
+  "gate_receipts": {
+    "gate-commands.json": "b2e4324268b4b42e51396d5dfde1f3db04610cd187e876a4dd22a10b51467cf6",
+    "S2-full-g1.json": "e4f738e75e761b0e7a250b045aef5516d38abe7bc30876d5c6e50eea1fd28bfd",
+    "S2-milestone.json": "e4f738e75e761b0e7a250b045aef5516d38abe7bc30876d5c6e50eea1fd28bfd",
+    "S2-spectrum-full-g1.json": "b1c6fb34965b3b3a99e44059e86757de427a2f3c45566075b9c51c7971767a4d",
+    "S2-spectrum-milestone.json": "b1c6fb34965b3b3a99e44059e86757de427a2f3c45566075b9c51c7971767a4d",
+    "S3-full-g1.json": "86c8c2d6d850b1cfe2eec6ad95dacd30ecc1503d729d2f0d087f6771c368c76e",
+    "S3-milestone.json": "86c8c2d6d850b1cfe2eec6ad95dacd30ecc1503d729d2f0d087f6771c368c76e"
+  },
+  "deferred": [
+    "Clean registry/VM installation",
+    "Linux/cloud",
+    "Expanded capacity",
+    "Unselected physics/reports",
+    "Deployment, real-data cutover and user acceptance"
+  ],
+  "no_private_configuration_or_database_packaged": true
+}

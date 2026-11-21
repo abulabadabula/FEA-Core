@@ -1,0 +1,277 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 2,
+    "units": {
+      "force": "N",
+      "length": "m",
+      "mass": "kg",
+      "time": "s",
+      "angle": "rad"
+    },
+    "coordinate_system": {
+      "plane": "XY",
+      "up_axis": "Y",
+      "handedness": "right"
+    },
+    "gravity": null,
+    "nodes": [
+      {
+        "id": "a",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "b",
+        "coordinates": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "c",
+        "coordinates": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "d",
+        "coordinates": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:098579dbc68016c5fa3b451b283f92a97a96155e1d3cded8d76d25060b6d5d94",
+        "coordinates": [
+          0.5,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:1423c9a26ea1276bc261f02c6c42af82706f4cbdcb62ac046e7683708b8beac2",
+        "coordinates": [
+          1.0,
+          0.5,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:21aea4f7b5fc20cd20ebb92c937d0678abb70308fc0458e2bddb2766406a8050",
+        "coordinates": [
+          0.5,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:4777fee4d0062e1da4f332765909146a9ed963076fd8f72591c00bf3e07d3892",
+        "coordinates": [
+          0.0,
+          0.5,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:acfb9a945340af838b61870cb91abdbca924a1158f922f2126e96374189279b0",
+        "coordinates": [
+          0.5,
+          0.5,
+          0.0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "m",
+        "kind": "isotropic_elastic",
+        "E": 200000000000.0,
+        "nu": 0.3,
+        "mass_density": 1000.0,
+        "G": null
+      }
+    ],
+    "sections": [
+      {
+        "id": "s",
+        "kind": "surface",
+        "material_id": "m",
+        "thickness": 0.1,
+        "behavior": "plane-strain"
+      }
+    ],
+    "elements": [
+      {
+        "id": "meshgen:e:735aabbc39fbc1037f0a0d6eb2d712f0090738339919d916db4743dd35da7497",
+        "kind": "surface",
+        "formulation": "plane-strain",
+        "node_ids": [
+          "a",
+          "meshgen:n:098579dbc68016c5fa3b451b283f92a97a96155e1d3cded8d76d25060b6d5d94",
+          "meshgen:n:acfb9a945340af838b61870cb91abdbca924a1158f922f2126e96374189279b0",
+          "meshgen:n:4777fee4d0062e1da4f332765909146a9ed963076fd8f72591c00bf3e07d3892"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:f823cbd495c5fc51a58201a2b43d11f8a9c6d0bfc93fa2bb79be843b483edc90",
+        "kind": "surface",
+        "formulation": "plane-strain",
+        "node_ids": [
+          "meshgen:n:098579dbc68016c5fa3b451b283f92a97a96155e1d3cded8d76d25060b6d5d94",
+          "b",
+          "meshgen:n:1423c9a26ea1276bc261f02c6c42af82706f4cbdcb62ac046e7683708b8beac2",
+          "meshgen:n:acfb9a945340af838b61870cb91abdbca924a1158f922f2126e96374189279b0"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:6e8434c02d63b76d64767ab249abb8d5a4f5cf058ccbd2111979726ac8fd0ff6",
+        "kind": "surface",
+        "formulation": "plane-strain",
+        "node_ids": [
+          "meshgen:n:4777fee4d0062e1da4f332765909146a9ed963076fd8f72591c00bf3e07d3892",
+          "meshgen:n:acfb9a945340af838b61870cb91abdbca924a1158f922f2126e96374189279b0",
+          "meshgen:n:21aea4f7b5fc20cd20ebb92c937d0678abb70308fc0458e2bddb2766406a8050",
+          "d"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:cbcd581a9fdf1d83e7abfb9e958bc7aea1578be61b032fc810575e3651931e96",
+        "kind": "surface",
+        "formulation": "plane-strain",
+        "node_ids": [
+          "meshgen:n:acfb9a945340af838b61870cb91abdbca924a1158f922f2126e96374189279b0",
+          "meshgen:n:1423c9a26ea1276bc261f02c6c42af82706f4cbdcb62ac046e7683708b8beac2",
+          "c",
+          "meshgen:n:21aea4f7b5fc20cd20ebb92c937d0678abb70308fc0458e2bddb2766406a8050"
+        ],
+        "section_id": "s"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "a",
+        "fixed_dofs": [
+          "UX",
+          "UY"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "d",
+        "fixed_dofs": [
+          "UX"
+        ],
+        "coordinate_system": "global"
+      }
+    ],
+    "constraints": [],
+    "load_patterns": [
+      {
+        "id": "p",
+        "name": "Analytical plane",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "id": "meshgen:l:9f99535888cf31758f13a9ec9740cd11a43112123486a3ad7aa45099a306b243",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:735aabbc39fbc1037f0a0d6eb2d712f0090738339919d916db4743dd35da7497",
+        "coordinate_system": "global",
+        "value": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 3
+      },
+      {
+        "id": "meshgen:l:0f6460900f172462b952553deb96e2cd91a16e0ad3710993dba0c1432543baa3",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:6e8434c02d63b76d64767ab249abb8d5a4f5cf058ccbd2111979726ac8fd0ff6",
+        "coordinate_system": "global",
+        "value": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 3
+      },
+      {
+        "id": "meshgen:l:d685c29c9d9fe6b4b0c009b35250a0b1074a26d45eed8186d99bd6d96ce5e4b5",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:f823cbd495c5fc51a58201a2b43d11f8a9c6d0bfc93fa2bb79be843b483edc90",
+        "coordinate_system": "global",
+        "value": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 1
+      },
+      {
+        "id": "meshgen:l:a6892261554961c879eb88ae3873aa8fc614c5c86a6605c4d31816c1e2bba491",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:cbcd581a9fdf1d83e7abfb9e958bc7aea1578be61b032fc810575e3651931e96",
+        "coordinate_system": "global",
+        "value": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 1
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "p",
+            "factor": 1.0
+          }
+        ]
+      }
+    ],
+    "load_combinations": [],
+    "mass_sources": [],
+    "functions": [],
+    "groups": [],
+    "metadata": {}
+  },
+  "revision_id": "00000000-0000-0000-0000-0000000000d5",
+  "compiler": {
+    "length_tolerance": 1e-10,
+    "jacobian_tolerance": 2.5e-11,
+    "reference_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "coordinate_limit": 1000000000000.0,
+    "max_nodes": 5000,
+    "max_elements": 5000,
+    "max_cases": 1000,
+    "max_loads": 50000,
+    "topology_check_budget": 1000000,
+    "prescribed_displacements": []
+  },
+  "case_ids": null,
+  "edge_tractions": []
+}

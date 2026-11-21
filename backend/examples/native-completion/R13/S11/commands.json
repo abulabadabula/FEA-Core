@@ -1,0 +1,27 @@
+{
+  "environment": {
+    "PYTHONUTF8": "1",
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S11",
+    "FEA_TEST_RUNTIME_PYTHON": "backend/.venv-native/Scripts/python.exe"
+  },
+  "commands": [
+    "ruff check src tests/numerical/native3d/test_sparse_roundoff.py tests/numerical/native3d/test_scale_expectations.py tests/integration/db/test_r13_exact_scale.py",
+    "mypy --platform win32 src",
+    "python -m pytest tests/numerical/native3d/test_sparse_roundoff.py tests/numerical/native3d/test_scale_expectations.py tests/numerical/native3d/test_sparse_reference.py tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py -q",
+    "python -m pytest tests/numerical/native3d tests/contracts -q --native-report=examples/native-completion/R13/S11/native-regression.json --junitxml=examples/native-completion/R13/S11/native-regression.xml",
+    "python scripts/export_contracts.py --check",
+    "python scripts/export_web_types.py --check",
+    "backend/.venv/Scripts/uv.exe build --offline --wheel --out-dir .tools/native-completion-r13-s11 backend",
+    "backend/.venv/Scripts/uv.exe pip install --offline --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r13-s11/fea_backend-0.1.0-py3-none-any.whl",
+    "backend/.venv-native/Scripts/python.exe -I backend/scripts/audit_r13_installed.py <workspace> <S11 wheel> <S11 installed-audit.json>",
+    "backend/.venv-native/Scripts/python.exe -I backend/scripts/probe_r13_reference_uncertainty.py backend/examples/native-completion/R13/S10/initial-pg/scale-480-capacity.json backend/examples/native-completion/R13/S11/exact-installed-480.json",
+    "python scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_exact_scale.py --timeout-seconds 600"
+  ],
+  "trials": [
+    "Componentwise floating product allowance:57 focused checks pass,480 still refuses. Source componentwise-reference.py and componentwise-480.json retained; not shipped.",
+    "Exact residual initial selection:10pass/1fail because historical480-refusal assertion no longer holds. Exact-trial log retained; replaced with positive ordered-bracket/rank/mass checks and a separate genuinely unresolved-shift refusal.",
+    "Final focused59pass, frozen-source wider919pass/1historical comparison excluded; PG outcome recorded separately."
+  ],
+  "scope": "Production source changes only in modal_sparse_reference.py. No scientific bracket/tolerance/public resource cap or contract/frontend/lock change. Rebuilt noneditable runtime replaces S9 fingerprint; prior wheel/evidence retained."
+}

@@ -1,0 +1,100 @@
+{
+  "version": "fea-milestone-profile/2",
+  "milestone": "S2-Windows-local-modal-history",
+  "platform": "win32",
+  "deployment": "local",
+  "analyses": [
+    "modal",
+    "modal_history"
+  ],
+  "engines": [
+    "native-modal-3d"
+  ],
+  "required_nodes": {
+    "G1-N": [
+      "tests/numerical/native3d/test_history_qualification.py::test_indexed_tiles_keep_full_modal_state_and_boundary_float64_values",
+      "tests/numerical/native3d/test_history_qualification.py::test_long_circular_beam_quality_stays_stable_and_refuses_changed_modal_state[False]",
+      "tests/numerical/native3d/test_history_qualification.py::test_long_circular_beam_quality_stays_stable_and_refuses_changed_modal_state[True]",
+      "tests/numerical/native3d/test_history_qualification.py::test_reject_extrapolation_preserves_record_while_zero_policy_is_explicit",
+      "tests/numerical/native3d/test_history_qualification.py::test_sampling_does_not_change_full_modal_trajectory_or_exact_extrema",
+      "tests/numerical/native3d/test_history_qualification.py::test_saved_modal_reuse_nonuniform_record_matches_independent_state_space[1]",
+      "tests/numerical/native3d/test_history_qualification.py::test_saved_modal_reuse_nonuniform_record_matches_independent_state_space[7]"
+    ],
+    "G1-D": [
+      "tests/integration/db/test_r15_history.py::test_actual_history_worker_indexed_sdk_and_exact_boundary_reads[1]",
+      "tests/integration/db/test_r15_history.py::test_actual_history_worker_indexed_sdk_and_exact_boundary_reads[7]",
+      "tests/integration/db/test_r15_history.py::test_history_review_refuses_out_of_record_resource_and_modal_mismatch"
+    ],
+    "G1-S": [
+      "tests/integration/db/test_r15_failures.py::test_history_real_failures_never_publish_incomplete_success[cancel_solving]",
+      "tests/integration/db/test_r15_failures.py::test_history_real_failures_never_publish_incomplete_success[database]",
+      "tests/integration/db/test_r15_failures.py::test_history_real_failures_never_publish_incomplete_success[file]",
+      "tests/integration/db/test_r15_failures.py::test_history_real_failures_never_publish_incomplete_success[output]",
+      "tests/integration/db/test_r15_failures.py::test_history_real_failures_never_publish_incomplete_success[wall]"
+    ],
+    "G1-L": [
+      "tests/integration/db/test_history_installed_restore.py::test_installed_history_exact_restore_and_fresh_authority"
+    ],
+    "G1-R": [
+      "tests/integration/db/test_history_installed_restore.py::test_installed_history_exact_restore_and_fresh_authority"
+    ],
+    "G1-U": [
+      "tests/integration/db/test_r15_browser.py::test_saved_modal_history_actual_parent_curve_and_block_playback[history]"
+    ],
+    "G3-modal-history": [
+      "tests/integration/db/test_r15_history.py::test_actual_history_worker_indexed_sdk_and_exact_boundary_reads[1]",
+      "tests/integration/db/test_r15_history.py::test_actual_history_worker_indexed_sdk_and_exact_boundary_reads[7]",
+      "tests/integration/db/test_r15_history.py::test_history_review_refuses_out_of_record_resource_and_modal_mismatch"
+    ]
+  },
+  "scope": {
+    "modal": {
+      "geometry": "Bounded spatial EB cantilever geometry, frozen constraints and original DOFs",
+      "material": "Linear elastic E/G with explicit sections",
+      "loads": "Explicit frozen nodal mass; dense symmetric modal subset",
+      "outputs": "Typed frequency/mode/mass/context queries",
+      "scale": "Small synthetic fixtures, three retained modes; no enlarged-capacity claim"
+    },
+    "modal_history": {
+      "geometry": "Frozen saved-modal EB dependency, fixed geometry",
+      "material": "Linear elastic; explicit modal damping and initial state",
+      "loads": "Frozen nonuniform uniform-base-acceleration record with explicit direction/scale/extrapolation",
+      "outputs": "Indexed signed responses and relative/absolute acceleration, exact peaks, stored-block curves/playback",
+      "scale": "Selected fixtures through780 internal steps; unchanged admission bounds are not validated capacity"
+    }
+  },
+  "limits": {
+    "qualification": "Small synthetic fixtures only; existing API maxima are not validated scale",
+    "resources": "Existing frozen per-job limits; no tolerance or budget inflation"
+  },
+  "disabled_features": [
+    "adaptive_dt",
+    "async_nonlinear_reports",
+    "cloud",
+    "deployment",
+    "expanded_capacity",
+    "linux",
+    "missing_mass",
+    "multi_support",
+    "spectrum"
+  ],
+  "excluded": [
+    "R14 spectrum qualification",
+    "Expanded capacity",
+    "Linux/cloud/clean VM/deployment",
+    "Unimplemented async nonlinear reports",
+    "Unqualified material/geometric coupling and dynamic J2",
+    "Full original G1 and user acceptance"
+  ],
+  "required_profiles": [
+    "ordinary",
+    "s2-installed",
+    "s2-history",
+    "s2-failures",
+    "s2-browser"
+  ],
+  "browser_receipts": {
+    "history": "backend/examples/native-completion/R30/S2-Windows-local-2026-11-16/browsers/history/browser.json"
+  },
+  "wheel": "backend/.tools/r30-advanced-2026-11-16/wheels/fea_backend-0.1.0-py3-none-any.whl"
+}

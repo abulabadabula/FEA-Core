@@ -1,0 +1,60 @@
+{
+  "version": "1",
+  "pip_version": "26.2.1",
+  "install": [
+    {
+      "download_info": {
+        "url": "file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/examples/native-completion/R30/spectrum-release-2026-11-16/delivery/fea_backend-0.1.0-py3-none-any.whl",
+        "archive_info": {
+          "hashes": {
+            "sha256": "d36f633aa38752a35e289c5bad7a4a5ff9ebed41bbd3aa5c6352db48c0cc8527"
+          },
+          "hash": "sha256=d36f633aa38752a35e289c5bad7a4a5ff9ebed41bbd3aa5c6352db48c0cc8527"
+        }
+      },
+      "is_direct": true,
+      "is_yanked": false,
+      "requested": true,
+      "metadata": {
+        "metadata_version": "2.4",
+        "name": "fea-backend",
+        "version": "0.1.0",
+        "summary": "Versioned structural analysis backend",
+        "requires_dist": [
+          "alembic<2,>=1.14",
+          "fastapi<1,>=0.115",
+          "numpy==2.5.4",
+          "psycopg[binary]<4,>=3.2",
+          "pydantic-settings<3,>=2.7",
+          "pydantic<3,>=2.14.1",
+          "pyjwt[crypto]<3,>=2.10",
+          "scipy==1.18.1",
+          "sqlalchemy<2.1,>=2.0.36",
+          "uvicorn<1,>=0.34",
+          "pynitefea==3.2.0; extra == 'pynite'",
+          "boto3==1.43.116; extra == 's3'",
+          "httpx<1,>=0.28; extra == 'sdk'"
+        ],
+        "requires_python": "<3.13,>=3.12",
+        "provides_extra": [
+          "pynite",
+          "s3",
+          "sdk"
+        ]
+      }
+    }
+  ],
+  "environment": {
+    "implementation_name": "cpython",
+    "implementation_version": "3.12.10",
+    "os_name": "nt",
+    "platform_machine": "AMD64",
+    "platform_release": "10",
+    "platform_system": "Windows",
+    "platform_version": "10.0.19045",
+    "python_full_version": "3.12.10",
+    "platform_python_implementation": "CPython",
+    "python_version": "3.12",
+    "sys_platform": "win32"
+  }
+}

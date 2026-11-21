@@ -1,0 +1,63 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "displacements": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Displacements",
+      "type": "array"
+    },
+    "reduced_displacements": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Reduced Displacements",
+      "type": "array"
+    },
+    "applied_loads": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Applied Loads",
+      "type": "array"
+    },
+    "support_reactions": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Support Reactions",
+      "type": "array"
+    },
+    "constraint_forces": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Constraint Forces",
+      "type": "array"
+    },
+    "equation_multipliers": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Equation Multipliers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case_id",
+    "displacements",
+    "reduced_displacements",
+    "applied_loads",
+    "support_reactions",
+    "constraint_forces",
+    "equation_multipliers"
+  ],
+  "title": "BodyCaseResult",
+  "type": "object"
+}

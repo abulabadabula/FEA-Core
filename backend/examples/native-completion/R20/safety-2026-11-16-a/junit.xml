@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="9" skipped="0" tests="9" time="148.772" timestamp="2026-11-16T11:01:43.106738+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r20_limits" name="test_active_direct_cancellation[solving]" time="27.773"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F9F4BD70&gt;, [{'Authorization': 'Bearer fea_AP_UtFmjRab1arnCIvxATD...orkers.runner.worker.Worker object at 0x00000202F9F4BE60&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202F9114140&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202F9213D10&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202F508A980&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_active_direct_cancellatio0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202F9F49A30&gt;
+boundary = 'solving'
+
+    @pytest.mark.parametrize('boundary',['solving','publication'])
+    def test_active_direct_cancellation(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,boundary):
+        entered,release = threading.Event(),threading.Event()
+        measurements,_ = observe_process(monkeypatch,entered if boundary == 'solving' else None)
+        document,settings = definition(40 if boundary == 'solving' else 1,many=boundary == 'solving')
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings)
+        publisher = PostgresDirectPublisher(direct_http[2].queue)
+        class PublicationGate:
+            def publish(self,*args):
+                entered.set(); assert release.wait(15),'Cancellation did not release publication gate'
+                return publisher.publish(*args)
+        worker = runner(direct_http,tmp_path,PublicationGate() if boundary == 'publication' else None)
+        results,errors = [],[]
+        def work():
+            try: results.append(worker.tick())
+            except BaseException as error: errors.append(error)
+        thread = threading.Thread(target=work,daemon=True);thread.start()
+        client,headers,_,_ = direct_http
+        try:
+            assert entered.wait(40),'Native child/publication boundary not reached'
+            response = client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+            assert response.status_code == 200 and response.json()['state'] == 'cancel_requested',response.text
+        finally:
+            release.set();thread.join(timeout=45)
+            if thread.is_alive(): worker.shutdown.set();thread.join(timeout=10)
+        assert not thread.is_alive() and not errors,errors
+        assert results and results[0] is not None and str(results[0].job_id) == job
+&gt;       status = terminal(direct_http,admin_engine,prefix,job,'cancelled',staged=boundary == 'publication')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F9F4BD70&gt;, [{'Authorization': 'Bearer fea_AP_UtFmjRab1arnCIvxATD...orkers.runner.worker.Worker object at 0x00000202F9F4BE60&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202F9114140&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/6abe53c1-aa9a-43d5-86c4-ec15887e4e8b'
+job = '8514c9e1-a84b-41e1-8a1e-d030914c8604', state = 'cancelled'
+attempt_state = None, staged = False
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status['diagnostic'] is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_active_direct_cancellation[publication]" time="22.238"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FBAD7E30&gt;, [{'Authorization': 'Bearer fea_dDFnXEAO7nV2E4cghLaUkd...orkers.runner.worker.Worker object at 0x00000202FBAD7FE0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FBCE41D0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202F94FFD40&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202F508B740&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_active_direct_cancellatio1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202FBAD6090&gt;
+boundary = 'publication'
+
+    @pytest.mark.parametrize('boundary',['solving','publication'])
+    def test_active_direct_cancellation(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,boundary):
+        entered,release = threading.Event(),threading.Event()
+        measurements,_ = observe_process(monkeypatch,entered if boundary == 'solving' else None)
+        document,settings = definition(40 if boundary == 'solving' else 1,many=boundary == 'solving')
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings)
+        publisher = PostgresDirectPublisher(direct_http[2].queue)
+        class PublicationGate:
+            def publish(self,*args):
+                entered.set(); assert release.wait(15),'Cancellation did not release publication gate'
+                return publisher.publish(*args)
+        worker = runner(direct_http,tmp_path,PublicationGate() if boundary == 'publication' else None)
+        results,errors = [],[]
+        def work():
+            try: results.append(worker.tick())
+            except BaseException as error: errors.append(error)
+        thread = threading.Thread(target=work,daemon=True);thread.start()
+        client,headers,_,_ = direct_http
+        try:
+            assert entered.wait(40),'Native child/publication boundary not reached'
+            response = client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+            assert response.status_code == 200 and response.json()['state'] == 'cancel_requested',response.text
+        finally:
+            release.set();thread.join(timeout=45)
+            if thread.is_alive(): worker.shutdown.set();thread.join(timeout=10)
+        assert not thread.is_alive() and not errors,errors
+        assert results and results[0] is not None and str(results[0].job_id) == job
+&gt;       status = terminal(direct_http,admin_engine,prefix,job,'cancelled',staged=boundary == 'publication')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FBAD7E30&gt;, [{'Authorization': 'Bearer fea_dDFnXEAO7nV2E4cghLaUkd...orkers.runner.worker.Worker object at 0x00000202FBAD7FE0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FBCE41D0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/eb514dc2-919f-499c-bcd9-924410607168'
+job = '42519937-6059-41ee-80ff-927746352b4c', state = 'cancelled'
+attempt_state = None, staged = True
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status['diagnostic'] is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_actual_direct_resource_failure[wall]" time="15.933"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F9B0E3C0&gt;, [{'Authorization': 'Bearer fea_K8ZDjk2DWO6JakzQyX1TJ2...orkers.runner.worker.Worker object at 0x00000202F9B0E090&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB7578C0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202FBA35A90&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202F993BC40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_actual_direct_resource_fa0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202F9B0FC80&gt;
+limit = 'wall'
+
+    @pytest.mark.parametrize('limit',['wall','memory','cpu'])
+    def test_actual_direct_resource_failure(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,limit):
+        measurements,configured = observe_process(monkeypatch)
+        if limit=='cpu':
+            from fea_backend.workers.runner import advanced
+            observed=advanced.run_process
+            def strict_cpu(argv,directory,limits,cancel):
+                return observed(argv,directory,limits.model_copy(update={'cpu_seconds':.4}),cancel)
+            monkeypatch.setattr(advanced,'run_process',strict_cpu)
+        document,settings = definition()
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings,wall=3 if limit == 'wall' else 60,memory=32 if limit == 'memory' else 512)
+        worker = runner(direct_http,tmp_path);result = worker.tick()
+        reaped = result is None
+        if reaped:
+            assert limit == 'wall'
+            assert [str(value) for value in worker.queue.reap()] == [job] and worker.queue.reap() == ()
+        else: assert str(result.job_id) == job
+&gt;       status = terminal(direct_http,admin_engine,prefix,job,'failed',attempt_state='expired' if reaped else None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F9B0E3C0&gt;, [{'Authorization': 'Bearer fea_K8ZDjk2DWO6JakzQyX1TJ2...orkers.runner.worker.Worker object at 0x00000202F9B0E090&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB7578C0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/f085e73f-b64b-4406-a133-cd3d58b17254'
+job = 'd1f2cbe7-5de0-44db-826b-8bcf14aa10b4', state = 'failed'
+attempt_state = 'expired', staged = False
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_actual_direct_resource_failure[memory]" time="15.315"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F9613710&gt;, [{'Authorization': 'Bearer fea_odQWkC_OQ-AeGNoXnM0CYu...orkers.runner.worker.Worker object at 0x00000202F9613890&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB438E60&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202FB4385C0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202FBA2C220&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_actual_direct_resource_fa1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202F9610110&gt;
+limit = 'memory'
+
+    @pytest.mark.parametrize('limit',['wall','memory','cpu'])
+    def test_actual_direct_resource_failure(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,limit):
+        measurements,configured = observe_process(monkeypatch)
+        if limit=='cpu':
+            from fea_backend.workers.runner import advanced
+            observed=advanced.run_process
+            def strict_cpu(argv,directory,limits,cancel):
+                return observed(argv,directory,limits.model_copy(update={'cpu_seconds':.4}),cancel)
+            monkeypatch.setattr(advanced,'run_process',strict_cpu)
+        document,settings = definition()
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings,wall=3 if limit == 'wall' else 60,memory=32 if limit == 'memory' else 512)
+        worker = runner(direct_http,tmp_path);result = worker.tick()
+        reaped = result is None
+        if reaped:
+            assert limit == 'wall'
+            assert [str(value) for value in worker.queue.reap()] == [job] and worker.queue.reap() == ()
+        else: assert str(result.job_id) == job
+&gt;       status = terminal(direct_http,admin_engine,prefix,job,'failed',attempt_state='expired' if reaped else None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F9613710&gt;, [{'Authorization': 'Bearer fea_odQWkC_OQ-AeGNoXnM0CYu...orkers.runner.worker.Worker object at 0x00000202F9613890&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB438E60&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/39a182f9-4441-412e-84ce-f9e8e0e31d2d'
+job = '6b029931-12d5-4462-b502-33840dbcf484', state = 'failed'
+attempt_state = None, staged = False
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_actual_direct_resource_failure[cpu]" time="10.342"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F2E3F590&gt;, [{'Authorization': 'Bearer fea_miMnpXQsi3JhmcWBeZlgtI...orkers.runner.worker.Worker object at 0x00000202FBAA7AA0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202F94CA7E0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202FB303F80&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202FB8E5E40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_actual_direct_resource_fa2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202F9A9CDA0&gt;
+limit = 'cpu'
+
+    @pytest.mark.parametrize('limit',['wall','memory','cpu'])
+    def test_actual_direct_resource_failure(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,limit):
+        measurements,configured = observe_process(monkeypatch)
+        if limit=='cpu':
+            from fea_backend.workers.runner import advanced
+            observed=advanced.run_process
+            def strict_cpu(argv,directory,limits,cancel):
+                return observed(argv,directory,limits.model_copy(update={'cpu_seconds':.4}),cancel)
+            monkeypatch.setattr(advanced,'run_process',strict_cpu)
+        document,settings = definition()
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings,wall=3 if limit == 'wall' else 60,memory=32 if limit == 'memory' else 512)
+        worker = runner(direct_http,tmp_path);result = worker.tick()
+        reaped = result is None
+        if reaped:
+            assert limit == 'wall'
+            assert [str(value) for value in worker.queue.reap()] == [job] and worker.queue.reap() == ()
+        else: assert str(result.job_id) == job
+&gt;       status = terminal(direct_http,admin_engine,prefix,job,'failed',attempt_state='expired' if reaped else None)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202F2E3F590&gt;, [{'Authorization': 'Bearer fea_miMnpXQsi3JhmcWBeZlgtI...orkers.runner.worker.Worker object at 0x00000202FBAA7AA0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202F94CA7E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/0fd1db84-8da5-4fb4-a6df-881a73461514'
+job = 'ebdd9c64-5375-40ad-be08-9dc8cb5afc1a', state = 'failed'
+attempt_state = None, staged = False
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_active_direct_revocation[solving-credential]" time="12.745"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FB0D04D0&gt;, [{'Authorization': 'Bearer fea_uKber50QaGvS8mgN7-XXgF...orkers.runner.worker.Worker object at 0x00000202FB0D05C0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202F94EA180&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202F9DC8C20&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202F50AE480&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_active_direct_revocation_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202F98B5190&gt;
+kind = 'credential', boundary = 'solving'
+
+    @pytest.mark.parametrize('kind', ['credential', 'membership'])
+    @pytest.mark.parametrize('boundary', ['solving', 'publication_authorization'])
+    def test_active_direct_revocation(direct_http, pipeline, admin_engine, tmp_path, monkeypatch, kind, boundary):
+        client, headers, _, _ = direct_http
+        entered, release = threading.Event(), threading.Event()
+        observations, _ = observe_process(monkeypatch, entered if boundary == 'solving' else None)
+        document, settings = definition(40 if boundary == 'solving' else 1, many=boundary == 'solving')
+        prefix, url, job_id, body, auth = admit(direct_http, pipeline, document, settings)
+        with admin_engine.connect() as conn:
+            identity = conn.scalar(select(JobRow.identity).where(JobRow.id == job_id))
+        credential_id = UUID(identity['credential_id'])
+        principal_id = UUID(identity['principal_id'])
+        tenant = pipeline[3][0].tenant_id
+        publisher = PostgresDirectPublisher(direct_http[2].queue)
+        denials = []
+    
+        class AuthorizationGate:
+            def publish(self, token, check, artifact, output, receipt):
+                def authorized(value):
+                    entered.set()
+                    assert release.wait(15), 'Revocation did not release authorization check'
+                    try: return check(value)
+                    except BackendError as error:
+                        denials.append(error.code)
+                        raise
+                return publisher.publish(token, authorized, artifact, output, receipt)
+    
+        worker = runner(direct_http, tmp_path, AuthorizationGate() if boundary != 'solving' else None)
+        thread, values, errors = start_worker(worker)
+        revoked = False
+        try:
+            assert entered.wait(40), 'Native solving/publication authorization boundary not reached'
+            with admin_engine.begin() as conn:
+                if kind == 'credential':
+                    conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=datetime.now(UTC)))
+                else:
+                    conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                        MembershipRow.user_id == principal_id).values(active=False))
+            revoked = True
+            for suffix in ['', '/channel', '/motion']:
+                endpoint = prefix + f'/direct-history-jobs/{job_id}' + suffix
+                response = client.get(endpoint, headers=headers[0]) if not suffix else client.post(endpoint, headers=headers[0], json=dict(node_id='n1',dof='UY',field='displacements') if suffix=='/channel' else {})
+                assert response.status_code in {401, 403, 404}, response.text
+            release.set()
+            join_worker(thread, worker)
+            assert not errors and values, errors
+            with admin_engine.connect() as conn:
+                state = conn.scalar(select(JobRow.state).where(JobRow.id == job_id))
+                codes = list(conn.scalars(select(EventRow.code).where(EventRow.job_id == job_id)))
+            if boundary == 'solving':
+                assert state == 'cancelled' and 'AUTHORIZATION_REVOKED' in codes
+                assert observations[0].error_code == 'CANCELLED'
+            else:
+                assert state in {'cancelled', 'failed'}
+                assert len(denials) == 1 and denials[0] in AUTH_DENIAL
+                assert observations[0].error_code is None
+            assert len(observations) == 1
+            wait_dead(observations[0].pid)
+        finally:
+            release.set()
+            join_worker(thread, worker)
+            if revoked:
+                with admin_engine.begin() as conn:
+                    if kind == 'credential':
+                        conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=None))
+                    else:
+                        conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                            MembershipRow.user_id == principal_id).values(active=True))
+&gt;       status = terminal(direct_http, admin_engine, prefix, job_id, state, staged=boundary != 'solving')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FB0D04D0&gt;, [{'Authorization': 'Bearer fea_uKber50QaGvS8mgN7-XXgF...orkers.runner.worker.Worker object at 0x00000202FB0D05C0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202F94EA180&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/def5eaae-aaa8-48fd-af77-0089d934c0df'
+job = '7a00e7de-0a22-4ee1-9d60-e2dbc0082aa8', state = 'cancelled'
+attempt_state = None, staged = False
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_active_direct_revocation[solving-membership]" time="12.824"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FB0C6B10&gt;, [{'Authorization': 'Bearer fea_lQybfFNPl-YQ4suSifnizg...orkers.runner.worker.Worker object at 0x00000202FB0C53D0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB568980&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202F9DB6C30&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202F96AFD80&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_active_direct_revocation_1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202FB914530&gt;
+kind = 'membership', boundary = 'solving'
+
+    @pytest.mark.parametrize('kind', ['credential', 'membership'])
+    @pytest.mark.parametrize('boundary', ['solving', 'publication_authorization'])
+    def test_active_direct_revocation(direct_http, pipeline, admin_engine, tmp_path, monkeypatch, kind, boundary):
+        client, headers, _, _ = direct_http
+        entered, release = threading.Event(), threading.Event()
+        observations, _ = observe_process(monkeypatch, entered if boundary == 'solving' else None)
+        document, settings = definition(40 if boundary == 'solving' else 1, many=boundary == 'solving')
+        prefix, url, job_id, body, auth = admit(direct_http, pipeline, document, settings)
+        with admin_engine.connect() as conn:
+            identity = conn.scalar(select(JobRow.identity).where(JobRow.id == job_id))
+        credential_id = UUID(identity['credential_id'])
+        principal_id = UUID(identity['principal_id'])
+        tenant = pipeline[3][0].tenant_id
+        publisher = PostgresDirectPublisher(direct_http[2].queue)
+        denials = []
+    
+        class AuthorizationGate:
+            def publish(self, token, check, artifact, output, receipt):
+                def authorized(value):
+                    entered.set()
+                    assert release.wait(15), 'Revocation did not release authorization check'
+                    try: return check(value)
+                    except BackendError as error:
+                        denials.append(error.code)
+                        raise
+                return publisher.publish(token, authorized, artifact, output, receipt)
+    
+        worker = runner(direct_http, tmp_path, AuthorizationGate() if boundary != 'solving' else None)
+        thread, values, errors = start_worker(worker)
+        revoked = False
+        try:
+            assert entered.wait(40), 'Native solving/publication authorization boundary not reached'
+            with admin_engine.begin() as conn:
+                if kind == 'credential':
+                    conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=datetime.now(UTC)))
+                else:
+                    conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                        MembershipRow.user_id == principal_id).values(active=False))
+            revoked = True
+            for suffix in ['', '/channel', '/motion']:
+                endpoint = prefix + f'/direct-history-jobs/{job_id}' + suffix
+                response = client.get(endpoint, headers=headers[0]) if not suffix else client.post(endpoint, headers=headers[0], json=dict(node_id='n1',dof='UY',field='displacements') if suffix=='/channel' else {})
+                assert response.status_code in {401, 403, 404}, response.text
+            release.set()
+            join_worker(thread, worker)
+            assert not errors and values, errors
+            with admin_engine.connect() as conn:
+                state = conn.scalar(select(JobRow.state).where(JobRow.id == job_id))
+                codes = list(conn.scalars(select(EventRow.code).where(EventRow.job_id == job_id)))
+            if boundary == 'solving':
+                assert state == 'cancelled' and 'AUTHORIZATION_REVOKED' in codes
+                assert observations[0].error_code == 'CANCELLED'
+            else:
+                assert state in {'cancelled', 'failed'}
+                assert len(denials) == 1 and denials[0] in AUTH_DENIAL
+                assert observations[0].error_code is None
+            assert len(observations) == 1
+            wait_dead(observations[0].pid)
+        finally:
+            release.set()
+            join_worker(thread, worker)
+            if revoked:
+                with admin_engine.begin() as conn:
+                    if kind == 'credential':
+                        conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=None))
+                    else:
+                        conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                            MembershipRow.user_id == principal_id).values(active=True))
+&gt;       status = terminal(direct_http, admin_engine, prefix, job_id, state, staged=boundary != 'solving')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FB0C6B10&gt;, [{'Authorization': 'Bearer fea_lQybfFNPl-YQ4suSifnizg...orkers.runner.worker.Worker object at 0x00000202FB0C53D0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB568980&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/260b4d3e-02ce-4c51-afb5-c2cee6d2c2b8'
+job = 'd1827a31-4605-412f-8ef4-ec447e2ceda1', state = 'cancelled'
+attempt_state = None, staged = False
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_active_direct_revocation[publication_authorization-credential]" time="13.873"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FC11E930&gt;, [{'Authorization': 'Bearer fea_U6rAr2yl0p3O_749I7TWdj...orkers.runner.worker.Worker object at 0x00000202FB502D80&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB0C5040&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202FB1EB830&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202FC190A40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_active_direct_revocation_2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202FAFFAC00&gt;
+kind = 'credential', boundary = 'publication_authorization'
+
+    @pytest.mark.parametrize('kind', ['credential', 'membership'])
+    @pytest.mark.parametrize('boundary', ['solving', 'publication_authorization'])
+    def test_active_direct_revocation(direct_http, pipeline, admin_engine, tmp_path, monkeypatch, kind, boundary):
+        client, headers, _, _ = direct_http
+        entered, release = threading.Event(), threading.Event()
+        observations, _ = observe_process(monkeypatch, entered if boundary == 'solving' else None)
+        document, settings = definition(40 if boundary == 'solving' else 1, many=boundary == 'solving')
+        prefix, url, job_id, body, auth = admit(direct_http, pipeline, document, settings)
+        with admin_engine.connect() as conn:
+            identity = conn.scalar(select(JobRow.identity).where(JobRow.id == job_id))
+        credential_id = UUID(identity['credential_id'])
+        principal_id = UUID(identity['principal_id'])
+        tenant = pipeline[3][0].tenant_id
+        publisher = PostgresDirectPublisher(direct_http[2].queue)
+        denials = []
+    
+        class AuthorizationGate:
+            def publish(self, token, check, artifact, output, receipt):
+                def authorized(value):
+                    entered.set()
+                    assert release.wait(15), 'Revocation did not release authorization check'
+                    try: return check(value)
+                    except BackendError as error:
+                        denials.append(error.code)
+                        raise
+                return publisher.publish(token, authorized, artifact, output, receipt)
+    
+        worker = runner(direct_http, tmp_path, AuthorizationGate() if boundary != 'solving' else None)
+        thread, values, errors = start_worker(worker)
+        revoked = False
+        try:
+            assert entered.wait(40), 'Native solving/publication authorization boundary not reached'
+            with admin_engine.begin() as conn:
+                if kind == 'credential':
+                    conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=datetime.now(UTC)))
+                else:
+                    conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                        MembershipRow.user_id == principal_id).values(active=False))
+            revoked = True
+            for suffix in ['', '/channel', '/motion']:
+                endpoint = prefix + f'/direct-history-jobs/{job_id}' + suffix
+                response = client.get(endpoint, headers=headers[0]) if not suffix else client.post(endpoint, headers=headers[0], json=dict(node_id='n1',dof='UY',field='displacements') if suffix=='/channel' else {})
+                assert response.status_code in {401, 403, 404}, response.text
+            release.set()
+            join_worker(thread, worker)
+            assert not errors and values, errors
+            with admin_engine.connect() as conn:
+                state = conn.scalar(select(JobRow.state).where(JobRow.id == job_id))
+                codes = list(conn.scalars(select(EventRow.code).where(EventRow.job_id == job_id)))
+            if boundary == 'solving':
+                assert state == 'cancelled' and 'AUTHORIZATION_REVOKED' in codes
+                assert observations[0].error_code == 'CANCELLED'
+            else:
+                assert state in {'cancelled', 'failed'}
+                assert len(denials) == 1 and denials[0] in AUTH_DENIAL
+                assert observations[0].error_code is None
+            assert len(observations) == 1
+            wait_dead(observations[0].pid)
+        finally:
+            release.set()
+            join_worker(thread, worker)
+            if revoked:
+                with admin_engine.begin() as conn:
+                    if kind == 'credential':
+                        conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=None))
+                    else:
+                        conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                            MembershipRow.user_id == principal_id).values(active=True))
+&gt;       status = terminal(direct_http, admin_engine, prefix, job_id, state, staged=boundary != 'solving')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FC11E930&gt;, [{'Authorization': 'Bearer fea_U6rAr2yl0p3O_749I7TWdj...orkers.runner.worker.Worker object at 0x00000202FB502D80&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FB0C5040&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/3eb2a177-9dfc-41ee-95c0-1735cd8cc44a'
+job = 'f56d3cd5-f288-4d18-b9d7-0b7948504ef9', state = 'failed'
+attempt_state = None, staged = True
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase><testcase classname="tests.integration.db.test_r20_limits" name="test_active_direct_revocation[publication_authorization-membership]" time="14.831"><failure message="KeyError: 'diagnostic'">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FB536120&gt;, [{'Authorization': 'Bearer fea_p5dFrfOsLhu441AofDDsFP...orkers.runner.worker.Worker object at 0x00000202FB534650&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FDE700E0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000202F9C76630&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000202FB6E2160&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-775/test_active_direct_revocation_3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000202FB534FE0&gt;
+kind = 'membership', boundary = 'publication_authorization'
+
+    @pytest.mark.parametrize('kind', ['credential', 'membership'])
+    @pytest.mark.parametrize('boundary', ['solving', 'publication_authorization'])
+    def test_active_direct_revocation(direct_http, pipeline, admin_engine, tmp_path, monkeypatch, kind, boundary):
+        client, headers, _, _ = direct_http
+        entered, release = threading.Event(), threading.Event()
+        observations, _ = observe_process(monkeypatch, entered if boundary == 'solving' else None)
+        document, settings = definition(40 if boundary == 'solving' else 1, many=boundary == 'solving')
+        prefix, url, job_id, body, auth = admit(direct_http, pipeline, document, settings)
+        with admin_engine.connect() as conn:
+            identity = conn.scalar(select(JobRow.identity).where(JobRow.id == job_id))
+        credential_id = UUID(identity['credential_id'])
+        principal_id = UUID(identity['principal_id'])
+        tenant = pipeline[3][0].tenant_id
+        publisher = PostgresDirectPublisher(direct_http[2].queue)
+        denials = []
+    
+        class AuthorizationGate:
+            def publish(self, token, check, artifact, output, receipt):
+                def authorized(value):
+                    entered.set()
+                    assert release.wait(15), 'Revocation did not release authorization check'
+                    try: return check(value)
+                    except BackendError as error:
+                        denials.append(error.code)
+                        raise
+                return publisher.publish(token, authorized, artifact, output, receipt)
+    
+        worker = runner(direct_http, tmp_path, AuthorizationGate() if boundary != 'solving' else None)
+        thread, values, errors = start_worker(worker)
+        revoked = False
+        try:
+            assert entered.wait(40), 'Native solving/publication authorization boundary not reached'
+            with admin_engine.begin() as conn:
+                if kind == 'credential':
+                    conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=datetime.now(UTC)))
+                else:
+                    conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                        MembershipRow.user_id == principal_id).values(active=False))
+            revoked = True
+            for suffix in ['', '/channel', '/motion']:
+                endpoint = prefix + f'/direct-history-jobs/{job_id}' + suffix
+                response = client.get(endpoint, headers=headers[0]) if not suffix else client.post(endpoint, headers=headers[0], json=dict(node_id='n1',dof='UY',field='displacements') if suffix=='/channel' else {})
+                assert response.status_code in {401, 403, 404}, response.text
+            release.set()
+            join_worker(thread, worker)
+            assert not errors and values, errors
+            with admin_engine.connect() as conn:
+                state = conn.scalar(select(JobRow.state).where(JobRow.id == job_id))
+                codes = list(conn.scalars(select(EventRow.code).where(EventRow.job_id == job_id)))
+            if boundary == 'solving':
+                assert state == 'cancelled' and 'AUTHORIZATION_REVOKED' in codes
+                assert observations[0].error_code == 'CANCELLED'
+            else:
+                assert state in {'cancelled', 'failed'}
+                assert len(denials) == 1 and denials[0] in AUTH_DENIAL
+                assert observations[0].error_code is None
+            assert len(observations) == 1
+            wait_dead(observations[0].pid)
+        finally:
+            release.set()
+            join_worker(thread, worker)
+            if revoked:
+                with admin_engine.begin() as conn:
+                    if kind == 'credential':
+                        conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=None))
+                    else:
+                        conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                            MembershipRow.user_id == principal_id).values(active=True))
+&gt;       status = terminal(direct_http, admin_engine, prefix, job_id, state, staged=boundary != 'solving')
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_limits.py:231: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000202FB536120&gt;, [{'Authorization': 'Bearer fea_p5dFrfOsLhu441AofDDsFP...orkers.runner.worker.Worker object at 0x00000202FB534650&gt;, &lt;fastapi.applications.FastAPI object at 0x00000202FDE700E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54520/fea_test_978fb13a3d2b49a1a9fcb4ff946f4432)
+prefix = '/api/v1/projects/2b8cf85a-510a-4395-9df8-531027342974'
+job = '341abfc9-8a4c-42fb-9783-6d1cd0d489f7', state = 'failed'
+attempt_state = None, staged = True
+
+    def terminal(direct_http,admin_engine,prefix,job,state,attempt_state=None,staged=False):
+        client,headers,_,app = direct_http
+        response = client.get(prefix+'/direct-history-jobs/'+job,headers=headers[0]); assert response.status_code == 200,response.text
+        status = response.json(); assert status['job']['state'] == state,status
+&gt;       assert status['output'] is None and status.get('diagnostic') is None
+                                            ^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'diagnostic'
+
+tests\integration\db\test_r20_limits.py:63: KeyError</failure></testcase></testsuite></testsuites>

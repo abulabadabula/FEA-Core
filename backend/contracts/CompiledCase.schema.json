@@ -1,0 +1,92 @@
+{
+  "$defs": {
+    "CaseFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "factor"
+      ],
+      "title": "CaseFactor",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "linear_static",
+        "linear_add",
+        "envelope"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "dependencies": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Dependencies",
+      "type": "array"
+    },
+    "patterns": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PatternFactor"
+      },
+      "title": "Patterns",
+      "type": "array"
+    },
+    "cases": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CaseFactor"
+      },
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "kind"
+  ],
+  "title": "CompiledCase",
+  "type": "object"
+}

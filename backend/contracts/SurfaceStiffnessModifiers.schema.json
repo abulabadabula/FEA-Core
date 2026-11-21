@@ -1,0 +1,78 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "surface",
+      "default": "surface",
+      "title": "Kind",
+      "type": "string"
+    },
+    "basis": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Basis",
+      "type": "string"
+    },
+    "membrane_x": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Membrane X",
+      "type": "number"
+    },
+    "membrane_y": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Membrane Y",
+      "type": "number"
+    },
+    "membrane_xy": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Membrane Xy",
+      "type": "number"
+    },
+    "bending_x": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Bending X",
+      "type": "number"
+    },
+    "bending_y": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Bending Y",
+      "type": "number"
+    },
+    "bending_xy": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Bending Xy",
+      "type": "number"
+    },
+    "shear_xz": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Shear Xz",
+      "type": "number"
+    },
+    "shear_yz": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Shear Yz",
+      "type": "number"
+    }
+  },
+  "required": [
+    "basis"
+  ],
+  "title": "SurfaceStiffnessModifiers",
+  "type": "object"
+}

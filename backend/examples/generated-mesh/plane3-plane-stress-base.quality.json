@@ -1,0 +1,234 @@
+{
+  "stage": "offline_plane_check",
+  "checker_version": "plane-quality/1",
+  "checker_implementation_hash": "sha256:1e882216f5b488570d2d12a5d27680187fd1477345931e8634956f436d955109",
+  "declared_solver_implementation_hash": "sha256:33ed7ab262631f1feef87455212b4d9380416bd19d5c8bec336eb8a73f7103d2",
+  "result_checksum": "sha256:1e4bb054c1c0d1bb3d7bcff7040b8bd5a27bb178cd494055ac8054fad7d1f478",
+  "request_hash": "sha256:45129ede174df5aa0e8cd7f3d15e79f10d5d9f5387fa5bfb61ce19ad2c1513da",
+  "revision_hash": "sha256:58dccf55c12b099221e8a924108174fe745b5ae3f5f9ecc8ea304ebe7fa063c0",
+  "compiled_hash": "sha256:e370a207e41c7b9e2ce9e71ff30f8ae43dfc963ad6e3814250b39f99f90d7ba5",
+  "settings": {
+    "policy": {
+      "version": "static-quality/1",
+      "warning_relative": 1e-10,
+      "failure_relative": 1e-08,
+      "force_absolute": 1e-07,
+      "moment_absolute": 1e-07,
+      "translation_absolute": 1e-12,
+      "rotation_absolute": 1e-12,
+      "energy_absolute": 1e-09
+    },
+    "stress_absolute": 0.0001,
+    "strain_absolute": 1e-12
+  },
+  "quality": {
+    "policy": {
+      "version": "static-quality/1",
+      "warning_relative": 1e-10,
+      "failure_relative": 1e-08,
+      "force_absolute": 1e-07,
+      "moment_absolute": 1e-07,
+      "translation_absolute": 1e-12,
+      "rotation_absolute": 1e-12,
+      "energy_absolute": 1e-09
+    },
+    "status": "passed",
+    "metrics": [
+      {
+        "name": "plane_stiffness",
+        "case_id": null,
+        "unit": "relative",
+        "error": 3.857082790798611e-16,
+        "scale": 1.0,
+        "warning_limit": 1e-10,
+        "failure_limit": 1e-08,
+        "status": "passed",
+        "basis": "independent CST/Q4 and optional EB/truss assembly; mixed K errors scaled by work-conjugate diagonal"
+      },
+      {
+        "name": "plane_consistent_rhs",
+        "case_id": "case:1",
+        "unit": "N",
+        "error": 0.0,
+        "scale": 40.00000000000002,
+        "warning_limit": 1.0399999999999999e-07,
+        "failure_limit": 5.000000000000003e-07,
+        "status": "passed",
+        "basis": "independent physical load density integration"
+      },
+      {
+        "name": "plane_free_residual",
+        "case_id": "case:1",
+        "unit": "N",
+        "error": 5.936942707917991e-14,
+        "scale": 40.00000000000002,
+        "warning_limit": 1.0399999999999999e-07,
+        "failure_limit": 5.000000000000003e-07,
+        "status": "passed",
+        "basis": "independent K*u-f on free DOFs"
+      },
+      {
+        "name": "plane_reactions",
+        "case_id": "case:1",
+        "unit": "N",
+        "error": 5.861977570020827e-14,
+        "scale": 40.00000000000002,
+        "warning_limit": 1.0399999999999999e-07,
+        "failure_limit": 5.000000000000003e-07,
+        "status": "passed",
+        "basis": "independent K*u-f on all DOFs"
+      },
+      {
+        "name": "plane_prescribed",
+        "case_id": "case:1",
+        "unit": "m",
+        "error": 0.0,
+        "scale": 5.999999999999999e-09,
+        "warning_limit": 1.0000006e-12,
+        "failure_limit": 1.0000599999999999e-12,
+        "status": "passed",
+        "basis": "explicit frozen boundary values"
+      },
+      {
+        "name": "plane_balance_force",
+        "case_id": "case:1",
+        "unit": "N",
+        "error": 6.394884621840902e-14,
+        "scale": 40.00000000000002,
+        "warning_limit": 1.0399999999999999e-07,
+        "failure_limit": 5.000000000000003e-07,
+        "status": "passed",
+        "basis": "polygon body-force and edge-centroid analytic resultants"
+      },
+      {
+        "name": "plane_balance_moment",
+        "case_id": "case:1",
+        "unit": "N*m",
+        "error": 5.3290705182007514e-14,
+        "scale": 56.56854249492383,
+        "warning_limit": 1.0565685424949238e-07,
+        "failure_limit": 6.656854249492384e-07,
+        "status": "passed",
+        "basis": "moments about first frozen node"
+      },
+      {
+        "name": "plane_load_resultant_force",
+        "case_id": "case:1",
+        "unit": "N",
+        "error": 0.0,
+        "scale": 40.00000000000002,
+        "warning_limit": 1.0399999999999999e-07,
+        "failure_limit": 5.000000000000003e-07,
+        "status": "passed",
+        "basis": "polygon body-force and edge-centroid analytic resultants"
+      },
+      {
+        "name": "plane_load_resultant_moment",
+        "case_id": "case:1",
+        "unit": "N*m",
+        "error": 0.0,
+        "scale": 56.56854249492383,
+        "warning_limit": 1.0565685424949238e-07,
+        "failure_limit": 6.656854249492384e-07,
+        "status": "passed",
+        "basis": "moments about first frozen node"
+      },
+      {
+        "name": "plane_energy",
+        "case_id": "case:1",
+        "unit": "J",
+        "error": 5.293955920339377e-22,
+        "scale": 7.199999999999997e-07,
+        "warning_limit": 1.000000072e-09,
+        "failure_limit": 1.0000072e-09,
+        "status": "passed",
+        "basis": "independent uKu=u*f+u_c*r_c"
+      },
+      {
+        "name": "plane_reported_energy",
+        "case_id": "case:1",
+        "unit": "J",
+        "error": 2.6469779601696886e-22,
+        "scale": 3.5999999999999957e-07,
+        "warning_limit": 1.000000036e-09,
+        "failure_limit": 1.0000036e-09,
+        "status": "passed",
+        "basis": "reported discrete energy versus independent K"
+      },
+      {
+        "name": "plane_nonnegative_energy",
+        "case_id": "case:1",
+        "unit": "J",
+        "error": 0.0,
+        "scale": 3.5999999999999957e-07,
+        "warning_limit": 1.000000036e-09,
+        "failure_limit": 1.0000036e-09,
+        "status": "passed",
+        "basis": "not a stability or mesh-convergence certificate"
+      },
+      {
+        "name": "plane_integrated_energy",
+        "case_id": "case:1",
+        "unit": "J",
+        "error": 2.117582368135751e-22,
+        "scale": 7.199999999999994e-07,
+        "warning_limit": 1.000000072e-09,
+        "failure_limit": 1.0000072e-09,
+        "status": "passed",
+        "basis": "independently integrated plane epsilon^T D epsilon plus condensed member nodal energy"
+      },
+      {
+        "name": "plane_point_strain",
+        "case_id": "case:1",
+        "unit": "relative",
+        "error": 0.0,
+        "scale": 1.0,
+        "warning_limit": 1e-10,
+        "failure_limit": 1e-08,
+        "status": "passed",
+        "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+      },
+      {
+        "name": "plane_point_stress",
+        "case_id": "case:1",
+        "unit": "relative",
+        "error": 0.0,
+        "scale": 1.0,
+        "warning_limit": 1e-10,
+        "failure_limit": 1e-08,
+        "status": "passed",
+        "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+      },
+      {
+        "name": "plane_point_coordinates",
+        "case_id": "case:1",
+        "unit": "relative",
+        "error": 0.0,
+        "scale": 1.0,
+        "warning_limit": 1e-10,
+        "failure_limit": 1e-08,
+        "status": "passed",
+        "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+      },
+      {
+        "name": "plane_point_measure",
+        "case_id": "case:1",
+        "unit": "relative",
+        "error": 3.122502256758254e-16,
+        "scale": 1.0,
+        "warning_limit": 1e-10,
+        "failure_limit": 1e-08,
+        "status": "passed",
+        "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+      }
+    ],
+    "equilibrium_origin": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scope": "linear_static_numerical_checks",
+    "design_code_checked": false
+  },
+  "publication_ready": false
+}

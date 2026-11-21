@@ -1,0 +1,97 @@
+{
+  "step": "R14",
+  "increment": "S5a",
+  "date": "2026-11-09",
+  "status": "READY_FOR_REVIEW for bounded Windows/local installed runtime positive qualification; R14 PARTIAL",
+  "package": {
+    "wheel": ".tools/native-completion-r14-s5a/fea_backend-0.1.0-py3-none-any.whl",
+    "wheel_sha256": "03d07dce590cbe847c676526858bafe6ac18b2a6fd26c243c76e3f2f5f2a08bd",
+    "noneditable_python": "backend/.venv-native/Scripts/python.exe",
+    "source_count": 331,
+    "migration_python_count": 17,
+    "migration_resources": [
+      "alembic.ini",
+      "script.py.mako"
+    ],
+    "schema_revision": "0016_spectrum_waiting",
+    "distributions": 34,
+    "dependency_versions_unchanged": true,
+    "runtime_source_hash": "sha256:ab20f19e6dd769d4768197c9fb2ac2c88492e250dd14432dc709d1d48d3ba006",
+    "audit": "S5a/installed-audit.json",
+    "origin": "S5a/installed-origin.json"
+  },
+  "checks": {
+    "installed_modal_audit": {
+      "methods": 5,
+      "expected": "independent cantilever frequencies",
+      "quality": "passed"
+    },
+    "installed_spectrum_replay": {
+      "methods": [
+        "SRSS",
+        "CQC"
+      ],
+      "reference": "analytic scalar responses and independent Lyapunov CQC correlation",
+      "receipt": "S5a/installed-replay/acceptance.json"
+    },
+    "local_installed_csv_cli": {
+      "rows": 54,
+      "bytes": 20758,
+      "receipt": "S5a/local-csv-cli.log",
+      "scope": "historical native fixture format conversion, no new scientific solve"
+    },
+    "actual_installed_pipeline": {
+      "passed": true,
+      "tests": 1,
+      "seconds": 161.0,
+      "profile": "backend\\.pg-test\\run-12886fe8897341a6a8d6c6783b97ee8c",
+      "worker_receipt": "S5a-pipeline-fixed/installed-worker.json",
+      "scope": "source HTTP/SDK -> actual installed production Worker factory for modal and waiting spectrum -> installed Worker CLI for CSV; actual installed isolated numerical/export children",
+      "packaged_migration_directory_verified": true,
+      "database_cleanup": "removed_after_success"
+    },
+    "csv_roundtrip": {
+      "rows": 54,
+      "csv_bytes": 20868,
+      "csv_checksum": "sha256:63d678ff3cfd2c82c49bf4dd6574ebd569e2bffc9fcdc57597f961f7282ddd98",
+      "exchange_checksum": "sha256:409c479850315fa9e248139bcc613c7c51b45481df91131076a35fc89472bc08",
+      "all_scalar_direction_channel_cells_exact": true,
+      "frozen_metadata_exact": true,
+      "simultaneous_signed_vector": false,
+      "dtype": "float64",
+      "expected_FY_N": 2000,
+      "actual_FY_N": 1999.9999999999982,
+      "absolute_error_N": 1.8189894035458565e-12
+    },
+    "ruff": "harness/script passed"
+  },
+  "files_sha256": {
+    ".tools/native-completion-r14-s5a/fea_backend-0.1.0-py3-none-any.whl": "03d07dce590cbe847c676526858bafe6ac18b2a6fd26c243c76e3f2f5f2a08bd",
+    "backend/scripts/qualify_r14_worker.py": "5ed6ea78ecc79ee9babfe77eee30c7651ad842612816062975924042b469e481",
+    "backend/tests/integration/db/test_r14_installed.py": "351bf83ccc0dfdbc32d7417b48ded6f4d650784a1bb92914dc0b1d6bba986151",
+    "backend/scripts/audit_r13_installed.py": "db36adbe60b17bb31384f02433a076e74e3f757316787a3a70a5225049609586",
+    "backend/scripts/replay_spectrum_quality.py": "ff9e839e840f0a48bf986a54a5447349a6295943c16d576666e153ceee5544cc",
+    "backend/uv.lock": "962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+    "backend/migrations/versions/0016_spectrum_waiting.py": "81e2109599ad03fa2350a5f319249a6a5b7bdf832f10717cca9d6867cfe1b733"
+  },
+  "source_manifest": "S5a/source.json",
+  "earlier_failed_profile": {
+    "log": "S5a/installed-pipeline.log",
+    "seconds": 61.36,
+    "reason": "qualification harness imported migration_config from engine instead of migrate; fixed script only, no wheel/runtime source change",
+    "database": "stopped and retained"
+  },
+  "not_run": [
+    "full release native/frontend suites",
+    "installed HTTP API server process (source API has byte-identical modules)",
+    "fresh migration upgrade performed by installed interpreter (packaged bytes/head/path audited; actual fresh disposable schema used source migrator)",
+    "installed negative failure/revocation/tamper/resource/restore matrix",
+    "other OS/large-scale/concurrency qualification",
+    "persistent database migration or deployment"
+  ],
+  "remaining": [
+    "installed failure and lifecycle/restore qualification",
+    "broader statistical fields/filled contours and scale qualification",
+    "dependency-age timeout and remaining concurrency cases"
+  ]
+}

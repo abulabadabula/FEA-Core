@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="16.450" timestamp="2026-11-06T12:42:43.480221+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r24_lifecycle" name="test_gc_preserves_corrupt_durable_export_even_after_source_tombstone" time="13.836"><failure message="AssertionError: assert '75b9da7e-ab2d-460c-87d7-d19e39647b07' not in ['75b9da7e-ab2d-460c-87d7-d19e39647b07']&#10; +  where '75b9da7e-ab2d-460c-87d7-d19e39647b07' = str(UUID('75b9da7e-ab2d-460c-87d7-d19e39647b07'))">http = (&lt;starlette.testclient.TestClient object at 0x000002099A52CCE0&gt;, [{'Authorization': 'Bearer fea_cyCrunykbPmttPYm44pScR...orkers.runner.worker.Worker object at 0x0000020994C74920&gt;, &lt;fastapi.applications.FastAPI object at 0x000002099A56D580&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x00000209992F57C0&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x00000209992F67B0&gt;)
+completed = ('/api/v1/projects/31ecc376-c7a8-4baa-9b00-6e3e84435fa5', &lt;Response [202 Accepted]&gt;, PublishedResult(schema_version='f...one), created_at=datetime.datetime(2026, 11, 6, 12, 42, 53, 998394, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland'))))
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000020994E3E090&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000020995259300&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:57431/fea_test_fa7cc730cd0e4d3fa12b293e1cf1000e)
+
+    def test_gc_preserves_corrupt_durable_export_even_after_source_tombstone(
+        http, jobs, completed, pipeline, admin_engine
+    ):
+        client, headers, _, app = http
+        prefix, _, result = completed
+        worker = configure(http, jobs)
+        submitted = submit(http, prefix, result, "json", key="r24-retain-export")
+        assert submitted.status_code == 202
+        assert worker.tick().state == "succeeded"
+        output = client.get(submitted.headers["Location"], headers=headers[0]).json()["output"]
+        artifact = UUID(output["artifact"]["artifact_id"])
+        with admin_engine.begin() as connection:
+            # Age only this synthetic artifact in the owned disposable database.
+            # Re-enable the immutable guard before exercising production GC.
+            connection.execute(text("ALTER TABLE fea.artifacts DISABLE TRIGGER immutable_artifact"))
+            connection.execute(
+                text(
+                    "UPDATE fea.artifacts SET created_at=clock_timestamp()-interval '2 days' WHERE id=:id"
+                ),
+                {"id": artifact},
+            )
+            connection.execute(text("SET CONSTRAINTS ALL IMMEDIATE"))
+            connection.execute(text("ALTER TABLE fea.artifacts ENABLE TRIGGER immutable_artifact"))
+            connection.execute(
+                text("UPDATE fea.artifacts SET state='corrupt' WHERE id=:id"), {"id": artifact}
+            )
+            key = connection.scalar(
+                text("SELECT storage_key FROM fea.artifacts WHERE id=:id"), {"id": artifact}
+            )
+        path = app.state.artifacts.store._path(key)
+        original = path.read_bytes()
+        assert (
+            client.delete(prefix + f"/results/{result.result_id}", headers=headers[0]).status_code
+            == 204
+        )
+        scope = pipeline[3][0]
+        for apply in (False, True):
+            outcome = collect(
+                admin_engine,
+                app.state.settings.data_dir / "artifacts",
+                scope.tenant_id,
+                scope.project_id,
+                apply=apply,
+            )
+&gt;           assert str(artifact) not in outcome["artifact_ids"]
+E           AssertionError: assert '75b9da7e-ab2d-460c-87d7-d19e39647b07' not in ['75b9da7e-ab2d-460c-87d7-d19e39647b07']
+E            +  where '75b9da7e-ab2d-460c-87d7-d19e39647b07' = str(UUID('75b9da7e-ab2d-460c-87d7-d19e39647b07'))
+
+tests\integration\db\test_r24_lifecycle.py:65: AssertionError</failure></testcase></testsuite></testsuites>

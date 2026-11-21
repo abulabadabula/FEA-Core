@@ -1,0 +1,71 @@
+{
+  "$defs": {
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "StaticCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "linear_static",
+          "default": "linear_static",
+          "title": "Kind",
+          "type": "string"
+        },
+        "patterns": {
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "minItems": 1,
+          "title": "Patterns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "patterns"
+      ],
+      "title": "StaticCase",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "const": "CreateLoadCase",
+      "title": "Op",
+      "type": "string"
+    },
+    "case": {
+      "$ref": "#/$defs/StaticCase"
+    }
+  },
+  "required": [
+    "op",
+    "case"
+  ],
+  "title": "CreateLoadCase",
+  "type": "object"
+}

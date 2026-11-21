@@ -1,0 +1,27 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "top_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Top Node Id",
+      "type": "string"
+    },
+    "bottom_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Bottom Node Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "top_node_id",
+    "bottom_node_id"
+  ],
+  "title": "StoryDriftPair",
+  "type": "object"
+}

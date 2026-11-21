@@ -1,0 +1,14 @@
+{
+  "win32": {
+    "command": "backend/.venv/Scripts/mypy.exe --platform win32 src (cwd=backend)",
+    "exit_code": 0,
+    "output": "Success: no issues found in 295 source files",
+    "execution": "observed tool output before the frozen ordinary run"
+  },
+  "linux": {
+    "command": "backend/.venv/Scripts/mypy.exe --platform linux src (cwd=backend)",
+    "exit_code": 0,
+    "log": "mypy-linux.log",
+    "runtime_tested": false
+  }
+}

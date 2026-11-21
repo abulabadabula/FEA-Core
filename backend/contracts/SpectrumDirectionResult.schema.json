@@ -1,0 +1,47 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "direction": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "spectral_accelerations_m_s2": {
+      "items": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Spectral Accelerations M S2",
+      "type": "array"
+    },
+    "peaks": {
+      "items": {
+        "minimum": 0,
+        "type": "number"
+      },
+      "minItems": 1,
+      "title": "Peaks",
+      "type": "array"
+    },
+    "mass_ratio": {
+      "maximum": 1.00000001,
+      "minimum": 0,
+      "title": "Mass Ratio",
+      "type": "number"
+    }
+  },
+  "required": [
+    "direction",
+    "spectral_accelerations_m_s2",
+    "peaks",
+    "mass_ratio"
+  ],
+  "title": "SpectrumDirectionResult",
+  "type": "object"
+}

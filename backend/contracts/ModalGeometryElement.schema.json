@@ -1,0 +1,48 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "analysis_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Id",
+      "type": "string"
+    },
+    "input_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Input Id",
+      "type": "string"
+    },
+    "source_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "frame3d",
+        "shell3",
+        "shell4"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "node_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 2,
+      "title": "Node Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "analysis_id",
+    "input_id",
+    "source_id",
+    "kind",
+    "node_ids"
+  ],
+  "title": "ModalGeometryElement",
+  "type": "object"
+}

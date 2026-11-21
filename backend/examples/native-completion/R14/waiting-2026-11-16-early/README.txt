@@ -1,0 +1,1 @@
+Duplicate waiting qualification: raw cluster run-66ee7f71140940219a67e9f55dd4768a receipts preserved separately; not counted as an additional distinct case. Shared-directory business output is omitted here; the final waiting profile binds the later run-c289117a10ba479eac633d8281a7f548.

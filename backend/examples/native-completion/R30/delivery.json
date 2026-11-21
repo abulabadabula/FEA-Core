@@ -1,0 +1,39 @@
+{
+  "version": "fea-local-delivery/1",
+  "milestone": "S1-Windows-local-static",
+  "review_status": "READY_FOR_REVIEW",
+  "full_g1_release_allowed": false,
+  "wheel": {
+    "path": "backend/.tools/native-completion-r30/fea_backend-0.1.0-py3-none-any.whl",
+    "sha256": "e478c758ed8e6aeb148307834ded88af1083a07a8271c654b114be3c83e25fb1"
+  },
+  "frontend": {
+    "path": "backend/.tools/native-completion-r30/frontend-local.zip",
+    "sha256": "40d7ec320017ee900789e59a6dcb1d025814f9d839e3922ef804f0e08f66984c",
+    "files": {
+      "assets/binaryResults.worker-DCkYcfye.js": "829e0cac890a2e55b3c0e55f8b2b63d893aa399783205aa26c5b7f8980020099",
+      "assets/index-CAT2IFO-.js": "15d7cd566658bdf3c493389d8c28179d411b145b65d3760eb2f5712134fa43d0",
+      "assets/index-DLbhRLHb.js": "9577da78099450e41ebba4b6eceb452c8c94190b034cbdc5c89f1f78c2985ae7",
+      "assets/index-DNqUbVKl.css": "6b8cf2acc4e99107eadb2585f6f5101b56da8996471a1efff94c2b23aa13938f",
+      "assets/LoadValueLabel-8EsOI5db.js": "5d8322fbf6c079aa571912e089d57893431e3fed01959ba72c952230b3c54ca2",
+      "assets/pdf.worker.min-yatZIOMy.mjs": "1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36",
+      "assets/ThreeWorkspace-ByTjngNx.js": "b3db7d74431639929a40ff1b2a0eadb6a705f7b07102e02b616ed062356e5f34",
+      "assets/TwoWorkspace-DHVpgo3Y.js": "139b1fb6ba765a66db533f427caec01accabcaf86788788c43808bf06c25e5d8",
+      "index.html": "80515d4e587b40a5d11aa2e68a7848b041e57abd3e89387b4f145075aa47f90f"
+    }
+  },
+  "profile_sha256": "989a999251d9e2d2cd6e8d6a9194e97c9d8de1dc5f337a138d96fb8fa401f1f9",
+  "inputs_sha256": "4ea91c094c3412dd29722384bb998aa386f9676b95958db75558e8139d387d84",
+  "configuration": "public relative API origin; runtime secrets provisioned separately",
+  "included": "verified wheel, static frontend ZIP and hash-pinned base+SDK requirements; no environment, database or credential configuration",
+  "dependencies": {
+    "path": ".tools/native-completion-r30/requirements.txt",
+    "sha256": "061e946393bbb0ff5b8995d98ae4024358ecabd1e82002a0aa14377097d4f33f",
+    "active_windows_packages": 33,
+    "matches_installed_environment": true,
+    "offline_export": true,
+    "platform_markers_retained": true
+  },
+  "milestone_sha256": "6e625af89290604a1300acc3f3d6fc181125e5dde42c71e26d053ccc40277f5c",
+  "integration_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f"
+}

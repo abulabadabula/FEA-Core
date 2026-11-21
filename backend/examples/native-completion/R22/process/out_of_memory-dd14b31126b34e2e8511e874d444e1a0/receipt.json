@@ -1,0 +1,25 @@
+{
+  "case": "OUT_OF_MEMORY",
+  "expected": "OUT_OF_MEMORY",
+  "limits": {
+    "wall_seconds": 10.0,
+    "cpu_seconds": 8.0,
+    "memory_mib": 64,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.1
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 23300,
+    "exit_code": 1,
+    "elapsed_ms": 281,
+    "cpu_ms": 187,
+    "peak_memory_bytes": 67883008,
+    "log_bytes": 320,
+    "output_bytes": 0,
+    "error_code": "OUT_OF_MEMORY"
+  },
+  "script_sha256": "7b6b0dd89d9ce2486cc159dd43338b6e4d97db36d665d53eabbd143c7975f2aa"
+}

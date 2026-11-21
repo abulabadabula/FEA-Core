@@ -1,0 +1,182 @@
+{
+  "status": "passed",
+  "kind": "3d",
+  "references": {
+    "version": "fea-backup-references/1",
+    "revisions": 1,
+    "plans": 1,
+    "jobs": 4,
+    "results": 1,
+    "indexed_results": 1,
+    "mesh_plans": 0,
+    "export_jobs": 3,
+    "export_outputs": 2,
+    "checksum": "sha256:f11b8696df42fb8b1a09285b5e91b8317c9c2fd03c8c591dbbdfea35981d79a1"
+  },
+  "backup_seconds": 0.9249916999833658,
+  "restore_seconds": 1.8745052999584004,
+  "objects": 5,
+  "chunks": {
+    "0": "sha256:753745975fa748d6ff53e235892e99ffa822c005d298ca9aa3f637f677d0e2ff"
+  },
+  "exports": {
+    "/api/v1/projects/854fa384-09d6-47f6-bbfc-5c1b0dd8735f/export-jobs/25a09f7b-74cd-4707-9c78-33f882d35e35": {
+      "status": {
+        "job": {
+          "kind": "result_export",
+          "job_id": "25a09f7b-74cd-4707-9c78-33f882d35e35",
+          "tenant_id": "fd63d73a-144f-459a-b729-d328dfc10120",
+          "project_id": "854fa384-09d6-47f6-bbfc-5c1b0dd8735f",
+          "created_by": "20d099be-cc72-4f43-9b31-63a5bc85c1b9",
+          "revision_id": "7a877051-5989-47fe-a138-e1e3e98d389d",
+          "plan_id": "1d5e0966-0757-4c54-b87a-ed84432ada5c",
+          "plan_hash": "sha256:8ea0d06576305a886f158b51f3b01be861cd8e18540faf9413ac8d108af019af",
+          "state": "succeeded",
+          "phase": "publishing",
+          "progress": null,
+          "resource_class": "batch",
+          "max_attempts": 1,
+          "attempt_count": 1,
+          "fencing_token": 1,
+          "active_attempt_id": null,
+          "event_sequence": 3,
+          "reserved_ms": 0,
+          "spent_ms": 2375,
+          "created_at": "2026-11-06T14:34:49.265302+13:00",
+          "available_at": "2026-11-06T14:34:49.265302+13:00",
+          "finished_at": "2026-11-06T14:34:52.754892+13:00",
+          "error_code": null
+        },
+        "source": {
+          "version": "fea-static-export/1",
+          "source_result_id": "71a02158-fb30-4266-8902-9c8efa728bd5",
+          "source_manifest_checksum": "sha256:6b7748bec5fb61db77bd4b8ca251a64fbe415c25869312c2a289e2af2e7e82c6",
+          "request": {
+            "format": "csv",
+            "query": {
+              "field": "nodal_translation",
+              "case_ids": [],
+              "entity_ids": [],
+              "components": [],
+              "analysis_entity_ids": [],
+              "mesh_cell_ids": [],
+              "mesh_hash": null,
+              "point_indices": [],
+              "coordinate_min": null,
+              "coordinate_max": null,
+              "station_min": null,
+              "station_max": null,
+              "limit": 2,
+              "cursor": null
+            }
+          }
+        },
+        "output": {
+          "version": "fea-static-export/1",
+          "artifact": {
+            "artifact_id": "db05c058-5fb8-4068-856a-3c4486966454",
+            "checksum": "sha256:eac843857ebd1b13b86e4c03f652f61c54419a23ac8d27a8243e89a42ecf2968",
+            "byte_length": 12156,
+            "media_type": "text/csv"
+          },
+          "rows": 2,
+          "scanned_rows": 2,
+          "measurements": {
+            "isolation": "windows-job-object/1",
+            "pid": 18692,
+            "exit_code": 0,
+            "elapsed_ms": 1094,
+            "cpu_ms": 921,
+            "peak_memory_bytes": 40697856,
+            "log_bytes": 0,
+            "output_bytes": 12187,
+            "error_code": null
+          }
+        }
+      },
+      "checksum": "sha256:eac843857ebd1b13b86e4c03f652f61c54419a23ac8d27a8243e89a42ecf2968",
+      "download_path": "/api/v1/projects/854fa384-09d6-47f6-bbfc-5c1b0dd8735f/artifacts/db05c058-5fb8-4068-856a-3c4486966454/download"
+    },
+    "/api/v1/projects/854fa384-09d6-47f6-bbfc-5c1b0dd8735f/export-jobs/b5b83d63-b954-49bb-a3c2-a5786258b0fa": {
+      "status": {
+        "job": {
+          "kind": "result_export",
+          "job_id": "b5b83d63-b954-49bb-a3c2-a5786258b0fa",
+          "tenant_id": "fd63d73a-144f-459a-b729-d328dfc10120",
+          "project_id": "854fa384-09d6-47f6-bbfc-5c1b0dd8735f",
+          "created_by": "20d099be-cc72-4f43-9b31-63a5bc85c1b9",
+          "revision_id": "7a877051-5989-47fe-a138-e1e3e98d389d",
+          "plan_id": "1d5e0966-0757-4c54-b87a-ed84432ada5c",
+          "plan_hash": "sha256:8ea0d06576305a886f158b51f3b01be861cd8e18540faf9413ac8d108af019af",
+          "state": "succeeded",
+          "phase": "publishing",
+          "progress": null,
+          "resource_class": "batch",
+          "max_attempts": 1,
+          "attempt_count": 1,
+          "fencing_token": 1,
+          "active_attempt_id": null,
+          "event_sequence": 3,
+          "reserved_ms": 0,
+          "spent_ms": 2188,
+          "created_at": "2026-11-06T14:34:53.448476+13:00",
+          "available_at": "2026-11-06T14:34:53.448476+13:00",
+          "finished_at": "2026-11-06T14:34:56.466022+13:00",
+          "error_code": null
+        },
+        "source": {
+          "version": "fea-static-export/1",
+          "source_result_id": "71a02158-fb30-4266-8902-9c8efa728bd5",
+          "source_manifest_checksum": "sha256:6b7748bec5fb61db77bd4b8ca251a64fbe415c25869312c2a289e2af2e7e82c6",
+          "request": {
+            "format": "json",
+            "query": {
+              "field": "nodal_translation",
+              "case_ids": [],
+              "entity_ids": [],
+              "components": [],
+              "analysis_entity_ids": [],
+              "mesh_cell_ids": [],
+              "mesh_hash": null,
+              "point_indices": [],
+              "coordinate_min": null,
+              "coordinate_max": null,
+              "station_min": null,
+              "station_max": null,
+              "limit": 2,
+              "cursor": null
+            }
+          }
+        },
+        "output": {
+          "version": "fea-static-export/1",
+          "artifact": {
+            "artifact_id": "dd553d5f-9d69-41ba-a1d8-923098f0410f",
+            "checksum": "sha256:da27faacb5386ab8c01116df094c1a76dea3849ea3c12fdc9f5e48ba12a2d1bc",
+            "byte_length": 9740,
+            "media_type": "application/json"
+          },
+          "rows": 2,
+          "scanned_rows": 2,
+          "measurements": {
+            "isolation": "windows-job-object/1",
+            "pid": 18328,
+            "exit_code": 0,
+            "elapsed_ms": 890,
+            "cpu_ms": 687,
+            "peak_memory_bytes": 40853504,
+            "log_bytes": 0,
+            "output_bytes": 9771,
+            "error_code": null
+          }
+        }
+      },
+      "checksum": "sha256:da27faacb5386ab8c01116df094c1a76dea3849ea3c12fdc9f5e48ba12a2d1bc",
+      "download_path": "/api/v1/projects/854fa384-09d6-47f6-bbfc-5c1b0dd8735f/artifacts/dd553d5f-9d69-41ba-a1d8-923098f0410f/download"
+    }
+  },
+  "original_credentials_rejected": true,
+  "source_unchanged": true,
+  "pending_export_authority_rejected": true,
+  "tombstone_downloads_hidden": true
+}

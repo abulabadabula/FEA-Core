@@ -1,0 +1,109 @@
+{
+  "$defs": {
+    "JobEvent": {
+      "additionalProperties": false,
+      "properties": {
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "sequence": {
+          "title": "Sequence",
+          "type": "integer"
+        },
+        "attempt_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Attempt Id"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "retry_wait",
+            "cancel_requested",
+            "cancelled",
+            "failed",
+            "succeeded"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "enum": [
+                "loading",
+                "validating",
+                "meshing",
+                "assembling",
+                "solving",
+                "postprocessing",
+                "publishing"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phase"
+        },
+        "code": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+          "title": "Code",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "job_id",
+        "sequence",
+        "attempt_id",
+        "state",
+        "phase",
+        "code",
+        "created_at"
+      ],
+      "title": "JobEvent",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/JobEvent"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "next_after": {
+      "title": "Next After",
+      "type": "integer"
+    },
+    "has_more": {
+      "title": "Has More",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "items",
+    "next_after",
+    "has_more"
+  ],
+  "title": "EventPage",
+  "type": "object"
+}

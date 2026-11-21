@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "const": "AssignSection",
+      "title": "Op",
+      "type": "string"
+    },
+    "element_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Element Id",
+      "type": "string"
+    },
+    "expected_section_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Expected Section Id",
+      "type": "string"
+    },
+    "section_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Section Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "op",
+    "element_id",
+    "expected_section_id",
+    "section_id"
+  ],
+  "title": "AssignSection",
+  "type": "object"
+}

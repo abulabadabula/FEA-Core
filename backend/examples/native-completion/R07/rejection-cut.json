@@ -1,0 +1,83 @@
+{
+  "code": "PLAN_MODEL_INVALID",
+  "message": "No verified plan is available for this revision",
+  "trace_id": "3a00e59f5a3942e58ae1ccc85ebe5743",
+  "retryable": false,
+  "issues": [
+    {
+      "pointer": "/elements/0",
+      "code": "NODE_ON_MEMBER_INTERIOR",
+      "message": "Internal node is not connected; propose explicit split",
+      "entity_ids": [
+        "frame:1",
+        "node:5"
+      ]
+    },
+    {
+      "pointer": "/elements/12/rotation",
+      "code": "LOCAL_AXIS_REFERENCE_FALLBACK",
+      "message": "Parallel reference replaced by least-aligned global axis",
+      "entity_ids": [
+        "frame:20"
+      ]
+    },
+    {
+      "pointer": "/elements/14/rotation",
+      "code": "LOCAL_AXIS_REFERENCE_FALLBACK",
+      "message": "Parallel reference replaced by least-aligned global axis",
+      "entity_ids": [
+        "frame:22"
+      ]
+    },
+    {
+      "pointer": "/elements/16/rotation",
+      "code": "LOCAL_AXIS_REFERENCE_FALLBACK",
+      "message": "Parallel reference replaced by least-aligned global axis",
+      "entity_ids": [
+        "frame:24"
+      ]
+    },
+    {
+      "pointer": "/elements/5/rotation",
+      "code": "LOCAL_AXIS_REFERENCE_FALLBACK",
+      "message": "Parallel reference replaced by least-aligned global axis",
+      "entity_ids": [
+        "frame:14"
+      ]
+    },
+    {
+      "pointer": "/elements/7/rotation",
+      "code": "LOCAL_AXIS_REFERENCE_FALLBACK",
+      "message": "Parallel reference replaced by least-aligned global axis",
+      "entity_ids": [
+        "frame:16"
+      ]
+    },
+    {
+      "pointer": "/elements/9/rotation",
+      "code": "LOCAL_AXIS_REFERENCE_FALLBACK",
+      "message": "Parallel reference replaced by least-aligned global axis",
+      "entity_ids": [
+        "frame:18"
+      ]
+    },
+    {
+      "pointer": "",
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "No stiffness rank, conditioning or solver capability certification in M07",
+      "entity_ids": []
+    },
+    {
+      "pointer": "/building",
+      "code": "BUILDING_DEFINITION_INVALID",
+      "message": "story2: cut crosses unsplit elastic element frame:1",
+      "entity_ids": []
+    },
+    {
+      "pointer": "/constraints",
+      "code": "MPC_STABILITY_REQUIRES_SOLVE",
+      "message": "MPC models require stiffness/rank checks on the transformed system",
+      "entity_ids": []
+    }
+  ]
+}

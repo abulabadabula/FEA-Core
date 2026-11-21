@@ -1,0 +1,10 @@
+[
+  ".venv/Scripts/python.exe scripts/export_contracts.py; .venv/Scripts/python.exe scripts/export_web_types.py (cwd backend)",
+  ".venv/Scripts/python.exe -m mypy src (cwd backend)",
+  ".venv/Scripts/python.exe -m ruff check src scripts/export_contracts.py migrations/versions/0016_spectrum_waiting.py tests/integration/db/test_r14_waiting.py (cwd backend)",
+  ".venv/Scripts/python.exe -m pytest tests/contracts/test_jobs.py tests/contracts/test_runtime.py tests/contracts/test_lifecycle.py tests/contracts/test_spectrum_dependency.py -q --native-report examples/native-completion/R14/S4a-contracts-native.json --junitxml examples/native-completion/R14/S4a-contracts.xml (cwd backend)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_waiting.py --timeout-seconds 240 --no-periodic-traceback (cwd backend; evidence run S4a-waiting-final)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_jobs.py::test_real_concurrent_workers_have_one_owner --test-path tests/integration/db/test_jobs.py::test_real_expiry_retry_fence_and_strict_attempt_limit --timeout-seconds 240 --no-periodic-traceback (cwd backend; evidence run S4a-queue-regression)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_csv.py --timeout-seconds 240 --no-periodic-traceback (cwd backend; evidence run S4a-csv-regression)",
+  "npx tsc -b (cwd frontend)"
+]

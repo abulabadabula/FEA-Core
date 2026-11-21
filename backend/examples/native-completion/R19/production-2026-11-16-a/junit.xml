@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="31.367" timestamp="2026-11-16T10:02:19.842243+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r19_layers" name="test_layered_worker_sdk_exact_state_pages_and_bounded_failure[cyclic]" time="13.052"><failure message="AssertionError: {&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Request failed&quot;,&quot;trace_id&quot;:&quot;8ad4a0b0bbba4db5918b39f196055edd&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 500 == 201&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000023243AB9F70&gt;, [{'Authorization': 'Bearer fea_JCv0Pm1n4nBIkKYA9QnN4i...orkers.runner.worker.Worker object at 0x00000232436C8E00&gt;, &lt;fastapi.applications.FastAPI object at 0x0000023243A9BFE0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002323F4AFB90&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002323F56B060&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:53607/fea_test_54f228af34da40368b46cbc56a0ebb59)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-764/test_layered_worker_sdk_exact_0')
+mode = 'cyclic'
+
+    @pytest.mark.parametrize('mode',['cyclic','output_budget'])
+    def test_layered_worker_sdk_exact_state_pages_and_bounded_failure(direct_http,pipeline,admin_engine,tmp_path,mode):
+        client,headers,_,app=direct_http
+        request=settings(32,targets=[0.0]*1000) if mode=='output_budget' else settings()
+&gt;       prefix,url=scope(direct_http,pipeline,document(),cases=('case',))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r19_layers.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x0000023243AB9F70&gt;, [{'Authorization': 'Bearer fea_JCv0Pm1n4nBIkKYA9QnN4i...orkers.runner.worker.Worker object at 0x00000232436C8E00&gt;, &lt;fastapi.applications.FastAPI object at 0x0000023243A9BFE0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002323F4AFB90&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002323F56B060&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+cases = ('case',)
+
+    def scope(direct_http, pipeline, document, cases=('case:1',)):
+        client, headers, _, _ = direct_http
+        prefix, revision = save(direct_http, pipeline, CanonicalModel.model_validate(document).model_dump(mode='json'))
+        request = dict(analysis=dict(kind='linear_static', case_ids=list(cases),
+            output_fields=['nodal_translation', 'support_force', 'member_force'], wall_time_seconds=60, memory_mib=512),
+            settings=dict(compiler=dict(constraint_policy='spatial_rigid_3d')))
+        response = client.post(prefix + '/analysis-plans', headers=headers[0], json=dict(revision_id=revision, request=request))
+&gt;       assert response.status_code == 201, response.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"Request failed","trace_id":"8ad4a0b0bbba4db5918b39f196055edd","retryable":false,"issues":[]}
+E       assert 500 == 201
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\integration\db\test_r16_limits.py:35: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r19_layers" name="test_layered_worker_sdk_exact_state_pages_and_bounded_failure[output_budget]" time="7.437"><failure message="AssertionError: {&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Request failed&quot;,&quot;trace_id&quot;:&quot;64d3d7a8c507412c8280d9c0bc0ed94c&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 500 == 201&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000232460CFE60&gt;, [{'Authorization': 'Bearer fea_tqC9GnZrmsODfi4MDGYlSr...orkers.runner.worker.Worker object at 0x00000232460CFEC0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000023245927FB0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000232451B05F0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000232452440E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:53607/fea_test_54f228af34da40368b46cbc56a0ebb59)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-764/test_layered_worker_sdk_exact_1')
+mode = 'output_budget'
+
+    @pytest.mark.parametrize('mode',['cyclic','output_budget'])
+    def test_layered_worker_sdk_exact_state_pages_and_bounded_failure(direct_http,pipeline,admin_engine,tmp_path,mode):
+        client,headers,_,app=direct_http
+        request=settings(32,targets=[0.0]*1000) if mode=='output_budget' else settings()
+&gt;       prefix,url=scope(direct_http,pipeline,document(),cases=('case',))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r19_layers.py:29: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000232460CFE60&gt;, [{'Authorization': 'Bearer fea_tqC9GnZrmsODfi4MDGYlSr...orkers.runner.worker.Worker object at 0x00000232460CFEC0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000023245927FB0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000232451B05F0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000232452440E0&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+cases = ('case',)
+
+    def scope(direct_http, pipeline, document, cases=('case:1',)):
+        client, headers, _, _ = direct_http
+        prefix, revision = save(direct_http, pipeline, CanonicalModel.model_validate(document).model_dump(mode='json'))
+        request = dict(analysis=dict(kind='linear_static', case_ids=list(cases),
+            output_fields=['nodal_translation', 'support_force', 'member_force'], wall_time_seconds=60, memory_mib=512),
+            settings=dict(compiler=dict(constraint_policy='spatial_rigid_3d')))
+        response = client.post(prefix + '/analysis-plans', headers=headers[0], json=dict(revision_id=revision, request=request))
+&gt;       assert response.status_code == 201, response.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"Request failed","trace_id":"64d3d7a8c507412c8280d9c0bc0ed94c","retryable":false,"issues":[]}
+E       assert 500 == 201
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\integration\db\test_r16_limits.py:35: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r19_layers" name="test_review_rejects_physical_thickness_conflict_without_job" time="8.140"><failure message="AssertionError: {&quot;code&quot;:&quot;INTERNAL_ERROR&quot;,&quot;message&quot;:&quot;Request failed&quot;,&quot;trace_id&quot;:&quot;5e8d0c222aa045b6b1d9b1d62e3ed01f&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 500 == 201&#10; +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code">direct_http = (&lt;starlette.testclient.TestClient object at 0x00000232450AE4E0&gt;, [{'Authorization': 'Bearer fea_9WREIMLGJJ6QA13ISB0fH2...orkers.runner.worker.Worker object at 0x000002324546AF30&gt;, &lt;fastapi.applications.FastAPI object at 0x00000232460CC7D0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000023245705490&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000023245246D40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:53607/fea_test_54f228af34da40368b46cbc56a0ebb59)
+
+    def test_review_rejects_physical_thickness_conflict_without_job(direct_http,pipeline,admin_engine):
+        client,headers,_,_=direct_http
+&gt;       prefix,url=scope(direct_http,pipeline,document(),cases=('case',))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r19_layers.py:91: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000232450AE4E0&gt;, [{'Authorization': 'Bearer fea_9WREIMLGJJ6QA13ISB0fH2...orkers.runner.worker.Worker object at 0x000002324546AF30&gt;, &lt;fastapi.applications.FastAPI object at 0x00000232460CC7D0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000023245705490&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000023245246D40&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+cases = ('case',)
+
+    def scope(direct_http, pipeline, document, cases=('case:1',)):
+        client, headers, _, _ = direct_http
+        prefix, revision = save(direct_http, pipeline, CanonicalModel.model_validate(document).model_dump(mode='json'))
+        request = dict(analysis=dict(kind='linear_static', case_ids=list(cases),
+            output_fields=['nodal_translation', 'support_force', 'member_force'], wall_time_seconds=60, memory_mib=512),
+            settings=dict(compiler=dict(constraint_policy='spatial_rigid_3d')))
+        response = client.post(prefix + '/analysis-plans', headers=headers[0], json=dict(revision_id=revision, request=request))
+&gt;       assert response.status_code == 201, response.text
+E       AssertionError: {"code":"INTERNAL_ERROR","message":"Request failed","trace_id":"5e8d0c222aa045b6b1d9b1d62e3ed01f","retryable":false,"issues":[]}
+E       assert 500 == 201
+E        +  where 500 = &lt;Response [500 Internal Server Error]&gt;.status_code
+
+tests\integration\db\test_r16_limits.py:35: AssertionError</failure></testcase></testsuite></testsuites>

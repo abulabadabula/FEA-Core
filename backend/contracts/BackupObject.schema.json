@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "key": {
+      "pattern": "^[a-f0-9]{32}/[a-f0-9]{32}/[a-f0-9]{32}/[a-f0-9]{32}\\.(json|npy|npz|bin|csv)$",
+      "title": "Key",
+      "type": "string"
+    },
+    "checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Checksum",
+      "type": "string"
+    },
+    "byte_length": {
+      "maximum": 1073741824,
+      "minimum": 0,
+      "title": "Byte Length",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "key",
+    "checksum",
+    "byte_length"
+  ],
+  "title": "BackupObject",
+  "type": "object"
+}

@@ -1,0 +1,123 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "rigid_zone_parent": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Rigid Zone Parent"
+    },
+    "source_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "pattern_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Pattern Id",
+      "type": "string"
+    },
+    "target_analysis_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Target Analysis Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "nodal",
+        "uniform_frame",
+        "body_force",
+        "edge_traction",
+        "surface_traction"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "origin": {
+      "default": "explicit",
+      "enum": [
+        "explicit",
+        "self_weight"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "enum": [
+        "global",
+        "local"
+      ],
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "values": {
+      "default": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Values",
+      "type": "array"
+    },
+    "nodal_values": {
+      "default": [],
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "number"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Nodal Values",
+      "type": "array"
+    },
+    "edge": {
+      "anyOf": [
+        {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Edge"
+    }
+  },
+  "required": [
+    "source_id",
+    "pattern_id",
+    "target_analysis_id",
+    "kind",
+    "coordinate_system"
+  ],
+  "title": "CompiledLoad",
+  "type": "object"
+}

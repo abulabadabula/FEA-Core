@@ -1,0 +1,23 @@
+{
+  "environment": {
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S15",
+    "PYTHONUTF8": "1",
+    "FEA_TEST_RUNTIME_PYTHON": "C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/.venv-native/Scripts/python.exe"
+  },
+  "backend_cwd": "C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend",
+  "commands": [
+    ".venv/Scripts/python.exe -m scripts.probe_r13_bending_inertia <S15/inertia-output.json> (before, inverse-only, normalized-target, exact-congruence and final source traces; original logs retained)",
+    ".venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_sparse_exact_bounds.py tests/numerical/native3d/test_sparse_roundoff.py tests/numerical/native3d/test_bending_massless_scale.py tests/numerical/native3d/test_sparse_reference.py tests/numerical/native3d/test_sparse_quality_gate.py -q --native-report=examples/native-completion/R13/S15/native-focused.json --junitxml=examples/native-completion/R13/S15/native-focused.xml (68passed before additional guard/normalization tests)",
+    ".venv/Scripts/python.exe -m pytest tests/numerical/native3d tests/contracts -q --native-report=examples/native-completion/R13/S15/native-regression.json --junitxml=examples/native-completion/R13/S15/native-regression.xml (normalized-target trial962passed259.35s archived separately; final exact-congruence profile independent)",
+    ".venv/Scripts/python.exe -m mypy --platform win32 src",
+    ".venv/Scripts/python.exe -m ruff check src tests/numerical/native3d/test_sparse_exact_bounds.py tests/numerical/native3d/test_bending_massless_scale.py tests/integration/db/test_r13_bending.py tests/integration/db/test_r13_bending_inertia.py scripts/probe_r13_bending_inertia.py",
+    ".venv/Scripts/python.exe scripts/export_web_types.py --check",
+    "root cwd: backend/.venv/Scripts/uv.exe build --offline --wheel --out-dir .tools/native-completion-r13-s15 backend",
+    "root cwd: backend/.venv/Scripts/uv.exe pip install --offline --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r13-s15/fea_backend-0.1.0-py3-none-any.whl",
+    "root cwd: backend/.venv-native/Scripts/python.exe -I backend/scripts/audit_r13_installed.py <workspace> <S15 wheel> <S15 installed-audit.json>",
+    ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_bending_inertia.py --test-path tests/integration/db/test_r13_exact_scale.py::test_exact_reference_installed_scale[480-success] --timeout-seconds 600"
+  ],
+  "scope": "Exact stored-system bounds retain all shift brackets/tolerances/resource limits; no solver/verifier fallback, full dense inverse, dependency or UI/schema change. Whole-reference formal certification is not claimed.",
+  "trials": "Initial16/32 refusals retained. Exact inverse only resolves16, not32. Exact normalized-target formation resolves32 but proof review adds exact original-matrix diagonal-congruence rounding before final qualification. All trial traces and the independently green962-case intermediate profile remain separate from final evidence."
+}

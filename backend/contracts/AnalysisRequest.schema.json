@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "linear_static",
+        "modal",
+        "response_spectrum",
+        "modal_time_history"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "case_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Case Ids",
+      "type": "array"
+    },
+    "output_fields": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Output Fields",
+      "type": "array"
+    },
+    "wall_time_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Wall Time Seconds",
+      "type": "number"
+    },
+    "memory_mib": {
+      "exclusiveMinimum": 0,
+      "title": "Memory Mib",
+      "type": "number"
+    }
+  },
+  "required": [
+    "kind",
+    "case_ids",
+    "output_fields",
+    "wall_time_seconds",
+    "memory_mib"
+  ],
+  "title": "AnalysisRequest",
+  "type": "object"
+}

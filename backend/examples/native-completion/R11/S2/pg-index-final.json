@@ -1,0 +1,262 @@
+{
+  "pg-fault-recovery": {
+    "run": "run-fcd66ebb3f904e3eb07fd5b8992fa915",
+    "result": {
+      "exit_code": 1,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_bd7cb09e112549fda8e1a870c2774b61",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 6,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_modal.py::test_modal_failure_never_publishes",
+        "tests/integration/db/test_r11_recovery.py"
+      ],
+      "database_data_cleanup": "retained_failed_or_incomplete",
+      "database_data_retained": true
+    },
+    "checksums": {
+      "result.json": "c464b412f629c385134438f410de33b9862373ad257253839c377143b72f870b",
+      "native-profile.json": "c1e230ca8547810815116a645fde4c2f9230aef568a8940dd80a3781fec7ad27",
+      "pytest.xml": "f3ad0c1fbda3ea71ea2fc992637b39991c5eee5258ff7f5bc49e5c7e09ff8fe0",
+      "pytest.log": "4215b628d61713fdf6b9d9242b6146c5917078d436e3aaac360e187a6c6cd3b6",
+      "startup.log": "977540da302a5470e1f00bcb24cbe0d44a3fa16b4bbeb4474d7a00340e04d353",
+      "server.log": "1e66b80e8c420b9eac1aac8962a181044e6df98a8e76e04135c1325264762bc4"
+    }
+  },
+  "pg-modal-final": {
+    "run": "run-52add7b2d5d345ef8df9f1e179094597",
+    "result": {
+      "exit_code": 0,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_60e2eb0f9b09420daf2dce6a6fb967ba",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_modal.py"
+      ],
+      "database_data_cleanup": "removed_after_success",
+      "database_data_retained": false
+    },
+    "checksums": {
+      "result.json": "b8cf54ecddb90cc7a7ab8bd85c54b6d139ce8df55b8129144e32ff68a93adad1",
+      "native-profile.json": "f455e2ce28e5961446b8a705190fda635ecab228ea52b194587d8e560385589e",
+      "pytest.xml": "92ac07f2d57ebc130c8c63b588bdf3d7d3f8180f2f31e0331398cf69468c6cec",
+      "pytest.log": "260ddc396679f980c57253bfbb5a28a985cfaecfa15d3bacbd1739cb96bd8dfe",
+      "startup.log": "992bf10e5e795e4227c5cececa654a8ef3849de307522b6ee80c4d7bf51c8d37",
+      "server.log": "f8f40c1cb94d8a0aa74c92f641390f4b7be73268376e307fa252c737f44eea73"
+    }
+  },
+  "pg-modal-round1": {
+    "run": "run-29a537da161e491f9f1ea8aece41b7cc",
+    "result": {
+      "exit_code": 0,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_f87661de1ce448a880dd33b99246a57b",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_modal.py"
+      ],
+      "database_data_cleanup": "removed_after_success",
+      "database_data_retained": false
+    },
+    "checksums": {
+      "result.json": "c3e71c0841099c1510706e273c53d8a141366b01fd61d4a999f253a594471621",
+      "native-profile.json": "05b124b884dde229dc904cb6156fd2a2c2f139c8617b1e0a486b61e7f8b6bd9b",
+      "pytest.xml": "ed47b1ae38529f7aca4ff33bbf09d47f9c969f24cd9ae7ed90507ea849b0a22b",
+      "pytest.log": "815291ab39d97c17244a0dff2071c2de7903764544d711bcef5caf7d4618863f",
+      "startup.log": "185a30244e4d14c156d952c2c43ce373b0253da4c70a66d6d527b07995b4b036",
+      "server.log": "998f3e51f25ace0ea8cc175e1bce46f313407e43d0fb580d147de252b23d7a5d"
+    }
+  },
+  "pg-recovery-round2": {
+    "run": "run-7ac239e5b3fd402db4c29dc95f11e73e",
+    "result": {
+      "exit_code": 0,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_94fc01897b054f9bbc5d06d45ca23c80",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_recovery.py"
+      ],
+      "database_data_cleanup": "removed_after_success",
+      "database_data_retained": false
+    },
+    "checksums": {
+      "result.json": "7f40c512b98002e475046186b836508a9ba8528519b53c5601b849a4d670b0ea",
+      "native-profile.json": "e6bad4042c94abcfdba01d77f391e254ae87fab6031fae790dbc4679734bd453",
+      "pytest.xml": "03c48e9dceba11ce73179f6c3ffb55a9238a375adf444315267eafad3d004012",
+      "pytest.log": "cef5c27cca2131bff7f0cb014e830b396ca302fd6ab24357745c3a0342459c5c",
+      "startup.log": "24ad79281f0bb71c0d675b0f0bf8734e7a25d2f3bbf5cda5b0e1b3252a1f8581",
+      "server.log": "618d24cb97b0a7824f11115160543635467f5800622ef95a1f4006c329696fad"
+    }
+  },
+  "pg-static-regression": {
+    "run": "run-2127ab70041b4ecf836d4127938d0dff",
+    "result": {
+      "exit_code": 0,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_c98a31e84dde4474a33941453343bb7b",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 26,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_workers.py",
+        "tests/integration/db/test_native3d_production.py",
+        "tests/integration/db/test_postprocessing_plans.py",
+        "tests/integration/db/test_r21_exports.py"
+      ],
+      "database_data_cleanup": "removed_after_success",
+      "database_data_retained": false
+    },
+    "checksums": {
+      "result.json": "cb334a9a396f0552e1cc37c86cf9c08dd0919fc68966743921b636d0885c7c35",
+      "native-profile.json": "ad27deea6cc396f6aa109197f132cabc8f56b966cb5d795b8715946cf0c92010",
+      "pytest.xml": "e9e400a207b58b9a4fc644ef0922099de1436bf23e4acdaeaa66869ac590ebef",
+      "pytest.log": "378b2274c133b8d3d83ccfb2af6481f32ae41ee5b5f1a5b5120c02b53ad283bd",
+      "startup.log": "7a6b738a91bd7faecdf278061860970dd1b1f66ac837834cd37facae65926fc1",
+      "server.log": "5d14e076d1e4b985d0d8e69012678641aa0e6e0a6ae3efdcff951d2dbc6376ab"
+    }
+  },
+  "pg-tip-round1": {
+    "run": "run-efe58cb6372841a4ac047e539ab49779",
+    "result": {
+      "exit_code": 1,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_96ba56f39af54559a108fa592eeb4df0",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_modal.py::test_real_modal_worker_publishes_and_queries[tip]"
+      ],
+      "database_data_cleanup": "retained_failed_or_incomplete",
+      "database_data_retained": true
+    },
+    "checksums": {
+      "result.json": "6f32e51fe59a7586cbe165675910c31f0bdd96fb3e3334931da2cd277db3a182",
+      "native-profile.json": "d9ffc37ecf62103419abf6f9a26bdccf2431a9110b49b7b4c7b5e0031df4d771",
+      "pytest.xml": "45bfc6057540c8a27ef3565b07298851fc4f4cfb671e59e7a5a6df929ff3391d",
+      "pytest.log": "7823b8bf2dbeb1b800a53b8d8deddc46aa4dc7df3d9082a945fc9c038e62aebf",
+      "startup.log": "4de3f2792d8793570eccaaaf577e2a457aa2502090873a0e7116ed1c772237b2",
+      "server.log": "c5c4cd23bc6532a77a37ba45acd08db62e33280adb87b12250c040a5850a6a49"
+    }
+  },
+  "pg-tip-round2": {
+    "run": "run-271284eb88cb4052ad6142dc04a4026d",
+    "result": {
+      "exit_code": 1,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_9ad1d9d2a4674f038e49d7ce68154829",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_modal.py::test_real_modal_worker_publishes_and_queries[tip]"
+      ],
+      "database_data_cleanup": "retained_failed_or_incomplete",
+      "database_data_retained": true
+    },
+    "checksums": {
+      "result.json": "7b336518c60238ba22ed32dad6dc80c82d9577ce71748b3ec0d706370f518638",
+      "native-profile.json": "fbf39966693695733e168c446d248515eb6f19c2a7a069377de24e94a3ece5da",
+      "pytest.xml": "160610f02b1cca9962c8dbae7a258fb95fa420ec9958d886c0677724c313b484",
+      "pytest.log": "4ac0ad76cf77c018c9af5099de6d53f62662b595c53e36e5f8ad5ff3cedaf512",
+      "startup.log": "63d138156bbc09e7b7b58e7872f9b432bc8f4ed812d23c5c73eb50030eb0203d",
+      "server.log": "25b7ccd96f427bf18573c91a6319baae4dd6e2f2518e780eb209a45596cb7cfa"
+    }
+  },
+  "pg-tip-round3": {
+    "run": "run-ea365014030b48f1a0334e1c8e43a93e",
+    "result": {
+      "exit_code": 1,
+      "timed_out": false,
+      "test_timeout_seconds": 300,
+      "periodic_traceback_seconds": 30,
+      "periodic_traceback_mode": "python-gil-frames",
+      "database": "fea_test_478b4a792723430688d2c8825e10577e",
+      "runtime": "postgres (PostgreSQL) 17.11",
+      "stopped_after_tests": true,
+      "test_totals": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "selected_test_paths": [
+        "tests/integration/db/test_r11_modal.py::test_real_modal_worker_publishes_and_queries[tip]"
+      ],
+      "database_data_cleanup": "retained_failed_or_incomplete",
+      "database_data_retained": true
+    },
+    "checksums": {
+      "result.json": "ec867732ec71e66d4e2df6536d3e0b10af53833fa9ee6ed340abf988012de819",
+      "native-profile.json": "068333450c0d4cde06525f76dcb3678ab9ddce59aeed9d723105f06c5b724d79",
+      "pytest.xml": "7da0eea3dd80d7bd17ae25db0bb3341f79860c03703d9b25f870cac4e9a44c0e",
+      "pytest.log": "e5ac17f8c130e86783af048f908644ab3e21b6305ea0c2c8e0a13223b6e0c8a5",
+      "startup.log": "aa3c19310d53d001aa0d43e714ce1f8399d0d52ee63db01917089ec2dde4ffea",
+      "server.log": "2aba7c56c96eb44fa88c5e3003a0202c982a9d813bcf3cf4d1f26cdd9be0596b"
+    }
+  }
+}

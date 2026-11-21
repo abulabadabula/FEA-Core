@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "restraints": {
+        "ux": true,
+        "uy": true,
+        "rz": false
+      }
+    },
+    {
+      "id": 2,
+      "x": 1,
+      "y": 1,
+      "restraints": {
+        "ux": false,
+        "uy": false,
+        "rz": false
+      }
+    },
+    {
+      "id": 3,
+      "x": 0,
+      "y": 1,
+      "restraints": {
+        "ux": false,
+        "uy": false,
+        "rz": false
+      }
+    },
+    {
+      "id": 4,
+      "x": 1,
+      "y": 0,
+      "restraints": {
+        "ux": false,
+        "uy": true,
+        "rz": false
+      }
+    }
+  ],
+  "frames": [],
+  "areas": [
+    {
+      "id": 1,
+      "nodes": [
+        1,
+        4,
+        2,
+        3
+      ],
+      "E": 200000000,
+      "nu": 0.3,
+      "thickness": 0.1,
+      "behavior": "plane-stress"
+    }
+  ],
+  "definitions": {
+    "patterns": [
+      {
+        "id": 1,
+        "name": "Synthetic patch",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "massSources": [],
+    "functions": [],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "Static patch",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": [],
+    "areaSections": []
+  },
+  "loads": [
+    {
+      "id": 2,
+      "patternId": 1,
+      "target": "node:2",
+      "values": [
+        0,
+        0.06,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "patternId": 1,
+      "target": "node:3",
+      "values": [
+        0,
+        0.06,
+        0
+      ]
+    }
+  ]
+}

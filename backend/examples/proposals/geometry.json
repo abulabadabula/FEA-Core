@@ -1,0 +1,64 @@
+[
+  {
+    "parameters": {
+      "joint_policy": "shared-node-rigid",
+      "template_version": "orthogonal-frame/1",
+      "dimension": 2,
+      "prefix": "grid",
+      "length_unit": "m",
+      "spans_x": [
+        4.0,
+        5.0,
+        6.0
+      ],
+      "spans_y": [],
+      "storey_heights": [
+        3.0,
+        4.0
+      ],
+      "origin": [
+        10.0,
+        20.0,
+        0.0
+      ],
+      "beam_section_id": "sec:1",
+      "column_section_id": "sec:1",
+      "parameter_source": "Explicit synthetic geometry fixture"
+    },
+    "nodes": 12,
+    "frames": 14,
+    "mm_geometry_equal": true
+  },
+  {
+    "parameters": {
+      "joint_policy": "shared-node-rigid",
+      "template_version": "orthogonal-frame/1",
+      "dimension": 3,
+      "prefix": "grid",
+      "length_unit": "m",
+      "spans_x": [
+        4.0,
+        5.0,
+        6.0
+      ],
+      "spans_y": [
+        7.0
+      ],
+      "storey_heights": [
+        3.0,
+        4.0
+      ],
+      "origin": [
+        10.0,
+        20.0,
+        0.0
+      ],
+      "beam_section_id": "sec:1",
+      "column_section_id": "sec:1",
+      "parameter_source": "Explicit synthetic geometry fixture"
+    },
+    "nodes": 24,
+    "frames": 36,
+    "mm_geometry_equal": true
+  }
+]

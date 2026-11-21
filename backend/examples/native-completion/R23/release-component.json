@@ -1,0 +1,41 @@
+{
+  "schema_version": "fea-release-evidence/1",
+  "status": "LOCAL_CHECKS_PASSED",
+  "scope": "Windows local",
+  "source_tree_hash": "sha256:9bb63af06bce1b2fc7b5d576c0b4def664080a32af654be9f4eb3affc96a3a31",
+  "checks": {
+    "ordinary": {
+      "tests": 2206,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:ab9e737f537275b8470e588d9a9cbdef311d4f4c2c40cc20990ba6e41e44b92d",
+      "groups": [
+        "isolation",
+        "log_security",
+        "native_policy",
+        "numerical_native",
+        "numerical_spatial"
+      ]
+    }
+  },
+  "benchmark": {
+    "samples": 6,
+    "concurrency": 2,
+    "p95_ms": 2297.696499968879,
+    "sla": null,
+    "evidence_hash": "sha256:473fcab91ce4bc6da68880a8bc1a0c94f450c9eb32ed44aab19f5ce58c48bab5"
+  },
+  "browser_verified_in_this_run": false,
+  "g1_release_allowed": false,
+  "unverified_g1": [
+    "M14 Linux numerical isolation",
+    "M17 clean Windows/Linux VM installation",
+    "M12 target S3 permissions",
+    "M17 real TLS/proxy and cloud/OIDC target",
+    "M15 large asynchronous query/export execution",
+    "M36 cloud/untracked-temp retention and real-user migration acceptance",
+    "project acceptance review"
+  ],
+  "later_capabilities": "remain disabled until their own numerical/security acceptance"
+}

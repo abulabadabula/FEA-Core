@@ -1,0 +1,86 @@
+{
+  "status": "failed",
+  "kind": "building",
+  "external": [],
+  "pageErrors": [],
+  "requests": [
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/capabilities",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/analysis-jobs",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/analysis-jobs/1bc2e094-0310-47c9-bd03-b54c68ed9b73",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/revisions/9f9c9bc8-da0e-4136-acd0-c122b1750fb2",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/analysis-jobs/1bc2e094-0310-47c9-bd03-b54c68ed9b73",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/revisions/9f9c9bc8-da0e-4136-acd0-c122b1750fb2",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/analysis-jobs/1bc2e094-0310-47c9-bd03-b54c68ed9b73/events",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/analysis-jobs/1bc2e094-0310-47c9-bd03-b54c68ed9b73",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/analysis-jobs/1bc2e094-0310-47c9-bd03-b54c68ed9b73/result",
+    "GET /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/manifest",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries",
+    "POST /api/v1/projects/c8db6091-c0ea-4140-87df-2e6eeddcd51d/results/b2c658a4-b31d-41f8-8921-40ab625c68c8/queries"
+  ],
+  "probes": [
+    {
+      "field": "nodal_translation",
+      "entity": "node:15",
+      "case": "case:1",
+      "component": "UX",
+      "sdk": 0.00045849135224748584,
+      "probeBits": "f4e5075d350c3e3f",
+      "coordinates": [
+        3,
+        3,
+        9
+      ],
+      "analysisEntity": "an:node:6"
+    },
+    {
+      "field": "nodal_translation",
+      "entity": "node:15",
+      "case": "case:1",
+      "component": "UX",
+      "sdk": 0.00045849135224748584,
+      "probeBits": "f4e5075d350c3e3f",
+      "coordinates": [
+        3,
+        3,
+        9
+      ],
+      "analysisEntity": "an:node:6"
+    }
+  ],
+  "measurements": [
+    {
+      "mode": "deformation",
+      "field": "nodal_translation",
+      "component": "UX",
+      "rows": 354,
+      "pages": 3,
+      "receivedBytes": 169855,
+      "decodedBytes": 169855,
+      "decodeMs": 30.40000009536743,
+      "elapsedMs": 2898.600000023842,
+      "geometryMs": 4.699999928474426
+    },
+    {
+      "mode": "diagram",
+      "field": "member_moment",
+      "component": "My",
+      "rows": 322,
+      "pages": 2,
+      "receivedBytes": 156893,
+      "decodedBytes": 156893,
+      "decodeMs": 27.40000009536743,
+      "elapsedMs": 2415.2000000476837,
+      "geometryMs": 1.2999999523162842
+    }
+  ],
+  "scaleChangesDrawingOnly": true,
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ '7a1ee2aa13ab84c0'\n- '7c1ee2aa13ab8440'\n\n    at inspect (file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_result_viewer_acceptance.mjs:52:54)\n    at async file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_result_viewer_acceptance.mjs:113:74",
+  "pageText": "Back to Start\n3D FEA\nFile\nEdit\nView\nDraw\nDefine\nAssign\nTools\nSelect\nUndo\nRedo\nCheck model\nHide left panel\nHide right panel\nImport JSON\nExport JSON\nSave & Analyze\nClose\nModel gravity (m/s²)\n\nExplicit global acceleration for self-weight. Clear all to leave it undefined. Saving a changed vector creates a new revision.\n\nX\nY\nZ\nApply model gravity\nSave revision\n\nSaving geometry does not verify stability or analysis support. Review checks the entire frozen model against deployed native rules.\n\nStatic case or linear combination\nSave a complete model first\nNative engine\nAutomatic verified native selection\nnative-2d@0.1.0/native-2d/1+np2.5.4.sp1.18.1\nnative-connected-3d@0.1.0/native-connected3d/3+np2.5.4.sp1.18.1\nnative-plane-2d@0.1.0/native-plane-2d/1+np2.5.4.sp1.18.1\nPrescribed support displacements\n\nOptional plan parameters on existing restraints. Translations in m; rotations in rad. Values apply once as the common boundary baseline.\n\nAdd prescribed displacement\nReview analysis plan\nRestore server jobs\nReconnect events\nsucceeded · 752162fc-7d5a-4343-ab68-d8875c903faa\nsucceeded · 1bc2e094-0310-47c9-bd03-b54c68ed9b73\n\nJob 1bc2e094-0310-47c9-bd03-b54c68ed9b73\n\nsucceeded · publishing\n\nRevision 9f9c9bc8-da0e-4136-acd0-c122b1750fb2 · Attempts 1\n\nResults · passed\n\nFrozen revision 9f9c9bc8-da0e-4136-acd0-c122b1750fb2\n\nCurrent model differs. These results belong to the frozen revision.\n\nnative-connected-3d 0.1.0\n\nStatic visualization\n\nFrozen SI geometry · passed · b2c658a4-b31d-41f8-8921-40ab625c68c8\n\nViewing the frozen revision, including its original coordinates.\n\nView mode\nDeformation\nMember diagram\nSurface samples\nCase\ncase:1\nField\nmember_axial_stress\nmember_displacement\nmember_force\nmember_moment\nmember_rotation\nComponent\nMy\nMz\nT\nSource entity (optional)\nDisplay scale\nPositive diagram ordinate\nFrozen local y\nFrozen local z\nDisplay results\nCancel result loading\nHide result view\n\nready · 322 rows · 2 pages · 156893 decoded bytes · 2415.2 ms\n\nScale changes drawing only. Gray wireframe is the frozen source model. Missing components remain n/a. Member segments join returned samples within each FE subsegment; they are not a new continuous recovery.\n\nSurface colors show raw integration-point values without cross-element or cross-material smoothing. Local axes and top/bottom refer to the frozen element ordering.\n\nMy · N*m · loaded -661.38460327773578 to 661.38460327773601 · ordinate 0.004082345 m per N*m · red positive / blue negative / gray n/a\n\nFrozen result controls\n\nValues retain their frozen sampling location and axes. Surface stresses are integration-point samples without cross-element smoothing.\n\nResult case ID (optional)\nResult field\nconstraint_force\nconstraint_moment\nmember_axial_stress\nmember_displacement\nmember_force\nmember_moment\nmember_rotation\nnodal_rotation\nnodal_translation\npier_force\npier_moment\nshell_bending_moment\nshell_membrane_force\nshell_shear_force\nshell_surface_stress\nstory_drift\nstory_drift_ratio\nstory_force\nstory_max_drift_ratio\nstory_moment\nstory_rotation\nstory_translation\nsupport_force\nsupport_moment\nEntity ID (optional)\nComponent (optional)\nRows per page\n50\n200\n1000\nLoad result slice\n\nFrozen result view · older revision · case:1 · passed\n\nResult b2c658a4-b31d-41f8-8921-40ab625c68c8 · revision 9f9c9bc8-da0e-4136-acd0-c122b1750fb2\n\ndiagram · member_moment · My · N*m\n\nPositive ordinate: local y · 0.0040823 m/N*m\n\nRed positive · blue negative · gray n/a · select a sample for an authorized float64 probe\n\nStructure\nProperties\nStructural Model\nExpand All\nCollapse All\nNodes\n0\n\nNone\n\nFrame Members\n0\n\nNone\n\nShells\n0\n\nNone\n\nRestraints\n0\n\nNone\n\nConstraints\n0\n\nNone\n\nGroups\n0\n\nNone\n\nLoad Patterns\n2\nDEAD\nDead · SW 1\nLIVE\nLive · SW 0\nLoad Assignments\n0\n\nNone\n\nCtrl / Cmd-click to select multiple objects. Double-click to inspect.\n\nInspect Selection\nAssign...\nselect · 0 selected · kN, m · Saved locally\nISO\nXY\nXZ\nYZ\nFit View\nFullscreen"
+}

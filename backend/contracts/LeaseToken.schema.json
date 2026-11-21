@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "tenant_id": {
+      "format": "uuid",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "project_id": {
+      "format": "uuid",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "job_id": {
+      "format": "uuid",
+      "title": "Job Id",
+      "type": "string"
+    },
+    "attempt_id": {
+      "format": "uuid",
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "worker_id": {
+      "format": "uuid",
+      "title": "Worker Id",
+      "type": "string"
+    },
+    "fencing_token": {
+      "minimum": 1,
+      "title": "Fencing Token",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "tenant_id",
+    "project_id",
+    "job_id",
+    "attempt_id",
+    "worker_id",
+    "fencing_token"
+  ],
+  "title": "LeaseToken",
+  "type": "object"
+}

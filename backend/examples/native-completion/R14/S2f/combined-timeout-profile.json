@@ -1,0 +1,22 @@
+{
+  "exit_code": 124,
+  "timed_out": true,
+  "test_timeout_seconds": 240,
+  "periodic_traceback_seconds": 0,
+  "periodic_traceback_mode": "disabled",
+  "database": "fea_test_2169e2783acc4208bd1d22f972a2b276",
+  "runtime": "postgres (PostgreSQL) 17.11",
+  "stopped_after_tests": true,
+  "test_totals": {
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_test_paths": [
+    "tests/integration/db/test_r14_queue.py",
+    "tests/integration/db/test_r21_exports.py::test_export_exact_pages_download_and_duplicate"
+  ],
+  "database_data_cleanup": "retained_failed_or_incomplete",
+  "database_data_retained": true
+}

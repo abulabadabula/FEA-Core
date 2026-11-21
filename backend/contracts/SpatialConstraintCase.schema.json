@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "support_reactions": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Support Reactions",
+      "type": "array"
+    },
+    "constraint_actions": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Constraint Actions",
+      "type": "array"
+    },
+    "multipliers": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Multipliers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case_id",
+    "support_reactions",
+    "constraint_actions",
+    "multipliers"
+  ],
+  "title": "SpatialConstraintCase",
+  "type": "object"
+}

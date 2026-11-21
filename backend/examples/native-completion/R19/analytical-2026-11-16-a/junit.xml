@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="21" time="20.438" timestamp="2026-11-16T09:59:57.540147+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_pure_shear_loading_unloading_and_reverse_matches_scalar_return[0.0]" time="0.007" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_pure_shear_loading_unloading_and_reverse_matches_scalar_return[1000000000.0]" time="0.005" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_consistent_tangent_from_committed_plastic_state_and_invalid_trial_rollback" time="0.007" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[False-2]" time="0.019"><failure message="fea_backend.errors.BackendError: Native spatial benchmark rejected">points = 2, reverse = False
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = []
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+&gt;       model = compiled(doc, POLICY)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_layered_qualification.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+settings = CompileSettings(shell_policy='planar_surface_cartesian', constraint_policy='spatial_rigid_3d', length_tolerance=1e-09,...=10000, max_elements=10000, max_cases=1000, max_loads=50000, topology_check_budget=100000, prescribed_displacements=())
+
+    def compiled(document: dict[str, Any], settings: CompileSettings | None = None) -&gt; AnalysisModel:
+        canonical = CanonicalModel.model_validate(document)
+        output = compile_model(
+            canonical,
+            CompileRequest(
+                revision_id=UUID(int=24),
+                revision_hash=content_hash(canonical),
+                settings=settings or CompileSettings(),
+            ),
+        )
+        if output.model is None:
+&gt;           raise BackendError("CAPABILITY_VERIFICATION_FAILED", "Native spatial benchmark rejected")
+E           fea_backend.errors.BackendError: Native spatial benchmark rejected
+
+src\fea_backend\solvers\native\frame3d\verification.py:69: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[False-3]" time="0.004"><failure message="fea_backend.errors.BackendError: Native spatial benchmark rejected">points = 3, reverse = False
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = []
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+&gt;       model = compiled(doc, POLICY)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_layered_qualification.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+settings = CompileSettings(shell_policy='planar_surface_cartesian', constraint_policy='spatial_rigid_3d', length_tolerance=1e-09,...=10000, max_elements=10000, max_cases=1000, max_loads=50000, topology_check_budget=100000, prescribed_displacements=())
+
+    def compiled(document: dict[str, Any], settings: CompileSettings | None = None) -&gt; AnalysisModel:
+        canonical = CanonicalModel.model_validate(document)
+        output = compile_model(
+            canonical,
+            CompileRequest(
+                revision_id=UUID(int=24),
+                revision_hash=content_hash(canonical),
+                settings=settings or CompileSettings(),
+            ),
+        )
+        if output.model is None:
+&gt;           raise BackendError("CAPABILITY_VERIFICATION_FAILED", "Native spatial benchmark rejected")
+E           fea_backend.errors.BackendError: Native spatial benchmark rejected
+
+src\fea_backend\solvers\native\frame3d\verification.py:69: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[True-2]" time="0.004"><failure message="fea_backend.errors.BackendError: Native spatial benchmark rejected">points = 2, reverse = True
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = []
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+&gt;       model = compiled(doc, POLICY)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_layered_qualification.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+settings = CompileSettings(shell_policy='planar_surface_cartesian', constraint_policy='spatial_rigid_3d', length_tolerance=1e-09,...=10000, max_elements=10000, max_cases=1000, max_loads=50000, topology_check_budget=100000, prescribed_displacements=())
+
+    def compiled(document: dict[str, Any], settings: CompileSettings | None = None) -&gt; AnalysisModel:
+        canonical = CanonicalModel.model_validate(document)
+        output = compile_model(
+            canonical,
+            CompileRequest(
+                revision_id=UUID(int=24),
+                revision_hash=content_hash(canonical),
+                settings=settings or CompileSettings(),
+            ),
+        )
+        if output.model is None:
+&gt;           raise BackendError("CAPABILITY_VERIFICATION_FAILED", "Native spatial benchmark rejected")
+E           fea_backend.errors.BackendError: Native spatial benchmark rejected
+
+src\fea_backend\solvers\native\frame3d\verification.py:69: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[True-3]" time="0.003"><failure message="fea_backend.errors.BackendError: Native spatial benchmark rejected">points = 3, reverse = True
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = []
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+&gt;       model = compiled(doc, POLICY)
+                ^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_layered_qualification.py:114: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+settings = CompileSettings(shell_policy='planar_surface_cartesian', constraint_policy='spatial_rigid_3d', length_tolerance=1e-09,...=10000, max_elements=10000, max_cases=1000, max_loads=50000, topology_check_budget=100000, prescribed_displacements=())
+
+    def compiled(document: dict[str, Any], settings: CompileSettings | None = None) -&gt; AnalysisModel:
+        canonical = CanonicalModel.model_validate(document)
+        output = compile_model(
+            canonical,
+            CompileRequest(
+                revision_id=UUID(int=24),
+                revision_hash=content_hash(canonical),
+                settings=settings or CompileSettings(),
+            ),
+        )
+        if output.model is None:
+&gt;           raise BackendError("CAPABILITY_VERIFICATION_FAILED", "Native spatial benchmark rejected")
+E           fea_backend.errors.BackendError: Native spatial benchmark rejected
+
+src\fea_backend\solvers\native\frame3d\verification.py:69: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_checked_cyclic_uniaxial_layers_keep_independent_point_states_and_positive_work" time="2.641" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_layered_kernel_rejects_unsupported_section_profiles[thickness]" time="0.011" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_layered_kernel_rejects_unsupported_section_profiles[thin]" time="0.011" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_layered_kernel_rejects_unsupported_section_profiles[modifier]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 2 validation errors for CanonicalModel&#10;elements.0.surface.stiffness_modifiers.basis&#10;  Field required [type=missing, input_value={'f11': 0.8}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/missing&#10;elements.0.surface.stiffness_modifiers.f11&#10;  Extra inputs are not permitted [type=extra_forbidden, input_value=0.8, input_type=float]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden">fault = 'modifier'
+
+    @pytest.mark.parametrize('fault',['thickness','thin','modifier'])
+    def test_layered_kernel_rejects_unsupported_section_profiles(fault):
+        doc=document();request=settings()
+        if fault=='thickness': doc['sections'][0]['thickness']=.11
+        if fault=='thin':
+            doc['elements'][0]['formulation']='Shell-Thin';doc['sections'][0]['behavior']='Shell-Thin'
+        if fault=='modifier':doc['elements'][0]['stiffness_modifiers']=dict(f11=.8)
+&gt;       model=compiled(doc,POLICY)
+              ^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_layered_qualification.py:168: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...: 'n3', 'coordinates': [0, 1, 0]}], 'materials': [{'id': 'mat', 'E': 10000000.0, 'nu': 0.0, 'mass_density': 100}], ...}
+settings = CompileSettings(shell_policy='planar_surface_cartesian', constraint_policy='spatial_rigid_3d', length_tolerance=1e-09,...=10000, max_elements=10000, max_cases=1000, max_loads=50000, topology_check_budget=100000, prescribed_displacements=())
+
+    def compiled(document: dict[str, Any], settings: CompileSettings | None = None) -&gt; AnalysisModel:
+&gt;       canonical = CanonicalModel.model_validate(document)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 2 validation errors for CanonicalModel
+E       elements.0.surface.stiffness_modifiers.basis
+E         Field required [type=missing, input_value={'f11': 0.8}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       elements.0.surface.stiffness_modifiers.f11
+E         Extra inputs are not permitted [type=extra_forbidden, input_value=0.8, input_type=float]
+E           For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden
+
+src\fea_backend\solvers\native\frame3d\verification.py:59: ValidationError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_quality_refuses_adversarial_replayed_state[plastic_work]" time="3.205" /><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_quality_refuses_adversarial_replayed_state[accumulation]" time="2.672" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_plane_stress_consistent_tangent_and_rollback[strain0]" time="0.003" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_plane_stress_consistent_tangent_and_rollback[strain1]" time="0.005" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_plane_stress_consistent_tangent_and_rollback[strain2]" time="0.005" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_perfect_plastic_pure_shear_analytic" time="0.001" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_shell_elastic_limit_and_thickness_validation" time="0.062" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_unsymmetric_laminate_extension_bending_coupling" time="0.022" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_shell_uniaxial_yield_curve_and_reaction" time="0.359" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_material_closed_cycle_has_nonnegative_work_and_admissible_stress" time="0.043" /></testsuite></testsuites>

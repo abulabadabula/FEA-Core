@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Indices",
+      "type": "array"
+    },
+    "delta_xyz": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Delta Xyz",
+      "type": "array"
+    }
+  },
+  "required": [
+    "node_id",
+    "indices",
+    "delta_xyz"
+  ],
+  "title": "BodyNode",
+  "type": "object"
+}

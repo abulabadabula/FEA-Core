@@ -1,0 +1,25 @@
+{
+  "case": "OUTPUT_LIMIT",
+  "expected": "OUTPUT_LIMIT",
+  "limits": {
+    "wall_seconds": 10.0,
+    "cpu_seconds": 8.0,
+    "memory_mib": 128,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.1
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 23660,
+    "exit_code": 4074,
+    "elapsed_ms": 344,
+    "cpu_ms": 203,
+    "peak_memory_bytes": 16465920,
+    "log_bytes": 598162,
+    "output_bytes": 5,
+    "error_code": "OUTPUT_LIMIT"
+  },
+  "script_sha256": "2ad7b126e46342c22bd3528cd4740c5cf43af02935739a28bad637ec5fde366f"
+}

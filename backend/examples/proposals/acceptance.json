@@ -1,0 +1,275 @@
+{
+  "schema_version": "fea-release-evidence/1",
+  "status": "LOCAL_CHECKS_PASSED",
+  "scope": "Windows local finite commands, orthogonal frames, deterministic rule review and version-based restore",
+  "source_tree_hash": "sha256:27563983d7b7d3fc96990d3a8915c96848139e053c5d1b3ffc09076668ee50e3",
+  "checks": {
+    "ordinary": {
+      "tests": 666,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:25cb11193ac5e26020467fed0200c2334135a08ab582c462821dfc85a3f3f816",
+      "groups": [
+        "isolation",
+        "log_security",
+        "numerical_native",
+        "numerical_spatial"
+      ],
+      "elapsed_seconds": 94.636,
+      "elapsed_seconds_source": "JUnit testsuite.time"
+    },
+    "database": {
+      "tests": 238,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:93303b97b60a6b41b46e8b739b723096449dcbb712dd3f52cfeeab50d8377b0b",
+      "groups": [
+        "browser",
+        "durability",
+        "lifecycle",
+        "publication",
+        "recovery",
+        "scope",
+        "sdk",
+        "services",
+        "trace_chain"
+      ],
+      "elapsed_seconds": 689.568,
+      "elapsed_seconds_source": "JUnit testsuite.time"
+    }
+  },
+  "benchmark": null,
+  "browser_verified_in_this_run": true,
+  "g1_release_allowed": false,
+  "unverified_g1": [
+    "M14 Linux numerical isolation",
+    "M17 clean Windows/Linux VM installation",
+    "M12 target S3 permissions",
+    "M17 real TLS/proxy and cloud/OIDC target",
+    "M15 large asynchronous query/export execution",
+    "M36 cloud/untracked-temp retention and real-user migration acceptance",
+    "project acceptance review"
+  ],
+  "later_capabilities": "remain disabled until their own numerical/security acceptance",
+  "m19_checks": {
+    "ordinary": {
+      "tests": 666,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:25cb11193ac5e26020467fed0200c2334135a08ab582c462821dfc85a3f3f816",
+      "groups": [
+        "typed_commands_and_geometry"
+      ]
+    },
+    "database": {
+      "tests": 238,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:93303b97b60a6b41b46e8b739b723096449dcbb712dd3f52cfeeab50d8377b0b",
+      "groups": [
+        "proposal_transactions"
+      ]
+    }
+  },
+  "module": "M19",
+  "module_status": "READY_FOR_REVIEW",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "postgres": "postgres (PostgreSQL) 17.11",
+  "source_file_count": 156,
+  "schema_count": 124,
+  "http_path_count": 40,
+  "web_type_count": 159,
+  "database_stopped_after_tests": true,
+  "installed_wheel_checks": {
+    "base": {
+      "installed_sources_equal": 156,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 40,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 156,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 40,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "installed_runtime_metadata": {
+    "editable": false,
+    "source_files_equal": 156,
+    "test_files": 0,
+    "bytecode_files": 0,
+    "pynite": "3.2.0"
+  },
+  "unchanged_numerical_sources": 27,
+  "pynite_kernel_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "postprocessor_implementation_hash": "sha256:ee5259229f77436ce0d60a5e871b8e165ee2be87fef7a9aa857bb7af7fd863b4",
+  "proposal_cases": [
+    {
+      "proposal_id": "fbc0fa10-85f9-47ee-98fb-d17403f60990",
+      "base_revision": "9763720b-fc7e-4186-9f51-5be0937d1fa9",
+      "applied_revision": "aa78d974-8f94-465b-a5bc-35a86c2b6ecb",
+      "candidate_hash": "sha256:b025d7d56b0128f4296677a2653bd1bdd827e50d418ba703dc7c2435301c1236",
+      "idempotent_replay": true,
+      "preserved_properties_and_loads": true,
+      "preview_head_unchanged": true
+    }
+  ],
+  "template_cases": [
+    {
+      "dimension": 2,
+      "generated_nodes": 12,
+      "generated_frames": 14,
+      "initial_revision": "cfa27eea-3f85-4bb8-af48-cc4e7158cc96",
+      "updated_revision": "aa80800b-93a6-4694-9a8b-14b81645b5ed",
+      "library_preserved": true,
+      "source_revision_unchanged": true
+    },
+    {
+      "dimension": 3,
+      "generated_nodes": 24,
+      "generated_frames": 36,
+      "initial_revision": "5257ea46-dcfe-4906-82a6-5977dafa8c3c",
+      "updated_revision": "08f158e4-07c9-483c-b36b-c684cf917527",
+      "library_preserved": true,
+      "source_revision_unchanged": true
+    }
+  ],
+  "legacy_recovery": [
+    {
+      "source_schema": "0010_lifecycle",
+      "target_schema": "0011_model_proposals",
+      "source_and_archive_unchanged": true,
+      "preserved_source_hash": "sha256:d4a9ac0bae74059da9b8105e36ff9e74555b9e33c365f5871861bc330acfe75a",
+      "old_token_rejected": true,
+      "proposal_applied": true
+    }
+  ],
+  "geometry_observations": [
+    {
+      "parameters": {
+        "joint_policy": "shared-node-rigid",
+        "template_version": "orthogonal-frame/1",
+        "dimension": 2,
+        "prefix": "grid",
+        "length_unit": "m",
+        "spans_x": [
+          4.0,
+          5.0,
+          6.0
+        ],
+        "spans_y": [],
+        "storey_heights": [
+          3.0,
+          4.0
+        ],
+        "origin": [
+          10.0,
+          20.0,
+          0.0
+        ],
+        "beam_section_id": "sec:1",
+        "column_section_id": "sec:1",
+        "parameter_source": "Explicit synthetic geometry fixture"
+      },
+      "nodes": 12,
+      "frames": 14,
+      "mm_geometry_equal": true
+    },
+    {
+      "parameters": {
+        "joint_policy": "shared-node-rigid",
+        "template_version": "orthogonal-frame/1",
+        "dimension": 3,
+        "prefix": "grid",
+        "length_unit": "m",
+        "spans_x": [
+          4.0,
+          5.0,
+          6.0
+        ],
+        "spans_y": [
+          7.0
+        ],
+        "storey_heights": [
+          3.0,
+          4.0
+        ],
+        "origin": [
+          10.0,
+          20.0,
+          0.0
+        ],
+        "beam_section_id": "sec:1",
+        "column_section_id": "sec:1",
+        "parameter_source": "Explicit synthetic geometry fixture"
+      },
+      "nodes": 24,
+      "frames": 36,
+      "mm_geometry_equal": true
+    }
+  ],
+  "frontend_checks": {
+    "tests": 70,
+    "failures": 0,
+    "skipped": 0,
+    "evidence_hash": "sha256:f751d07f1bc9d30380d0ea582d49f84208a1e31ee42a453c9ef562dbb95de873"
+  },
+  "api_example_checks": {
+    "tests": 5,
+    "failures": 0,
+    "skipped": 0,
+    "evidence_hash": "sha256:696f34a85c16f287228b398e4a3cb92f3fef7b180812a82adc859537f0585d3d"
+  },
+  "migration_hash": "sha256:643ce11303afcc34c8496ca20d0a985cf9b19306d1e5eea15e72d733d5d11541",
+  "openapi_hash": "sha256:f4ff867523f8e7aa956e4f936878ab86abad8f87bf00f7a6678e7f0c7e9b81db",
+  "lock_hash": "sha256:962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "test_harness_hash": "sha256:15aa2e67bb49334a51671093bba0b1d43ecae592e2092bebd0b9c3de3b79484a",
+  "frontend_build_hashes": {
+    "assets/index-DmB4StMO.js": "sha256:4fc0b281a3012394ef348e2ca1f6e93d9bda24fa19fd3afb0453118d4c764c72",
+    "assets/index-QlTbMIK6.css": "sha256:16e84bd4b647fbf6d155da99cbb495b4db6e240f9f7ae0696afc2a8b1cea632b",
+    "assets/index-u4ACPwmW.js": "sha256:787f371db766e3750557ebe02091c78aa811679e78aa30a5520037c88220fa9c",
+    "assets/LoadValueLabel-CFWW2S_3.js": "sha256:35c7ce98b7ccb2aa495e20d5265f7dbeb1384664ed2887dd9b205860f3dde350",
+    "assets/pdf.worker.min-yatZIOMy.mjs": "sha256:1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36",
+    "assets/ThreeWorkspace-D0XjhQ6Z.js": "sha256:2c7168829c0971056c6fcf5ecda2938460cbc321594f17284d9f16ba0963d218",
+    "assets/TwoWorkspace-B8y0sboT.js": "sha256:0e83d960ff0ef2a7470a3b73d2afe397df13ae2fbaeacc53a958d81e53bf84db",
+    "index.html": "sha256:1e541c21dbc58f40c894e871909ff574261aca868130b9da726ef3c43b4efb19"
+  },
+  "local_database_receipt": ".pg-test/run-5834bb617ba5457abf2be89764ea2f3c/result.json",
+  "ci_remote_run": false,
+  "evidence_uploaded": false,
+  "g2_release_allowed": false,
+  "unverified": [
+    "Linux/cloud runtime",
+    "M29/M30 integration",
+    "broader commands/templates/automatic engineering repair",
+    "large-data performance",
+    "remaining G1/G2 project gates"
+  ],
+  "known_runtime_observation": "Prior M36 Windows native access violation remains unconfirmed; no claim that successful acceptance fixes it."
+}

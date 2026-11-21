@@ -1,0 +1,123 @@
+{
+  "kind": "shell-thick",
+  "encoding": "fea-indexed-npy/1",
+  "job_id": "2ec66081-d98f-433e-9090-0618d6ba7496",
+  "result_id": "de685572-b62f-4ab0-a5dd-5c86fbdf4ee5",
+  "quality": "passed",
+  "field_rows": 36,
+  "blocks": 1,
+  "pack_bytes": 19381,
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 18468,
+    "exit_code": 0,
+    "elapsed_ms": 3047,
+    "cpu_ms": 2671,
+    "peak_memory_bytes": 135892992,
+    "log_bytes": 0,
+    "output_bytes": 49557,
+    "error_code": null
+  },
+  "fields": [
+    {
+      "field": "nodal_rotation",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 2955,
+      "binary_bytes": 3389
+    },
+    {
+      "field": "nodal_translation",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 2913,
+      "binary_bytes": 3387
+    },
+    {
+      "field": "shell_bending_moment",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 4306,
+      "binary_bytes": 4608
+    },
+    {
+      "field": "shell_membrane_force",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 4088,
+      "binary_bytes": 4600
+    },
+    {
+      "field": "shell_shear_force",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 4160,
+      "binary_bytes": 4536
+    },
+    {
+      "field": "shell_surface_stress",
+      "rows": 8,
+      "pages": 3,
+      "json_bytes": 8070,
+      "binary_bytes": 8506
+    },
+    {
+      "field": "support_force",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 2922,
+      "binary_bytes": 3391
+    },
+    {
+      "field": "support_moment",
+      "rows": 4,
+      "pages": 2,
+      "json_bytes": 2956,
+      "binary_bytes": 3405
+    }
+  ],
+  "narrow_query": {
+    "filter": {
+      "field": "shell_surface_stress",
+      "entity_ids": [
+        "shell:1"
+      ],
+      "case_ids": [
+        "case:1"
+      ],
+      "limit": 1000,
+      "analysis_entity_ids": [
+        "an:element:0"
+      ],
+      "point_indices": [
+        0
+      ],
+      "coordinate_min": [
+        0.21132486540518708,
+        0.21132486540518708,
+        0.0
+      ],
+      "coordinate_max": [
+        0.21132486540518708,
+        0.21132486540518708,
+        0.0
+      ]
+    },
+    "rows": 2,
+    "windows": [
+      {
+        "offset": 0,
+        "bytes": 64
+      },
+      {
+        "offset": 18143,
+        "bytes": 1238
+      },
+      {
+        "offset": 64,
+        "bytes": 18079
+      }
+    ],
+    "response_bytes": 2018
+  }
+}

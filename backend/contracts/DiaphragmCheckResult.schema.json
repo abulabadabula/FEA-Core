@@ -1,0 +1,249 @@
+{
+  "$defs": {
+    "QualityMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "unit": {
+          "enum": [
+            "N",
+            "N*m",
+            "m",
+            "rad",
+            "J",
+            "relative"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "number"
+        },
+        "scale": {
+          "title": "Scale",
+          "type": "number"
+        },
+        "warning_limit": {
+          "title": "Warning Limit",
+          "type": "number"
+        },
+        "failure_limit": {
+          "title": "Failure Limit",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "warning",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "unit",
+        "error",
+        "scale",
+        "warning_limit",
+        "failure_limit",
+        "status",
+        "basis"
+      ],
+      "title": "QualityMetric",
+      "type": "object"
+    },
+    "QualityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "static-quality/1",
+          "default": "static-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "warning_relative": {
+          "default": 1e-10,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-08,
+          "title": "Warning Relative",
+          "type": "number"
+        },
+        "failure_relative": {
+          "default": 1e-08,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-06,
+          "title": "Failure Relative",
+          "type": "number"
+        },
+        "force_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Force Absolute",
+          "type": "number"
+        },
+        "moment_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Moment Absolute",
+          "type": "number"
+        },
+        "translation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Translation Absolute",
+          "type": "number"
+        },
+        "rotation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Rotation Absolute",
+          "type": "number"
+        },
+        "energy_absolute": {
+          "default": 1e-09,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-07,
+          "title": "Energy Absolute",
+          "type": "number"
+        }
+      },
+      "title": "QualityPolicy",
+      "type": "object"
+    },
+    "QualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/QualityPolicy"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "warning",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/QualityMetric"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "equilibrium_origin": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Equilibrium Origin",
+          "type": "array"
+        },
+        "scope": {
+          "const": "linear_static_numerical_checks",
+          "default": "linear_static_numerical_checks",
+          "title": "Scope",
+          "type": "string"
+        },
+        "design_code_checked": {
+          "const": false,
+          "default": false,
+          "title": "Design Code Checked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "policy",
+        "status",
+        "metrics",
+        "equilibrium_origin"
+      ],
+      "title": "QualityReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "stage": {
+      "const": "offline_diaphragm_check",
+      "default": "offline_diaphragm_check",
+      "title": "Stage",
+      "type": "string"
+    },
+    "checker_version": {
+      "const": "xy-diaphragm-quality/1",
+      "default": "xy-diaphragm-quality/1",
+      "title": "Checker Version",
+      "type": "string"
+    },
+    "checker_implementation_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Checker Implementation Hash",
+      "type": "string"
+    },
+    "request_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Request Hash",
+      "type": "string"
+    },
+    "result_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Result Hash",
+      "type": "string"
+    },
+    "quality": {
+      "$ref": "#/$defs/QualityReport"
+    },
+    "publication_ready": {
+      "const": false,
+      "default": false,
+      "title": "Publication Ready",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "checker_implementation_hash",
+    "request_hash",
+    "result_hash",
+    "quality"
+  ],
+  "title": "DiaphragmCheckResult",
+  "type": "object"
+}

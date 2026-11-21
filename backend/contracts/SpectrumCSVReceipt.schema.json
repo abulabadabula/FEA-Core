@@ -1,0 +1,73 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-spectrum-csv-output/1",
+      "default": "fea-spectrum-csv-output/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "export_job_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Export Job Id"
+    },
+    "export_attempt_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Export Attempt Id"
+    },
+    "source_exchange_checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Exchange Checksum",
+      "type": "string"
+    },
+    "source_receipt_checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Receipt Checksum",
+      "type": "string"
+    },
+    "checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Checksum",
+      "type": "string"
+    },
+    "rows": {
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Rows",
+      "type": "integer"
+    },
+    "byte_length": {
+      "maximum": 16777216,
+      "minimum": 1,
+      "title": "Byte Length",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "source_exchange_checksum",
+    "source_receipt_checksum",
+    "checksum",
+    "rows",
+    "byte_length"
+  ],
+  "title": "SpectrumCSVReceipt",
+  "type": "object"
+}

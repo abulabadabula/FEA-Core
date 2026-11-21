@@ -1,0 +1,41 @@
+{
+  "status": "PARTIAL",
+  "exit_code": 2,
+  "checker_stdout": "{\"code\": \"MILESTONE_EVIDENCE_INVALID\", \"full_g1_release_allowed\": false}",
+  "reason": "Current declared PG/browser/frontend evidence remains incomplete; the only complete ordinary execution is retained failed, followed by a separate15-case correction",
+  "ordinary_profile": "current-native-2026-11-16-a",
+  "ordinary_passed": 2813,
+  "ordinary_failed": 1,
+  "runtime_correction_passed": 15,
+  "pending_profiles": [
+    {
+      "label": "test_history_installed_restore",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_history_installed_restore.py"
+      ]
+    },
+    {
+      "label": "test_r15_browser",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r15_browser.py"
+      ]
+    },
+    {
+      "label": "test_r15_failures",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r15_failures.py"
+      ]
+    },
+    {
+      "label": "test_r15_history",
+      "kind": "postgres",
+      "targets": [
+        "tests/integration/db/test_r15_history.py"
+      ]
+    }
+  ],
+  "full_g1_release_allowed": false
+}

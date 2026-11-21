@@ -1,0 +1,23 @@
+
+> pdf-editor-client@0.1.0 build
+> tsc -b && vite build
+
+vite v6.4.3 building for production...
+transforming...
+✓ 1922 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.48 kB │ gzip:   0.31 kB
+dist/assets/pdf.worker.min-yatZIOMy.mjs  1,375.84 kB
+dist/assets/index-QlTbMIK6.css              52.48 kB │ gzip:   9.52 kB
+dist/assets/TwoWorkspace-B8y0sboT.js        34.43 kB │ gzip:  12.00 kB
+dist/assets/index-u4ACPwmW.js              220.44 kB │ gzip:  57.65 kB
+dist/assets/LoadValueLabel-CFWW2S_3.js     259.85 kB │ gzip:  76.05 kB
+dist/assets/ThreeWorkspace-D0XjhQ6Z.js     448.00 kB │ gzip: 114.50 kB
+dist/assets/index-DmB4StMO.js            1,061.08 kB │ gzip: 316.03 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 19.43s

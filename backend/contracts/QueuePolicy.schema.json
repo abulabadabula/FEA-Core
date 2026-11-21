@@ -1,0 +1,78 @@
+{
+  "additionalProperties": false,
+  "description": "Server/operator policy, never accepted from a submission payload.",
+  "properties": {
+    "lease_seconds": {
+      "default": 60,
+      "maximum": 300,
+      "minimum": 1,
+      "title": "Lease Seconds",
+      "type": "integer"
+    },
+    "tenant_concurrency": {
+      "default": 2,
+      "maximum": 128,
+      "minimum": 1,
+      "title": "Tenant Concurrency",
+      "type": "integer"
+    },
+    "project_concurrency": {
+      "default": 1,
+      "maximum": 128,
+      "minimum": 1,
+      "title": "Project Concurrency",
+      "type": "integer"
+    },
+    "tenant_memory_mib": {
+      "default": 4096,
+      "maximum": 1048576,
+      "minimum": 1,
+      "title": "Tenant Memory Mib",
+      "type": "integer"
+    },
+    "project_memory_mib": {
+      "default": 2048,
+      "maximum": 1048576,
+      "minimum": 1,
+      "title": "Project Memory Mib",
+      "type": "integer"
+    },
+    "tenant_budget_ms": {
+      "default": 86400000,
+      "maximum": 31536000000,
+      "minimum": 1,
+      "title": "Tenant Budget Ms",
+      "type": "integer"
+    },
+    "project_budget_ms": {
+      "default": 43200000,
+      "maximum": 31536000000,
+      "minimum": 1,
+      "title": "Project Budget Ms",
+      "type": "integer"
+    },
+    "tenant_open_limit": {
+      "default": 1000,
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Tenant Open Limit",
+      "type": "integer"
+    },
+    "project_open_limit": {
+      "default": 200,
+      "maximum": 100000,
+      "minimum": 1,
+      "title": "Project Open Limit",
+      "type": "integer"
+    },
+    "aging_seconds": {
+      "default": 60,
+      "maximum": 3600,
+      "minimum": 1,
+      "title": "Aging Seconds",
+      "type": "integer"
+    }
+  },
+  "title": "QueuePolicy",
+  "type": "object"
+}

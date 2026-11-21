@@ -1,0 +1,183 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "n0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n1",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n2",
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n3",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat",
+      "kind": "isotropic_elastic",
+      "E": 10000000.0,
+      "nu": 0.0,
+      "mass_density": 100.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section",
+      "kind": "surface",
+      "material_id": "mat",
+      "thickness": 0.1,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "shell",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "n0",
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "section_id": "section",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "explicit half stiffness analytical benchmark",
+        "membrane_x": 0.5,
+        "membrane_y": 0.5,
+        "membrane_xy": 0.5,
+        "bending_x": 0.5,
+        "bending_y": 0.5,
+        "bending_xy": 0.5,
+        "shear_xz": 0.5,
+        "shear_yz": 0.5
+      }
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "n0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "n3",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "moment",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "n1",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.5,
+        0.0
+      ]
+    },
+    {
+      "id": "load2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "n2",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.5,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

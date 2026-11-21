@@ -1,0 +1,367 @@
+{
+  "$defs": {
+    "BilinearHinge": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "end": {
+          "enum": [
+            "I",
+            "J"
+          ],
+          "title": "End",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "RY",
+            "RZ"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "stiffness_nm_rad": {
+          "exclusiveMinimum": 0,
+          "title": "Stiffness Nm Rad",
+          "type": "number"
+        },
+        "yield_moment_nm": {
+          "exclusiveMinimum": 0,
+          "title": "Yield Moment Nm",
+          "type": "number"
+        },
+        "hardening_ratio": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Hardening Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "element_id",
+        "end",
+        "axis",
+        "stiffness_nm_rad",
+        "yield_moment_nm",
+        "hardening_ratio"
+      ],
+      "title": "BilinearHinge",
+      "type": "object"
+    },
+    "HingeParameterSource": {
+      "additionalProperties": false,
+      "properties": {
+        "hinge_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Hinge Id",
+          "type": "string"
+        },
+        "stiffness_basis": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Stiffness Basis",
+          "type": "string"
+        },
+        "yield_basis": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Yield Basis",
+          "type": "string"
+        },
+        "hardening_basis": {
+          "maxLength": 2048,
+          "minLength": 1,
+          "title": "Hardening Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hinge_id",
+        "stiffness_basis",
+        "yield_basis",
+        "hardening_basis"
+      ],
+      "title": "HingeParameterSource",
+      "type": "object"
+    },
+    "InelasticModel": {
+      "additionalProperties": false,
+      "properties": {
+        "hinges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BilinearHinge"
+          },
+          "maxItems": 256,
+          "title": "Hinges",
+          "type": "array"
+        },
+        "shells": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LayeredShell"
+          },
+          "maxItems": 256,
+          "title": "Shells",
+          "type": "array"
+        },
+        "max_dofs": {
+          "default": 300,
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Max Dofs",
+          "type": "integer"
+        }
+      },
+      "title": "InelasticModel",
+      "type": "object"
+    },
+    "J2Layer": {
+      "additionalProperties": false,
+      "properties": {
+        "thickness": {
+          "exclusiveMinimum": 0,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "E": {
+          "exclusiveMinimum": 0,
+          "title": "E",
+          "type": "number"
+        },
+        "nu": {
+          "exclusiveMaximum": 0.49,
+          "exclusiveMinimum": -1,
+          "title": "Nu",
+          "type": "number"
+        },
+        "yield_stress": {
+          "exclusiveMinimum": 0,
+          "title": "Yield Stress",
+          "type": "number"
+        },
+        "hardening_pa": {
+          "minimum": 0,
+          "title": "Hardening Pa",
+          "type": "number"
+        },
+        "points": {
+          "default": 3,
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "thickness",
+        "E",
+        "nu",
+        "yield_stress",
+        "hardening_pa"
+      ],
+      "title": "J2Layer",
+      "type": "object"
+    },
+    "LayeredShell": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/J2Layer"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "element_id",
+        "layers"
+      ],
+      "title": "LayeredShell",
+      "type": "object"
+    },
+    "NewtonSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "max_iterations": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "force_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Force Tolerance",
+          "type": "number"
+        },
+        "displacement_tolerance": {
+          "default": 1e-09,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Displacement Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "NewtonSettings",
+      "type": "object"
+    },
+    "StaticPathSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "constitutive": {
+          "$ref": "#/$defs/InelasticModel"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "control": {
+          "enum": [
+            "load",
+            "displacement"
+          ],
+          "title": "Control",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2000,
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        },
+        "control_node": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Node"
+        },
+        "control_dof": {
+          "anyOf": [
+            {
+              "enum": [
+                "UX",
+                "UY",
+                "UZ"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Dof"
+        },
+        "preload_case_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preload Case Id"
+        },
+        "preload_steps": {
+          "default": 5,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Preload Steps",
+          "type": "integer"
+        },
+        "newton": {
+          "$ref": "#/$defs/NewtonSettings",
+          "default": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "line_search_reductions": {
+          "default": 8,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Line Search Reductions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "constitutive",
+        "case_id",
+        "control",
+        "targets"
+      ],
+      "title": "StaticPathSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "material_policy": {
+      "const": "fixed_geometry_bilinear_hinges",
+      "title": "Material Policy",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/StaticPathSettings"
+    },
+    "hinge_sources": {
+      "items": {
+        "$ref": "#/$defs/HingeParameterSource"
+      },
+      "maxItems": 256,
+      "title": "Hinge Sources",
+      "type": "array"
+    }
+  },
+  "required": [
+    "material_policy",
+    "settings",
+    "hinge_sources"
+  ],
+  "title": "HingePathDefinition",
+  "type": "object"
+}

@@ -1,0 +1,88 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "reduced_dofs": {
+      "maximum": 1200,
+      "minimum": 1,
+      "title": "Reduced Dofs",
+      "type": "integer"
+    },
+    "finite_modes": {
+      "maximum": 1200,
+      "minimum": 1,
+      "title": "Finite Modes",
+      "type": "integer"
+    },
+    "matrix_nnz": {
+      "maximum": 200000,
+      "minimum": 1,
+      "title": "Matrix Nnz",
+      "type": "integer"
+    },
+    "max_factor_nnz": {
+      "maximum": 200000,
+      "minimum": 1,
+      "title": "Max Factor Nnz",
+      "type": "integer"
+    },
+    "factorizations": {
+      "maximum": 67,
+      "minimum": 1,
+      "title": "Factorizations",
+      "type": "integer"
+    },
+    "brackets": {
+      "items": {
+        "maxItems": 4,
+        "minItems": 4,
+        "prefixItems": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "integer"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Brackets",
+      "type": "array"
+    },
+    "accessible_error_bound_kg": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Accessible Error Bound Kg",
+      "type": "array"
+    }
+  },
+  "required": [
+    "reduced_dofs",
+    "finite_modes",
+    "matrix_nnz",
+    "max_factor_nnz",
+    "factorizations",
+    "brackets",
+    "accessible_error_bound_kg"
+  ],
+  "title": "ModalSparseReferenceEvidence",
+  "type": "object"
+}

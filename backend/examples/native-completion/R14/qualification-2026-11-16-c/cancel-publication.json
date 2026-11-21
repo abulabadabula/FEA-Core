@@ -1,0 +1,122 @@
+{
+  "status": {
+    "job": {
+      "kind": "response_spectrum",
+      "job_id": "08ece38f-d3b8-499f-b83c-25f633e9e9b9",
+      "tenant_id": "8c3c1be0-c2fe-4026-9574-819596ef3781",
+      "project_id": "be031bf8-abb6-428b-b742-bb114e2a7060",
+      "created_by": "7a0c1539-3783-49ff-ac8e-b667edb16bc9",
+      "revision_id": "9afb035c-bc95-415f-8519-b928e35824b6",
+      "plan_id": "dd7580c7-00a3-48b8-b107-18c2583c40a1",
+      "plan_hash": "sha256:74e42487fd846b28c55329c31d603218e2244afc82e03b08369d070f7f18fc28",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 14802,
+      "created_at": "2026-11-16T20:29:34.263777+13:00",
+      "available_at": "2026-11-16T20:29:34.263777+13:00",
+      "finished_at": "2026-11-16T20:29:49.935825+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "version": "fea-spectrum-task/1",
+      "source_result_id": "8327e4e0-4e77-4130-9564-4cb65a77b9bf",
+      "source_manifest_checksum": "sha256:ce9350c01bc102a4db56fde4b517035d29a6ae007992fceb0e507442d5619dcd",
+      "source_raw_checksum": "sha256:cf753a870d97b78cf68474bbb150c7426aec788edc2acae030ab4ed2a8c6610a",
+      "query": {
+        "modal": {
+          "revision_id": "9afb035c-bc95-415f-8519-b928e35824b6",
+          "input": {
+            "case_id": "modal:1",
+            "mass": {
+              "model": "lumped_translation_with_rigid_line_inertia/1",
+              "element_self_mass": false,
+              "nodal": [
+                {
+                  "node_id": "node:j",
+                  "mass_kg": 1000.0
+                }
+              ],
+              "load_patterns": [],
+              "projection": null,
+              "gravity_m_s2": null
+            },
+            "settings": {
+              "modes": 3,
+              "max_reduced_dofs": 600,
+              "residual_tolerance": 1e-08,
+              "orthogonality_tolerance": 1e-08
+            }
+          },
+          "input_hash": "sha256:136df1b3091295fc09223775138d9af85575862ed3a5303ad1618ccad6a214c0",
+          "mass_hash": "sha256:bb51cf2801f0106306cad5cb1440730172e61607113340299b7d22f9228402dd",
+          "dependency_hash": "sha256:c6222dfce0809bdc6c9bd151ca5c7ce01b34a2aa59a1f8838d64243510b6e74d",
+          "compiled_hash": "sha256:ffd9d3bdde4c076e5500ba70dec23144f532e29984330b93769be5685df71650",
+          "mesh_hash": null,
+          "implementation_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+        },
+        "settings": {
+          "id": "EQ:1",
+          "excitations": [
+            {
+              "direction": "UY",
+              "function": {
+                "id": "S:1",
+                "kind": "response_spectrum",
+                "damping": 0.05,
+                "points": [
+                  [
+                    0.0,
+                    1.0
+                  ],
+                  [
+                    100.0,
+                    1.0
+                  ]
+                ]
+              },
+              "scale_m_s2": 2.0,
+              "ordinate": "dimensionless_pseudo_acceleration",
+              "interpolation": "linear_period",
+              "extrapolation": "reject"
+            }
+          ],
+          "modal_combination": "CQC",
+          "direction_combination": "SRSS",
+          "minimum_mass_ratio": 0.9,
+          "insufficient_mass": "reject"
+        }
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512
+    },
+    "output": null
+  },
+  "phases": [
+    "validating",
+    "postprocessing",
+    "publishing"
+  ],
+  "denied": [],
+  "measurements": [
+    {
+      "isolation": "windows-job-object/1",
+      "pid": 1408,
+      "exit_code": 0,
+      "elapsed_ms": 6891,
+      "cpu_ms": 4921,
+      "peak_memory_bytes": 109600768,
+      "log_bytes": 0,
+      "output_bytes": 15941,
+      "error_code": null
+    }
+  ],
+  "no_published_result": true
+}

@@ -1,0 +1,22 @@
+{
+  "environment": {
+    "PYTHONUTF8": "1",
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S12",
+    "FEA_TEST_RUNTIME_PYTHON": "backend/.venv-native/Scripts/python.exe"
+  },
+  "commands": [
+    "python -m pytest tests/numerical/native3d/test_coupled_scale.py -q (initial7passed)",
+    "python -m pytest tests/numerical/native3d/test_coupled_scale.py tests/numerical/native3d/test_sparse_roundoff.py tests/numerical/native3d/test_scale_expectations.py tests/numerical/native3d/test_sparse_reference.py tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py -q (initial66passed)",
+    "python scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_coupled_scale.py --timeout-seconds 600 (initial2pass/1fail, final3pass separately retained)",
+    "python -I backend/scripts/probe_r13_repeated_pairs.py <repeated-probe-input.json> <probe-output.json> (S11 installed before, current dev after, S12 installed after)",
+    "python -m pytest backend/tests/numerical/native3d/test_coupled_scale.py backend/tests/numerical/native3d/test_sparse_pairs.py -q (19passed after refinement)",
+    "python -m pytest tests/numerical/native3d tests/contracts -q --native-report=examples/native-completion/R13/S12/native-regression.json --junitxml=examples/native-completion/R13/S12/native-regression.xml",
+    "mypy --platform win32 src; ruff check src and changed test/script files",
+    "python scripts/export_contracts.py --check; python scripts/export_web_types.py --check",
+    "backend/.venv/Scripts/uv.exe build --offline --wheel --out-dir .tools/native-completion-r13-s12 backend",
+    "backend/.venv/Scripts/uv.exe pip install --offline --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r13-s12/fea_backend-0.1.0-py3-none-any.whl",
+    "backend/.venv-native/Scripts/python.exe -I backend/scripts/audit_r13_installed.py <workspace> <S12 wheel> <S12 installed-audit.json>"
+  ],
+  "trial_note": "Initial installed2pass/1fail is retained. Only the independently green final3-case profile is claimed as final; no wider tolerance/ARPACK control/resource cap was used."
+}

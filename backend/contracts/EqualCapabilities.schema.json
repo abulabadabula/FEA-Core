@@ -1,0 +1,128 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "offline-equal-2d/1",
+      "default": "offline-equal-2d/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "dimension": {
+      "const": 2,
+      "default": 2,
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "elements": {
+      "default": [
+        "frame2d",
+        "truss2d"
+      ],
+      "items": {
+        "enum": [
+          "frame2d",
+          "truss2d"
+        ],
+        "type": "string"
+      },
+      "title": "Elements",
+      "type": "array"
+    },
+    "dofs": {
+      "default": [
+        "UX",
+        "UY",
+        "RZ"
+      ],
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Dofs",
+      "type": "array"
+    },
+    "constraints": {
+      "default": [
+        "Equal"
+      ],
+      "items": {
+        "const": "Equal",
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "nonzero_supported_displacements": {
+      "const": true,
+      "default": true,
+      "title": "Nonzero Supported Displacements",
+      "type": "boolean"
+    },
+    "mass_congruence_interface": {
+      "const": true,
+      "default": true,
+      "title": "Mass Congruence Interface",
+      "type": "boolean"
+    },
+    "production_enabled": {
+      "const": false,
+      "default": false,
+      "title": "Production Enabled",
+      "type": "boolean"
+    },
+    "pynite_enabled": {
+      "const": false,
+      "default": false,
+      "title": "Pynite Enabled",
+      "type": "boolean"
+    },
+    "diaphragm_enabled": {
+      "const": false,
+      "default": false,
+      "title": "Diaphragm Enabled",
+      "type": "boolean"
+    },
+    "body_enabled": {
+      "const": false,
+      "default": false,
+      "title": "Body Enabled",
+      "type": "boolean"
+    },
+    "publication_ready": {
+      "const": false,
+      "default": false,
+      "title": "Publication Ready",
+      "type": "boolean"
+    },
+    "maximum_dofs": {
+      "const": 50000,
+      "default": 50000,
+      "title": "Maximum Dofs",
+      "type": "integer"
+    },
+    "maximum_member_samples": {
+      "const": 100000,
+      "default": 100000,
+      "title": "Maximum Member Samples",
+      "type": "integer"
+    },
+    "maximum_quality_work": {
+      "const": 1000000,
+      "default": 1000000,
+      "title": "Maximum Quality Work",
+      "type": "integer"
+    },
+    "maximum_raw_bytes": {
+      "const": 67108864,
+      "default": 67108864,
+      "title": "Maximum Raw Bytes",
+      "type": "integer"
+    }
+  },
+  "title": "EqualCapabilities",
+  "type": "object"
+}

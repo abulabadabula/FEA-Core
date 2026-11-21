@@ -1,0 +1,38 @@
+{
+  "profile": "core_long",
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "scripts/run_postgres_tests.py",
+    "--timeout-seconds",
+    "1800",
+    "--run-browser",
+    "--test-path",
+    "tests/integration/db/test_http_jobs.py",
+    "--test-path",
+    "tests/integration/db/test_workers.py",
+    "--test-path",
+    "tests/integration/db/test_sdk.py",
+    "--test-path",
+    "tests/integration/db/test_deployment.py",
+    "--test-path",
+    "tests/integration/db/test_recovery.py",
+    "--test-path",
+    "tests/integration/db/test_web_workspace.py",
+    "--test-path",
+    "tests/integration/db/test_r22_runtime.py",
+    "--test-path",
+    "tests/integration/db/test_runtime_health.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 554.6720000000205,
+  "frozen_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f",
+  "source_run": "run-e763523654c3428e96828abcdaf5249f",
+  "totals": {
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stopped": true,
+  "data_retained": false
+}

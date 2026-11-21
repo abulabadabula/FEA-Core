@@ -1,0 +1,157 @@
+{
+  "format": "Test-PDF 3D Preprocessor",
+  "units": {
+    "force": "kN",
+    "length": "m"
+  },
+  "model": {
+    "version": 2,
+    "patterns": [
+      {
+        "id": 1,
+        "name": "R06 synthetic applied",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "massSources": [],
+    "functions": [],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "R06 static",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": [],
+    "nodes": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      },
+      {
+        "id": 2,
+        "x": 1,
+        "y": 0,
+        "z": 0,
+        "restraints": []
+      },
+      {
+        "id": 3,
+        "x": 1,
+        "y": 1,
+        "z": 0,
+        "restraints": []
+      },
+      {
+        "id": 4,
+        "x": 0,
+        "y": 1,
+        "z": 0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      }
+    ],
+    "frames": [],
+    "shells": [
+      {
+        "id": 1,
+        "nodes": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "sectionId": "1"
+      }
+    ],
+    "shellSections": [
+      {
+        "id": 1,
+        "name": "R06 synthetic surface",
+        "materialId": "mat-sdk-steel",
+        "thickness": 0.1,
+        "behavior": "Shell-Thick"
+      }
+    ],
+    "constraints": [],
+    "groups": [],
+    "loads": [
+      {
+        "id": 1,
+        "patternId": 1,
+        "target": "shell:1",
+        "values": [
+          0.001,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "kind": "normal_pressure",
+        "coordinateSystem": "local"
+      }
+    ]
+  },
+  "library": {
+    "materials": [
+      {
+        "id": "mat-sdk-steel",
+        "name": "Benchmark steel",
+        "type": "Steel",
+        "youngsModulus": 10.0,
+        "poissonRatio": 0,
+        "density": 100.0,
+        "source": "user",
+        "createdAt": "2026-10-23T00:00:00Z"
+      }
+    ],
+    "sections": [
+      {
+        "id": "sec-sdk-circle",
+        "name": "100 mm solid circle",
+        "type": "Custom",
+        "materialId": "mat-sdk-steel",
+        "area": 10000,
+        "Ix": 10000000.0,
+        "Iy": 20000000.0,
+        "dimensions": {
+          "area": 10000,
+          "Ix": 10000000.0,
+          "Iy": 20000000.0
+        },
+        "source": "user",
+        "createdAt": "2026-10-23T00:00:00Z",
+        "torsion": {
+          "J": 10000000.0,
+          "unit": "mm4",
+          "method": "explicit",
+          "source": "R06 synthetic independent strip section"
+        }
+      }
+    ]
+  }
+}

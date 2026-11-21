@@ -1,0 +1,121 @@
+{
+  "status": {
+    "job": {
+      "kind": "response_spectrum",
+      "job_id": "473142d3-51e7-448d-b502-9586ffc65ed1",
+      "tenant_id": "2050cabf-3800-4e3a-bd26-f70bad5a2b7a",
+      "project_id": "bd99c66d-8141-42b1-a4e4-fe6156a50d75",
+      "created_by": "0ebbf527-58cd-4dda-99e0-a8063ee630e2",
+      "revision_id": "9e823c96-ad25-42ea-815b-c5585d46965c",
+      "plan_id": "6457a74d-3288-489c-af0b-fc5704c5f407",
+      "plan_hash": "sha256:a8e5d7969603537af55c48384ebfd55c74fea6f75a399d7257d0ad77991c30ea",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 15194,
+      "created_at": "2026-11-16T20:20:05.644181+13:00",
+      "available_at": "2026-11-16T20:20:05.644181+13:00",
+      "finished_at": "2026-11-16T20:20:21.648436+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "version": "fea-spectrum-task/1",
+      "source_result_id": "67638b72-fbf9-4dc7-8d62-44c9fecd4250",
+      "source_manifest_checksum": "sha256:b2988f4acf73ee16f9202cc930c05bd00cf59d2b3d0e3cde73438bf666aacb3b",
+      "source_raw_checksum": "sha256:f65a88c8a97948caa7e33d59cdbcb85abc4c8415455dc5dcdd67465ce3d5a627",
+      "query": {
+        "modal": {
+          "revision_id": "9e823c96-ad25-42ea-815b-c5585d46965c",
+          "input": {
+            "case_id": "modal:1",
+            "mass": {
+              "model": "lumped_translation_with_rigid_line_inertia/1",
+              "element_self_mass": false,
+              "nodal": [
+                {
+                  "node_id": "node:j",
+                  "mass_kg": 1000.0
+                }
+              ],
+              "load_patterns": [],
+              "projection": null,
+              "gravity_m_s2": null
+            },
+            "settings": {
+              "modes": 3,
+              "max_reduced_dofs": 600,
+              "residual_tolerance": 1e-08,
+              "orthogonality_tolerance": 1e-08
+            }
+          },
+          "input_hash": "sha256:743dff32896b9a3661d500025fc9273591a5877969abadb0cd122a13d93f87c7",
+          "mass_hash": "sha256:4d9c4307b662a88e3f7fae6d1cc19c11731d7f5fa952209233205bd0823ff3ea",
+          "dependency_hash": "sha256:b4110193f2c99e8ee89b05cf4df7538941ecd9ff4da16d50a6debcc4213f9307",
+          "compiled_hash": "sha256:3fd60918253d82c1b1df7e77e7b6f8a2dc8c1d0c5b5f8f1a04a62d42d82c01fa",
+          "mesh_hash": null,
+          "implementation_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+        },
+        "settings": {
+          "id": "EQ:1",
+          "excitations": [
+            {
+              "direction": "UY",
+              "function": {
+                "id": "S:1",
+                "kind": "response_spectrum",
+                "damping": 0.05,
+                "points": [
+                  [
+                    0.0,
+                    1.0
+                  ],
+                  [
+                    100.0,
+                    1.0
+                  ]
+                ]
+              },
+              "scale_m_s2": 2.0,
+              "ordinate": "dimensionless_pseudo_acceleration",
+              "interpolation": "linear_period",
+              "extrapolation": "reject"
+            }
+          ],
+          "modal_combination": "CQC",
+          "direction_combination": "SRSS",
+          "minimum_mass_ratio": 0.9,
+          "insufficient_mass": "reject"
+        }
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512
+    },
+    "output": null
+  },
+  "phases": [
+    "validating",
+    "publishing"
+  ],
+  "denied": [],
+  "measurements": [
+    {
+      "isolation": "windows-job-object/1",
+      "pid": 10536,
+      "exit_code": 0,
+      "elapsed_ms": 5983,
+      "cpu_ms": 4578,
+      "peak_memory_bytes": 109584384,
+      "log_bytes": 0,
+      "output_bytes": 15941,
+      "error_code": null
+    }
+  ],
+  "no_published_result": true
+}

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="45" time="31.198" timestamp="2026-11-06T15:17:57.870688+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_tip_mass_analytical_frequencies_and_massless_rotations" time="1.037" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_sdof_cantilever_and_supported_mass_is_not_accessible" time="0.749" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_independent_two_dof_axial_chain_eigenproblem" time="0.959" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_mass_integration_and_same_constraint_transform[eccentric_floor]" time="0.952" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_mass_integration_and_same_constraint_transform[rigid_ends]" time="0.251"><failure message="fea_backend.errors.BackendError: Requested 6; resolved finite modes 5">kind = 'rigid_ends'
+
+    @pytest.mark.parametrize("kind", ["eccentric_floor", "rigid_ends", "beam_shell"])
+    def test_mass_integration_and_same_constraint_transform(kind):
+        if kind == "eccentric_floor":
+            doc = floor_benchmark()
+            mass = MassDefinition(
+                nodal=tuple(dict(node_id=f"t{i}", mass_kg=100 * (i + 1)) for i in range(3))
+            )
+            count = 6
+        else:
+            doc = benchmark("frame-wall") if kind == "beam_shell" else benchmark_model()
+            if kind == "rigid_ends":
+                doc["elements"][0]["end_geometry"] = dict(
+                    rigid_length_i=0.4, rigid_length_j=0.3, offset_i=[0, 0.2, 0], offset_j=[0, 0.2, 0]
+                )
+            mass, count = MassDefinition(element_self_mass=True), 12 if kind == "beam_shell" else 6
+&gt;       model, frozen, raw = fixture(doc, mass, modes=count)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_modal_quality.py:116: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\numerical\native3d\test_modal_quality.py:36: in fixture
+    result = solve_modal(model, request.mass, request.settings).result
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = AnalysisModel(spatial_reduction=SpatialReduction(version='spatial-rigid-reduction/1', application='native_transform_on...=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='member:1', entity_kind='element', solver_index=0)))
+mass = MassDefinition(model='lumped_translation_with_rigid_line_inertia/1', element_self_mass=True, nodal=(), load_patterns=(), projection=None, gravity_m_s2=None)
+settings = ModalSettings(modes=6, max_reduced_dofs=600, residual_tolerance=1e-08, orthogonality_tolerance=1e-08)
+cancelled = None
+
+    def solve_modal(
+        model: AnalysisModel, mass: MassDefinition, settings: ModalSettings, *, cancelled: Any = None
+    ) -&gt; ModalState:
+        check_cancel(cancelled)
+        T = projection(model, settings.max_reduced_dofs)
+        K, _, _, _, _ = assemble(model, None, False)
+        assembled = assemble_mass(model, mass)
+        M = assembled.matrix
+        Kr, Mr = (T.T @ K @ T).toarray(), (T.T @ M @ T).toarray()
+        scale, factor, _ = spd(Kr)
+        L = np.tril(factor[0])
+        mass_scaled = Mr * scale[:, None] * scale[None, :]
+        left = solve_triangular(L, mass_scaled, lower=True)
+        reciprocal = solve_triangular(L, left.T, lower=True).T
+        mu, vectors = eigh((reciprocal + reciprocal.T) / 2)
+        threshold = max(float(mu[-1]), 1e-300) * max(len(mu), 1) * 32 * np.finfo(float).eps
+        if mu[0] &lt; -threshold:
+            raise BackendError("MASS_NOT_PSD", "Mass matrix is not positive semidefinite")
+        finite = np.flatnonzero(mu &gt; threshold)[::-1]
+        # Distinguish unresolved high finite frequencies from genuinely massless DOFs.
+        active = np.flatnonzero(np.diag(Mr) &gt; 0)
+        if len(active):
+            diagonal = np.sqrt(np.diag(Mr)[active])
+            normalized_mass = Mr[np.ix_(active, active)] / np.outer(diagonal, diagonal)
+            mass_eigenvalues = eigh(normalized_mass, eigvals_only=True)
+            mass_tolerance = mass_eigenvalues[-1] * len(active) * 32 * np.finfo(float).eps
+            rank = int(np.count_nonzero(mass_eigenvalues &gt; mass_tolerance))
+            if rank != len(finite):
+                raise BackendError(
+                    "MODAL_FREQUENCY_RANGE", "Finite frequency range exceeds numerical resolution"
+                )
+        if len(finite) &lt; settings.modes:
+&gt;           raise BackendError(
+                "MODAL_MODE_COUNT", f"Requested {settings.modes}; resolved finite modes {len(finite)}"
+            )
+E           fea_backend.errors.BackendError: Requested 6; resolved finite modes 5
+
+src\fea_backend\solvers\native\advanced3d\modal.py:70: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_mass_integration_and_same_constraint_transform[beam_shell]" time="1.000" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[frequency_hz-1.0-frequency]" time="0.720" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[period_s-1.0-period]" time="0.750" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[eigenvalue_rad2_s2-1.0-eigen_residual]" time="0.745" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[modal_mass_kg-1.0-modal_mass]" time="0.753" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[participation_xyz-value4-participation]" time="0.781" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[effective_mass_xyz_kg-value5-effective_mass]" time="0.733" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_all_modal_scalars[residual_relative-0.2-reported_residual]" time="0.729" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_corrupt_shapes_fail_even_with_forged_green_metrics[fixed_dof]" time="0.737" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_corrupt_shapes_fail_even_with_forged_green_metrics[scale]" time="0.869" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_corrupt_shapes_fail_even_with_forged_green_metrics[sign]" time="0.759" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_corrupt_shapes_fail_even_with_forged_green_metrics[massless_rotation]" time="0.730" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_corrupt_shapes_fail_even_with_forged_green_metrics[duplicate_mode]" time="0.711" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_direction_mass_and_coverage[represented_mass_kg-2000.0-represented_mass]" time="0.714" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_direction_mass_and_coverage[accessible_mass_kg-2000.0-accessible_mass]" time="0.774" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_direction_mass_and_coverage[captured_mass_kg-2000.0-captured_mass]" time="0.763" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_recomputes_direction_mass_and_coverage[accessible_ratio-0.5-UX_mass_ratio]" time="0.818" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[revision]" time="0.609" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[stiffness]" time="0.604" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[constraint]" time="0.613" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[mass]" time="0.681" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[case]" time="0.631" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[raw_hash]" time="0.606" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[source]" time="0.623" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[contribution]" time="0.657" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[rank]" time="0.612" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[indices]" time="0.642" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[directions]" time="0.614" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[short_shape]" time="0.643" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[nonfinite]" time="0.440" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_rejects_unbound_or_malformed_output[oversize]" time="0.368" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_valid_repeated_subspace_and_truncation_rejected_independently" time="1.254" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_reference_singular_mass_exact_small_system" time="0.002" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_reference_rejects_mechanism_negative_or_asymmetric_matrices[K0-M0]" time="0.003" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_reference_rejects_mechanism_negative_or_asymmetric_matrices[K1-M1]" time="0.002" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_reference_rejects_mechanism_negative_or_asymmetric_matrices[K2-M2]" time="0.003" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_reference_rejects_mechanism_negative_or_asymmetric_matrices[K3-M3]" time="0.002" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_cancellation_before_freeze_and_during_verification" time="0.825" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_report_cannot_claim_pass_when_metrics_fail" time="0.769" /><testcase classname="tests.numerical.native3d.test_modal_quality" name="test_frozen_budgets_and_mesh_revision_cannot_be_bypassed" time="0.483" /></testsuite></testsuites>

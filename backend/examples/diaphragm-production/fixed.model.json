@@ -1,0 +1,189 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 2,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XY",
+    "up_axis": "Y",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "a0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "a1",
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ]
+    },
+    {
+      "id": "r",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "s",
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "m",
+      "kind": "isotropic_elastic",
+      "E": 1000.0,
+      "nu": null,
+      "mass_density": null,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec",
+      "kind": "frame2d",
+      "material_id": "m",
+      "A": 1.0,
+      "Iz": 1.0
+    }
+  ],
+  "elements": [
+    {
+      "id": "e0",
+      "kind": "frame2d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "a0",
+        "r"
+      ],
+      "section_id": "sec"
+    },
+    {
+      "id": "e1",
+      "kind": "frame2d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "a1",
+        "s"
+      ],
+      "section_id": "sec"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "a0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "a1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "r",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "s",
+      "fixed_dofs": [
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "floor",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "r",
+        "s"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "r"
+      }
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": "p",
+      "name": "Acceptance",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "f",
+      "kind": "nodal",
+      "pattern_id": "p",
+      "target_id": "r",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        100.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "c",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "p",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

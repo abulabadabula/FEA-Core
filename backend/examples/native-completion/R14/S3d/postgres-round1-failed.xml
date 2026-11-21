@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="88.537" timestamp="2026-11-09T00:22:59.951166+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r14_browser" name="test_r14_real_spectrum_ui_and_worker[project]" time="85.080"><failure message="AssertionError: file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156&#10;  } catch (error) { receipt.status = 'failed'; receipt.error = String(error).replace(/Bearer\s+[^\s'\&quot;]+/g, 'Bearer [redacted]'); if (page) { receipt.text = (await page.locator('body').innerText()).slice(-12000); await page.screenshot({ path: process.env.FEA_BROWSER_SCREENSHOT, fullPage: true }).catch(() =&gt; {}); } throw new Error(receipt.error); }&#10;                                                                                                                                                                                                                                                                                                                                  ^&#10;  &#10;  Error: TimeoutError: locator.click: Timeout 30000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Project spectrum definitions', exact: true }).getByRole('button', { name: 'Remove project spectrum', exact: true })#x1B[22m&#10;  #x1B[2m    - locator resolved to &lt;button disabled class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3&quot;&gt;Remove project spectrum&lt;/button&gt;#x1B[22m&#10;  #x1B[2m  - attempting click action#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m    - waiting 20ms#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m      - waiting 100ms#x1B[22m&#10;  #x1B[2m    54 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m       - element is not enabled#x1B[22m&#10;  #x1B[2m     - retrying click action#x1B[22m&#10;  #x1B[2m       - waiting 500ms#x1B[22m&#10;  &#10;      at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156:321&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_spectrum_project_acceptance.mjs'], returncode=1, stdout='', stderr='file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156\n} catch (error) { receipt.status = \'failed\'; receipt.error = String(error).replace(/Bearer\\s+[^\\s\'\\&quot;]+/g, \'Bearer [redacted]\'); if (page) { receipt.text = (await page.locator(\'body\').innerText()).slice(-12000); await page.screenshot({ path: process.env.FEA_BROWSER_SCREENSHOT, fullPage: true }).catch(() =&gt; {}); } throw new Error(receipt.error); }\n                                                                                                                                                                                                                                                                                                                                ^\n\nError: TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByRole(\'region\', { name: \'Analysis workflow\' }).getByRole(\'group\', { name: \'Project spectrum definitions\', exact: tru...fset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3&quot;&gt;Remove project spectrum&lt;/button&gt;\x1b[22m\n\x1b[2m  - attempting click action\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m    - waiting 20ms\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m      - waiting 100ms\x1b[22m\n\x1b[2m    54 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m       - element is not enabled\x1b[22m\n\x1b[2m     - retrying click action\x1b[22m\n\x1b[2m       - waiting 500ms\x1b[22m\n\n    at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156:321\n\nNode.js v24.19.0\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x000001C7EAE98050&gt;, [{'Authorization': 'Bearer fea_BVwHh1wjmYJubpqrxhz4X8...orkers.runner.worker.Worker object at 0x000001C7EA96E9C0&gt;, &lt;fastapi.applications.FastAPI object at 0x000001C7EA8C4380&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001C7E6648C80&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001C7E64E5760&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000001C7EA78B350&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000001C7EA78AD80&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-676/test_r14_real_spectrum_ui_and_0')
+app_url = 'postgresql://fea_test_app_210c09e923a3:7PeUgayu8Bn0-cdmTNMhG7WrakjB_rOY2knaJRUfX00@127.0.0.1:57633/fea_test_28807db1a7a1454c96e4e078ae3bf819'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_e87b535e9e:***@127.0.0.1:57633/fea_test_28807db1a7a1454c96e4e078ae3bf819)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:57633/fea_test_28807db1a7a1454c96e4e078ae3bf819)
+workflow = 'project'
+
+    @pytest.mark.parametrize("workflow", ["ordinary", "recovery", "history", "project"])
+    def test_r14_real_spectrum_ui_and_worker(
+        http, pipeline, jobs, tmp_path, app_url, queue_engine, admin_engine, workflow
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        server_thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+        worker_evidence = {}
+        worker_env = {
+            **{k: v for k, v in os.environ.items() if not k.startswith("FEA_")},
+            "FEA_PROFILE": "local",
+            "FEA_DATABASE_URL": app_url,
+            "FEA_WORKER_DATABASE_URL": queue_engine.url.render_as_string(hide_password=False),
+            "FEA_SOLVER_ALLOWLIST": '["native-modal-3d"]',
+            "FEA_DATA_DIR": str(http[3].state.settings.data_dir),
+            "FEA_ARTIFACT_BACKEND": "local",
+            "FEA_QUEUE_POLICY": http[3].state.settings.queue_policy.model_dump_json(),
+            "FEA_WORKER_PROCESSES": "1",
+            "FEA_BLAS_THREADS": "1",
+        }
+    
+        if workflow in {"history", "project"}:
+            http[2].spectrum_runner = SpectrumRunner(
+                jobs[1],
+                http[3].state.jobs,
+                http[3].state.artifacts,
+                ModalQueries(http[3].state.results, http[3].state.artifacts),
+                PostgresSpectrumPublisher(jobs[1]),
+                tmp_path / "history-worker",
+                stop,
+            )
+    
+        def work():
+            try:
+                processed = 0
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        if workflow in {"history", "project"}:
+                            value = http[2].tick()
+                            if processed == 0:
+                                assert isinstance(value, PublishedModalResult)
+                            else:
+                                assert value.state == "succeeded"
+                            worker_evidence.update(
+                                exit_code=0, status="processed", job_id=str(value.job_id)
+                            )
+                            (tmp_path / "worker.json").write_text(
+                                json.dumps(worker_evidence), encoding="utf-8"
+                            )
+                            processed += 1
+                            if processed == 2:
+                                return
+                            continue
+                        result = subprocess.run(
+                            [
+                                sys.executable,
+                                "-I",
+                                "-m",
+                                "fea_backend.workers",
+                                "--once",
+                            ],
+                            env=worker_env,
+                            cwd=tmp_path,
+                            capture_output=True,
+                            text=True,
+                            # The UI freezes a 120s job; allow 60s for installed startup.
+                            # The numerical child still enforces the frozen 120s limit.
+                            timeout=180,
+                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                        )
+                        worker_evidence["exit_code"] = result.returncode
+                        (tmp_path / "worker.json").write_text(
+                            json.dumps(dict(exit_code=result.returncode, stdout=result.stdout)),
+                            encoding="utf-8",
+                        )
+                        if result.returncode:
+                            failures.append("WORKER_CLI_FAILED")
+                        else:
+                            worker_evidence.update(json.loads(result.stdout))
+                        processed += 1
+                        if processed == 2:
+                            return
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = "R14 synthetic spectrum browser"
+        prefix = f"/api/v1/projects/{project}"
+        assert http[0].patch(prefix, headers=http[1][0], json=dict(name=name)).status_code == 200
+        receipt = tmp_path / "browser.json"
+        screenshot = tmp_path / "browser.png"
+        token = http[1][0]["Authorization"].removeprefix("Bearer ")
+        env = {
+            **os.environ,
+            "FEA_BROWSER_ORIGIN": origin,
+            "FEA_BROWSER_PROJECT": str(project),
+            "FEA_BROWSER_PROJECT_NAME": name,
+            "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+            "FEA_BROWSER_TOKEN": token,
+            "FEA_BROWSER_FIXTURE": str(tmp_path / "source.json"),
+            "FEA_BROWSER_START_WORKER": str(start),
+            "FEA_BROWSER_RECEIPT": str(receipt),
+            "FEA_BROWSER_SCREENSHOT": str(screenshot),
+        }
+        (tmp_path / "source.json").write_text(json.dumps(document(3)), encoding="utf-8")
+        server_thread.start()
+        worker.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(
+                [
+                    "node",
+                    str(
+                        BACKEND
+                        / "scripts"
+                        / (
+                            "browser_spectrum_project_acceptance.mjs"
+                            if workflow == "project"
+                            else "browser_spectrum_history_acceptance.mjs"
+                            if workflow == "history"
+                            else "browser_spectrum_recovery_acceptance.mjs"
+                            if workflow == "recovery"
+                            else "browser_spectrum_acceptance.mjs"
+                        )
+                    ),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=300,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156
+E             } catch (error) { receipt.status = 'failed'; receipt.error = String(error).replace(/Bearer\s+[^\s'\"]+/g, 'Bearer [redacted]'); if (page) { receipt.text = (await page.locator('body').innerText()).slice(-12000); await page.screenshot({ path: process.env.FEA_BROWSER_SCREENSHOT, fullPage: true }).catch(() =&gt; {}); } throw new Error(receipt.error); }
+E                                                                                                                                                                                                                                                                                                                                             ^
+E             
+E             Error: TimeoutError: locator.click: Timeout 30000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Project spectrum definitions', exact: true }).getByRole('button', { name: 'Remove project spectrum', exact: true })#x1B[22m
+E             #x1B[2m    - locator resolved to &lt;button disabled class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"&gt;Remove project spectrum&lt;/button&gt;#x1B[22m
+E             #x1B[2m  - attempting click action#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m    - waiting 20ms#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m      - waiting 100ms#x1B[22m
+E             #x1B[2m    54 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m       - element is not enabled#x1B[22m
+E             #x1B[2m     - retrying click action#x1B[22m
+E             #x1B[2m       - waiting 500ms#x1B[22m
+E             
+E                 at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156:321
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_spectrum_project_acceptance.mjs'], returncode=1, stdout='', stderr='file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156\n} catch (error) { receipt.status = \'failed\'; receipt.error = String(error).replace(/Bearer\\s+[^\\s\'\\"]+/g, \'Bearer [redacted]\'); if (page) { receipt.text = (await page.locator(\'body\').innerText()).slice(-12000); await page.screenshot({ path: process.env.FEA_BROWSER_SCREENSHOT, fullPage: true }).catch(() =&gt; {}); } throw new Error(receipt.error); }\n                                                                                                                                                                                                                                                                                                                                ^\n\nError: TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByRole(\'region\', { name: \'Analysis workflow\' }).getByRole(\'group\', { name: \'Project spectrum definitions\', exact: tru...fset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"&gt;Remove project spectrum&lt;/button&gt;\x1b[22m\n\x1b[2m  - attempting click action\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m    - waiting 20ms\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m      - waiting 100ms\x1b[22m\n\x1b[2m    54 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m       - element is not enabled\x1b[22m\n\x1b[2m     - retrying click action\x1b[22m\n\x1b[2m       - waiting 500ms\x1b[22m\n\n    at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_project_acceptance.mjs:156:321\n\nNode.js v24.19.0\n').returncode
+
+tests\integration\db\test_r14_browser.py:196: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,127 @@
+{
+  "$defs": {
+    "SpectrumQualityMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "direction": {
+          "anyOf": [
+            {
+              "enum": [
+                "UX",
+                "UY",
+                "UZ"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Direction"
+        },
+        "error": {
+          "minimum": 0,
+          "title": "Error",
+          "type": "number"
+        },
+        "limit": {
+          "exclusiveMinimum": 0,
+          "title": "Limit",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "error",
+        "limit"
+      ],
+      "title": "SpectrumQualityMetric",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-spectrum-quality/1",
+      "default": "fea-spectrum-quality/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "quality_version": {
+      "const": "native-spectrum-quality/1",
+      "default": "native-spectrum-quality/1",
+      "title": "Quality Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "raw_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Raw Hash",
+      "type": "string"
+    },
+    "modal_raw_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Modal Raw Hash",
+      "type": "string"
+    },
+    "modal_quality_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Modal Quality Hash",
+      "type": "string"
+    },
+    "runtime_source_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Runtime Source Hash",
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/SpectrumQualityMetric"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "unsigned_scalar_peaks": {
+      "const": true,
+      "default": true,
+      "title": "Unsigned Scalar Peaks",
+      "type": "boolean"
+    },
+    "simultaneous_signed_vector": {
+      "const": false,
+      "default": false,
+      "title": "Simultaneous Signed Vector",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "status",
+    "input_hash",
+    "raw_hash",
+    "modal_raw_hash",
+    "modal_quality_hash",
+    "runtime_source_hash",
+    "metrics"
+  ],
+  "title": "SpectrumQualityReport",
+  "type": "object"
+}

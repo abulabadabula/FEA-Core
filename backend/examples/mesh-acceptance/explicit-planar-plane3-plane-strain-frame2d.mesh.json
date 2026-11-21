@@ -1,0 +1,675 @@
+{
+  "schema_version": "fea-analysis-mesh/1.0",
+  "revision_id": "00000000-0000-0000-0000-000000005593",
+  "revision_hash": "sha256:ba0d98f1ed9a9e94eb3d734dd281de837693070dc7458c90774c00688e6d0b86",
+  "geometry_hash": "sha256:88b8a56afbe0b1db255cf6bb498566235d3fa37c9900a7a86d27b3817a491e97",
+  "compiled_hash": "sha256:96a17320dac4845125b3e2e1509ebbd10be4731ff1d5192043f6ab0db6bccff6",
+  "cache_key": "sha256:1869c131554784441291285e166129ef30601e48be453331108da6261b6c6c3b",
+  "mesh_hash": "sha256:1629ad7f036bde1b5592d887eb196d9730ea6cbd6f2d1f6cf1a4a8515aed47d0",
+  "generator_version": "explicit-planar/1",
+  "implementation_hash": "sha256:256d802d4d356543bf277006e974e0b0a7c9bd14cfe053a6a6193bd7a3a6cc12",
+  "seed_effect": "not_used_for_explicit_mesh",
+  "settings": {
+    "generator": "explicit",
+    "generator_version": "explicit-planar/1",
+    "seed": 0,
+    "target_size_m": null,
+    "absolute_tolerance_m": 1e-12,
+    "relative_tolerance": 1e-10,
+    "minimum_scaled_jacobian": 1e-10,
+    "maximum_aspect_ratio": 1000.0,
+    "max_nodes": 5000,
+    "max_elements": 5000,
+    "topology_check_budget": 1000000
+  },
+  "compiler_settings": {
+    "length_tolerance": 1e-10,
+    "jacobian_tolerance": 1e-10,
+    "reference_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "coordinate_limit": 1000000000000.0,
+    "max_nodes": 5000,
+    "max_elements": 5000,
+    "max_cases": 1000,
+    "max_loads": 50000,
+    "topology_check_budget": 1000000,
+    "prescribed_displacements": []
+  },
+  "dof_map": {
+    "entries": [
+      {
+        "index": 0,
+        "node_id": "a",
+        "analysis_node_id": "an:node:0",
+        "dof": "UX",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 1,
+        "node_id": "a",
+        "analysis_node_id": "an:node:0",
+        "dof": "UY",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 2,
+        "node_id": "a",
+        "analysis_node_id": "an:node:0",
+        "dof": "RZ",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 3,
+        "node_id": "b",
+        "analysis_node_id": "an:node:1",
+        "dof": "UX",
+        "prescribed_value": null
+      },
+      {
+        "index": 4,
+        "node_id": "b",
+        "analysis_node_id": "an:node:1",
+        "dof": "UY",
+        "prescribed_value": null
+      },
+      {
+        "index": 5,
+        "node_id": "b",
+        "analysis_node_id": "an:node:1",
+        "dof": "RZ",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 6,
+        "node_id": "c",
+        "analysis_node_id": "an:node:2",
+        "dof": "UX",
+        "prescribed_value": null
+      },
+      {
+        "index": 7,
+        "node_id": "c",
+        "analysis_node_id": "an:node:2",
+        "dof": "UY",
+        "prescribed_value": null
+      },
+      {
+        "index": 8,
+        "node_id": "d",
+        "analysis_node_id": "an:node:3",
+        "dof": "UX",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 9,
+        "node_id": "d",
+        "analysis_node_id": "an:node:3",
+        "dof": "UY",
+        "prescribed_value": null
+      }
+    ],
+    "free_indices": [
+      3,
+      4,
+      6,
+      7,
+      9
+    ],
+    "constrained_indices": [
+      0,
+      1,
+      2,
+      5,
+      8
+    ]
+  },
+  "nodes": [
+    {
+      "analysis_id": "an:node:0",
+      "source_id": "a",
+      "solver_index": 0,
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dof_indices": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "analysis_id": "an:node:1",
+      "source_id": "b",
+      "solver_index": 1,
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "dof_indices": [
+        3,
+        4,
+        5
+      ]
+    },
+    {
+      "analysis_id": "an:node:2",
+      "source_id": "c",
+      "solver_index": 2,
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ],
+      "dof_indices": [
+        6,
+        7
+      ]
+    },
+    {
+      "analysis_id": "an:node:3",
+      "source_id": "d",
+      "solver_index": 3,
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "dof_indices": [
+        8,
+        9
+      ]
+    }
+  ],
+  "elements": [
+    {
+      "analysis_id": "an:element:0",
+      "source_id": "e:0",
+      "solver_index": 0,
+      "kind": "plane3",
+      "formulation": "plane-strain",
+      "node_indices": [
+        0,
+        1,
+        2
+      ],
+      "dof_indices": [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "measure": 0.5,
+      "jacobians": [
+        1.0
+      ],
+      "section": {
+        "id": "s",
+        "kind": "surface",
+        "material_id": "m",
+        "thickness": 0.1,
+        "behavior": "plane-strain"
+      },
+      "releases_i": [],
+      "releases_j": []
+    },
+    {
+      "analysis_id": "an:element:1",
+      "source_id": "e:1",
+      "solver_index": 1,
+      "kind": "plane3",
+      "formulation": "plane-strain",
+      "node_indices": [
+        0,
+        2,
+        3
+      ],
+      "dof_indices": [
+        0,
+        1,
+        6,
+        7,
+        8,
+        9
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "measure": 0.5,
+      "jacobians": [
+        1.0
+      ],
+      "section": {
+        "id": "s",
+        "kind": "surface",
+        "material_id": "m",
+        "thickness": 0.1,
+        "behavior": "plane-strain"
+      },
+      "releases_i": [],
+      "releases_j": []
+    },
+    {
+      "analysis_id": "an:element:2",
+      "source_id": "member",
+      "solver_index": 2,
+      "kind": "frame2d",
+      "formulation": "euler_bernoulli",
+      "node_indices": [
+        0,
+        1
+      ],
+      "dof_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "measure": 1.0,
+      "jacobians": [],
+      "section": {
+        "id": "member:s",
+        "kind": "frame2d",
+        "material_id": "m",
+        "A": 0.01,
+        "Iz": 0.00001
+      },
+      "releases_i": [],
+      "releases_j": []
+    }
+  ],
+  "entity_map": [
+    {
+      "analysis_entity_id": "an:node:0",
+      "source_entity_id": "a",
+      "entity_kind": "node",
+      "solver_index": 0
+    },
+    {
+      "analysis_entity_id": "an:node:1",
+      "source_entity_id": "b",
+      "entity_kind": "node",
+      "solver_index": 1
+    },
+    {
+      "analysis_entity_id": "an:node:2",
+      "source_entity_id": "c",
+      "entity_kind": "node",
+      "solver_index": 2
+    },
+    {
+      "analysis_entity_id": "an:node:3",
+      "source_entity_id": "d",
+      "entity_kind": "node",
+      "solver_index": 3
+    },
+    {
+      "analysis_entity_id": "an:element:0",
+      "source_entity_id": "e:0",
+      "entity_kind": "element",
+      "solver_index": 0
+    },
+    {
+      "analysis_entity_id": "an:element:1",
+      "source_entity_id": "e:1",
+      "entity_kind": "element",
+      "solver_index": 1
+    },
+    {
+      "analysis_entity_id": "an:element:2",
+      "source_entity_id": "member",
+      "entity_kind": "element",
+      "solver_index": 2
+    }
+  ],
+  "source_map": [
+    {
+      "source_entity_id": "a",
+      "entity_kind": "node",
+      "analysis_entity_ids": [
+        "an:node:0"
+      ],
+      "analysis_node_ids": [
+        "an:node:0"
+      ],
+      "render_entity_ids": [
+        "render:facet:0",
+        "render:facet:1",
+        "render:member:0"
+      ]
+    },
+    {
+      "source_entity_id": "b",
+      "entity_kind": "node",
+      "analysis_entity_ids": [
+        "an:node:1"
+      ],
+      "analysis_node_ids": [
+        "an:node:1"
+      ],
+      "render_entity_ids": [
+        "render:facet:0",
+        "render:member:0"
+      ]
+    },
+    {
+      "source_entity_id": "c",
+      "entity_kind": "node",
+      "analysis_entity_ids": [
+        "an:node:2"
+      ],
+      "analysis_node_ids": [
+        "an:node:2"
+      ],
+      "render_entity_ids": [
+        "render:facet:0",
+        "render:facet:1"
+      ]
+    },
+    {
+      "source_entity_id": "d",
+      "entity_kind": "node",
+      "analysis_entity_ids": [
+        "an:node:3"
+      ],
+      "analysis_node_ids": [
+        "an:node:3"
+      ],
+      "render_entity_ids": [
+        "render:facet:1"
+      ]
+    },
+    {
+      "source_entity_id": "e:0",
+      "entity_kind": "element",
+      "analysis_entity_ids": [
+        "an:element:0"
+      ],
+      "analysis_node_ids": [
+        "an:node:0",
+        "an:node:1",
+        "an:node:2"
+      ],
+      "render_entity_ids": [
+        "render:facet:0"
+      ]
+    },
+    {
+      "source_entity_id": "e:1",
+      "entity_kind": "element",
+      "analysis_entity_ids": [
+        "an:element:1"
+      ],
+      "analysis_node_ids": [
+        "an:node:0",
+        "an:node:2",
+        "an:node:3"
+      ],
+      "render_entity_ids": [
+        "render:facet:1"
+      ]
+    },
+    {
+      "source_entity_id": "member",
+      "entity_kind": "element",
+      "analysis_entity_ids": [
+        "an:element:2"
+      ],
+      "analysis_node_ids": [
+        "an:node:0",
+        "an:node:1"
+      ],
+      "render_entity_ids": [
+        "render:member:0"
+      ]
+    }
+  ],
+  "node_owners": [
+    {
+      "analysis_node_id": "an:node:0",
+      "source_node_id": "a",
+      "source_element_ids": [
+        "e:0",
+        "e:1",
+        "member"
+      ],
+      "analysis_element_ids": [
+        "an:element:0",
+        "an:element:1",
+        "an:element:2"
+      ]
+    },
+    {
+      "analysis_node_id": "an:node:1",
+      "source_node_id": "b",
+      "source_element_ids": [
+        "e:0",
+        "member"
+      ],
+      "analysis_element_ids": [
+        "an:element:0",
+        "an:element:2"
+      ]
+    },
+    {
+      "analysis_node_id": "an:node:2",
+      "source_node_id": "c",
+      "source_element_ids": [
+        "e:0",
+        "e:1"
+      ],
+      "analysis_element_ids": [
+        "an:element:0",
+        "an:element:1"
+      ]
+    },
+    {
+      "analysis_node_id": "an:node:3",
+      "source_node_id": "d",
+      "source_element_ids": [
+        "e:1"
+      ],
+      "analysis_element_ids": [
+        "an:element:1"
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "mesh:edge:0",
+      "node_ids": [
+        "an:node:0",
+        "an:node:1"
+      ],
+      "plane_element_ids": [
+        "an:element:0"
+      ],
+      "member_element_ids": [
+        "an:element:2"
+      ]
+    },
+    {
+      "edge_id": "mesh:edge:1",
+      "node_ids": [
+        "an:node:0",
+        "an:node:2"
+      ],
+      "plane_element_ids": [
+        "an:element:0",
+        "an:element:1"
+      ],
+      "member_element_ids": []
+    },
+    {
+      "edge_id": "mesh:edge:2",
+      "node_ids": [
+        "an:node:0",
+        "an:node:3"
+      ],
+      "plane_element_ids": [
+        "an:element:1"
+      ],
+      "member_element_ids": []
+    },
+    {
+      "edge_id": "mesh:edge:3",
+      "node_ids": [
+        "an:node:1",
+        "an:node:2"
+      ],
+      "plane_element_ids": [
+        "an:element:0"
+      ],
+      "member_element_ids": []
+    },
+    {
+      "edge_id": "mesh:edge:4",
+      "node_ids": [
+        "an:node:2",
+        "an:node:3"
+      ],
+      "plane_element_ids": [
+        "an:element:1"
+      ],
+      "member_element_ids": []
+    }
+  ],
+  "render_facets": [
+    {
+      "render_id": "render:facet:0",
+      "analysis_element_id": "an:element:0",
+      "source_entity_id": "e:0",
+      "analysis_node_ids": [
+        "an:node:0",
+        "an:node:1",
+        "an:node:2"
+      ],
+      "rendering_only": true
+    },
+    {
+      "render_id": "render:facet:1",
+      "analysis_element_id": "an:element:1",
+      "source_entity_id": "e:1",
+      "analysis_node_ids": [
+        "an:node:0",
+        "an:node:2",
+        "an:node:3"
+      ],
+      "rendering_only": true
+    }
+  ],
+  "render_members": [
+    {
+      "render_id": "render:member:0",
+      "analysis_element_id": "an:element:2",
+      "source_entity_id": "member",
+      "analysis_node_ids": [
+        "an:node:0",
+        "an:node:1"
+      ],
+      "rendering_only": true
+    }
+  ],
+  "quality": {
+    "version": "mesh-quality/1",
+    "revision_id": "00000000-0000-0000-0000-000000005593",
+    "revision_hash": "sha256:ba0d98f1ed9a9e94eb3d734dd281de837693070dc7458c90774c00688e6d0b86",
+    "cache_key": "sha256:1869c131554784441291285e166129ef30601e48be453331108da6261b6c6c3b",
+    "generator_version": "explicit-planar/1",
+    "implementation_hash": "sha256:256d802d4d356543bf277006e974e0b0a7c9bd14cfe053a6a6193bd7a3a6cc12",
+    "effective_tolerance_m": 1e-10,
+    "issues": [],
+    "cells": [
+      {
+        "source_entity_id": "e:0",
+        "analysis_entity_id": "an:element:0",
+        "area_m2": 0.5,
+        "minimum_edge_m": 1.0,
+        "maximum_edge_m": 1.4142135623730951,
+        "aspect_ratio": 4.000000000000001,
+        "minimum_scaled_jacobian": 0.4999999999999999,
+        "jacobian_basis": "min_detJ_over_Lmax_squared",
+        "aspect_basis": "max_Lmax_over_Lmin_and_Lmax_squared_over_area"
+      },
+      {
+        "source_entity_id": "e:1",
+        "analysis_entity_id": "an:element:1",
+        "area_m2": 0.5,
+        "minimum_edge_m": 1.0,
+        "maximum_edge_m": 1.4142135623730951,
+        "aspect_ratio": 4.000000000000001,
+        "minimum_scaled_jacobian": 0.4999999999999999,
+        "jacobian_basis": "min_detJ_over_Lmax_squared",
+        "aspect_basis": "max_Lmax_over_Lmin_and_Lmax_squared_over_area"
+      }
+    ],
+    "connected_components": [
+      [
+        "e:0",
+        "e:1",
+        "member"
+      ]
+    ],
+    "topology_complete": true,
+    "passed": true,
+    "analysis_ready": false,
+    "stability_checked": false
+  }
+}

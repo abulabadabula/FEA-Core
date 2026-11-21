@@ -1,0 +1,23 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "resource_class": {
+      "default": "interactive",
+      "enum": [
+        "interactive",
+        "batch"
+      ],
+      "title": "Resource Class",
+      "type": "string"
+    },
+    "max_attempts": {
+      "default": 3,
+      "maximum": 3,
+      "minimum": 1,
+      "title": "Max Attempts",
+      "type": "integer"
+    }
+  },
+  "title": "JobOptions",
+  "type": "object"
+}

@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "plane": {
+      "const": "XY",
+      "default": "XY",
+      "title": "Plane",
+      "type": "string"
+    },
+    "reference_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Reference Node Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reference_node_id"
+  ],
+  "title": "DiaphragmDefinition",
+  "type": "object"
+}

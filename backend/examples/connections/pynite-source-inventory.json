@@ -1,0 +1,19 @@
+{
+  "distribution": "PyniteFEA",
+  "version": "3.2.0",
+  "source_file": "Pynite/FEModel3D.py",
+  "source_hash": "sha256:dcb52277f2fc9d9959782b6fc09c98025dd9316426deb51de103c258062c5441",
+  "selected_signatures": {
+    "add_node": "(self, name: 'str', X: 'float', Y: 'float', Z: 'float') -> 'str'",
+    "add_member": "(self, name: 'str', i_node: 'str', j_node: 'str', material_name: 'str', section_name: 'str', rotation: 'float' = 0.0, tension_only: 'bool' = False, comp_only: 'bool' = False) -> 'str'",
+    "def_support": "(self, node_name: 'str', support_DX: 'bool' = False, support_DY: 'bool' = False, support_DZ: 'bool' = False, support_RX: 'bool' = False, support_RY: 'bool' = False, support_RZ: 'bool' = False)",
+    "def_node_disp": "(self, node_name: 'str', direction: 'str', magnitude: 'float')",
+    "def_releases": "(self, member_name: 'str', Dxi: 'bool' = False, Dyi: 'bool' = False, Dzi: 'bool' = False, Rxi: 'bool' = False, Ryi: 'bool' = False, Rzi: 'bool' = False, Dxj: 'bool' = False, Dyj: 'bool' = False, Dzj: 'bool' = False, Rxj: 'bool' = False, Ryj: 'bool' = False, Rzj: 'bool' = False)",
+    "add_plate": "(self, name: 'str', i_node: 'str', j_node: 'str', m_node: 'str', n_node: 'str', t: 'float', material_name: 'str', kx_mod: 'float' = 1.0, ky_mod: 'float' = 1.0) -> 'str'",
+    "add_quad": "(self, name: 'str', i_node: 'str', j_node: 'str', m_node: 'str', n_node: 'str', t: 'float', material_name: 'str', kx_mod: 'float' = 1.0, ky_mod: 'float' = 1.0) -> 'str'"
+  },
+  "dedicated_mpc_name_matches": [],
+  "assessment": "Local pinned source inventory only; method names do not establish mathematical capability.",
+  "current_platform_spatial_mpc_enabled": false,
+  "current_platform_shell_solid_enabled": false
+}

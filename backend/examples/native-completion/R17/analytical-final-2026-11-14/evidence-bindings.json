@@ -1,0 +1,37 @@
+{
+  "date": "2026-11-14",
+  "scope": "Native fixed-geometry axial active-set analytical baseline and real two-case Worker publication/mechanism refusal",
+  "native": {
+    "passed": 21,
+    "seconds": 19.46,
+    "profile": "analytical-final-2026-11-14"
+  },
+  "postgres": {
+    "passed": 2,
+    "seconds": 67.85,
+    "profile": "worker-2026-11-14-b"
+  },
+  "same_source_and_lock": true,
+  "same_backend_source_as_R16_ready_review": true,
+  "product_source_changed": false,
+  "files_sha256": {
+    "backend\\tests\\numerical\\native3d\\test_unilateral_qualification.py": "ce16d1371315fd5222bac04cf02e8754cf1b13141ae3ca7a18b3562fe12c7aa9",
+    "backend\\tests\\integration\\db\\test_r17_axial.py": "4779abcc1dd4f62552bb501a37703c780099475cd539943d10ef61f7456909e4"
+  },
+  "failed_profiles_retained": [
+    "analytical-2026-11-14-a",
+    "analytical-2026-11-14-b",
+    "worker-2026-11-14-a"
+  ],
+  "failures": "Fixture errors only: missing gravity, incorrect distributed-load schema; foreign-access assertion used same tenant owner. Corrected without changing product code.",
+  "limitations": [
+    "Cycle test covers repeated unchanged trial set inside extension band with inadmissible force; no genuine multi-set cycling benchmark claim",
+    "No new frontend/browser/build or installed runtime qualification",
+    "No active-cancellation/wall-memory-limit/revocation/restore acceptance for R17 in this increment",
+    "No detailed failed-state report yet; failed job retains stable code only"
+  ],
+  "user_database_changed": false,
+  "installed_runtime_changed": false,
+  "contracts_web_types": 472,
+  "schema_head": "0025_pdelta_diagnostics"
+}

@@ -1,0 +1,40 @@
+# R15 acceptance audit
+
+2026-11-16. **READY_FOR_REVIEW for the selected bounded native Windows/local saved-modal linear-history profile.** This is review readiness, not user acceptance or whole-release qualification. The original R15 generation note remains below its dated status update; earlier receipts and failed runs remain preserved.
+
+## Change and scientific evidence
+
+The real browser exposed a long-history verifier defect: repeatedly differentiating recovered modal displacement introduced an alternating roundoff mode, causing a valid 780-step circular cantilever to fail recovered acceleration verification. `postprocessing/history_quality.py` now recovers velocity from trapezoidal kinematics and modal equilibrium, then checks the independent Newmark position equation in acceleration units. The force-normalized residual limit remains 1e-8; sampled recovery remains relative 1e-8/absolute 1e-10. Integration, frozen modal state, record semantics, output stride, resource limits and quality version are unchanged. A deliberately corrupted unsampled modal coordinate is still refused.
+
+The independent reference uses the physical tip oscillator, separately interpolates the nonuniform ground record and solves a 2x2 trapezoidal state-space system. The synthetic fixture has a 3 m beam, E=200 GPa, I=8e-6 m4, tip mass 1000 kg, damping ratio .05 and dt=.005 s. It is a verification fixture, not an engineering default. Max displacement error is 1.9081958235744878e-17 m; normalized verifier residual is 2.834752831793582e-13. The separate browser/regression beam uses a .1 m diameter circular section. Saved-modal tests forbid both eigen-solver aliases after preparing the parent, proving dependency reuse without an eigen re-solve.
+
+## Current-source results
+
+All receipts are under `backend/examples/native-completion/R15`. The [binding](../../../backend/examples/native-completion/R15/final-native-2026-11-16/evidence-bindings.json) records source/lock/test hashes, every run's totals, latest distinct outcomes, build assets and PostgreSQL cleanup.
+
+| Profile | Actual result | Evidence covered |
+| --- | --- | --- |
+| final-native-2026-11-16 | 13 passed, 14.39 s; 16 deselected | Independent state-space values, free/damped vibration, initial velocity, step/absolute acceleration, discrete phase/dt refinement, strides, exact extrema, nonuniform/extrapolation, indexed boundaries, long-history quality and tamper refusal; includes one existing shared direct-history comparison |
+| final-production-2026-11-16 | 3 passed, 248.26 s | Actual PG/Worker/OS-limited saved-modal child, SDK/HTTP reads, strides 1/7, exact peaks, cross-tile ranges, tenant refusal, idempotency, artifact corruption refusal and invalid review inputs |
+| final-failures-2026-11-16 | 4 passed, 1 failed, 315.15 s | Output budget, actual immutable-file collision, actual SQLSTATE 40001 publication rollback and solving-phase cancellation pass; wall harness incorrectly required a child even when dependency loading exhausted its deadline |
+| wall-correction-2026-11-16 | 1 passed, 35.27 s | Same 3 s wall budget; deadline includes dependency loading. No child is required if the deadline was already spent, with database deadline/finish checked. This replay actually launched and killed the child with WALL_TIME_LIMIT |
+| browser-2026-11-16-c | 1 failed, 191.13 s | Parallel load exhausted the existing history deadline; retained as a failure |
+| browser-2026-11-16-d | 1 passed, 73.24 s | Serial real Edge/loopback HTTP/PG/Worker/child, unchanged 30 s history limit and 90 s browser polling limit |
+
+There are **13 native plus 9 distinct integration/browser cases with passing latest outcomes**, across six current-source profiles. This is not one all-green full-suite run. All profiles bind the same backend source and lock, pass the native-only gate and import no vendor solver. Full frontend build assets match the earlier R18 qualification byte-for-byte. No frontend product change or redundant build/unit rerun was needed; 479 types and schema head 0027_material_static_diagnostics remain unchanged. Successful disposable PG groups stopped and removed their data; failed groups stopped and retained theirs. Persistent user DB and main installed runtime were untouched.
+
+The browser saves, undoes/redoes, exports/imports and reloads the project history definition; previews the ground record; reviews/submits an actual modal parent and dependent history; and queries signed displacement at actual stored indices. It uses 780 internal steps and output stride 3. The first 64-sample slice spans indices 381..570 across a tile boundary; playback loads 573..762. Exact float64 rows are compared to the independent reference. One history job/artifact lineage, original model/library, no page errors and no external requests are checked. Final curve and browser screenshots were visually inspected: current-block curve and actual time/table progression are visible; the dense float64 table is cramped in the narrow panel. No structural-animation or polished responsive-layout claim is made.
+
+Failure checks require a terminal non-success, no published history result, settled reservation/inventory, and idempotent terminal retry. File failure obstructs the actual immutable hard-link destination; the DB fault is a temporary real trigger raising 40001 at successful publication, dropped in finally. Mid-solve cancellation observes the actual child's solving phase and ends CANCELLED. No failure is converted into success or hidden by relaxed budgets/tolerances.
+
+## History and reproduction
+
+Earlier native 11 passed; production 2 passed/1 failed because a new test incorrectly expected 50000 steps to exceed the review budget. Correcting to 50001 yielded the one-case pass. Initial failure group passed all five. Browser setup first failed due to a missing fixture alias, then exposed the genuine quality defect described above. Final failure/browser harness corrections account for deadline expiry and run the browser serially; they do not inflate limits. These earlier runs remain in their dated directories and are not current-source passes.
+
+From backend with `.venv` and `PYTHONPATH=src`: native pytest uses `--native-only tests/numerical/native3d/test_history_qualification.py tests/numerical/native3d/test_inelastic3d.py -k 'history_qualification or modal or history_initial'`, with native-report/JUnit paths. Separate `scripts/run_postgres_tests.py --test-path` groups select `test_r15_history.py`, `test_r15_failures.py`, the wall parameter alone, and `--run-browser test_r15_browser.py`. Browser uses bundled Playwright and installed Edge. Each acceptance receipt preserves selected paths, timeouts and cleanup; JUnit, native profile and pytest log are adjacent.
+
+## Bounds and next work
+
+Inputs freeze records, scale/direction, damping, initial state, dt and output sampling. Internal modal coordinates and exact indexed extrema survive output downsampling; sampled queries never synthesize skipped steps. Support quantities are retained-modal restoring force, not complete inertial/damping balance. Query windows have their existing 64-window/8 MiB bound; the compact receipt (up to 2 MiB) and modal-parent dependency reads are separate. Playback advances stored blocks on its display cadence, not a real-time structural-motion guarantee.
+
+No arbitrary unsampled physical-state probe, public full-modal-state query, structural nodal animation, richer job-history selector, adaptive dt, multi-support excitation or missing-mass correction is claimed. Stable integration does not establish an adequate engineering dt; independent phase/refinement checks cover the selected fixture only. Huge-capacity, Linux/cloud and current installed-runtime/restore qualification remain separate. Earlier R19/R20/installed receipts retain their original source hashes and are historical after this verifier change. R14's broad remaining scope is still PARTIAL. Next executable work is the selected S2/S3 current-source release/runtime/lifecycle gap audit; do not infer all-release readiness from R15–R20 selected-scope rows.

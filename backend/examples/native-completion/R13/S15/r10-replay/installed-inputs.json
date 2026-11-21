@@ -1,0 +1,935 @@
+[
+  {
+    "kind": "plane-stress",
+    "model": {
+      "schema_version": "fea-model/1.0",
+      "dimension": 2,
+      "units": {
+        "force": "N",
+        "length": "m",
+        "mass": "kg",
+        "time": "s",
+        "angle": "rad"
+      },
+      "coordinate_system": {
+        "plane": "XY",
+        "up_axis": "Y",
+        "handedness": "right"
+      },
+      "gravity": null,
+      "nodes": [
+        {
+          "id": "node:1",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:2",
+          "coordinates": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:3",
+          "coordinates": [
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:4",
+          "coordinates": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "id": "material:area:1",
+          "kind": "isotropic_elastic",
+          "E": 10000000.0,
+          "nu": 0.25,
+          "mass_density": 100.0,
+          "G": null
+        }
+      ],
+      "sections": [
+        {
+          "id": "section:area:1",
+          "kind": "surface",
+          "material_id": "material:area:1",
+          "thickness": 0.1,
+          "behavior": "plane-stress"
+        }
+      ],
+      "elements": [
+        {
+          "id": "area:1",
+          "kind": "surface",
+          "formulation": "plane-stress",
+          "node_ids": [
+            "node:1",
+            "node:2",
+            "node:3",
+            "node:4"
+          ],
+          "section_id": "section:area:1",
+          "openings": [
+            {
+              "id": "window",
+              "u_min_m": 0.2,
+              "u_max_m": 0.6,
+              "v_min_m": 0.3,
+              "v_max_m": 0.7
+            }
+          ]
+        }
+      ],
+      "supports": [
+        {
+          "node_id": "node:1",
+          "fixed_dofs": [
+            "UX",
+            "UY"
+          ],
+          "coordinate_system": "global"
+        },
+        {
+          "node_id": "node:4",
+          "fixed_dofs": [
+            "UX"
+          ],
+          "coordinate_system": "global"
+        }
+      ],
+      "constraints": [],
+      "load_patterns": [
+        {
+          "id": "pattern:1",
+          "name": "R06 synthetic applied",
+          "self_weight_multiplier": 0.0
+        }
+      ],
+      "loads": [
+        {
+          "id": "load:2",
+          "kind": "nodal",
+          "pattern_id": "pattern:1",
+          "target_id": "node:2",
+          "coordinate_system": "global",
+          "force": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "moment": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "load:3",
+          "kind": "nodal",
+          "pattern_id": "pattern:1",
+          "target_id": "node:3",
+          "coordinate_system": "global",
+          "force": [
+            0.5,
+            0.0,
+            0.0
+          ],
+          "moment": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "load_cases": [
+        {
+          "id": "case:1",
+          "kind": "linear_static",
+          "patterns": [
+            {
+              "pattern_id": "pattern:1",
+              "factor": 1.0
+            }
+          ]
+        }
+      ],
+      "load_combinations": [],
+      "mass_sources": [],
+      "functions": [],
+      "groups": [],
+      "metadata": {
+        "importer_version": "frontend-importer/1",
+        "section_calculator": "circular-sections/1",
+        "mesh_settings": {
+          "generator": "generate",
+          "generator_version": "structured-cartesian/1",
+          "seed": 19,
+          "target_size_m": 0.25,
+          "generation": {
+            "output_topology": "plane4"
+          },
+          "absolute_tolerance_m": 1e-12,
+          "relative_tolerance": 1e-10,
+          "minimum_scaled_jacobian": 1e-10,
+          "maximum_aspect_ratio": 1000.0,
+          "max_nodes": 5000,
+          "max_elements": 5000,
+          "topology_check_budget": 1000000
+        }
+      }
+    }
+  },
+  {
+    "kind": "shell-thick",
+    "model": {
+      "schema_version": "fea-model/1.0",
+      "dimension": 3,
+      "units": {
+        "force": "N",
+        "length": "m",
+        "mass": "kg",
+        "time": "s",
+        "angle": "rad"
+      },
+      "coordinate_system": {
+        "plane": "XYZ",
+        "up_axis": "Z",
+        "handedness": "right"
+      },
+      "gravity": null,
+      "nodes": [
+        {
+          "id": "node:1",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:2",
+          "coordinates": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:3",
+          "coordinates": [
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:4",
+          "coordinates": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "id": "material:mat-sdk-steel",
+          "kind": "isotropic_elastic",
+          "E": 10000000.0,
+          "nu": 0.0,
+          "mass_density": 100.0,
+          "G": null
+        }
+      ],
+      "sections": [
+        {
+          "id": "section:shell:1",
+          "kind": "surface",
+          "material_id": "material:mat-sdk-steel",
+          "thickness": 0.1,
+          "behavior": "Shell-Thick"
+        }
+      ],
+      "elements": [
+        {
+          "id": "shell:1",
+          "kind": "surface",
+          "formulation": "Shell-Thick",
+          "node_ids": [
+            "node:1",
+            "node:2",
+            "node:3",
+            "node:4"
+          ],
+          "section_id": "section:shell:1",
+          "openings": [
+            {
+              "id": "window",
+              "u_min_m": 0.2,
+              "u_max_m": 0.6,
+              "v_min_m": 0.3,
+              "v_max_m": 0.7
+            }
+          ]
+        }
+      ],
+      "supports": [
+        {
+          "node_id": "node:1",
+          "fixed_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "coordinate_system": "global"
+        },
+        {
+          "node_id": "node:4",
+          "fixed_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "coordinate_system": "global"
+        }
+      ],
+      "constraints": [],
+      "load_patterns": [
+        {
+          "id": "pattern:1",
+          "name": "R06 synthetic applied",
+          "self_weight_multiplier": 0.0
+        }
+      ],
+      "loads": [
+        {
+          "id": "load:2",
+          "kind": "nodal",
+          "pattern_id": "pattern:1",
+          "target_id": "node:2",
+          "coordinate_system": "global",
+          "force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment": [
+            0.0,
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "id": "load:3",
+          "kind": "nodal",
+          "pattern_id": "pattern:1",
+          "target_id": "node:3",
+          "coordinate_system": "global",
+          "force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment": [
+            0.0,
+            0.5,
+            0.0
+          ]
+        }
+      ],
+      "load_cases": [
+        {
+          "id": "case:1",
+          "kind": "linear_static",
+          "patterns": [
+            {
+              "pattern_id": "pattern:1",
+              "factor": 1.0
+            }
+          ]
+        }
+      ],
+      "load_combinations": [],
+      "mass_sources": [],
+      "functions": [],
+      "groups": [],
+      "metadata": {
+        "importer_version": "frontend-importer/1",
+        "section_calculator": "circular-sections/1",
+        "mesh_settings": {
+          "generator": "generate",
+          "generator_version": "structured-cartesian/1",
+          "seed": 19,
+          "target_size_m": 0.25,
+          "generation": {
+            "output_topology": "plane4"
+          },
+          "absolute_tolerance_m": 1e-12,
+          "relative_tolerance": 1e-10,
+          "minimum_scaled_jacobian": 1e-10,
+          "maximum_aspect_ratio": 1000.0,
+          "max_nodes": 5000,
+          "max_elements": 5000,
+          "topology_check_budget": 1000000
+        },
+        "library_scope": "assigned-frame-sections/1"
+      }
+    }
+  },
+  {
+    "kind": "mixed",
+    "model": {
+      "schema_version": "fea-model/1.0",
+      "dimension": 3,
+      "units": {
+        "force": "N",
+        "length": "m",
+        "mass": "kg",
+        "time": "s",
+        "angle": "rad"
+      },
+      "coordinate_system": {
+        "plane": "XYZ",
+        "up_axis": "Z",
+        "handedness": "right"
+      },
+      "gravity": null,
+      "nodes": [
+        {
+          "id": "node:1",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:2",
+          "coordinates": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:3",
+          "coordinates": [
+            1.0,
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "id": "node:4",
+          "coordinates": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "id": "material:mat-sdk-steel",
+          "kind": "isotropic_elastic",
+          "E": 10000000.0,
+          "nu": 0.0,
+          "mass_density": 100.0,
+          "G": null
+        }
+      ],
+      "sections": [
+        {
+          "id": "section:sec-sdk-circle",
+          "kind": "frame3d",
+          "material_id": "material:mat-sdk-steel",
+          "A": 0.01,
+          "Iy": 9.999999999999999e-06,
+          "Iz": 1.9999999999999998e-05,
+          "J": 9.999999999999999e-06,
+          "torsion_source": {
+            "method": "explicit",
+            "version": "section-input/1",
+            "unit": "mm4",
+            "source": "R06 synthetic independent strip section"
+          }
+        },
+        {
+          "id": "section:shell:1",
+          "kind": "surface",
+          "material_id": "material:mat-sdk-steel",
+          "thickness": 0.1,
+          "behavior": "Shell-Thin"
+        }
+      ],
+      "elements": [
+        {
+          "id": "frame:1",
+          "kind": "frame3d",
+          "formulation": "euler_bernoulli",
+          "node_ids": [
+            "node:1",
+            "node:2"
+          ],
+          "section_id": "section:sec-sdk-circle",
+          "rotation": 0.0,
+          "releases_i": [],
+          "releases_j": [],
+          "release_coordinates": "local"
+        },
+        {
+          "id": "frame:2",
+          "kind": "frame3d",
+          "formulation": "euler_bernoulli",
+          "node_ids": [
+            "node:4",
+            "node:3"
+          ],
+          "section_id": "section:sec-sdk-circle",
+          "rotation": 0.0,
+          "releases_i": [],
+          "releases_j": [],
+          "release_coordinates": "local"
+        },
+        {
+          "id": "shell:1",
+          "kind": "surface",
+          "formulation": "Shell-Thin",
+          "node_ids": [
+            "node:1",
+            "node:2",
+            "node:3",
+            "node:4"
+          ],
+          "section_id": "section:shell:1",
+          "openings": [
+            {
+              "id": "window",
+              "u_min_m": 0.2,
+              "u_max_m": 0.6,
+              "v_min_m": 0.3,
+              "v_max_m": 0.7
+            }
+          ]
+        }
+      ],
+      "supports": [
+        {
+          "node_id": "node:1",
+          "fixed_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "coordinate_system": "global"
+        },
+        {
+          "node_id": "node:4",
+          "fixed_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "coordinate_system": "global"
+        }
+      ],
+      "constraints": [],
+      "load_patterns": [
+        {
+          "id": "pattern:1",
+          "name": "R06 synthetic applied",
+          "self_weight_multiplier": 0.0
+        }
+      ],
+      "loads": [
+        {
+          "id": "load:2",
+          "kind": "nodal",
+          "pattern_id": "pattern:1",
+          "target_id": "node:2",
+          "coordinate_system": "global",
+          "force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment": [
+            0.0,
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "id": "load:3",
+          "kind": "nodal",
+          "pattern_id": "pattern:1",
+          "target_id": "node:3",
+          "coordinate_system": "global",
+          "force": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "moment": [
+            0.0,
+            0.5,
+            0.0
+          ]
+        }
+      ],
+      "load_cases": [
+        {
+          "id": "case:1",
+          "kind": "linear_static",
+          "patterns": [
+            {
+              "pattern_id": "pattern:1",
+              "factor": 1.0
+            }
+          ]
+        }
+      ],
+      "load_combinations": [],
+      "mass_sources": [],
+      "functions": [],
+      "groups": [],
+      "metadata": {
+        "importer_version": "frontend-importer/1",
+        "section_calculator": "circular-sections/1",
+        "mesh_settings": {
+          "generator": "generate",
+          "generator_version": "structured-cartesian/1",
+          "seed": 19,
+          "target_size_m": 0.25,
+          "generation": {
+            "output_topology": "plane4"
+          },
+          "absolute_tolerance_m": 1e-12,
+          "relative_tolerance": 1e-10,
+          "minimum_scaled_jacobian": 1e-10,
+          "maximum_aspect_ratio": 1000.0,
+          "max_nodes": 5000,
+          "max_elements": 5000,
+          "topology_check_budget": 1000000
+        },
+        "library_scope": "assigned-frame-sections/1"
+      }
+    }
+  },
+  {
+    "kind": "wall-piers",
+    "model": {
+      "building": {
+        "id": "building",
+        "base_elevation": 0.0,
+        "stories": [
+          {
+            "id": "story1",
+            "elevation": 1.0,
+            "reference_node_id": "n3",
+            "diaphragm_id": "floor1",
+            "origin_xy": [
+              0.0,
+              0.0
+            ],
+            "drift_pairs": [
+              {
+                "id": "monitor1",
+                "top_node_id": "n3",
+                "bottom_node_id": "n0"
+              }
+            ]
+          },
+          {
+            "id": "story2",
+            "elevation": 2.0,
+            "reference_node_id": "n5",
+            "diaphragm_id": "floor2",
+            "origin_xy": [
+              0.0,
+              0.0
+            ],
+            "drift_pairs": [
+              {
+                "id": "monitor2",
+                "top_node_id": "n5",
+                "bottom_node_id": "n3"
+              }
+            ]
+          }
+        ],
+        "piers": [
+          {
+            "id": "pier1",
+            "story_id": "story1",
+            "element_ids": [
+              "wall0"
+            ]
+          },
+          {
+            "id": "pier2",
+            "story_id": "story2",
+            "element_ids": [
+              "wall1"
+            ]
+          }
+        ]
+      },
+      "schema_version": "fea-model/1.0",
+      "dimension": 3,
+      "units": {
+        "force": "N",
+        "length": "m",
+        "mass": "kg",
+        "time": "s",
+        "angle": "rad"
+      },
+      "coordinate_system": {
+        "plane": "XYZ",
+        "up_axis": "Z",
+        "handedness": "right"
+      },
+      "gravity": null,
+      "nodes": [
+        {
+          "id": "n0",
+          "coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "n1",
+          "coordinates": [
+            1.0,
+            0.0,
+            0.0
+          ]
+        },
+        {
+          "id": "n2",
+          "coordinates": [
+            1.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "n3",
+          "coordinates": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "id": "n4",
+          "coordinates": [
+            1.0,
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "id": "n5",
+          "coordinates": [
+            0.0,
+            0.0,
+            2.0
+          ]
+        }
+      ],
+      "materials": [
+        {
+          "id": "mat",
+          "kind": "isotropic_elastic",
+          "E": 10000000.0,
+          "nu": 0.0,
+          "mass_density": 100.0,
+          "G": null
+        }
+      ],
+      "sections": [
+        {
+          "id": "section",
+          "kind": "surface",
+          "material_id": "mat",
+          "thickness": 0.1,
+          "behavior": "Shell-Thick"
+        }
+      ],
+      "elements": [
+        {
+          "id": "wall0",
+          "kind": "surface",
+          "formulation": "Shell-Thick",
+          "node_ids": [
+            "n0",
+            "n1",
+            "n2",
+            "n3"
+          ],
+          "section_id": "section",
+          "openings": [
+            {
+              "id": "window",
+              "u_min_m": 0.2,
+              "u_max_m": 0.6,
+              "v_min_m": 0.3,
+              "v_max_m": 0.7
+            }
+          ]
+        },
+        {
+          "id": "wall1",
+          "kind": "surface",
+          "formulation": "Shell-Thick",
+          "node_ids": [
+            "n3",
+            "n2",
+            "n4",
+            "n5"
+          ],
+          "section_id": "section"
+        }
+      ],
+      "supports": [
+        {
+          "node_id": "n0",
+          "fixed_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "coordinate_system": "global"
+        },
+        {
+          "node_id": "n1",
+          "fixed_dofs": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "coordinate_system": "global"
+        }
+      ],
+      "constraints": [
+        {
+          "id": "floor1",
+          "kind": "Diaphragm",
+          "node_ids": [
+            "n3",
+            "n2"
+          ],
+          "dofs": [
+            "UX",
+            "UY"
+          ],
+          "diaphragm": {
+            "plane": "XY",
+            "reference_node_id": "n3"
+          }
+        },
+        {
+          "id": "floor2",
+          "kind": "Diaphragm",
+          "node_ids": [
+            "n5",
+            "n4"
+          ],
+          "dofs": [
+            "UX",
+            "UY"
+          ],
+          "diaphragm": {
+            "plane": "XY",
+            "reference_node_id": "n5"
+          }
+        }
+      ],
+      "load_patterns": [
+        {
+          "id": "pattern",
+          "name": "moment",
+          "self_weight_multiplier": 0.0
+        }
+      ],
+      "loads": [
+        {
+          "id": "pressure0",
+          "kind": "normal_pressure",
+          "pattern_id": "pattern",
+          "target_id": "wall0",
+          "coordinate_system": "local",
+          "pressure": 100.0
+        },
+        {
+          "id": "pressure1",
+          "kind": "normal_pressure",
+          "pattern_id": "pattern",
+          "target_id": "wall1",
+          "coordinate_system": "local",
+          "pressure": 100.0
+        }
+      ],
+      "load_cases": [
+        {
+          "id": "case",
+          "kind": "linear_static",
+          "patterns": [
+            {
+              "pattern_id": "pattern",
+              "factor": 1.0
+            }
+          ]
+        }
+      ],
+      "load_combinations": [],
+      "mass_sources": [],
+      "functions": [],
+      "groups": [
+        {
+          "id": "selection",
+          "name": "original mixed selection",
+          "entity_ids": [
+            "wall0",
+            "n0"
+          ]
+        }
+      ],
+      "metadata": {}
+    }
+  }
+]

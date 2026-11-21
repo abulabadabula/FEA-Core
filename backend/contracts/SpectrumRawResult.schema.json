@@ -1,0 +1,366 @@
+{
+  "$defs": {
+    "DynamicFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "response_spectrum",
+            "time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "damping",
+        "points"
+      ],
+      "title": "DynamicFunction",
+      "type": "object"
+    },
+    "ResponseChannel": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_entity_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analysis Entity Id"
+        },
+        "entity_id": {
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_id",
+        "field",
+        "component",
+        "unit"
+      ],
+      "title": "ResponseChannel",
+      "type": "object"
+    },
+    "SpectrumDirectionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "spectral_accelerations_m_s2": {
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Spectral Accelerations M S2",
+          "type": "array"
+        },
+        "peaks": {
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Peaks",
+          "type": "array"
+        },
+        "mass_ratio": {
+          "maximum": 1.00000001,
+          "minimum": 0,
+          "title": "Mass Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "spectral_accelerations_m_s2",
+        "peaks",
+        "mass_ratio"
+      ],
+      "title": "SpectrumDirectionResult",
+      "type": "object"
+    },
+    "SpectrumExcitation": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/DynamicFunction"
+        },
+        "scale_m_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Scale M S2",
+          "type": "number"
+        },
+        "ordinate": {
+          "const": "dimensionless_pseudo_acceleration",
+          "default": "dimensionless_pseudo_acceleration",
+          "title": "Ordinate",
+          "type": "string"
+        },
+        "interpolation": {
+          "const": "linear_period",
+          "default": "linear_period",
+          "title": "Interpolation",
+          "type": "string"
+        },
+        "extrapolation": {
+          "enum": [
+            "reject",
+            "constant"
+          ],
+          "title": "Extrapolation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "function",
+        "scale_m_s2",
+        "extrapolation"
+      ],
+      "title": "SpectrumExcitation",
+      "type": "object"
+    },
+    "SpectrumResult": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "const": "response_spectrum",
+          "default": "response_spectrum",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "modal_dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Modal Dependency Hash",
+          "type": "string"
+        },
+        "formula": {
+          "const": "srss_or_equal_damping_cqc/1",
+          "default": "srss_or_equal_damping_cqc/1",
+          "title": "Formula",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/$defs/SpectrumSettings"
+        },
+        "simultaneous_signed_vector": {
+          "const": false,
+          "default": false,
+          "title": "Simultaneous Signed Vector",
+          "type": "boolean"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ResponseChannel"
+          },
+          "minItems": 1,
+          "title": "Channels",
+          "type": "array"
+        },
+        "peaks": {
+          "items": {
+            "minimum": 0,
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Peaks",
+          "type": "array"
+        },
+        "directions": {
+          "items": {
+            "$ref": "#/$defs/SpectrumDirectionResult"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "dependency_hash",
+        "modal_dependency_hash",
+        "settings",
+        "channels",
+        "peaks",
+        "directions"
+      ],
+      "title": "SpectrumResult",
+      "type": "object"
+    },
+    "SpectrumSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "excitations": {
+          "items": {
+            "$ref": "#/$defs/SpectrumExcitation"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Excitations",
+          "type": "array"
+        },
+        "modal_combination": {
+          "enum": [
+            "SRSS",
+            "CQC"
+          ],
+          "title": "Modal Combination",
+          "type": "string"
+        },
+        "direction_combination": {
+          "enum": [
+            "SRSS",
+            "ABS"
+          ],
+          "title": "Direction Combination",
+          "type": "string"
+        },
+        "minimum_mass_ratio": {
+          "default": 0.9,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Mass Ratio",
+          "type": "number"
+        },
+        "insufficient_mass": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "warn"
+          ],
+          "title": "Insufficient Mass",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excitations",
+        "modal_combination",
+        "direction_combination"
+      ],
+      "title": "SpectrumSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-spectrum-raw/1",
+      "default": "fea-spectrum-raw/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "modal_raw_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Modal Raw Hash",
+      "type": "string"
+    },
+    "result": {
+      "$ref": "#/$defs/SpectrumResult"
+    }
+  },
+  "required": [
+    "input_hash",
+    "modal_raw_hash",
+    "result"
+  ],
+  "title": "SpectrumRawResult",
+  "type": "object"
+}

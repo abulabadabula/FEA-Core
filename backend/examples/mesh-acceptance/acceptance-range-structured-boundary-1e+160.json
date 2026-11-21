@@ -1,0 +1,118 @@
+{
+  "profile": "structured-boundary/1",
+  "scale": 1e+160,
+  "opposite": false,
+  "capabilities": {
+    "profiles": [
+      {
+        "generator": "explicit",
+        "generator_version": "explicit-planar/1",
+        "source_domain": "explicit_planar_mesh",
+        "topologies": [
+          "plane3",
+          "plane4"
+        ],
+        "member_kinds": [
+          "frame2d",
+          "truss2d"
+        ],
+        "member_placement": "explicit_compatible",
+        "subdivides_members": false,
+        "requires_compilable_source_mesh": true,
+        "target_size_required": false
+      },
+      {
+        "generator": "generate",
+        "generator_version": "structured-rectangle/1",
+        "source_domain": "axis_aligned_rectangles",
+        "topologies": [
+          "plane3",
+          "plane4"
+        ],
+        "member_kinds": [],
+        "member_placement": "unsupported",
+        "subdivides_members": false,
+        "requires_compilable_source_mesh": true,
+        "target_size_required": true
+      },
+      {
+        "generator": "generate",
+        "generator_version": "structured-boundary/1",
+        "source_domain": "axis_aligned_rectangles",
+        "topologies": [
+          "plane3",
+          "plane4"
+        ],
+        "member_kinds": [
+          "frame2d",
+          "truss2d"
+        ],
+        "member_placement": "region_boundary",
+        "subdivides_members": true,
+        "requires_compilable_source_mesh": false,
+        "target_size_required": true
+      }
+    ],
+    "maximum_geometry_span_m": 8.379879956214122e+152,
+    "boundary_generation_version": "structured-boundary/1",
+    "boundary_generation_members": true,
+    "boundary_generation_requires_compilable_source_mesh": false,
+    "frozen_plan_references": true,
+    "frozen_plan_engines": [
+      "native-plane-2d"
+    ],
+    "generator": "explicit",
+    "generator_version": "explicit-planar/1",
+    "implementation_hash": "sha256:256d802d4d356543bf277006e974e0b0a7c9bd14cfe053a6a6193bd7a3a6cc12",
+    "topologies": [
+      "plane3",
+      "plane4"
+    ],
+    "automatic_generation": true,
+    "generation_version": "structured-rectangle/1",
+    "generation_domain": "axis_aligned_rectangles",
+    "generation_boundary_members": false,
+    "generated_support_policy": "original_nodes_only",
+    "holes": false,
+    "concave_single_cells": false,
+    "concave_explicit_unions": true,
+    "embedded_members": false,
+    "boundary_members": true,
+    "automatic_node_merging": false,
+    "requires_compilable_revision": true,
+    "maximum_artifact_bytes": 8388608
+  },
+  "quality": {
+    "version": "mesh-quality/1",
+    "revision_id": "50572dc4-e4dd-4bd0-b846-26fd3f85db09",
+    "revision_hash": "sha256:4d5f9208239696ce058c5774c5aadff2df5cfc1a8f80e36be4b10a01d3a7d4f8",
+    "cache_key": "sha256:76053abcc35ff65d89aeb4b61c4e55b57feb62e9d6b44eeb3080f39bcfad2f78",
+    "generator_version": "structured-boundary/1",
+    "implementation_hash": "sha256:256d802d4d356543bf277006e974e0b0a7c9bd14cfe053a6a6193bd7a3a6cc12",
+    "effective_tolerance_m": 1.248699420126397e+145,
+    "issues": [
+      {
+        "code": "MESH_NUMERIC_RANGE",
+        "message": "Coordinate span exceeds the float64 geometry range; no mesh certified",
+        "pointer": "/nodes",
+        "entity_ids": [
+          "a",
+          "b",
+          "c"
+        ],
+        "stage": "geometry",
+        "severity": "error",
+        "retryable": false
+      }
+    ],
+    "cells": [],
+    "connected_components": [],
+    "topology_complete": false,
+    "passed": false,
+    "analysis_ready": false,
+    "stability_checked": false
+  },
+  "artifact_count": 0,
+  "source_revision_unchanged": true,
+  "foreign_tenant_rejected": true
+}

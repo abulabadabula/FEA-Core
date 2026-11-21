@@ -1,0 +1,460 @@
+{
+  "source_entity": "member",
+  "station": 0.3,
+  "station_sides": [
+    "left",
+    "right"
+  ],
+  "fe_subsegments": 4,
+  "samples": 47,
+  "display_factor": 0.012499999999999975,
+  "unit": "N",
+  "independent_expected_force": 12,
+  "max_abs_force_error": 2.3092638912203256e-14,
+  "boundary_rows": [
+    {
+      "source": "member",
+      "fe": "an:element:14",
+      "subsegment": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:14",
+      "side": "left",
+      "coordinates": [
+        0.3,
+        0,
+        0
+      ],
+      "display_position": [
+        0.3,
+        0.1499999999999999,
+        0
+      ]
+    },
+    {
+      "source": "member",
+      "fe": "an:element:15",
+      "subsegment": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:15",
+      "side": "right",
+      "coordinates": [
+        0.3,
+        0,
+        0
+      ],
+      "display_position": [
+        0.3,
+        0.1499999999999994,
+        0
+      ]
+    }
+  ],
+  "job_id": "d22de7ef-483d-4994-b55d-9ecffaaa72d5",
+  "quality": "passed",
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 6204,
+    "exit_code": 0,
+    "elapsed_ms": 3250,
+    "cpu_ms": 2937,
+    "peak_memory_bytes": 142262272,
+    "log_bytes": 0,
+    "output_bytes": 754437,
+    "error_code": null
+  },
+  "frozen_plan": {
+    "plan_id": "3350147c-9ece-43ad-8029-fc8c47f7470e",
+    "revision_id": "694402ef-2f81-46bf-bc67-3d572ac12d9e",
+    "revision_hash": "sha256:f20d2fc89ad656e9bb6ae665465913e7b862549912d643af0945f6f7e06f383b",
+    "plan_hash": "sha256:4fbf87c336351bd6ef8a7b58ef72cf617115f6a7d9a87d3506e28e63a69281d5",
+    "request": {
+      "kind": "linear_static",
+      "case_ids": [
+        "case:1",
+        "case:2"
+      ],
+      "output_fields": [
+        "member_force",
+        "plane_stress"
+      ],
+      "wall_time_seconds": 60.0,
+      "memory_mib": 256.0
+    },
+    "solver": {
+      "engine": "native-plane-2d",
+      "engine_version": "0.1.0",
+      "adapter_version": "native-plane-2d/1+np2.5.4.sp1.18.1",
+      "verified_rules": [
+        {
+          "dimension": 2,
+          "formulation": "pure-plane-CST-Q4",
+          "analysis": "linear_static",
+          "constraints": [
+            "global_fixed",
+            "prescribed_displacement"
+          ],
+          "loads": [
+            "nodal:global",
+            "body_force:global",
+            "edge_traction:global",
+            "self_weight"
+          ],
+          "outputs": [
+            "nodal_translation",
+            "support_force",
+            "plane_stress",
+            "plane_strain"
+          ],
+          "rule_id": "native-pure-plane-linear/1",
+          "elements": [
+            "surface:plane-stress",
+            "surface:plane-strain"
+          ],
+          "materials": [
+            "isotropic_elastic"
+          ],
+          "analyses": [
+            "linear_static",
+            "linear_add"
+          ],
+          "mass": [],
+          "postprocessing": [
+            "linear_add",
+            "envelope"
+          ],
+          "shell_policies": [
+            "reject"
+          ],
+          "constraint_policies": [
+            "reject"
+          ]
+        },
+        {
+          "dimension": 2,
+          "formulation": "mixed-plane-CST-Q4-frame-truss",
+          "analysis": "linear_static",
+          "constraints": [
+            "global_fixed",
+            "prescribed_displacement",
+            "local_end_release:RZ"
+          ],
+          "loads": [
+            "nodal:global",
+            "body_force:global",
+            "edge_traction:global",
+            "uniform_frame:local",
+            "uniform_frame:global",
+            "self_weight"
+          ],
+          "outputs": [
+            "nodal_translation",
+            "nodal_rotation",
+            "support_force",
+            "support_moment",
+            "member_force",
+            "member_displacement",
+            "plane_stress",
+            "plane_strain"
+          ],
+          "rule_id": "native-mixed-plane-linear/1",
+          "elements": [
+            "surface:plane-stress",
+            "surface:plane-strain",
+            "frame2d:euler_bernoulli",
+            "truss2d:linear_axial"
+          ],
+          "materials": [
+            "isotropic_elastic"
+          ],
+          "analyses": [
+            "linear_static",
+            "linear_add"
+          ],
+          "mass": [],
+          "postprocessing": [
+            "linear_add",
+            "envelope"
+          ],
+          "requires_any_elements": [
+            "frame2d:euler_bernoulli",
+            "truss2d:linear_axial"
+          ],
+          "shell_policies": [
+            "reject"
+          ],
+          "constraint_policies": [
+            "reject"
+          ]
+        }
+      ],
+      "result_stage": "raw",
+      "recovery_version": "native-plane-recovery/1",
+      "default_options": [
+        {
+          "name": "condition_limit",
+          "value": 1000000000000.0
+        },
+        {
+          "name": "member_stations",
+          "value": 11
+        },
+        {
+          "name": "residual_tolerance",
+          "value": 1e-08
+        }
+      ],
+      "raw_schema_version": "fea-plane-execution/1.0"
+    },
+    "execution": {
+      "schema_version": "fea-plan/1.0",
+      "planner_version": "fea-planner/1",
+      "hash_algorithm": "fea-plan-json/1",
+      "compiler_version": "fea-compiler/1",
+      "validator_version": "fea-validator/1",
+      "compiled_hash": "sha256:ea0486043536df3937a693fe38bf2f3cc256a497bd0f783d54ff7b7da2b5613f",
+      "mesh_strategy": "frozen_mesh_artifact",
+      "mesh": {
+        "artifact_id": "97867cfb-4d67-4125-85c6-f5a7add50dca",
+        "checksum": "sha256:c3b4a42f76c68c1c7f0218795c423f303390347a914c3d191f3679aacdb25df7",
+        "byte_length": 70323,
+        "mesh_hash": "sha256:b3209a8a9877637e9cb5490b2556265cb259e67a604d3cca840edebc7ad8174f",
+        "cache_key": "sha256:051dca0033f867eaea0aea3af37c011f79f6939032d6d5540841e687f5672dfe",
+        "source_revision_hash": "sha256:f20d2fc89ad656e9bb6ae665465913e7b862549912d643af0945f6f7e06f383b",
+        "analysis_model_hash": "sha256:84815898e4459a2b320b57cac55d85466d009393adcca0f3b51906561e343aa6",
+        "implementation_hash": "sha256:38cc0d092d9a42effed0924d8ce3bb08d16fff82f08a0240370151dcbdfe4c02",
+        "generator_version": "structured-boundary/1",
+        "elements": [
+          {
+            "analysis_id": "an:element:0",
+            "input_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3",
+            "source_id": "member",
+            "member_span_m": [
+              0.6666666666666666,
+              1.0
+            ]
+          },
+          {
+            "analysis_id": "an:element:1",
+            "input_id": "meshgen:e:23794d8bc1e32ddf8d432717fcf75306009564330c4c8f1686217bd007bed420",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:2",
+            "input_id": "meshgen:e:53664a7ff8287b0a4a93222261fdddeea5714c1b31aa8fefd32e95d71f1327ce",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:3",
+            "input_id": "meshgen:e:5bb2bc306536ecabc1ad0ea3d69808a1e601efb878d1b3611c74e0288038dfb5",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:4",
+            "input_id": "meshgen:e:61ce4ecd2bd85366955b0b5d220f0e64618ddff821a14003f874e0cd08c17022",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:5",
+            "input_id": "meshgen:e:6398b670e8b2b30abe9ada207e9bdcbb3af3cb74b623c66afd2b9288714dbfb8",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:6",
+            "input_id": "meshgen:e:6fb5c8bcffd450af1acc958a23bf9505481b78ee24eb095b16b6908929874591",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:7",
+            "input_id": "meshgen:e:73ef0f7c75750658b2a500b77977170c474146dc753619f7dcd3aa05797cb8bd",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:8",
+            "input_id": "meshgen:e:82984490ae502b8078add3fb89f400b12c299f947b625dd15032c6c9c5becba4",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:9",
+            "input_id": "meshgen:e:a6397ff20ec587e939e116321540aca96c2a9c5c936e146762e949d473d43720",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:10",
+            "input_id": "meshgen:e:b2985f9bf820ec7506d2a902ab10fe6e4269f3e0e243287bed5443ea335b17fe",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:11",
+            "input_id": "meshgen:e:ce779220bd72896b964aa6736f62271a43a0a1d1eee0005754730fce732dc50c",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:12",
+            "input_id": "meshgen:e:e2e22e37e367e6f95459000f7655edc4d904b1caf9a5ea58e16f4de3ba91573e",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:13",
+            "input_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a",
+            "source_id": "member",
+            "member_span_m": [
+              0.3333333333333333,
+              0.6666666666666666
+            ]
+          },
+          {
+            "analysis_id": "an:element:14",
+            "input_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2",
+            "source_id": "member",
+            "member_span_m": [
+              0.0,
+              0.3
+            ]
+          },
+          {
+            "analysis_id": "an:element:15",
+            "input_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5",
+            "source_id": "member",
+            "member_span_m": [
+              0.3,
+              0.3333333333333333
+            ]
+          }
+        ]
+      },
+      "mesh_provenance": [],
+      "settings": {
+        "mesh": {
+          "artifact_id": "97867cfb-4d67-4125-85c6-f5a7add50dca",
+          "mesh_hash": "sha256:b3209a8a9877637e9cb5490b2556265cb259e67a604d3cca840edebc7ad8174f"
+        },
+        "compiler": {
+          "length_tolerance": 1e-10,
+          "jacobian_tolerance": 1.1111111111111107e-13,
+          "reference_axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "coordinate_limit": 1000000000000.0,
+          "max_nodes": 5000,
+          "max_elements": 5000,
+          "max_cases": 1000,
+          "max_loads": 50000,
+          "topology_check_budget": 1000000,
+          "prescribed_displacements": []
+        },
+        "solver_options": [
+          {
+            "name": "condition_limit",
+            "value": 1000000000000.0
+          },
+          {
+            "name": "member_stations",
+            "value": 11
+          },
+          {
+            "name": "residual_tolerance",
+            "value": 1e-08
+          }
+        ],
+        "max_dofs": 50000,
+        "postprocessing": {
+          "version": "fea-post/1",
+          "implementation_hash": "sha256:f4d960d24aeb1c37b23a3898bca2e31d0e2913969bfa0de79f413995f3d6ecf7",
+          "policy": {
+            "version": "static-quality/1",
+            "warning_relative": 1e-10,
+            "failure_relative": 1e-08,
+            "force_absolute": 1e-07,
+            "moment_absolute": 1e-07,
+            "translation_absolute": 1e-12,
+            "rotation_absolute": 1e-12,
+            "energy_absolute": 1e-09
+          },
+          "combinations": [],
+          "envelopes": [
+            {
+              "id": "env",
+              "case_ids": [
+                "case:1",
+                "case:2"
+              ]
+            }
+          ],
+          "max_field_rows": 200000
+        }
+      },
+      "requirements": {
+        "dimension": 2,
+        "elements": [
+          "frame2d:euler_bernoulli",
+          "surface:plane-stress"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "constraints": [
+          "global_fixed"
+        ],
+        "loads": [
+          "edge_traction:global",
+          "nodal:global"
+        ],
+        "analyses": [
+          "linear_static"
+        ],
+        "mass": [],
+        "outputs": [
+          "member_force",
+          "plane_stress"
+        ],
+        "postprocessing": [
+          "envelope"
+        ]
+      },
+      "case_dag": [
+        {
+          "id": "case:1",
+          "kind": "linear_static",
+          "dependencies": [],
+          "patterns": [
+            {
+              "pattern_id": "p",
+              "factor": 1.0
+            }
+          ],
+          "cases": []
+        },
+        {
+          "id": "case:2",
+          "kind": "linear_static",
+          "dependencies": [],
+          "patterns": [
+            {
+              "pattern_id": "p",
+              "factor": -0.5
+            }
+          ],
+          "cases": []
+        }
+      ],
+      "budgets": {
+        "wall_time_seconds": 60.0,
+        "memory_mib": 256.0,
+        "max_dofs": 50000
+      },
+      "postprocessor_version": null,
+      "result_schema_version": "fea-plane-execution/1.0",
+      "result_stage": "raw",
+      "recovery_version": "native-plane-recovery/1",
+      "rule_id": "native-mixed-plane-linear/1",
+      "verification": {
+        "capabilities_hash": "sha256:35a66a9aedccf2161ebf9d1f27189fdba568788d7fed1f5c441ab6ff34a02ff8",
+        "rule_ids": [
+          "native-pure-plane-linear/1",
+          "native-mixed-plane-linear/1"
+        ],
+        "suite_version": "native-plane-analytic-acceptance/3",
+        "evidence_hash": "sha256:c54015887ae82385978b6fc198087f9636e31714df1227e95d65b8bc85dae18d"
+      },
+      "test_only": false
+    }
+  }
+}

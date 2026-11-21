@@ -1,0 +1,329 @@
+{
+  "$defs": {
+    "BackupObject": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[a-f0-9]{32}/[a-f0-9]{32}/[a-f0-9]{32}/[a-f0-9]{32}\\.(json|npy|npz|bin|csv)$",
+          "title": "Key",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "maximum": 1073741824,
+          "minimum": 0,
+          "title": "Byte Length",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "key",
+        "checksum",
+        "byte_length"
+      ],
+      "title": "BackupObject",
+      "type": "object"
+    },
+    "BackupReferences": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "fea-backup-references/1",
+          "default": "fea-backup-references/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "revisions": {
+          "minimum": 0,
+          "title": "Revisions",
+          "type": "integer"
+        },
+        "plans": {
+          "minimum": 0,
+          "title": "Plans",
+          "type": "integer"
+        },
+        "jobs": {
+          "minimum": 0,
+          "title": "Jobs",
+          "type": "integer"
+        },
+        "results": {
+          "minimum": 0,
+          "title": "Results",
+          "type": "integer"
+        },
+        "indexed_results": {
+          "minimum": 0,
+          "title": "Indexed Results",
+          "type": "integer"
+        },
+        "mesh_plans": {
+          "minimum": 0,
+          "title": "Mesh Plans",
+          "type": "integer"
+        },
+        "export_jobs": {
+          "minimum": 0,
+          "title": "Export Jobs",
+          "type": "integer"
+        },
+        "export_outputs": {
+          "minimum": 0,
+          "title": "Export Outputs",
+          "type": "integer"
+        },
+        "checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revisions",
+        "plans",
+        "jobs",
+        "results",
+        "indexed_results",
+        "mesh_plans",
+        "export_jobs",
+        "export_outputs",
+        "checksum"
+      ],
+      "title": "BackupReferences",
+      "type": "object"
+    },
+    "QueuePolicy": {
+      "additionalProperties": false,
+      "description": "Server/operator policy, never accepted from a submission payload.",
+      "properties": {
+        "lease_seconds": {
+          "default": 60,
+          "maximum": 300,
+          "minimum": 1,
+          "title": "Lease Seconds",
+          "type": "integer"
+        },
+        "tenant_concurrency": {
+          "default": 2,
+          "maximum": 128,
+          "minimum": 1,
+          "title": "Tenant Concurrency",
+          "type": "integer"
+        },
+        "project_concurrency": {
+          "default": 1,
+          "maximum": 128,
+          "minimum": 1,
+          "title": "Project Concurrency",
+          "type": "integer"
+        },
+        "tenant_memory_mib": {
+          "default": 4096,
+          "maximum": 1048576,
+          "minimum": 1,
+          "title": "Tenant Memory Mib",
+          "type": "integer"
+        },
+        "project_memory_mib": {
+          "default": 2048,
+          "maximum": 1048576,
+          "minimum": 1,
+          "title": "Project Memory Mib",
+          "type": "integer"
+        },
+        "tenant_budget_ms": {
+          "default": 86400000,
+          "maximum": 31536000000,
+          "minimum": 1,
+          "title": "Tenant Budget Ms",
+          "type": "integer"
+        },
+        "project_budget_ms": {
+          "default": 43200000,
+          "maximum": 31536000000,
+          "minimum": 1,
+          "title": "Project Budget Ms",
+          "type": "integer"
+        },
+        "tenant_open_limit": {
+          "default": 1000,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Tenant Open Limit",
+          "type": "integer"
+        },
+        "project_open_limit": {
+          "default": 200,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Project Open Limit",
+          "type": "integer"
+        },
+        "aging_seconds": {
+          "default": 60,
+          "maximum": 3600,
+          "minimum": 1,
+          "title": "Aging Seconds",
+          "type": "integer"
+        }
+      },
+      "title": "QueuePolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "fea-local-backup/2",
+      "enum": [
+        "fea-local-backup/1",
+        "fea-local-backup/2"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "schema_revision": {
+      "default": "0027_material_static_diagnostics",
+      "enum": [
+        "0010_lifecycle",
+        "0011_model_proposals",
+        "0012_result_exports",
+        "0013_spectrum_tasks",
+        "0014_spectrum_publication",
+        "0015_spectrum_exports",
+        "0016_spectrum_waiting",
+        "0017_modal_history",
+        "0018_pdelta_tasks",
+        "0019_unilateral_tasks",
+        "0020_material_static",
+        "0021_layered_material",
+        "0022_direct_history",
+        "0023_direct_diagnostics",
+        "0024_task_guard_precedence",
+        "0025_pdelta_diagnostics",
+        "0026_axial_diagnostics",
+        "0027_material_static_diagnostics"
+      ],
+      "title": "Schema Revision",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "snapshot_at": {
+      "format": "date-time",
+      "title": "Snapshot At",
+      "type": "string"
+    },
+    "app_version": {
+      "maxLength": 32,
+      "title": "App Version",
+      "type": "string"
+    },
+    "store_id": {
+      "pattern": "^local:sha256:[a-f0-9]{64}$",
+      "title": "Store Id",
+      "type": "string"
+    },
+    "dump_checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Dump Checksum",
+      "type": "string"
+    },
+    "dump_bytes": {
+      "maximum": 17179869184,
+      "minimum": 1,
+      "title": "Dump Bytes",
+      "type": "integer"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/$defs/BackupObject"
+      },
+      "maxItems": 10000,
+      "title": "Objects",
+      "type": "array"
+    },
+    "engines": {
+      "items": {
+        "enum": [
+          "native-2d",
+          "pynite-3d",
+          "native-plane-2d",
+          "native-3d",
+          "native-shell-3d",
+          "native-connected-3d",
+          "native-modal-3d",
+          "native-equal-2d",
+          "native-diaphragm-2d",
+          "native-body-2d"
+        ],
+        "type": "string"
+      },
+      "title": "Engines",
+      "type": "array"
+    },
+    "queue_policy": {
+      "$ref": "#/$defs/QueuePolicy"
+    },
+    "artifact_max_bytes": {
+      "maximum": 1073741824,
+      "minimum": 1024,
+      "title": "Artifact Max Bytes",
+      "type": "integer"
+    },
+    "wall_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 86400,
+      "title": "Wall Seconds",
+      "type": "number"
+    },
+    "memory_mib": {
+      "exclusiveMinimum": 0,
+      "maximum": 1048576,
+      "title": "Memory Mib",
+      "type": "number"
+    },
+    "max_dofs": {
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Max Dofs",
+      "type": "integer"
+    },
+    "references": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BackupReferences"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "created_at",
+    "snapshot_at",
+    "app_version",
+    "store_id",
+    "dump_checksum",
+    "dump_bytes",
+    "objects",
+    "engines",
+    "queue_policy",
+    "artifact_max_bytes",
+    "wall_seconds",
+    "memory_mib",
+    "max_dofs"
+  ],
+  "title": "BackupManifest",
+  "type": "object"
+}

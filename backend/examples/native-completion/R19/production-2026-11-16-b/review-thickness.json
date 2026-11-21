@@ -1,0 +1,18 @@
+{
+  "task": null,
+  "review_hash": null,
+  "issues": [
+    {
+      "code": "LAYER_THICKNESS_MISMATCH",
+      "message": "Sum of layer thicknesses must equal the physical shell section thickness in metres",
+      "pointer": "/definition/settings/constitutive/shells/0",
+      "entity_ids": [
+        "shell"
+      ],
+      "stage": "capability",
+      "severity": "error",
+      "retryable": false
+    }
+  ],
+  "analysis": "material_static"
+}

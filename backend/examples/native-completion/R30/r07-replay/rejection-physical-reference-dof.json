@@ -1,0 +1,48 @@
+{
+  "code": "PLAN_MODEL_INVALID",
+  "message": "No verified plan is available for this revision",
+  "trace_id": "df65d1044b1340f4a0257636ae20e93c",
+  "retryable": false,
+  "issues": [
+    {
+      "pointer": "/constraints",
+      "code": "MPC_INACTIVE_DOF",
+      "message": "Required physical UX is absent at node:99",
+      "entity_ids": [],
+      "severity": "error"
+    },
+    {
+      "pointer": "/nodes/6",
+      "code": "COINCIDENT_NODES",
+      "message": "Coincident IDs remain distinct; propose explicit merge",
+      "entity_ids": [
+        "node:99",
+        "node:4"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/nodes/6",
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "entity_ids": [
+        "node:99"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "",
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "No stiffness rank, conditioning or solver capability certification in M07",
+      "entity_ids": [],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/constraints",
+      "code": "MPC_STABILITY_REQUIRES_SOLVE",
+      "message": "MPC models require stiffness/rank checks on the transformed system",
+      "entity_ids": [],
+      "severity": "info"
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "$defs": {
+    "JsonValue": {}
+  },
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "before": {
+      "$ref": "#/$defs/JsonValue"
+    },
+    "after": {
+      "$ref": "#/$defs/JsonValue"
+    }
+  },
+  "required": [
+    "domain",
+    "entity_id",
+    "before",
+    "after"
+  ],
+  "title": "EntityChange",
+  "type": "object"
+}

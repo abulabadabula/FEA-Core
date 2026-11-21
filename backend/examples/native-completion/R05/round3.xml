@@ -1,0 +1,357 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="7" skipped="0" tests="13" time="5.339" timestamp="2026-11-04T20:54:14.336446+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_r05_frames" name="test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations[2-0-0]" time="0.734"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 2, roll = 0, baseline = 0
+
+    @pytest.mark.parametrize(
+        "dimension,roll,baseline", [(2, 0, 0), (2, 0, 0.002), (3, 0, 0), (3, 37, 0), (3, 90, 0.002)]
+    )
+    def test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations(
+        registry, dimension, roll, baseline
+    ):
+&gt;       source, _, bundle = solve(registry, dimension, roll=roll, baseline=baseline)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations[2-0-0.002]" time="0.232"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 2, roll = 0, baseline = 0.002
+
+    @pytest.mark.parametrize(
+        "dimension,roll,baseline", [(2, 0, 0), (2, 0, 0.002), (3, 0, 0), (3, 37, 0), (3, 90, 0.002)]
+    )
+    def test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations(
+        registry, dimension, roll, baseline
+    ):
+&gt;       source, _, bundle = solve(registry, dimension, roll=roll, baseline=baseline)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations[3-0-0]" time="0.297"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 3, roll = 0, baseline = 0
+
+    @pytest.mark.parametrize(
+        "dimension,roll,baseline", [(2, 0, 0), (2, 0, 0.002), (3, 0, 0), (3, 37, 0), (3, 90, 0.002)]
+    )
+    def test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations(
+        registry, dimension, roll, baseline
+    ):
+&gt;       source, _, bundle = solve(registry, dimension, roll=roll, baseline=baseline)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations[3-37-0]" time="0.332"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 3, roll = 37, baseline = 0
+
+    @pytest.mark.parametrize(
+        "dimension,roll,baseline", [(2, 0, 0), (2, 0, 0.002), (3, 0, 0), (3, 37, 0), (3, 90, 0.002)]
+    )
+    def test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations(
+        registry, dimension, roll, baseline
+    ):
+&gt;       source, _, bundle = solve(registry, dimension, roll=roll, baseline=baseline)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations[3-90-0.002]" time="0.337"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 3, roll = 90, baseline = 0.002
+
+    @pytest.mark.parametrize(
+        "dimension,roll,baseline", [(2, 0, 0), (2, 0, 0.002), (3, 0, 0), (3, 37, 0), (3, 90, 0.002)]
+    )
+    def test_r05_imported_axes_moments_udl_selfweight_and_affine_combinations(
+        registry, dimension, roll, baseline
+    ):
+&gt;       source, _, bundle = solve(registry, dimension, roll=roll, baseline=baseline)
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:107: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_releases_recover_internal_field_and_zero_end_moments[2]" time="0.104"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 2
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_r05_releases_recover_internal_field_and_zero_end_moments(registry, dimension):
+&gt;       _, _, bundle = solve(registry, dimension, scenario="release")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_releases_recover_internal_field_and_zero_end_moments[3]" time="0.105"><failure message="AttributeError: 'ResultBundle' object has no attribute 'revision_id'">registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x0000023DECDC8530&gt;
+dimension = 3
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_r05_releases_recover_internal_field_and_zero_end_moments(registry, dimension):
+&gt;       _, _, bundle = solve(registry, dimension, scenario="release")
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r05_frames.py:129: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r05_frames.py:97: in solve
+    assert bundle.revision_id == plan.revision_id and bundle.plan_id == plan.plan_id
+           ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = ResultBundle(manifest=ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000...)), extrema_basis='uniform_EB_polynomial_candidates', stress_scope='axial_contribution_only_no_fibers'), envelopes=()))
+item = 'revision_id'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'ResultBundle' object has no attribute 'revision_id'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase><testcase classname="tests.contracts.test_r05_frames" name="test_r05_released_cantilever_mechanism_is_rejected[2]" time="0.040" /><testcase classname="tests.contracts.test_r05_frames" name="test_r05_released_cantilever_mechanism_is_rejected[3]" time="0.048" /><testcase classname="tests.contracts.test_r05_frames" name="test_r05_invalid_planar_release_or_density_has_source_pointer[releasesI-value0]" time="0.002" /><testcase classname="tests.contracts.test_r05_frames" name="test_r05_invalid_planar_release_or_density_has_source_pointer[releasesJ-value1]" time="0.003" /><testcase classname="tests.contracts.test_r05_frames" name="test_r05_invalid_planar_release_or_density_has_source_pointer[massDensity-0]" time="0.002" /><testcase classname="tests.contracts.test_r05_frames" name="test_r05_invalid_planar_release_or_density_has_source_pointer[massDensity-True]" time="0.002" /></testsuite></testsuites>

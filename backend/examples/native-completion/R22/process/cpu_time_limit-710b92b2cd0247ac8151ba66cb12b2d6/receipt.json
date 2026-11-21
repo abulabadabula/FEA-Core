@@ -1,0 +1,25 @@
+{
+  "case": "CPU_TIME_LIMIT",
+  "expected": "CPU_TIME_LIMIT",
+  "limits": {
+    "wall_seconds": 10.0,
+    "cpu_seconds": 0.4,
+    "memory_mib": 128,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.1
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 24844,
+    "exit_code": 4074,
+    "elapsed_ms": 515,
+    "cpu_ms": 406,
+    "peak_memory_bytes": 21708800,
+    "log_bytes": 0,
+    "output_bytes": 4,
+    "error_code": "CPU_TIME_LIMIT"
+  },
+  "script_sha256": "0fa7726b691bef29fc538074a9e7d69d4022cb5f39dc53aceca57a9fc44aeaba"
+}

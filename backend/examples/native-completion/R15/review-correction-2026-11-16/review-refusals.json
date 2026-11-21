@@ -1,0 +1,51 @@
+[
+  {
+    "fault": "time_range",
+    "status": 422,
+    "body": {
+      "code": "HISTORY_TIME_RANGE",
+      "message": "Grid extends outside excitation record",
+      "trace_id": "fbd1fe9a79124a6a86d3afa7b100b3da",
+      "retryable": false,
+      "issues": []
+    }
+  },
+  {
+    "fault": "resource",
+    "status": 422,
+    "body": {
+      "code": "REQUEST_SCHEMA_INVALID",
+      "message": "Request does not match schema",
+      "trace_id": "bf937d9960324bb7bc399b0c7494dad6",
+      "retryable": false,
+      "issues": [
+        {
+          "pointer": "/body/settings/grid/steps",
+          "code": "less_than_equal",
+          "message": "",
+          "entity_ids": [],
+          "severity": "error"
+        }
+      ]
+    }
+  },
+  {
+    "fault": "modal_mismatch",
+    "status": 422,
+    "body": {
+      "code": "REQUEST_SCHEMA_INVALID",
+      "message": "Request does not match schema",
+      "trace_id": "08e7150936834fb1bdf70bd497cd97b1",
+      "retryable": false,
+      "issues": [
+        {
+          "pointer": "/body",
+          "code": "value_error",
+          "message": "",
+          "entity_ids": [],
+          "severity": "error"
+        }
+      ]
+    }
+  }
+]

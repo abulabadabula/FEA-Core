@@ -1,0 +1,72 @@
+{
+  "$defs": {
+    "BodyTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient"
+      ],
+      "title": "BodyTerm",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "dof": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "title": "Dof",
+      "type": "string"
+    },
+    "slave_index": {
+      "minimum": 0,
+      "title": "Slave Index",
+      "type": "integer"
+    },
+    "reference_terms": {
+      "items": {
+        "$ref": "#/$defs/BodyTerm"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Reference Terms",
+      "type": "array"
+    },
+    "convention": {
+      "const": "u_slave-sum(reference_terms)=0",
+      "default": "u_slave-sum(reference_terms)=0",
+      "title": "Convention",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "dof",
+    "slave_index",
+    "reference_terms"
+  ],
+  "title": "BodyEquation",
+  "type": "object"
+}

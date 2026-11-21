@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "generated_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Generated Node Id",
+      "type": "string"
+    },
+    "source_node_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Source Node Ids",
+      "type": "array"
+    },
+    "weights": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Weights",
+      "type": "array"
+    },
+    "basis": {
+      "const": "coordinate_provenance_only",
+      "default": "coordinate_provenance_only",
+      "title": "Basis",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generated_node_id",
+    "source_node_ids",
+    "weights"
+  ],
+  "title": "MeshNodeInterpolation",
+  "type": "object"
+}

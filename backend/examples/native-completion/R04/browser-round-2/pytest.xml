@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="44.032" timestamp="2026-11-04T11:31:10.956451+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r04_browser" name="test_r04_area_capabilities_locate_edit_replan_and_real_job" time="41.786"><failure message="AssertionError: TimeoutError: locator.click: Timeout 30000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Review analysis plan', exact: true })#x1B[22m&#10;  #x1B[2m    - locator resolved to &lt;button disabled class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3&quot;&gt;Review analysis plan&lt;/button&gt;#x1B[22m&#10;  #x1B[2m  - attempting click action#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m    - waiting 20ms#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m      - waiting 100ms#x1B[22m&#10;  #x1B[2m    57 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m       - element is not enabled#x1B[22m&#10;  #x1B[2m     - retrying click action#x1B[22m&#10;  #x1B[2m       - waiting 500ms#x1B[22m&#10;  &#10;  node:internal/process/promises:394&#10;      triggerUncaughtException(err, true /* fromPromise */);&#10;      ^&#10;  &#10;  page.waitForResponse: Timeout 30000ms exceeded while waiting for event &quot;response&quot;&#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_contracts_acceptance.mjs:47:25 {&#10;    log: [],&#10;    name: 'TimeoutError'&#10;  }&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_contracts_acceptance.mjs'], returncode=1, stdout='', stderr='TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByRole(\'region\', { name: \'Analysis workflow\' }).getByRole(\'button\', { name: \'Review analysis plan\', exact: true })\x1b[22m\n\x1b[2m    - locator resolved to &lt;button disabled class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3&quot;&gt;Review analysis plan&lt;/button&gt;\x1b[22m\n\x1b[2m  - attempting click action\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m    - waiting 20ms\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m      - waiting 100ms\x1b[22m\n\x1b[2m    57 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m       - element is not enabled\x1b[22m\n\x1b[2m     - retrying click action\x1b[22m\n\x1b[2m       - waiting 500ms\x1b[22m\n\nnode:internal/process/promises:394\n    triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\npage.waitForResponse: Timeout 30000ms exceeded while waiting for event &quot;response&quot;\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_contracts_acceptance.mjs:47:25 {\n  log: [],\n  name: \'TimeoutError\'\n}\n\nNode.js v24.19.0\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x00000278249EDA60&gt;, [{'Authorization': 'Bearer fea_Of1aclHn-XpDhoPAK1-ow1...orkers.runner.worker.Worker object at 0x00000278246BE120&gt;, &lt;fastapi.applications.FastAPI object at 0x00000278246BD6A0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002781F39B590&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002781F3CF920&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-363/test_r04_area_capabilities_loc0')
+
+    def test_r04_area_capabilities_locate_edit_replan_and_real_job(http, pipeline, tmp_path):
+&gt;       workspace.test_actual_workspace_refresh_edit_sdk_api_equivalence(
+            http, pipeline, tmp_path, 2, contract_case=True
+        )
+
+tests\integration\db\test_r04_browser.py:20: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x00000278249EDA60&gt;, [{'Authorization': 'Bearer fea_Of1aclHn-XpDhoPAK1-ow1...orkers.runner.worker.Worker object at 0x00000278246BE120&gt;, &lt;fastapi.applications.FastAPI object at 0x00000278246BD6A0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002781F39B590&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002781F3CF920&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-363/test_r04_area_capabilities_loc0')
+dimension = 2, section_case = False, contract_case = True
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_actual_workspace_refresh_edit_sdk_api_equivalence(
+        http, pipeline, tmp_path, dimension, section_case=False, contract_case=False
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file(), "Build frontend with VITE_FEA_PROFILE=local first"
+        module = Path(os.environ["FEA_BROWSER_MODULE"])
+        executable = Path(os.environ["FEA_BROWSER_EXECUTABLE"])
+        assert module.exists() and executable.is_file(), "Supply actual Playwright and browser paths"
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        if section_case:
+                            start.unlink()  # Each R03 job has its own explicit UI submission signal.
+                        http[2].tick()
+                        if not section_case:
+                            return  # The R03 path explicitly runs an EB job and a Timoshenko job.
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        thread.start()
+        worker.start()
+        project = pipeline[3][0].project_id
+        project_name = f"Browser acceptance {dimension}D"
+        assert (
+            http[0]
+            .patch(f"/api/v1/projects/{project}", headers=http[1][0], json={"name": project_name})
+            .status_code
+            == 200
+        )
+        receipt = tmp_path / "browser.json"
+        try:
+            until = time.monotonic() + 10
+            while not server.started and thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            env = {
+                **os.environ,
+                "FEA_BROWSER_ORIGIN": origin,
+                "FEA_BROWSER_DIMENSION": str(dimension),
+                "FEA_BROWSER_PROJECT": str(project),
+                "FEA_BROWSER_PROJECT_NAME": project_name,
+                "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+                "FEA_BROWSER_TOKEN": http[1][0]["Authorization"].removeprefix("Bearer "),
+                "FEA_BROWSER_FIXTURE": str(BACKEND / "examples/native-completion/R04/area-project.json")
+                if contract_case
+                else str(BACKEND / "examples/native-completion/R03/section-project.json")
+                if section_case
+                else str(BACKEND / f"examples/clients/cantilever-fea{dimension}d.json"),
+                "FEA_BROWSER_START_WORKER": str(start),
+                "FEA_BROWSER_RECEIPT": str(receipt),
+                "FEA_BROWSER_SCREENSHOT": str(tmp_path / "browser.png"),
+            }
+            result = subprocess.run(
+                [
+                    "node",
+                    str(
+                        BACKEND
+                        / "scripts"
+                        / (
+                            "browser_sections_acceptance.mjs"
+                            if section_case
+                            else "browser_contracts_acceptance.mjs"
+                            if contract_case
+                            else "browser_acceptance.mjs"
+                        )
+                    ),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: TimeoutError: locator.click: Timeout 30000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Review analysis plan', exact: true })#x1B[22m
+E             #x1B[2m    - locator resolved to &lt;button disabled class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"&gt;Review analysis plan&lt;/button&gt;#x1B[22m
+E             #x1B[2m  - attempting click action#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m    - waiting 20ms#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m      - waiting 100ms#x1B[22m
+E             #x1B[2m    57 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m       - element is not enabled#x1B[22m
+E             #x1B[2m     - retrying click action#x1B[22m
+E             #x1B[2m       - waiting 500ms#x1B[22m
+E             
+E             node:internal/process/promises:394
+E                 triggerUncaughtException(err, true /* fromPromise */);
+E                 ^
+E             
+E             page.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_contracts_acceptance.mjs:47:25 {
+E               log: [],
+E               name: 'TimeoutError'
+E             }
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_contracts_acceptance.mjs'], returncode=1, stdout='', stderr='TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByRole(\'region\', { name: \'Analysis workflow\' }).getByRole(\'button\', { name: \'Review analysis plan\', exact: true })\x1b[22m\n\x1b[2m    - locator resolved to &lt;button disabled class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"&gt;Review analysis plan&lt;/button&gt;\x1b[22m\n\x1b[2m  - attempting click action\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m    - waiting 20ms\x1b[22m\n\x1b[2m    2 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m      - element is not enabled\x1b[22m\n\x1b[2m    - retrying click action\x1b[22m\n\x1b[2m      - waiting 100ms\x1b[22m\n\x1b[2m    57 × waiting for element to be visible, enabled and stable\x1b[22m\n\x1b[2m       - element is not enabled\x1b[22m\n\x1b[2m     - retrying click action\x1b[22m\n\x1b[2m       - waiting 500ms\x1b[22m\n\nnode:internal/process/promises:394\n    triggerUncaughtException(err, true /* fromPromise */);\n    ^\n\npage.waitForResponse: Timeout 30000ms exceeded while waiting for event "response"\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_contracts_acceptance.mjs:47:25 {\n  log: [],\n  name: \'TimeoutError\'\n}\n\nNode.js v24.19.0\n').returncode
+
+tests\integration\db\test_web_workspace.py:144: AssertionError</failure></testcase></testsuite></testsuites>

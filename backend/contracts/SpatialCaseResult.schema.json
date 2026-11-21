@@ -1,0 +1,44 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "displacements": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Displacements",
+      "type": "array"
+    },
+    "applied_loads": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Applied Loads",
+      "type": "array"
+    },
+    "reactions": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Reactions",
+      "type": "array"
+    },
+    "free_residual_relative": {
+      "title": "Free Residual Relative",
+      "type": "number"
+    }
+  },
+  "required": [
+    "case_id",
+    "displacements",
+    "applied_loads",
+    "reactions",
+    "free_residual_relative"
+  ],
+  "title": "SpatialCaseResult",
+  "type": "object"
+}

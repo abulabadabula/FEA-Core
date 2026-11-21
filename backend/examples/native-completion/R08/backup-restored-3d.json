@@ -1,0 +1,77 @@
+{
+  "dimension": 3,
+  "objects": 3,
+  "encoding": "fea-indexed-npy/1",
+  "directory": {
+    "artifact": {
+      "artifact_id": "a920ecc4-07b0-437b-828a-3bee16bbcc39",
+      "checksum": "sha256:780113f545d369aca67ac6f3355b36bdfb3f9ee04992afb387e879456454a23f",
+      "byte_length": 1824,
+      "media_type": "application/octet-stream"
+    },
+    "directory": {
+      "offset": 899,
+      "byte_length": 925,
+      "checksum": "sha256:eea06f3e88661319368e1468ac813befb72f1fc0a1dc1852270664cb4fb422ab"
+    },
+    "index": {
+      "version": "fea-indexed-npy/1",
+      "dtype": "<f8",
+      "compression": "none",
+      "availability": "explicit-row-metadata",
+      "axis": "static_case",
+      "result_id": "250c0d97-aef3-485f-9cd1-6509ca0bafa4",
+      "revision_id": "20a7f269-90ff-4a28-a2be-c51fbf11c094",
+      "plan_id": "b335f226-6a04-42f7-bf56-f4c1f3bfe106",
+      "attempt_id": "bc2c8a1a-1b5a-4d7b-91c8-d79b3ec988bc",
+      "compiled_hash": "sha256:8ea366d4f0c1e61606ba112fe12101b9b04e060a589174616bfccd56ff17ea8a",
+      "mesh_hash": null,
+      "row_count": 2,
+      "blocks": [
+        {
+          "offset": 64,
+          "byte_length": 835,
+          "checksum": "sha256:753745975fa748d6ff53e235892e99ffa822c005d298ca9aa3f637f677d0e2ff",
+          "row_start": 0,
+          "row_count": 2,
+          "fields": [
+            "nodal_translation"
+          ],
+          "case_ids": [
+            "case:1"
+          ],
+          "entity_ids": [
+            "node:i",
+            "node:j"
+          ],
+          "analysis_entity_ids": [
+            "an:node:0",
+            "an:node:1"
+          ],
+          "mesh_cell_ids": [],
+          "components": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "station_min": null,
+          "station_max": null,
+          "point_min": null,
+          "point_max": null,
+          "coordinate_min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "coordinate_max": [
+            3.0,
+            0.0,
+            0.0
+          ]
+        }
+      ]
+    }
+  },
+  "restored_block_checksum": "sha256:753745975fa748d6ff53e235892e99ffa822c005d298ca9aa3f637f677d0e2ff",
+  "original_credentials_rejected": true
+}

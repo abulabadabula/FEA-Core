@@ -1,0 +1,21 @@
+{
+  "status": "passed",
+  "checks_passed": 12,
+  "duration_seconds": 11.74,
+  "maximum_relative_errors": {
+    "4": 2.932361249557755e-05,
+    "16": 1.1562581334216627e-07
+  },
+  "declared_relative_bounds": {
+    "4": 0.0003,
+    "16": 2e-06
+  },
+  "scope": [
+    "XY-plane braced beam-columns: axial ratios -0.4,0,0.2,0.6 of strong-axis Euler load;4/16 elements",
+    "Unbraced original section refuses0.6 strong-axis load because it is1.2 weak-axis critical load",
+    "32/80-element supported axial chains; analytical displacement and final-state consistency"
+  ],
+  "initial_fixture_correction": "Original 0.6 comparisons left weaker plane unbraced and correctly failed instability. Explicitly brace analytical plane; preserve and separately qualify 3D refusal. Stability guard and declared error bounds unchanged.",
+  "product_source_modified": false,
+  "maximum_capacity_qualification": false
+}

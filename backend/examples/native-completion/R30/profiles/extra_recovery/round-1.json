@@ -1,0 +1,25 @@
+{
+  "profile": "extra_recovery",
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "scripts/run_postgres_tests.py",
+    "--timeout-seconds",
+    "300",
+    "--test-path",
+    "tests/integration/db/test_r24_recovery.py",
+    "--test-path",
+    "tests/integration/db/test_proposal_recovery.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 178.125,
+  "frozen_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f",
+  "source_run": "run-da1aae4e53b748c9a48e6b2e10fdb2aa",
+  "totals": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stopped": true,
+  "data_retained": false
+}

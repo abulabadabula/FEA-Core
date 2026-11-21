@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "directions": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ"
+        ],
+        "type": "string"
+      },
+      "maxItems": 3,
+      "minItems": 1,
+      "title": "Directions",
+      "type": "array"
+    },
+    "minimum_ratio": {
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Minimum Ratio",
+      "type": "number"
+    },
+    "insufficient": {
+      "enum": [
+        "warn",
+        "reject"
+      ],
+      "title": "Insufficient",
+      "type": "string"
+    }
+  },
+  "required": [
+    "directions",
+    "minimum_ratio",
+    "insufficient"
+  ],
+  "title": "ModalCoveragePolicy",
+  "type": "object"
+}

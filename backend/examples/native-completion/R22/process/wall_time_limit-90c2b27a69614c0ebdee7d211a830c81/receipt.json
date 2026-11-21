@@ -1,0 +1,25 @@
+{
+  "case": "WALL_TIME_LIMIT",
+  "expected": "WALL_TIME_LIMIT",
+  "limits": {
+    "wall_seconds": 0.8,
+    "cpu_seconds": 8.0,
+    "memory_mib": 128,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.1
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 24888,
+    "exit_code": 4074,
+    "elapsed_ms": 844,
+    "cpu_ms": 218,
+    "peak_memory_bytes": 21786624,
+    "log_bytes": 0,
+    "output_bytes": 5,
+    "error_code": "WALL_TIME_LIMIT"
+  },
+  "script_sha256": "8f289c2716f8dc463ac308ea20684498806f2fd16ae929a44dc16e3cd11eca25"
+}

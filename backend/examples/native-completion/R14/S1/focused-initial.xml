@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="52" time="138.259" timestamp="2026-11-08T13:49:17.622418+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_sdof_analytical_peaks_and_scale_exactly_once[1.0-SRSS]" time="4.201" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_sdof_analytical_peaks_and_scale_exactly_once[1.0-CQC]" time="4.679" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_sdof_analytical_peaks_and_scale_exactly_once[2.0-SRSS]" time="4.617" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_sdof_analytical_peaks_and_scale_exactly_once[2.0-CQC]" time="4.488" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_sdof_analytical_peaks_and_scale_exactly_once[9.81-SRSS]" time="3.111" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_sdof_analytical_peaks_and_scale_exactly_once[9.81-CQC]" time="3.515" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_reference_covariance_matches_independent_lyapunov_system[omega0-0.05]" time="0.005" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_reference_covariance_matches_independent_lyapunov_system[omega1-0.05]" time="0.006" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_reference_covariance_matches_independent_lyapunov_system[omega2-0.005]" time="0.047" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_reference_covariance_matches_independent_lyapunov_system[omega3-0.2]" time="0.005" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_reference_covariance_matches_independent_lyapunov_system[omega4-0.9]" time="0.005" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tiny_positive_damping_and_exact_repeated_roots[1e-10]" time="0.007" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tiny_positive_damping_and_exact_repeated_roots[1e-200]" time="0.003" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tiny_positive_damping_and_exact_repeated_roots[5e-324]" time="0.007" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_zero_damping_and_close_root_refusals" time="0.003" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_independent_interpolation_endpoints_constant_and_range_rejection" time="0.003" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[combined-9.81]" time="4.098" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[combined-0.5]" time="3.951" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[combined-0.0]" time="3.359" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[direction-9.81]" time="2.949" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[direction-0.5]" time="3.361" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[direction-0.0]" time="3.599" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[acceleration-9.81]" time="3.584" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[acceleration-0.5]" time="3.810" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_tampered_scale_or_peak_cannot_pass_quality[acceleration-0.0]" time="2.697"><failure message="fea_backend.errors.BackendError: Modal raw output differs from frozen inputs">target = 'acceleration', factor = 0.0
+
+    @pytest.mark.parametrize("factor", [9.81, 0.5, 0.0])
+    @pytest.mark.parametrize("target", ["combined", "direction", "acceleration"])
+    def test_tampered_scale_or_peak_cannot_pass_quality(target, factor):
+        model, frozen, modal_raw, raw = fixture()
+        result = raw.result
+        if target == "combined":
+            result = result.model_copy(update={"peaks": tuple(v * factor for v in result.peaks)})
+        else:
+            row = result.directions[0]
+            key = "peaks" if target == "direction" else "spectral_accelerations_m_s2"
+            row = row.model_copy(update={key: tuple(v * factor for v in getattr(row, key))})
+            result = result.model_copy(update={"directions": (row,)})
+&gt;       report = verify_spectrum_result(
+            model, frozen, modal_raw, raw.model_copy(update={"result": result})
+        )
+
+tests\numerical\native3d\test_spectrum_quality.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\postprocessing\spectrum.py:103: in verify_spectrum_result
+    actual, modal_quality = checked_spectrum_dependency(
+src\fea_backend\postprocessing\spectrum.py:62: in checked_spectrum_dependency
+    report = verify_modal_result(model, modal, modal_raw, cancelled=cancelled)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\postprocessing\modal.py:57: in verify_modal_result
+    return _verify(model, frozen, raw, cancelled)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = AnalysisModel(spatial_reduction=SpatialReduction(version='spatial-rigid-reduction/1', application='native_transform_on...=1), EntityMap(analysis_entity_id='an:element:0', source_entity_id='member:1', entity_kind='element', solver_index=0)))
+frozen = FrozenModalInput(solver_diagnostics_version=None, reference_version=None, modal_dependency_hash='sha256:de0ca50f1f0ac4...i', 'RZ'), ('node:j', 'UX'), ('node:j', 'UY'), ('node:j', 'UZ'), ('node:j', 'RX'), ('node:j', 'RY'), ('node:j', 'RZ')))
+raw = ModalRawResult(schema_version='fea-modal-raw/1', input_hash='sha256:45bf33574d719a52293dc637126d10b4502e0cc96b814f34aa...stribution='nodal_translation'),), reduced_dofs=6, resolved_finite_modes=3, orthogonality_error=6.661338147750939e-16))
+cancelled = None
+
+    def _verify(
+        model: AnalysisModel, frozen: FrozenModalInput, raw: ModalRawResult, cancelled: Any
+    ) -&gt; ModalQualityReport:
+        check_cancel(cancelled)
+        actual = freeze_modal_inputs(model, frozen.analysis, mesh=frozen.mesh, cancelled=cancelled)
+        expected_hash = contract_hash(actual)
+        result = raw.result
+        if (
+            actual != frozen
+            or raw.input_hash != expected_hash
+            or result.runtime_source_hash != frozen.runtime_source_hash
+            or result.dependency_hash
+            != dependency(model, frozen.analysis.mass, frozen.analysis.settings)
+            or result.mass_hash != frozen.mass_hash
+            or result.mass_definition != frozen.analysis.mass
+            or result.settings != frozen.analysis.settings
+            or result.method != (frozen.analysis.settings.method or "reciprocal_symmetric_dense/1")
+            or result.mass_contributions != frozen.mass_contributions
+            or result.reduced_dofs != frozen.reduced_dofs
+            or (result.solver_diagnostics.version if result.solver_diagnostics else None)
+            != frozen.solver_diagnostics_version
+        ):
+&gt;           raise BackendError("MODAL_QUALITY_BINDING", "Modal raw output differs from frozen inputs")
+E           fea_backend.errors.BackendError: Modal raw output differs from frozen inputs
+
+src\fea_backend\postprocessing\modal.py:86: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_foreign_identity_or_metadata_is_rejected[input]" time="3.204" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_foreign_identity_or_metadata_is_rejected[modal_hash]" time="2.927" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_foreign_identity_or_metadata_is_rejected[settings]" time="2.904" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_foreign_identity_or_metadata_is_rejected[channel]" time="4.232" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_foreign_identity_or_metadata_is_rejected[warnings]" time="3.915" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_stale_or_modified_modal_dependency_is_rejected[revision]" time="2.956" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_stale_or_modified_modal_dependency_is_rejected[mass]" time="2.820" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_stale_or_modified_modal_dependency_is_rejected[compiler]" time="1.850" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_stale_or_modified_modal_dependency_is_rejected[implementation]" time="1.900" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_stale_or_modified_modal_dependency_is_rejected[shape]" time="3.871" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_independently_failing_modal_cannot_be_refrozen_as_success" time="2.406" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_statistical_contract_rejects_invalid_shape_or_semantics[changes0]" time="3.013" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_statistical_contract_rejects_invalid_shape_or_semantics[changes1]" time="2.380" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_statistical_contract_rejects_invalid_shape_or_semantics[changes2]" time="3.048" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_statistical_contract_rejects_invalid_shape_or_semantics[changes3]" time="3.260" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_statistical_contract_rejects_invalid_shape_or_semantics[changes4]" time="2.017" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_subnormal_peaks_do_not_disappear_and_zero_is_exact" time="0.002" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_invalid_quadratic_inputs_fail_closed[rho0]" time="0.001" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_invalid_quadratic_inputs_fail_closed[rho1]" time="0.001" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_cancellation_prevents_verified_result[freeze]" time="1.175" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_cancellation_prevents_verified_result[run]" time="1.552" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_cancellation_prevents_verified_result[verify]" time="2.086" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_cancellation_prevents_verified_result[reference]" time="2.231" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_verified_raw_reuse_never_resolves_eigenpairs_again" time="7.015" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_local_api_exports_separate_verified_spectrum_quality" time="11.012" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_two_story_drift_formed_before_statistical_combination" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for CanonicalModel&#10;building.stories.0.diaphragm_id&#10;  Field required [type=missing, input_value={'id': 'story1', 'elevati...bottom_node_id': 'n0'}]}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/missing&#10;building.stories.1.diaphragm_id&#10;  Field required [type=missing, input_value={'id': 'story2', 'elevati...bottom_node_id': 'n1'}]}, input_type=dict]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/missing&#10;building.stories&#10;  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'id': 'story1', 'elevat...ottom_node_id': 'n1'}]}], input_type=list]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/too_short">def test_two_story_drift_formed_before_statistical_combination():
+        doc = benchmark_model()
+        doc["sections"][0].update(Iy=4e-6, Iz=4e-6)
+        doc["nodes"] = [dict(id=f"n{i}", coordinates=[0, 0, 1.5 * i]) for i in range(3)]
+        doc["elements"] = [
+            dict(id=f"e{i}", kind="frame3d", section_id="sec:1", node_ids=[f"n{i}", f"n{i + 1}"])
+            for i in range(2)
+        ]
+        doc["supports"] = [
+            dict(node_id="n0", fixed_dofs=["UX", "UY", "UZ", "RX", "RY", "RZ"]),
+            *[dict(node_id=f"n{i}", fixed_dofs=["UY", "UZ", "RX", "RZ"]) for i in (1, 2)],
+        ]
+        doc["loads"][0]["target_id"] = "n2"
+        doc["building"] = dict(
+            id="B",
+            base_elevation=0,
+            stories=[
+                dict(
+                    id=f"story{i}",
+                    elevation=1.5 * i,
+                    reference_node_id=f"n{i}",
+                    drift_pairs=[dict(id=f"pair{i}", top_node_id=f"n{i}", bottom_node_id=f"n{i - 1}")],
+                )
+                for i in (1, 2)
+            ],
+        )
+        mass = MassDefinition(nodal=tuple(dict(node_id=f"n{i}", mass_kg=1000) for i in (1, 2)))
+&gt;       model, frozen, modal_raw, raw = fixture(
+            spectrum("UX"), doc=doc, mass=mass, settings=ModalSettings(modes=2)
+        )
+
+tests\numerical\native3d\test_spectrum_quality.py:386: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\numerical\native3d\test_spectrum_quality.py:75: in fixture
+    model, modal, modal_raw, state = dependency(**kwargs)
+                                     ^^^^^^^^^^^^^^^^^^^^
+tests\numerical\native3d\test_spectrum_quality.py:65: in dependency
+    model = compiled(doc or benchmark_model(), POLICY)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0, 0, 0...coordinates': [0, 0, 3.0]}], 'materials': [{'id': 'mat:1', 'E': 200000000000.0, 'nu': 0.3, 'mass_density': 7850}], ...}
+settings = CompileSettings(shell_policy='planar_surface_cartesian', constraint_policy='spatial_rigid_3d', length_tolerance=1e-09,...=10000, max_elements=10000, max_cases=1000, max_loads=50000, topology_check_budget=100000, prescribed_displacements=())
+
+    def compiled(document: dict[str, Any], settings: CompileSettings | None = None) -&gt; AnalysisModel:
+&gt;       canonical = CanonicalModel.model_validate(document)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       pydantic_core._pydantic_core.ValidationError: 3 validation errors for CanonicalModel
+E       building.stories.0.diaphragm_id
+E         Field required [type=missing, input_value={'id': 'story1', 'elevati...bottom_node_id': 'n0'}]}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       building.stories.1.diaphragm_id
+E         Field required [type=missing, input_value={'id': 'story2', 'elevati...bottom_node_id': 'n1'}]}, input_type=dict]
+E           For further information visit https://errors.pydantic.dev/2.14/v/missing
+E       building.stories
+E         Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[{'id': 'story1', 'elevat...ottom_node_id': 'n1'}]}], input_type=list]
+E           For further information visit https://errors.pydantic.dev/2.14/v/too_short
+
+src\fea_backend\solvers\native\frame3d\verification.py:59: ValidationError</failure></testcase><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_support_resultant_is_combined_after_signed_modal_sum" time="5.487" /></testsuite></testsuites>

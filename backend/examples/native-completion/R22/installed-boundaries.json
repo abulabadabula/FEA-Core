@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "runtime_python": "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe",
+  "cases": [
+    {
+      "case": "bind_port",
+      "port": 0,
+      "exit_code": 2,
+      "code": "CONFIG_INVALID",
+      "install_directory_created": false
+    },
+    {
+      "case": "bind_port",
+      "port": 65536,
+      "exit_code": 2,
+      "code": "CONFIG_INVALID",
+      "install_directory_created": false
+    },
+    {
+      "case": "remote_init_database",
+      "code": "INIT_LOCAL_DATABASE_REQUIRED"
+    },
+    {
+      "case": "stop_path",
+      "code": "STOP_FILE_EXISTS"
+    },
+    {
+      "case": "stop_path",
+      "code": "STOP_FILE_INVALID"
+    }
+  ],
+  "vendor_modules_imported": [],
+  "no_database_connection_or_install_write": true
+}

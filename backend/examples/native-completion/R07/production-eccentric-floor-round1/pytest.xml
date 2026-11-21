@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="67.993" timestamp="2026-11-05T08:39:15.355663+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r07_production" name="test_r07_source_frozen_child_and_formal_connected_building_fields[floor]" time="36.661" /><testcase classname="tests.integration.db.test_r07_production" name="test_r07_source_frozen_child_and_formal_connected_building_fields[eccentric]" time="26.884"><failure message="KeyError: 'generated_for_member'">http = (&lt;starlette.testclient.TestClient object at 0x0000023508B1E720&gt;, [{'Authorization': 'Bearer fea_ALDxAYAUctz3QOrJhJm_-a...orkers.runner.worker.Worker object at 0x0000023508B1E990&gt;, &lt;fastapi.applications.FastAPI object at 0x00000235087826F0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002350874CA70&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000023503203EC0&gt;)
+registry = &lt;fea_backend.solvers.registry.SolverRegistry object at 0x000002350322D460&gt;
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-414/test_r07_source_frozen_child_a1')
+kind = 'eccentric'
+
+    @pytest.mark.parametrize(
+        "kind", ["floor", "eccentric", "body", "modified", "rigid-uniform", "columns", "building"]
+    )
+    def test_r07_source_frozen_child_and_formal_connected_building_fields(
+        http, pipeline, registry, tmp_path, kind
+    ):
+        client, headers, worker, _ = http
+        prefix, frozen = save_source(http, pipeline, kind)
+        baseline = 0.002 if kind in ("columns", "building") else 0
+        response = review(http, prefix, frozen, registry, tmp_path, baseline)
+        assert response.status_code == 201, response.text
+        plan = response.json()["plan"]
+        created, body = submit(http, prefix, plan, "r07-" + kind)
+        repeat = client.post(
+            prefix + "/analysis-jobs",
+            headers={**headers[0], "Idempotency-Key": "r07-" + kind},
+            json=body,
+        )
+    
+        assert repeat.json()["job_id"] == created.json()["job_id"]
+        result = worker.tick()
+        assert isinstance(result, PublishedResult), result
+        assert result.quality == "passed" and result.measurements.exit_code == 0
+        base = prefix + f"/results/{result.result_id}"
+        summary = client.get(base + "/summary", headers=headers[0]).json()
+        assert (
+            summary["revision_id"] == frozen["metadata"]["revision_id"]
+            and summary["plan_id"] == plan["plan_id"]
+        )
+        assert summary["attempt_id"] == str(result.attempt_id)
+        assert (
+            client.get(prefix + f"/revisions/{summary['revision_id']}", headers=headers[0]).json()
+            == frozen
+        )
+        observations = []
+        if kind in ("columns", "building"):
+            for level in (1, 2, 3):
+                values = []
+                expected = np.zeros(6)
+                source = original(kind)
+                points = {n["id"]: np.array(n["coordinates"]) for n in source["nodes"]}
+                for load in source["loads"]:
+                    if points[load["target_id"]][2] &gt; (level - 1) * 3:
+                        f = np.array(load["force"])
+                        expected[:3] += f
+                        expected[3:] += np.array(load["moment"]) + np.cross(
+                            points[load["target_id"]] - [0, 0, (level - 1) * 3], f
+                        )
+                for field in ("story_force", "story_moment"):
+                    rows = query_all(client, base, headers[0], field, entity_ids=[f"story{level}"])
+                    assert len(rows) == 1
+                    values += rows[0]["components"]
+                    assert rows[0]["building_location"]["story_id"] == f"story{level}"
+                assert values == pytest.approx(expected, rel=2e-9, abs=1e-7)
+                observations.append(
+                    dict(
+                        story=level,
+                        field="cut_wrench",
+                        expected=expected.tolist(),
+                        actual=values,
+                        absolute_errors=np.abs(np.array(values) - expected).tolist(),
+                    )
+                )
+                if kind == "columns":
+                    actual = query_all(
+                        client,
+                        base,
+                        headers[0],
+                        "story_translation",
+                        entity_ids=[f"story{level}"],
+                        components=["UX"],
+                    )[0]["components"][0]
+                    expected_u = baseline + column_expected(level)
+                    assert actual == pytest.approx(expected_u, rel=2e-9, abs=1e-12)
+                    observations.append(
+                        dict(
+                            story=level,
+                            field="story_translation",
+                            expected=expected_u,
+                            actual=actual,
+                            absolute_error=abs(actual - expected_u),
+                        )
+                    )
+            maximum = query_all(
+                client,
+                base,
+                headers[0],
+                "story_max_drift_ratio",
+                entity_ids=["story2"],
+                components=["DX"],
+            )
+            assert maximum[0]["co_occurring_vector"] is False
+            assert maximum[0]["building_controls"][0]["component"] == "DX"
+            if kind == "building":
+                pier = query_all(client, base, headers[0], "pier_force", entity_ids=["pierX_1"])
+                assert {r["building_location"]["interface"] for r in pier} == {"top", "bottom"}
+            for support in frozen["canonical_model"]["supports"]:
+                if "UX" not in support["fixed_dofs"]:
+                    continue
+                row = query_all(
+                    client,
+                    base,
+                    headers[0],
+                    "nodal_translation",
+                    entity_ids=[support["node_id"]],
+                    components=["UX"],
+                )[0]
+                assert row["components"][0] == pytest.approx(baseline, abs=1e-12)
+        else:
+            fields = query_all(client, base, headers[0], "constraint_force")
+            if kind != "modified":
+                assert fields
+            if kind in ("eccentric", "rigid-uniform", "body"):
+&gt;               assert any(r["generated_for_member"] and r["rigid_reference_node_id"] for r in fields)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r07_production.py:137: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+.0 = &lt;list_iterator object at 0x0000023503345B70&gt;
+
+&gt;   assert any(r["generated_for_member"] and r["rigid_reference_node_id"] for r in fields)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'generated_for_member'
+
+tests\integration\db\test_r07_production.py:137: KeyError</failure></testcase></testsuite></testsuites>

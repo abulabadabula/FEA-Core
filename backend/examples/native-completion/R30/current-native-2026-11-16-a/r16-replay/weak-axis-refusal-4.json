@@ -1,0 +1,29 @@
+{
+  "segments": 4,
+  "strong_axis_ratio": 0.6,
+  "weak_axis_ratio": 1.2,
+  "expected_refusal": "ADVANCED_INSTABILITY",
+  "actual_refusal": "ADVANCED_INSTABILITY",
+  "successful_response_returned": false,
+  "diagnostic": {
+    "error_code": "ADVANCED_INSTABILITY",
+    "case_id": "case:1",
+    "failed_step": 4,
+    "last_converged_step": 3,
+    "failed_iteration": 2,
+    "load_factor": 1.0,
+    "failure_phase": "reduced_solve",
+    "iterations": [
+      {
+        "step": 4,
+        "iteration": 1,
+        "load_factor": 1.0,
+        "displacement_change": 0.2499999999999999,
+        "residual_relative": 0.001408141058024752,
+        "scaled_stiffness_condition": 14521.205054939412
+      }
+    ],
+    "state_policy": "uncommitted_trial_discarded",
+    "failed_matrix_metrics": "unavailable"
+  }
+}

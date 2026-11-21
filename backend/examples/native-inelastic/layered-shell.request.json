@@ -1,0 +1,259 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 3,
+    "units": {
+      "force": "N",
+      "length": "m",
+      "mass": "kg",
+      "time": "s",
+      "angle": "rad"
+    },
+    "coordinate_system": {
+      "plane": "XYZ",
+      "up_axis": "Z",
+      "handedness": "right"
+    },
+    "gravity": null,
+    "nodes": [
+      {
+        "id": "n0",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "n1",
+        "coordinates": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "n2",
+        "coordinates": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "n3",
+        "coordinates": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "mat",
+        "kind": "isotropic_elastic",
+        "E": 10000000.0,
+        "nu": 0.0,
+        "mass_density": 100.0,
+        "G": null
+      }
+    ],
+    "sections": [
+      {
+        "id": "section",
+        "kind": "surface",
+        "material_id": "mat",
+        "thickness": 0.1,
+        "behavior": "Shell-Thick"
+      }
+    ],
+    "elements": [
+      {
+        "id": "shell",
+        "kind": "surface",
+        "formulation": "Shell-Thick",
+        "node_ids": [
+          "n0",
+          "n1",
+          "n2",
+          "n3"
+        ],
+        "section_id": "section"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "n0",
+        "fixed_dofs": [
+          "UZ",
+          "RX",
+          "RY",
+          "UX",
+          "UY"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "n1",
+        "fixed_dofs": [
+          "UZ",
+          "RX",
+          "RY"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "n2",
+        "fixed_dofs": [
+          "UZ",
+          "RX",
+          "RY"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "n3",
+        "fixed_dofs": [
+          "UZ",
+          "RX",
+          "RY",
+          "UX"
+        ],
+        "coordinate_system": "global"
+      }
+    ],
+    "constraints": [],
+    "load_patterns": [
+      {
+        "id": "pattern",
+        "name": "moment",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "id": "load1",
+        "kind": "nodal",
+        "pattern_id": "pattern",
+        "target_id": "n1",
+        "coordinate_system": "global",
+        "force": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "moment": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "load2",
+        "kind": "nodal",
+        "pattern_id": "pattern",
+        "target_id": "n2",
+        "coordinate_system": "global",
+        "force": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "moment": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "case",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "pattern",
+            "factor": 1.0
+          }
+        ]
+      }
+    ],
+    "load_combinations": [],
+    "mass_sources": [],
+    "functions": [],
+    "groups": [],
+    "metadata": {}
+  },
+  "revision_id": "00000000-0000-0000-0000-000000000b0d",
+  "compiler": {
+    "shell_policy": "planar_surface_cartesian",
+    "constraint_policy": "spatial_rigid_3d",
+    "length_tolerance": 1e-9,
+    "jacobian_tolerance": 1e-14,
+    "reference_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "coordinate_limit": 1000000000000.0,
+    "max_nodes": 10000,
+    "max_elements": 10000,
+    "max_cases": 1000,
+    "max_loads": 50000,
+    "topology_check_budget": 100000,
+    "prescribed_displacements": []
+  },
+  "analysis": {
+    "modal_histories": [],
+    "static_paths": [
+      {
+        "id": "layered-push",
+        "constitutive": {
+          "hinges": [],
+          "shells": [
+            {
+              "element_id": "shell",
+              "layers": [
+                {
+                  "thickness": 0.05,
+                  "E": 10000000.0,
+                  "nu": 0.0,
+                  "yield_stress": 100.0,
+                  "hardening_pa": 100000.0,
+                  "points": 3
+                },
+                {
+                  "thickness": 0.05,
+                  "E": 10000000.0,
+                  "nu": 0.0,
+                  "yield_stress": 100.0,
+                  "hardening_pa": 100000.0,
+                  "points": 3
+                }
+              ]
+            }
+          ],
+          "max_dofs": 300
+        },
+        "case_id": "case",
+        "control": "displacement",
+        "targets": [
+          1e-6,
+          0.0001,
+          0.0002
+        ],
+        "control_node": "n1",
+        "control_dof": "UX",
+        "preload_case_id": null,
+        "preload_steps": 5,
+        "newton": {
+          "max_iterations": 30,
+          "force_tolerance": 1e-8,
+          "displacement_tolerance": 1e-9
+        }
+      }
+    ],
+    "direct_histories": []
+  }
+}

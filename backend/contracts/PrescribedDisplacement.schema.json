@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "dof": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "title": "Dof",
+      "type": "string"
+    },
+    "value": {
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "node_id",
+    "dof",
+    "value"
+  ],
+  "title": "PrescribedDisplacement",
+  "type": "object"
+}

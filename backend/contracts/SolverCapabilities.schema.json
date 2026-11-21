@@ -1,0 +1,259 @@
+{
+  "$defs": {
+    "CapabilityRule": {
+      "additionalProperties": false,
+      "properties": {
+        "dimension": {
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "formulation": {
+          "title": "Formulation",
+          "type": "string"
+        },
+        "analysis": {
+          "title": "Analysis",
+          "type": "string"
+        },
+        "constraints": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraints",
+          "type": "array"
+        },
+        "loads": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Loads",
+          "type": "array"
+        },
+        "outputs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Outputs",
+          "type": "array"
+        },
+        "rule_id": {
+          "default": "",
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "elements": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Elements",
+          "type": "array"
+        },
+        "materials": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Materials",
+          "type": "array"
+        },
+        "analyses": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Analyses",
+          "type": "array"
+        },
+        "mass": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Mass",
+          "type": "array"
+        },
+        "postprocessing": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Postprocessing",
+          "type": "array"
+        },
+        "requires_any_elements": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Requires Any Elements",
+          "type": "array"
+        },
+        "requires_materials": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Requires Materials",
+          "type": "array"
+        },
+        "shell_policies": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Shell Policies",
+          "type": "array"
+        },
+        "constraint_policies": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Constraint Policies",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimension",
+        "formulation",
+        "analysis",
+        "constraints",
+        "loads",
+        "outputs"
+      ],
+      "title": "CapabilityRule",
+      "type": "object"
+    },
+    "SolverOption": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "SolverOption",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "engine": {
+      "title": "Engine",
+      "type": "string"
+    },
+    "engine_version": {
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "adapter_version": {
+      "title": "Adapter Version",
+      "type": "string"
+    },
+    "verified_rules": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CapabilityRule"
+      },
+      "title": "Verified Rules",
+      "type": "array"
+    },
+    "result_stage": {
+      "anyOf": [
+        {
+          "enum": [
+            "raw",
+            "certified",
+            "modal"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Result Stage"
+    },
+    "recovery_version": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Recovery Version"
+    },
+    "default_options": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SolverOption"
+      },
+      "title": "Default Options",
+      "type": "array"
+    },
+    "raw_schema_version": {
+      "anyOf": [
+        {
+          "enum": [
+            "fea-native-raw/1.0",
+            "fea-pynite-raw/1.0",
+            "fea-native3d-raw/1.0",
+            "fea-shell-execution/1.0",
+            "fea-connected3d-raw/1.0",
+            "fea-plane-execution/1.0",
+            "fea-equal-execution/1.0",
+            "fea-diaphragm-execution/1.0",
+            "fea-body-execution/1.0",
+            "fea-modal-raw/1"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Schema Version"
+    }
+  },
+  "required": [
+    "engine",
+    "engine_version",
+    "adapter_version"
+  ],
+  "title": "SolverCapabilities",
+  "type": "object"
+}

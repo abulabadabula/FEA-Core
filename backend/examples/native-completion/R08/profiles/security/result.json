@@ -1,0 +1,22 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "test_timeout_seconds": 300,
+  "periodic_traceback_seconds": 0,
+  "database": "fea_test_d466ce14258645799774fa4b5e9e574d",
+  "runtime": "postgres (PostgreSQL) 17.11",
+  "stopped_after_tests": true,
+  "test_totals": {
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_test_paths": [
+    "tests/integration/db/test_r08_results.py::test_r08_corruption_fails_before_any_binary_response",
+    "tests/integration/db/test_r08_results.py::test_r08_revocation_blocks_cached_and_inflight_binary_pages",
+    "tests/integration/db/test_r08_results.py::test_r08_legacy_actual_native_fields_still_query_json_and_binary"
+  ],
+  "database_data_cleanup": "removed_after_success",
+  "database_data_retained": false
+}

@@ -1,0 +1,207 @@
+{
+  "expected_displacements_m": [
+    0.01,
+    -0.01,
+    0
+  ],
+  "result": {
+    "schema_version": "fea-unilateral-result/1",
+    "execution": "local_numerical_api",
+    "kinematics": "small_strain_axial_only",
+    "input_hash": "sha256:c7529718148067c58a36d452fa9873d30eece86ea829d06f488f91fffa3cd63e",
+    "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b",
+    "node_ids": [
+      "fixed",
+      "tip"
+    ],
+    "member_ids": [
+      "m0",
+      "m1"
+    ],
+    "results": [
+      {
+        "case_id": "case:0",
+        "displacements_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.010000000000000002,
+            0.0,
+            0.0
+          ]
+        ],
+        "support_reactions_n": [
+          [
+            -10.000000000000002,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "member_forces_n": [
+          10.000000000000002,
+          0.0
+        ],
+        "member_active": [
+          true,
+          false
+        ],
+        "history": [
+          {
+            "iteration": 0,
+            "trial_active": [
+              true,
+              true
+            ],
+            "active": [
+              true,
+              false
+            ],
+            "residual_n": 5.0
+          },
+          {
+            "iteration": 1,
+            "trial_active": [
+              true,
+              false
+            ],
+            "active": [
+              true,
+              false
+            ],
+            "residual_n": 1.7763568394002505e-15
+          }
+        ],
+        "member_extensions_m": [
+          0.010000000000000002,
+          0.010000000000000002
+        ]
+      },
+      {
+        "case_id": "case:1",
+        "displacements_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -0.010000000000000002,
+            0.0,
+            0.0
+          ]
+        ],
+        "support_reactions_n": [
+          [
+            10.000000000000002,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "member_forces_n": [
+          -0.0,
+          -10.000000000000002
+        ],
+        "member_active": [
+          false,
+          true
+        ],
+        "history": [
+          {
+            "iteration": 0,
+            "trial_active": [
+              true,
+              true
+            ],
+            "active": [
+              false,
+              true
+            ],
+            "residual_n": 5.0
+          },
+          {
+            "iteration": 1,
+            "trial_active": [
+              false,
+              true
+            ],
+            "active": [
+              false,
+              true
+            ],
+            "residual_n": 1.7763568394002505e-15
+          }
+        ],
+        "member_extensions_m": [
+          -0.010000000000000002,
+          -0.010000000000000002
+        ]
+      },
+      {
+        "case_id": "case:2",
+        "displacements_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "support_reactions_n": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "member_forces_n": [
+          0.0,
+          0.0
+        ],
+        "member_active": [
+          true,
+          true
+        ],
+        "history": [
+          {
+            "iteration": 0,
+            "trial_active": [
+              true,
+              true
+            ],
+            "active": [
+              true,
+              true
+            ],
+            "residual_n": 0.0
+          }
+        ],
+        "member_extensions_m": [
+          0.0,
+          0.0
+        ]
+      }
+    ]
+  }
+}

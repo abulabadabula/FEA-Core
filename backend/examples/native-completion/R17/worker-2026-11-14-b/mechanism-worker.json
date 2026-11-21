@@ -1,0 +1,62 @@
+{
+  "status": {
+    "job": {
+      "kind": "unilateral_axial",
+      "job_id": "c36c4f50-8078-4175-84ce-7666fa005e6d",
+      "tenant_id": "e7c955aa-75c6-41d4-abb5-539de2564da7",
+      "project_id": "8df919db-7aff-4c6f-a3ba-75328dc267f0",
+      "created_by": "b5dacd94-21be-45d3-add2-292a66fbf8a7",
+      "revision_id": "19058aaf-366e-4da5-be43-400f065b08fa",
+      "plan_id": "bbbd03ef-8cee-4cfc-b5bb-e09ebf8b3e55",
+      "plan_hash": "sha256:18d4098d734f633923a36e17de4c788c1929d00122f7d897ae6a693acb5bff21",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 4963,
+      "created_at": "2026-11-14T11:11:35.496811+13:00",
+      "available_at": "2026-11-14T11:11:35.496811+13:00",
+      "finished_at": "2026-11-14T11:11:41.031830+13:00",
+      "error_code": "UNILATERAL_MECHANISM"
+    },
+    "source": {
+      "settings": {
+        "id": "axial",
+        "idealization": "axial_only_from_eb_geometry/1",
+        "assignments": [
+          {
+            "element_id": "e0",
+            "behavior": "tension_only"
+          }
+        ],
+        "case_ids": [
+          "case:1",
+          "case:reverse"
+        ],
+        "max_iterations": 40,
+        "force_tolerance_n": 1e-07,
+        "extension_tolerance_m": 1e-12,
+        "member_load_policy": "reject_member_loads_and_active_self_weight",
+        "mass_policy": "not_used_in_static_axial_analysis",
+        "geometric_policy": "fixed_geometry_no_pdelta"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-axial-task/1",
+      "source_plan_id": "bbbd03ef-8cee-4cfc-b5bb-e09ebf8b3e55",
+      "source_plan_hash": "sha256:18d4098d734f633923a36e17de4c788c1929d00122f7d897ae6a693acb5bff21",
+      "revision_id": "19058aaf-366e-4da5-be43-400f065b08fa",
+      "compiled_hash": "sha256:1d922f05191be5f6221194c3e086fbb9fa1cea99641310683367f719205a1bee",
+      "runtime_source_hash": "sha256:f6f780058b2bb3c24b97bbfb434598a9882487f604e99bdfa6d42fc35b97bc31"
+    },
+    "output": null
+  },
+  "independent_cases": false,
+  "no_fallback": true
+}

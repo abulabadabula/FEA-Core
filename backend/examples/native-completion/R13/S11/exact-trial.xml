@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="11" time="7.490" timestamp="2026-11-07T22:36:49.352712+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_sparse_roundoff" name="test_exact_residual_bounds_independent_dense_rational_triple_product[mixed]" time="0.025" /><testcase classname="tests.numerical.native3d.test_sparse_roundoff" name="test_exact_residual_bounds_independent_dense_rational_triple_product[cancel]" time="0.019" /><testcase classname="tests.numerical.native3d.test_sparse_roundoff" name="test_exact_residual_bounds_independent_dense_rational_triple_product[underflow]" time="0.034" /><testcase classname="tests.numerical.native3d.test_sparse_roundoff" name="test_exact_residual_bounds_independent_dense_rational_triple_product[scale]" time="0.017" /><testcase classname="tests.numerical.native3d.test_sparse_roundoff" name="test_exact_zero_and_cancellation_polling" time="0.002" /><testcase classname="tests.numerical.native3d.test_sparse_roundoff" name="test_exact_work_budget_refuses_before_large_accumulation" time="0.004" /><testcase classname="tests.numerical.native3d.test_scale_expectations" name="test_discrete_chain_expectations_satisfy_boundary_equations[4]" time="0.003" /><testcase classname="tests.numerical.native3d.test_scale_expectations" name="test_discrete_chain_expectations_satisfy_boundary_equations[7]" time="0.003" /><testcase classname="tests.numerical.native3d.test_scale_expectations" name="test_discrete_chain_expectations_satisfy_boundary_equations[16]" time="0.003" /><testcase classname="tests.numerical.native3d.test_scale_expectations" name="test_fixed_mass_chain_continuum_convergence" time="0.007" /><testcase classname="tests.numerical.native3d.test_scale_expectations" name="test_480_chain_keeps_inertia_uncertainty_refusal" time="4.171"><failure message="Failed: DID NOT RAISE BackendError">def test_480_chain_keeps_inertia_uncertainty_refusal():
+        import numpy as np
+        from scipy.sparse import diags
+    
+        from fea_backend.errors import BackendError
+        from fea_backend.postprocessing.modal_sparse_reference import sparse_modal_reference
+    
+        count = 480
+        stiffness, nodal = EA * count / LENGTH, TOTAL_MASS / count
+        diagonal = np.full(count, 2 * stiffness)
+        diagonal[-1] = stiffness
+        K = diags(
+            [-np.full(count - 1, stiffness), diagonal, -np.full(count - 1, stiffness)], [-1, 0, 1]
+        )
+        b = np.zeros((count, 3))
+        b[:, 0] = nodal
+        eigenvalues = np.array([(2 * math.pi * m["frequency_hz"]) ** 2 for m in expected(count)])
+&gt;       with pytest.raises(BackendError) as error:
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE BackendError
+
+tests\numerical\native3d\test_scale_expectations.py:57: Failed</failure></testcase></testsuite></testsuites>

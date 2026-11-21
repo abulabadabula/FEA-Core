@@ -1,0 +1,161 @@
+{
+  "ordinary": {
+    "kind": "ordinary",
+    "junit": "backend/examples/native-completion/R30/current-native-2026-11-16-b/junit.xml",
+    "native": "backend/examples/native-completion/R30/current-native-2026-11-16-b/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/current-native-2026-11-16-b/runner.json"
+  },
+  "test_result_not_ready": {
+    "kind": "postgres",
+    "junit": "backend/examples/native-completion/R30/not-ready-pg-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/not-ready-pg-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/not-ready-pg-2026-11-16-a/acceptance.json",
+    "targets": [
+      "tests/integration/db/test_result_not_ready.py"
+    ]
+  },
+  "s3-installed": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_s3_installed_restore.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-installed-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-installed-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-installed-2026-11-16-a/acceptance.json"
+  },
+  "s3-prod-r16": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r16_refusals.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-prod-r16-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-prod-r16-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-prod-r16-2026-11-16-a/acceptance.json"
+  },
+  "s3-prod-r17": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r17_axial.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-prod-r17-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-prod-r17-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-prod-r17-2026-11-16-a/acceptance.json"
+  },
+  "s3-prod-r18": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r18_material_static.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-prod-r18-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-prod-r18-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-prod-r18-2026-11-16-a/acceptance.json"
+  },
+  "s3-prod-r19": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r19_layers.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-prod-r19-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-prod-r19-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-prod-r19-2026-11-16-a/acceptance.json"
+  },
+  "s3-prod-r20": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r20_direct.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-prod-r20-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-prod-r20-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-prod-r20-2026-11-16-a/acceptance.json"
+  },
+  "s3-safety-r16": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r16_limits.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-safety-r16-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-safety-r16-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-safety-r16-2026-11-16-a/acceptance.json"
+  },
+  "s3-safety-r17": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r17_limits.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-safety-r17-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-safety-r17-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-safety-r17-2026-11-16-a/acceptance.json"
+  },
+  "s3-safety-r18": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r18_limits.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-safety-r18-2026-11-16-b/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-safety-r18-2026-11-16-b/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-safety-r18-2026-11-16-b/acceptance.json"
+  },
+  "s3-safety-r19": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r19_revocation.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-safety-r19-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-safety-r19-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-safety-r19-2026-11-16-a/acceptance.json"
+  },
+  "s3-safety-r20": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r20_limits.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-safety-r20-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-safety-r20-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-safety-r20-2026-11-16-a/acceptance.json"
+  },
+  "s3-browser-r16": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r16_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-browser-r16-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-browser-r16-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-browser-r16-2026-11-16-a/acceptance.json"
+  },
+  "s3-browser-r17": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r17_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-browser-r17-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-browser-r17-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-browser-r17-2026-11-16-a/acceptance.json"
+  },
+  "s3-browser-r18": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r18_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-browser-r18-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-browser-r18-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-browser-r18-2026-11-16-a/acceptance.json"
+  },
+  "s3-browser-r19": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r19_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-browser-r19-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-browser-r19-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-browser-r19-2026-11-16-a/acceptance.json"
+  },
+  "s3-browser-r20": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r20_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/refresh-s3-browser-r20-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/refresh-s3-browser-r20-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/refresh-s3-browser-r20-2026-11-16-a/acceptance.json"
+  }
+}

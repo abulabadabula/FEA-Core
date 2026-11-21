@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "wall_time_seconds": {
+      "default": 120.0,
+      "exclusiveMinimum": 0,
+      "title": "Wall Time Seconds",
+      "type": "number"
+    },
+    "memory_mib": {
+      "default": 2048.0,
+      "exclusiveMinimum": 0,
+      "title": "Memory Mib",
+      "type": "number"
+    },
+    "max_dofs": {
+      "default": 50000,
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Max Dofs",
+      "type": "integer"
+    }
+  },
+  "title": "ResourceLimits",
+  "type": "object"
+}

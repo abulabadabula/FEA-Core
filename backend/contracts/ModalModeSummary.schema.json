@@ -1,0 +1,87 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "mode_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Mode Id",
+      "type": "string"
+    },
+    "index": {
+      "maximum": 256,
+      "minimum": 1,
+      "title": "Index",
+      "type": "integer"
+    },
+    "frequency_hz": {
+      "exclusiveMinimum": 0,
+      "title": "Frequency Hz",
+      "type": "number"
+    },
+    "period_s": {
+      "exclusiveMinimum": 0,
+      "title": "Period S",
+      "type": "number"
+    },
+    "eigenvalue_rad2_s2": {
+      "exclusiveMinimum": 0,
+      "title": "Eigenvalue Rad2 S2",
+      "type": "number"
+    },
+    "modal_mass_kg": {
+      "exclusiveMinimum": 0,
+      "title": "Modal Mass Kg",
+      "type": "number"
+    },
+    "participation_xyz": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Participation Xyz",
+      "type": "array"
+    },
+    "effective_mass_xyz_kg": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Effective Mass Xyz Kg",
+      "type": "array"
+    },
+    "residual_relative": {
+      "title": "Residual Relative",
+      "type": "number"
+    }
+  },
+  "required": [
+    "mode_id",
+    "index",
+    "frequency_hz",
+    "period_s",
+    "eigenvalue_rad2_s2",
+    "modal_mass_kg",
+    "participation_xyz",
+    "effective_mass_xyz_kg",
+    "residual_relative"
+  ],
+  "title": "ModalModeSummary",
+  "type": "object"
+}

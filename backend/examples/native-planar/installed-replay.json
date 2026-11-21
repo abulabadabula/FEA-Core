@@ -1,0 +1,305 @@
+{
+  "schema_version": "native-planar-installed-replay/1",
+  "engine": "native-shell-3d",
+  "python": "3.12.10",
+  "distribution_version": "0.1.0",
+  "numpy_version": "2.5.4",
+  "scipy_version": "1.18.1",
+  "pynite_installed": false,
+  "non_editable_install": true,
+  "source_files": 231,
+  "installed_source_matches": true,
+  "observations": [
+    {
+      "kind": "triangle-membrane",
+      "mode": "pure",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "n1 UX (m)",
+      "observed": 1e-06,
+      "expected": 1e-06,
+      "absolute_error": 0.0,
+      "surface_stress_rows": 4,
+      "resultant_proof": {},
+      "source_hash": "sha256:fa4592be18b0d18a713aaa2f701004568367bea48a63bf5e38a9a6b992ffa097",
+      "request_hash": "sha256:11551455234f544786ddeeb77858169b3567175acbbe816d6df577a28f239745",
+      "raw_checksum": "sha256:6cf587f1cbb038e140fef8b6ed9519719c41ad180789ff2667848654a8f3b4c7",
+      "fields_checksum": "sha256:a45ea598f7fed1be01e3a4a068a68a61e46880e0198630acdf3c063c58f27166",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 12732,
+        "exit_code": 0,
+        "elapsed_ms": 7828,
+        "cpu_ms": 4093,
+        "peak_memory_bytes": 132304896,
+        "log_bytes": 0,
+        "output_bytes": 26256,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "triangle-membrane",
+      "mode": "mixed",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "n1 UX (m)",
+      "observed": 8.333333333333334e-07,
+      "expected": 8.333333333333333e-07,
+      "absolute_error": 1.0587911840678754e-22,
+      "surface_stress_rows": 4,
+      "resultant_proof": {},
+      "source_hash": "sha256:44c5208eb1de4aa785a7a3b22d2eccaa91db4c8d9ef9e464b95e585b2fcfd1b4",
+      "request_hash": "sha256:11551455234f544786ddeeb77858169b3567175acbbe816d6df577a28f239745",
+      "raw_checksum": "sha256:7035b351f118619fe823e2cf6e4a111a5dee046b022a6cd0fcfbe96a9777f903",
+      "fields_checksum": "sha256:43135e61c6d4ebb274ce2a1ae7b955825b9599b0a7544829316756e6ad15f069",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 12408,
+        "exit_code": 0,
+        "elapsed_ms": 5421,
+        "cpu_ms": 4093,
+        "peak_memory_bytes": 132526080,
+        "log_bytes": 0,
+        "output_bytes": 94559,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "triangle-membrane",
+      "mode": "selfweight",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "support FX (N)",
+      "observed": -99.99999999999997,
+      "expected": -100.0,
+      "absolute_error": 2.842170943040401e-14,
+      "surface_stress_rows": 4,
+      "resultant_proof": {
+        "observed_force": [
+          -99.99999999999997,
+          -1.7763568394002505e-15,
+          0.0
+        ],
+        "expected_force": [
+          -100,
+          0,
+          0
+        ],
+        "observed_moment": [
+          0.0,
+          0.0,
+          49.99999999999997
+        ],
+        "expected_moment": [
+          0,
+          0,
+          50
+        ]
+      },
+      "source_hash": "sha256:becb9e849e4883c05f513fc024b69d7259ff2ab0968dc71475d1488dae768e7e",
+      "request_hash": "sha256:11551455234f544786ddeeb77858169b3567175acbbe816d6df577a28f239745",
+      "raw_checksum": "sha256:2f5e4730d54643e5bef861db7c6f1b29d21b9ca55d29b793e2a5d38f828eeef6",
+      "fields_checksum": "sha256:ada8da8c991da6d63388e76e01cf94035d077a8742e84aae5fedcc4d85728450",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 11392,
+        "exit_code": 0,
+        "elapsed_ms": 4046,
+        "cpu_ms": 3437,
+        "peak_memory_bytes": 132354048,
+        "log_bytes": 0,
+        "output_bytes": 27143,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "quad-membrane",
+      "mode": "pure",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "n1 UX (m)",
+      "observed": 9.999999999999995e-07,
+      "expected": 1e-06,
+      "absolute_error": 4.235164736271502e-22,
+      "surface_stress_rows": 8,
+      "resultant_proof": {},
+      "source_hash": "sha256:ec77454b86d046c86ae3cf754ebde5590f12f0e7f63fd92a7a17138f29cf1f51",
+      "request_hash": "sha256:11551455234f544786ddeeb77858169b3567175acbbe816d6df577a28f239745",
+      "raw_checksum": "sha256:347972bb416ad8e7420c783e4ab4b61e23943f127314ae1a8dc8b42468faa060",
+      "fields_checksum": "sha256:5cb37b1957563a6c74f5171fddf86c409123c2e3c25953a89c41effc77da9531",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 6208,
+        "exit_code": 0,
+        "elapsed_ms": 4906,
+        "cpu_ms": 3796,
+        "peak_memory_bytes": 132542464,
+        "log_bytes": 0,
+        "output_bytes": 32413,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "quad-shell",
+      "mode": "pure",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "n1 UZ (m)",
+      "observed": -0.0005000000000000014,
+      "expected": -0.0005,
+      "absolute_error": 1.4094628242311558e-18,
+      "surface_stress_rows": 8,
+      "resultant_proof": {},
+      "source_hash": "sha256:bd84372fb9d5b82b29be121d1394ebd006dc61019187376c4c5a1b874a334cef",
+      "request_hash": "sha256:df09c4e029a2c388c261c53348b967c6ba4aa019475aab8cc7c92fa19a7bda18",
+      "raw_checksum": "sha256:ac68ffafe2171c034203b02063bb7dedfc9d3edf20291e2afef58d198c63f151",
+      "fields_checksum": "sha256:5393af336d2eb528ebf3a99ad33a8b294f90ca27dc4be07045eefe7b61567669",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 14004,
+        "exit_code": 0,
+        "elapsed_ms": 5250,
+        "cpu_ms": 4109,
+        "peak_memory_bytes": 132673536,
+        "log_bytes": 0,
+        "output_bytes": 47563,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "quad-shell",
+      "mode": "mixed",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "n1 UZ (m)",
+      "observed": -0.0005000000000000026,
+      "expected": -0.0005,
+      "absolute_error": 2.6020852139652106e-18,
+      "surface_stress_rows": 8,
+      "resultant_proof": {},
+      "source_hash": "sha256:50fe128b998850fdb49fcbe6184afcf5b34bf67358fc922f24ca09e66471eecb",
+      "request_hash": "sha256:df09c4e029a2c388c261c53348b967c6ba4aa019475aab8cc7c92fa19a7bda18",
+      "raw_checksum": "sha256:eb949d6f5672993c45e949e58d838c2786c2ca1ae61467583443bf739734bdcc",
+      "fields_checksum": "sha256:ab9c108dd46e686bba706edeb700ff5f0357389dd77e335bff1322c93e332dfe",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 14320,
+        "exit_code": 0,
+        "elapsed_ms": 4358,
+        "cpu_ms": 3734,
+        "peak_memory_bytes": 132276224,
+        "log_bytes": 0,
+        "output_bytes": 114715,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "quad-shell",
+      "mode": "pressure",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "support FZ (N)",
+      "observed": 1.1499999999999728,
+      "expected": 1.15,
+      "absolute_error": 2.708944180085382e-14,
+      "surface_stress_rows": 8,
+      "resultant_proof": {
+        "observed_force": [
+          0.0,
+          0.0,
+          1.1499999999999728
+        ],
+        "expected_force": [
+          0,
+          0,
+          1.15
+        ],
+        "observed_moment": [
+          0.6649999999999776,
+          -0.5999999999999872,
+          0.0
+        ],
+        "expected_moment": [
+          0.665,
+          -0.6,
+          0
+        ]
+      },
+      "source_hash": "sha256:d1e28859757e2e1f155bc714508d5033bc46c6bd18ef604e53e0c725a9aecdbf",
+      "request_hash": "sha256:df09c4e029a2c388c261c53348b967c6ba4aa019475aab8cc7c92fa19a7bda18",
+      "raw_checksum": "sha256:13959255645e9576dfc5618ed8dcd920f089c0a37061493a3e5b238e615e1baa",
+      "fields_checksum": "sha256:6e94fadac09a278163ffbc54fbe8362d76e8899f2b7048a2c9478bae8cea8cbc",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 13128,
+        "exit_code": 0,
+        "elapsed_ms": 5000,
+        "cpu_ms": 3953,
+        "peak_memory_bytes": 132710400,
+        "log_bytes": 0,
+        "output_bytes": 47379,
+        "error_code": null
+      }
+    },
+    {
+      "kind": "quad-shell",
+      "mode": "selfweight",
+      "quality": "passed",
+      "cli_quality": "passed",
+      "quantity": "support FZ (N)",
+      "observed": 114.99999999999909,
+      "expected": 114.99999999999999,
+      "absolute_error": 8.952838470577262e-13,
+      "surface_stress_rows": 8,
+      "resultant_proof": {
+        "observed_force": [
+          0.0,
+          0.0,
+          114.99999999999909
+        ],
+        "expected_force": [
+          0,
+          0,
+          114.99999999999999
+        ],
+        "observed_moment": [
+          66.49999999999824,
+          -59.999999999999545,
+          0.0
+        ],
+        "expected_moment": [
+          66.5,
+          -60.0,
+          0
+        ]
+      },
+      "source_hash": "sha256:ea548205987a69a7bcc808f94a2069c0b347b0e0c883cb6db1b3108bfbc308e1",
+      "request_hash": "sha256:df09c4e029a2c388c261c53348b967c6ba4aa019475aab8cc7c92fa19a7bda18",
+      "raw_checksum": "sha256:58951f3279593fea70152ca8cce753be8f3f0a73ef2bc7ff9b54a94c272a0ea2",
+      "fields_checksum": "sha256:068fc67fcd0b213a2163cf23057947ddf07421455c3acfc4fec47dd660246cc7",
+      "process": {
+        "isolation": "windows-job-object/1",
+        "pid": 15552,
+        "exit_code": 0,
+        "elapsed_ms": 4608,
+        "cpu_ms": 3656,
+        "peak_memory_bytes": 132411392,
+        "log_bytes": 0,
+        "output_bytes": 47206,
+        "error_code": null
+      }
+    }
+  ],
+  "verification": {
+    "capabilities_hash": "sha256:96613c0b6e97b486ebe653f4b6e6386144c152776428649e07673adb0c743387",
+    "rule_ids": [
+      "native-planar-mitc4-spatial-eb/3",
+      "native-planar-cst-q4-membrane-eb/3",
+      "native-rectangular-plate-thin-eb/2",
+      "native-rectangular-shell-thin-eb/2",
+      "native-rectangular-mixed-surfaces-eb/2"
+    ],
+    "suite_version": "native-planar-surfaces-analytical/3",
+    "evidence_hash": "sha256:fe35357f7a4d1a9d6021d1fa265ec2889bcd6672fe11e273d988d89f083233d0"
+  }
+}

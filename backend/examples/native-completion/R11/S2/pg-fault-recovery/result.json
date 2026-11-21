@@ -1,0 +1,22 @@
+{
+  "exit_code": 1,
+  "timed_out": false,
+  "test_timeout_seconds": 300,
+  "periodic_traceback_seconds": 30,
+  "periodic_traceback_mode": "python-gil-frames",
+  "database": "fea_test_bd7cb09e112549fda8e1a870c2774b61",
+  "runtime": "postgres (PostgreSQL) 17.11",
+  "stopped_after_tests": true,
+  "test_totals": {
+    "tests": 6,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_test_paths": [
+    "tests/integration/db/test_r11_modal.py::test_modal_failure_never_publishes",
+    "tests/integration/db/test_r11_recovery.py"
+  ],
+  "database_data_cleanup": "retained_failed_or_incomplete",
+  "database_data_retained": true
+}

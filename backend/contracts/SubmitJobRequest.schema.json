@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "JobOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "resource_class": {
+          "default": "interactive",
+          "enum": [
+            "interactive",
+            "batch"
+          ],
+          "title": "Resource Class",
+          "type": "string"
+        },
+        "max_attempts": {
+          "default": 3,
+          "maximum": 3,
+          "minimum": 1,
+          "title": "Max Attempts",
+          "type": "integer"
+        }
+      },
+      "title": "JobOptions",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "plan_id": {
+      "format": "uuid",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "expected_plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Expected Plan Hash",
+      "type": "string"
+    },
+    "options": {
+      "$ref": "#/$defs/JobOptions",
+      "default": {
+        "resource_class": "interactive",
+        "max_attempts": 3
+      }
+    }
+  },
+  "required": [
+    "plan_id",
+    "expected_plan_hash"
+  ],
+  "title": "SubmitJobRequest",
+  "type": "object"
+}

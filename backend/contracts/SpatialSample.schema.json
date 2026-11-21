@@ -1,0 +1,86 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "station": {
+      "title": "Station",
+      "type": "number"
+    },
+    "coordinates": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Coordinates",
+      "type": "array"
+    },
+    "local_translation": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Local Translation",
+      "type": "array"
+    },
+    "local_force": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Local Force",
+      "type": "array"
+    },
+    "local_moment": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Local Moment",
+      "type": "array"
+    }
+  },
+  "required": [
+    "station",
+    "coordinates",
+    "local_translation",
+    "local_force",
+    "local_moment"
+  ],
+  "title": "SpatialSample",
+  "type": "object"
+}

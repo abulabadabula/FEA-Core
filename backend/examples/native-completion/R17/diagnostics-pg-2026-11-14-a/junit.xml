@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="135.715" timestamp="2026-11-14T11:24:08.062773+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r17_axial" name="test_actual_axial_worker_and_source_queries[success]" time="42.001" /><testcase classname="tests.integration.db.test_r17_axial" name="test_actual_axial_worker_and_source_queries[mechanism]" time="24.847" /><testcase classname="tests.integration.db.test_r16_refusals" name="test_pdelta_instability_has_no_successful_publication" time="32.184"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">direct_http = (&lt;starlette.testclient.TestClient object at 0x000001ABE38CE4B0&gt;, [{'Authorization': 'Bearer fea_e-V55XIQxF89zm7DAGZCAs...orkers.runner.worker.Worker object at 0x000001ABE5376960&gt;, &lt;fastapi.applications.FastAPI object at 0x000001ABE3582FC0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001ABE3DA2360&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001ABE5525DA0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:61092/fea_test_61ebcf00e4f24c5c95667d106cf8ddc1)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-744/test_pdelta_instability_has_no0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001ABE543ED20&gt;
+
+    def test_pdelta_instability_has_no_successful_publication(direct_http, pipeline, admin_engine, tmp_path, monkeypatch):
+        observed, _ = observe_process(monkeypatch)
+        strong_critical = math.pi**2 * (200e9 * 8e-6) / (4 * 3.0**2)
+        prefix, url = scope(direct_http, pipeline, column(16, 0.6 * strong_critical, 1000.0))
+        job_id, _, _ = submit(direct_http, url)
+        result = runner(direct_http, tmp_path).tick()
+        assert result is not None and result.job_id == job_id
+        client, headers, _, app = direct_http
+        status = client.get(prefix + f'/pdelta-jobs/{job_id}', headers=headers[0]).json()
+        assert status['job']['state'] == 'failed' and status.get('output') is None
+        assert status['job']['reserved_ms'] == 0 and status['job']['attempt_count'] == 1
+        trace = status['diagnostic']['report']['diagnostic']
+        assert trace['case_id'] == 'case:1' and trace['failed_step'] == 4 and trace['last_converged_step'] == 3
+        assert trace['error_code'] == 'ADVANCED_INSTABILITY' and trace['failed_iteration'] &gt;= 1
+        assert trace['failed_matrix_metrics'] == 'unavailable'
+        with admin_engine.connect() as conn:
+            assert not list(conn.scalars(select(ArtifactRow.id).where(ArtifactRow.job_id == job_id, ArtifactRow.state == 'published')))
+            from fea_backend.infrastructure.backup.references import inventory
+&gt;           assert inventory(conn, app.state.artifacts.store.store_id, code='BACKUP_INVALID').jobs &gt;= 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r16_refusals.py:46: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\infrastructure\backup\references.py:283: in inventory
+    checked = artifact(output.artifact, row, "result_manifest", job=row["id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:103: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:58: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_pdelta_failure_trace" time="31.216"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">direct_http = (&lt;starlette.testclient.TestClient object at 0x000001ABE5C3BF20&gt;, [{'Authorization': 'Bearer fea_Tg3zlIh2Ge2NKA8HC29z4X...orkers.runner.worker.Worker object at 0x000001ABE5C3BFE0&gt;, &lt;fastapi.applications.FastAPI object at 0x000001ABE5988FB0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001ABE50CC800&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001ABE5AFD8A0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:61092/fea_test_61ebcf00e4f24c5c95667d106cf8ddc1)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-744/test_actual_pdelta_failure_tra0')
+
+    def test_actual_pdelta_failure_trace(direct_http, pipeline, admin_engine, tmp_path):
+        from fea_backend.infrastructure.db.pdelta import PostgresPDeltaPublisher
+        from fea_backend.workers.runner.pdelta_task import PDeltaRunner
+        from tests.numerical.native3d.test_advanced3d import column
+        client, headers, worker, app = direct_http
+        worker.pdelta_runner = PDeltaRunner(worker.queue, app.state.jobs, app.state.artifacts,
+            PostgresPDeltaPublisher(worker.queue), tmp_path / "pdelta-work", worker.shutdown)
+        prefix, revision_id = save(direct_http, pipeline, CanonicalModel.model_validate(column(2, 15000)).model_dump(mode="json"))
+        request = dict(analysis=dict(kind="linear_static", case_ids=["case:1"],
+            output_fields=["nodal_translation", "support_force", "member_force"], wall_time_seconds=60, memory_mib=512),
+            settings=dict(compiler=dict(constraint_policy="spatial_rigid_3d")))
+        response = client.post(prefix + "/analysis-plans", headers=headers[0], json=dict(revision_id=revision_id, request=request))
+        assert response.status_code == 201, response.text
+        url = prefix + f"/analysis-plans/{response.json()['plan']['plan_id']}"
+        response = client.post(url + "/pdelta-review", headers=headers[0], json=dict(
+            settings=dict(case_ids=["case:1"], load_steps=1, max_iterations=2), wall_time_seconds=60, memory_mib=512))
+        assert response.status_code == 200, response.text
+        review = response.json()
+        assert review["task"] is not None and not review["issues"], review
+        body = dict(task=review["task"], expected_review_hash=review["review_hash"])
+        auth = {**headers[0], "Idempotency-Key": "r16-diagnostic-" + uuid4().hex}
+        response = client.post(url + "/pdelta-jobs", headers=auth, json=body)
+        assert response.status_code == 202, response.text
+        job_id = UUID(response.json()["job"]["job_id"])
+        endpoint = prefix + f"/pdelta-jobs/{job_id}"
+        result = worker.tick()
+        assert result is not None and result.job_id == job_id
+        response = client.get(endpoint, headers=headers[0])
+        assert response.status_code == 200, response.text
+        status = response.json()
+        assert status["job"]["state"] == "failed", status
+        assert status["job"]["error_code"] == "PDELTA_NONCONVERGENCE"
+        assert status.get("output") is None and status["job"]["reserved_ms"] == 0
+        diagnostic = status["diagnostic"]; trace = diagnostic["report"]["diagnostic"]
+        assert trace["case_id"] == "case:1" and trace["failed_step"] == 1 and trace["last_converged_step"] == 0
+        assert len(trace["iterations"]) == 2 and trace["iterations"][-1]["displacement_change"] &gt; 1e-8
+        assert diagnostic["report"]["revision_id"] == revision_id
+        assert client.get(endpoint, headers=headers[2]).status_code == 404
+        retry = client.post(url + "/pdelta-jobs", headers=auth, json=body)
+        assert retry.status_code == 202 and retry.json()["diagnostic"] == diagnostic
+        with admin_engine.connect() as conn:
+            assert not list(conn.scalars(select(ArtifactRow.id).where(ArtifactRow.job_id == job_id, ArtifactRow.state == "published")))
+            assert conn.scalar(select(AttemptRow.id).where(AttemptRow.job_id == job_id)) == UUID(diagnostic["attempt_id"])
+&gt;           assert inventory(conn, app.state.artifacts.store.store_id, code="BACKUP_INVALID").jobs &gt;= 1
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:257: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\infrastructure\backup\references.py:283: in inventory
+    checked = artifact(output.artifact, row, "result_manifest", job=row["id"])
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:103: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:58: BackendError</failure></testcase></testsuite></testsuites>

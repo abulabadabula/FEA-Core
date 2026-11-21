@@ -1,0 +1,159 @@
+{
+  "status": {
+    "job": {
+      "kind": "modal_history",
+      "job_id": "119d17b6-ce4b-41e5-a7bd-335791444dcd",
+      "tenant_id": "834de9ce-7e16-4582-9502-0e9abc992034",
+      "project_id": "0c8334cc-a08c-45e7-97c6-5ad013dbfdd9",
+      "created_by": "baaf15b8-61d1-4f61-a8a2-22c36faf4462",
+      "revision_id": "558cd1cd-2175-41bb-9261-7c53204dd8dc",
+      "plan_id": "0153f52a-1038-4b77-ad9a-110170d77b5d",
+      "plan_hash": "sha256:964324410e763f8f7a71b4a0d49b6159fc46b5a46e9b13d63c77dbcee7618d4d",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 6119,
+      "created_at": "2026-11-16T11:38:42.996095+13:00",
+      "available_at": "2026-11-16T11:38:42.996095+13:00",
+      "finished_at": "2026-11-16T11:38:49.481700+13:00",
+      "error_code": "DB_RETRY_REQUIRED"
+    },
+    "source": {
+      "version": "fea-history-task/1",
+      "source_result_id": "0407c0c3-3681-4790-9e7d-33b33380b378",
+      "source_manifest_checksum": "sha256:3be5f3f710d7ac0512a92f6f9dac3929715d6d07589e216e62d72e0bd12b5aad",
+      "source_raw_checksum": "sha256:f0acfc0ad437e4f1acf32ed753d4875769e51e0a417cd76ce4699d0d129369ef",
+      "query": {
+        "modal": {
+          "revision_id": "558cd1cd-2175-41bb-9261-7c53204dd8dc",
+          "input": {
+            "case_id": "modal:1",
+            "mass": {
+              "model": "lumped_translation_with_rigid_line_inertia/1",
+              "element_self_mass": false,
+              "nodal": [
+                {
+                  "node_id": "node:j",
+                  "mass_kg": 1000.0
+                }
+              ],
+              "load_patterns": [],
+              "projection": null,
+              "gravity_m_s2": null
+            },
+            "settings": {
+              "modes": 3,
+              "max_reduced_dofs": 600,
+              "residual_tolerance": 1e-08,
+              "orthogonality_tolerance": 1e-08
+            }
+          },
+          "input_hash": "sha256:d5ab3619f87d56374df1e0d8c228df6caba13f220d704dce1443e9b644d9cca9",
+          "mass_hash": "sha256:b83924a98443e7a1b67f10f3c381778786ca9bcd1d4c12d89a70bf8d8877c623",
+          "dependency_hash": "sha256:34f9dc221f0cb414e45b3eacf7e157002eff0c56f0b6f6f406888649f54dd401",
+          "compiled_hash": "sha256:92c8d725e8f260697e9ed75d43c55fecdeaa701f9d166896b59798052afd30e9",
+          "mesh_hash": null,
+          "implementation_hash": "sha256:6f72a8732e4efed84256459944b12efc6d9ea90f44cc097269bed09957734a79"
+        },
+        "settings": {
+          "id": "history:qualification",
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "node:j",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "modal": {
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-08,
+            "orthogonality_tolerance": 1e-08
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 260,
+            "output_stride": 1,
+            "excitations": [
+              {
+                "direction": "UY",
+                "function": {
+                  "id": "nonuniform",
+                  "kind": "time_history",
+                  "damping": 0.0,
+                  "points": [
+                    [
+                      0.03,
+                      1.0
+                    ],
+                    [
+                      0.071,
+                      -0.4
+                    ],
+                    [
+                      0.19,
+                      0.5
+                    ],
+                    [
+                      0.333,
+                      -0.6
+                    ],
+                    [
+                      0.83,
+                      0.2
+                    ]
+                  ]
+                },
+                "scale_m_s2": 2.0,
+                "extrapolation": "zero"
+              }
+            ]
+          },
+          "damping": 0.05,
+          "initial_coordinates": [],
+          "initial_velocities": [],
+          "minimum_mass_ratio": 0.9,
+          "insufficient_mass": "reject"
+        }
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512
+    },
+    "output": null
+  },
+  "process": {
+    "isolation": "windows-job-object/1",
+    "pid": 18188,
+    "exit_code": 0,
+    "elapsed_ms": 3375,
+    "cpu_ms": 2937,
+    "peak_memory_bytes": 115953664,
+    "log_bytes": 0,
+    "output_bytes": 195362,
+    "error_code": null
+  },
+  "limits": {
+    "wall_seconds": 58.47057,
+    "cpu_seconds": 58.47057,
+    "memory_mib": 512,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "no_published_result": true,
+  "reaper_recovery": false
+}

@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "artifact_id": {
+      "format": "uuid",
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "mesh_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Mesh Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "mesh_hash"
+  ],
+  "title": "MeshSelection",
+  "type": "object"
+}

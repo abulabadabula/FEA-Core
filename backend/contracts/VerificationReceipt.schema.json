@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "description": "Issued by trusted deployment verification, never accepted from HTTP input.",
+  "properties": {
+    "capabilities_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Capabilities Hash",
+      "type": "string"
+    },
+    "rule_ids": {
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+        "type": "string"
+      },
+      "title": "Rule Ids",
+      "type": "array"
+    },
+    "suite_version": {
+      "maxLength": 128,
+      "minLength": 1,
+      "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+      "title": "Suite Version",
+      "type": "string"
+    },
+    "evidence_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Evidence Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "capabilities_hash",
+    "rule_ids",
+    "suite_version",
+    "evidence_hash"
+  ],
+  "title": "VerificationReceipt",
+  "type": "object"
+}

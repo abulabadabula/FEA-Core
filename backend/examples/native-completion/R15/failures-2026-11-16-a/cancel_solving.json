@@ -1,0 +1,126 @@
+{
+  "status": {
+    "job": {
+      "kind": "modal_history",
+      "job_id": "339aa238-5ff9-4e24-bd93-491403fa5e8f",
+      "tenant_id": "adc95308-0927-4c5b-ace0-cc77cbfe613c",
+      "project_id": "d08c6f62-4afe-4ba3-af41-d944effd6407",
+      "created_by": "1439a66a-7507-4bbd-b859-40d4e398849f",
+      "revision_id": "16c6acb6-50d6-4203-afea-c748bdf83f1e",
+      "plan_id": "fe333fcf-3c79-43de-91df-c5bb67a8d15e",
+      "plan_hash": "sha256:6cf274281dfc729df47426afa31911e3f94bf7a3a03685274b24251dca8f7962",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 7876,
+      "created_at": "2026-11-16T11:39:28.380146+13:00",
+      "available_at": "2026-11-16T11:39:28.380146+13:00",
+      "finished_at": "2026-11-16T11:39:36.900306+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "version": "fea-history-task/1",
+      "source_result_id": "e31f4005-c443-4c8b-9fc3-e0e3b7cd6ef9",
+      "source_manifest_checksum": "sha256:a4d8511c8084e7fd4ad25b3b9128b584e391dee6f6300e0d7fbc2c56f7157531",
+      "source_raw_checksum": "sha256:563574e9dfd15dc7c22e13aa352996c461ae5e79e46fd410a7e1c45b2501efc8",
+      "query": {
+        "modal": {
+          "revision_id": "16c6acb6-50d6-4203-afea-c748bdf83f1e",
+          "input": {
+            "case_id": "modal:1",
+            "mass": {
+              "model": "lumped_translation_with_rigid_line_inertia/1",
+              "element_self_mass": false,
+              "nodal": [
+                {
+                  "node_id": "node:j",
+                  "mass_kg": 1000.0
+                }
+              ],
+              "load_patterns": [],
+              "projection": null,
+              "gravity_m_s2": null
+            },
+            "settings": {
+              "modes": 3,
+              "max_reduced_dofs": 600,
+              "residual_tolerance": 1e-08,
+              "orthogonality_tolerance": 1e-08
+            }
+          },
+          "input_hash": "sha256:d2aa7a453d0f56d24a10f76773fe56962067dbd6f81fe156b16f33f4c68fbeab",
+          "mass_hash": "sha256:63f909ab32152dc92898993e1e03aa898e28244927c668cb5452ca702b81f0c6",
+          "dependency_hash": "sha256:2067434779273576680f7bf1b656e13bf7c49ab76fa0869355a01c87d036ceca",
+          "compiled_hash": "sha256:026ea88776477cfaa13518503d9942568461b0cca15109d6b5e3ee33ad78f8c1",
+          "mesh_hash": null,
+          "implementation_hash": "sha256:6f72a8732e4efed84256459944b12efc6d9ea90f44cc097269bed09957734a79"
+        },
+        "settings": {
+          "id": "history:qualification",
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "node:j",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "modal": {
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-08,
+            "orthogonality_tolerance": 1e-08
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 30000,
+            "output_stride": 1,
+            "excitations": []
+          },
+          "damping": 0.05,
+          "initial_coordinates": [],
+          "initial_velocities": [],
+          "minimum_mass_ratio": 0.9,
+          "insufficient_mass": "reject"
+        }
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512
+    },
+    "output": null
+  },
+  "process": {
+    "isolation": "windows-job-object/1",
+    "pid": 15692,
+    "exit_code": 0,
+    "elapsed_ms": 5890,
+    "cpu_ms": 5468,
+    "peak_memory_bytes": 117198848,
+    "log_bytes": 0,
+    "output_bytes": 88,
+    "error_code": "CANCELLED"
+  },
+  "limits": {
+    "wall_seconds": 58.043037,
+    "cpu_seconds": 58.043037,
+    "memory_mib": 512,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "no_published_result": true,
+  "reaper_recovery": false
+}

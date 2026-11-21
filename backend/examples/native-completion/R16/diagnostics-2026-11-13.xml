@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="15" time="8.857" timestamp="2026-11-13T21:45:45.679921+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_bounded_scalar_report_round_trip_and_frozen_task_binding" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:25: in test_bounded_scalar_report_round_trip_and_frozen_task_binding
+    task, report = sample()
+                   ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[gap]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[mixed_step]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[negative]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[nonfinite]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[vectors]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[overflow]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.contracts.test_pdelta_diagnostics" name="test_failure_trace_rejects_invalid_order_values_and_trial_vectors[last_step]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask&#10;source_plan_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;compiled_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch&#10;runtime_source_hash&#10;  String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">tests\contracts\test_pdelta_diagnostics.py:42: in test_failure_trace_rejects_invalid_order_values_and_trial_vectors
+    _, report = sample()
+                ^^^^^^^^
+tests\contracts\test_pdelta_diagnostics.py:12: in sample
+    task = FrozenPDeltaTask(source_plan_id=uuid4(), source_plan_hash='a' * 64,
+E   pydantic_core._pydantic_core.ValidationError: 3 validation errors for FrozenPDeltaTask
+E   source_plan_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='aaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaa', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   compiled_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='bbbbbbbbbbbbbbbbbbbbbbbb...bbbbbbbbbbbbbbbbbbbbbbb', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+E   runtime_source_hash
+E     String should match pattern '^sha256:[0-9a-f]{64}$' [type=string_pattern_mismatch, input_value='cccccccccccccccccccccccc...ccccccccccccccccccccccc', input_type=str]
+E       For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch</failure></testcase><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_cantilever_analytical_beam_column[1]" time="0.216" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_cantilever_analytical_beam_column[4]" time="0.203" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_cantilever_analytical_beam_column[8]" time="0.364" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_zero_load_linear_limit_independent_combo_and_no_state_leak" time="0.738" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_nonconvergence_retains_diagnostic_history_only" time="0.040" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_rigid_floor_and_end_offsets_linear_limit" time="0.353" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_distributed_load_with_end_release_linear_limit" time="0.134" /></testsuite></testsuites>

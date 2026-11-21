@@ -1,0 +1,335 @@
+{
+  "stations": 4,
+  "checks": {
+    "eigenvalue_relative_errors": [
+      2.4424906541753444e-15,
+      2.0872192862952943e-14,
+      1.587618925213974e-14
+    ],
+    "translation_errors": [
+      6.661338147750939e-16,
+      4.9960036108132044e-15,
+      4.318767565791859e-14
+    ],
+    "rotation_errors": [
+      9.43689570931383e-16,
+      4.884981308350689e-15,
+      4.884981308350689e-14
+    ]
+  },
+  "diagnostics": {
+    "version": "native-modal-sparse-diagnostics/1",
+    "reduced_dofs": 8,
+    "finite_modes": 4,
+    "massless_dofs": 4,
+    "requested_modes": 3,
+    "matrix_nnz": 38,
+    "pair_factor_nnz": 44,
+    "mass_factor_columns": 12,
+    "mass_factor_nnz": 4,
+    "arpack_inverse_applications": 9,
+    "refinement_inverse_applications": 0,
+    "inverse_applications": 9,
+    "refinement_steps": 0,
+    "projected_modes": 0,
+    "arpack_iteration_limit": 1000,
+    "eigenpair_tolerance": 1e-09,
+    "eigenpair_elapsed_seconds": 0.003631899948231876,
+    "stiffness": {
+      "lower": 0.0001375918693475438,
+      "upper": 3.252491918774562,
+      "reconstruction_error": 4.1927092148816666e-13,
+      "factor_nnz": 45
+    },
+    "active_mass": {
+      "lower": 0.9999999999998861,
+      "upper": 1.0,
+      "reconstruction_error": 5.684341886080802e-14,
+      "factor_nnz": 8
+    },
+    "reciprocal_lower": 0.00020266912384774913,
+    "reciprocal_upper": 9.581666280512197,
+    "range_iteration_limit": 1000,
+    "range_iterations_xyz": [
+      0,
+      1,
+      0
+    ],
+    "range_residuals_xyz": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "range_condition_estimates_xyz": [
+      0.0,
+      1.0000000000000002,
+      0.0
+    ]
+  },
+  "quality": {
+    "reference_version": "sparse_inertia/1",
+    "sparse_reference": {
+      "reduced_dofs": 8,
+      "finite_modes": 4,
+      "matrix_nnz": 38,
+      "max_factor_nnz": 70,
+      "factorizations": 9,
+      "brackets": [
+        [
+          1.949470594901616,
+          1.9494706046489692,
+          0,
+          1
+        ],
+        [
+          80.92371978927385,
+          80.92372019389244,
+          1,
+          2
+        ],
+        [
+          645.4785834760137,
+          645.4785867034066,
+          2,
+          3
+        ]
+      ],
+      "accessible_error_bound_kg": [
+        0.0,
+        4.796163466380955e-10,
+        0.0
+      ]
+    },
+    "schema_version": "fea-modal-quality/1",
+    "quality_version": "native-modal-quality/1",
+    "status": "passed",
+    "input_hash": "sha256:fe254483a561685161105d0300c4285b4b4ef532d72d2425361a131e4b72cafb",
+    "raw_hash": "sha256:753c6d7a89f952423861d464ef85a7e291fe776de78181cf51296d34c4c1640e",
+    "runtime_source_hash": "sha256:c59e054458f5866fb0a3756c9e4b45f41906478a8c1aeba9d9a7384a555efda8",
+    "metrics": [
+      {
+        "name": "constraint_shape",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "normalization",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "eigen_residual",
+        "error": 5.683470981963898e-14,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "reported_residual",
+        "error": 0.0,
+        "limit": 1e-12,
+        "mode_index": 1
+      },
+      {
+        "name": "frequency",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "period",
+        "error": 1.1102230246251565e-16,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "eigenvalue_enclosure_relative",
+        "error": 2.4999999848063226e-09,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "modal_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "participation",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "effective_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 1
+      },
+      {
+        "name": "constraint_shape",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "normalization",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "eigen_residual",
+        "error": 3.921818751200481e-14,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "reported_residual",
+        "error": 0.0,
+        "limit": 1e-12,
+        "mode_index": 2
+      },
+      {
+        "name": "frequency",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "period",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "eigenvalue_enclosure_relative",
+        "error": 2.4999999848063226e-09,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "modal_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "participation",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "effective_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 2
+      },
+      {
+        "name": "constraint_shape",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "normalization",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "eigen_residual",
+        "error": 6.17966623914283e-14,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "reported_residual",
+        "error": 0.0,
+        "limit": 1e-12,
+        "mode_index": 3
+      },
+      {
+        "name": "frequency",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "period",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "eigenvalue_enclosure_relative",
+        "error": 2.4999999848063226e-09,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "modal_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "participation",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "effective_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": 3
+      },
+      {
+        "name": "mass_orthogonality",
+        "error": 2.9623526597844125e-14,
+        "limit": 1e-08,
+        "mode_index": null
+      },
+      {
+        "name": "stiffness_orthogonality",
+        "error": 2.2870594307278225e-14,
+        "limit": 1e-08,
+        "mode_index": null
+      },
+      {
+        "name": "reported_orthogonality",
+        "error": 0.0,
+        "limit": 1e-12,
+        "mode_index": null
+      },
+      {
+        "name": "represented_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": null
+      },
+      {
+        "name": "accessible_mass",
+        "error": 2.425319204727808e-16,
+        "limit": 1e-08,
+        "mode_index": null
+      },
+      {
+        "name": "captured_mass",
+        "error": 0.0,
+        "limit": 1e-08,
+        "mode_index": null
+      },
+      {
+        "name": "UY_mass_ratio",
+        "error": 2.220446049250313e-16,
+        "limit": 1e-08,
+        "mode_index": null
+      }
+    ],
+    "shape_is_physical_displacement": false
+  }
+}

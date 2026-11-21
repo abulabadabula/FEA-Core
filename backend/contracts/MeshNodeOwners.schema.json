@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "analysis_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Node Id",
+      "type": "string"
+    },
+    "source_node_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Source Node Id"
+    },
+    "source_element_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Source Element Ids",
+      "type": "array"
+    },
+    "analysis_element_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Analysis Element Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "analysis_node_id",
+    "source_node_id",
+    "source_element_ids",
+    "analysis_element_ids"
+  ],
+  "title": "MeshNodeOwners",
+  "type": "object"
+}

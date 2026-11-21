@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "EqualEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "primary_index": {
+          "minimum": 0,
+          "title": "Primary Index",
+          "type": "integer"
+        },
+        "secondary_index": {
+          "minimum": 0,
+          "title": "Secondary Index",
+          "type": "integer"
+        },
+        "sign_convention": {
+          "const": "u_secondary_minus_u_primary_equals_zero",
+          "default": "u_secondary_minus_u_primary_equals_zero",
+          "title": "Sign Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "dof",
+        "primary_index",
+        "secondary_index"
+      ],
+      "title": "EqualEquation",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "equal-reduction/1",
+      "default": "equal-reduction/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "application": {
+      "default": "offline_native_transform_once",
+      "enum": [
+        "offline_native_transform_once",
+        "native_transform_once"
+      ],
+      "title": "Application",
+      "type": "string"
+    },
+    "column_map": {
+      "items": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Column Map",
+      "type": "array"
+    },
+    "offsets": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Offsets",
+      "type": "array"
+    },
+    "representatives": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Representatives",
+      "type": "array"
+    },
+    "equations": {
+      "items": {
+        "$ref": "#/$defs/EqualEquation"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Equations",
+      "type": "array"
+    }
+  },
+  "required": [
+    "column_map",
+    "offsets",
+    "representatives",
+    "equations"
+  ],
+  "title": "EqualReduction",
+  "type": "object"
+}

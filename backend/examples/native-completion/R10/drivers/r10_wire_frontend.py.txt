@@ -1,0 +1,23 @@
+"""Historical workspace wiring executed from backend/scripts; do not rerun."""
+from pathlib import Path
+
+root=Path(__file__).resolve().parents[2]/"frontend/src"
+for dimension,name in ((2,"Two"),(3,"Three")):
+    folder=root/f"features/fea{dimension}d"
+    path=folder/f"{name}Workspace.tsx"
+    text=path.read_text(encoding="utf-8")
+    text="import { MeshPanel } from '@/features/fea/shared/MeshPanel';\n"+text
+    text=text.replace('dimension={'+str(dimension)+'} gravity=', 'dimension={'+str(dimension)+'} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis}/>} gravity=')
+    path.write_text(text,encoding="utf-8")
+    path=folder/"model.ts"
+    text=path.read_text(encoding="utf-8")
+    text="import { validateMeshDefinition } from '../fea/shared/meshDefinition.ts';\nimport type { MeshSettings, RectangularOpening } from '../../lib/backend/contracts';\n"+text
+    if dimension==2:
+        text=text.replace("massDensity?: number };\nexport type Model2D", "massDensity?: number; openings?: RectangularOpening[] };\nexport type Model2D")
+        text=text.replace("loads?: Load2D[]; gravity?: Gravity", "loads?: Load2D[]; meshSettings?: MeshSettings; gravity?: Gravity")
+        text=text.replace("  validateGravity(model.gravity, 2);", "  validateGravity(model.gravity, 2);\n  validateMeshDefinition(model);")
+    else:
+        text=text.replace("sectionId: string; stiffnessModifiers?: SurfaceStiffnessModifiers };", "sectionId: string; stiffnessModifiers?: SurfaceStiffnessModifiers; openings?: RectangularOpening[] };")
+        text=text.replace("gravity?: Gravity; building?:", "gravity?: Gravity; meshSettings?: MeshSettings; building?:")
+        text=text.replace("  validateGravity(model.gravity, 3);", "  validateGravity(model.gravity, 3);\n  validateMeshDefinition(model);")
+    path.write_text(text,encoding="utf-8")

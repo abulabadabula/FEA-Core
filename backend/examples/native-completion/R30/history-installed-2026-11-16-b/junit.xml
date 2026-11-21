@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="151.767" timestamp="2026-11-16T12:48:24.275439+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_history_installed_restore" name="test_installed_history_exact_restore_and_fresh_authority" time="148.990"><failure message="AssertionError: C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.tools\s2s3-review-2026-11-16\runtime\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.&#10;    from starlette.testclient import TestClient as TestClient  # noqa&#10;  Traceback (most recent call last):&#10;    File &quot;C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\qualify_history_installed.py&quot;, line 252, in &lt;module&gt;&#10;      raise SystemExit(main())&#10;                       ^^^^^^&#10;    File &quot;C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\qualify_history_installed.py&quot;, line 241, in main&#10;      evidence.update(restore_history(config))&#10;                      ^^^^^^^^^^^^^^^^^^^^^^^&#10;    File &quot;C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\qualify_history_installed.py&quot;, line 180, in restore_history&#10;      status[&quot;output&quot;][&quot;artifact&quot;][&quot;checksum&quot;]&#10;  AssertionError&#10;  &#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\runtime\\Scripts\\python.exe', '-I', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py', '--action', 'restore', '--config', 'C:\\Users\\CSEen\\AppData\\Local\\Temp\\pytest-of-CSEen\\pytest-798\\test_installed_history_exact_r0\\installed-restore-private.json', '--workspace', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main', '--wheel', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\wheels\\fea_backend-0.1.0-py3-none-any.whl', '--expected-source', 'sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c', '--output', 'C:\\Users\\CSEen\\AppData\\Local\\Temp\\pytest-of-CSEen\\pytest-798\\test_installed_history_exact_r0\\installed-restore.json'], returncode=1, stdout='', stderr='C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\runtime\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\nTraceback (most recent call last):\n  File &quot;C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py&quot;, line 252, in &lt;module&gt;\n    raise SystemExit(main())\n                     ^^^^^^\n  File &quot;C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py&quot;, line 241, in main\n    evidence.update(restore_history(config))\n                    ^^^^^^^^^^^^^^^^^^^^^^^\n  File &quot;C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py&quot;, line 180, in restore_history\n    status[&quot;output&quot;][&quot;artifact&quot;][&quot;checksum&quot;]\nAssertionError\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x000002888BDE0590&gt;, [{'Authorization': 'Bearer fea_QLi8PsILX-4ixJ67whafMN...orkers.runner.worker.Worker object at 0x000002888BDE1550&gt;, &lt;fastapi.applications.FastAPI object at 0x000002888A20F050&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000028885FF7920&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000028885F06D40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:56604/fea_test_885015dc69954ec68b7563404c68472f)
+admin_url = 'postgresql://fea_test_admin:839h58IKIwWbHjdOfr5fCiCIXJfupn4zS29doerQeNM@127.0.0.1:56604/fea_test_885015dc69954ec68b7563404c68472f'
+app_url = 'postgresql://fea_test_app_4ab6bba91f49:BUfJ4zRyyyI022pA830N9_wPbSj_aBhmS4EKTXQ8kxA@127.0.0.1:56604/fea_test_885015dc69954ec68b7563404c68472f'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_e3ff6f0bc2:***@127.0.0.1:56604/fea_test_885015dc69954ec68b7563404c68472f)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-798/test_installed_history_exact_r0')
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\runtime\\Scripts\\python.exe'
+
+    def test_installed_history_exact_restore_and_fresh_authority(
+        http, pipeline, admin_engine, admin_url, app_url, queue_engine, tmp_path, installed_runtime
+    ):
+        client, headers, _, app = http
+        prefix, _, payload, parent = submit(http, pipeline)
+        runtime_root = Path(os.environ["FEA_HISTORY_INSTALLED_ROOT"]).resolve()
+        wheel = runtime_root / "wheels/fea_backend-0.1.0-py3-none-any.whl"
+        out = completion_evidence("R30")
+        token = headers[0]["Authorization"].removeprefix("Bearer ")
+        source_settings = app.state.settings
+        env_values = dict(
+            FEA_PROFILE="local",
+            FEA_DATABASE_URL=app_url,
+            FEA_WORKER_DATABASE_URL=queue_engine.url.render_as_string(hide_password=False),
+            FEA_SOLVER_ALLOWLIST=json.dumps(["native-modal-3d"]),
+            FEA_DATA_DIR=str(source_settings.data_dir),
+            FEA_ARTIFACT_BACKEND="local",
+            FEA_QUEUE_POLICY=source_settings.queue_policy.model_dump_json(),
+            FEA_WORKER_PROCESSES="1",
+            FEA_BLAS_THREADS="1",
+        )
+        private_env = tmp_path / "worker.env"
+        write_private_file(
+            private_env, "\n".join(f"{k}={json.dumps(v)}" for k, v in env_values.items()) + "\n"
+        )
+    
+        def invoke(action, label, config):
+            request = tmp_path / f"{label}-private.json"
+            write_private_file(request, json.dumps(config))
+            receipt = tmp_path / f"{label}.json"
+            result = subprocess.run(
+                [
+                    installed_runtime,
+                    "-I",
+                    str(BACKEND / "scripts/qualify_history_installed.py"),
+                    "--action",
+                    action,
+                    "--config",
+                    str(request),
+                    "--workspace",
+                    str(BACKEND.parent),
+                    "--wheel",
+                    str(wheel),
+                    "--expected-source",
+                    source_hash(),
+                    "--output",
+                    str(receipt),
+                ],
+                env={
+                    k: v
+                    for k, v in os.environ.items()
+                    if not k.startswith("FEA_") and k != "PYTHONPATH"
+                },
+                cwd=tmp_path,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=240,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+            diagnostic = result.stdout + result.stderr
+            for secret in [token, app_url, admin_url, env_values["FEA_WORKER_DATABASE_URL"]]:
+                diagnostic = diagnostic.replace(secret, "[REDACTED]")
+            (out / f"{label}.log").write_text(diagnostic, encoding="utf-8")
+            assert result.returncode == 0, diagnostic
+            value = json.loads(receipt.read_text(encoding="utf-8"))
+            assert value["status"] == "passed"
+            (out / f"{label}.json").write_text(json.dumps(value, indent=2), encoding="utf-8")
+            return value
+    
+        worker_config = dict(source_url=admin_url, env_file=str(private_env))
+        record = invoke("worker", "installed-modal", worker_config)
+        assert record["worker_cli_record"]["job_id"] == parent["job_id"]
+        modal = client.get(
+            prefix + f"/analysis-jobs/{parent['job_id']}/modal-result", headers=headers[0]
+        )
+        assert modal.status_code == 200, modal.text
+        result_id = modal.json()["result_id"]
+        base = prefix + "/results/" + result_id
+        modal_summary = client.get(base + "/modal-summary", headers=headers[0]).json()
+        frozen = AnalysisPlan.model_validate(payload).execution.modal
+        request = settings(stride=7)
+        query = HistoryDependencyQuery(
+            settings=request,
+            modal=ModalReferenceQuery(
+                revision_id=modal.json()["revision_id"],
+                input=frozen.analysis,
+                input_hash=contract_hash(frozen),
+                mass_hash=frozen.mass_hash,
+                dependency_hash=frozen.modal_dependency_hash,
+                compiled_hash=frozen.compiled_hash,
+                mesh_hash=None,
+                implementation_hash=frozen.runtime_source_hash,
+            ),
+        )
+        response = client.post(
+            base + "/history-review", headers=headers[0], json=query.model_dump(mode="json")
+        )
+        assert response.status_code == 200, response.text
+        body = HistorySubmission(
+            query=query,
+            expected_review_hash=response.json()["review_hash"],
+            wall_time_seconds=60,
+            memory_mib=512,
+        ).model_dump(mode="json")
+    
+        def admit(key):
+            response = client.post(
+                base + "/history-jobs", headers={**headers[0], "Idempotency-Key": key}, json=body
+            )
+            assert response.status_code == 202, response.text
+            return response.json()["job"]["job_id"]
+    
+        job_id = admit("installed-history-completed")
+        record = invoke("worker", "installed-history", worker_config)
+        assert record["worker_cli_record"]["job_id"] == job_id
+        endpoint = prefix + "/history-jobs/" + job_id
+        status = client.get(endpoint, headers=headers[0]).json()
+        assert status["job"]["state"] == "succeeded", status
+        assert status["output"]["measurements"]["isolation"] == "windows-job-object/1"
+        metadata = client.get(endpoint + "/metadata", headers=headers[0]).json()
+        channel = next(
+            i
+            for i, c in enumerate(metadata["channels"])
+            if (c["entity_id"], c["field"], c["component"]) == ("node:j", "nodal_displacement", "UY")
+        )
+        tip = metadata["dof_keys"].index(["node:j", "UY"])
+        expected = scalar_reference(request)
+        pages = []
+        for field, index, column in [
+            ("signed_responses", channel, 0),
+            ("relative_accelerations", tip, 2),
+            ("absolute_accelerations", tip, 3),
+        ]:
+            query_body = dict(field=field, entity_indices=[index], first_time_index=127, limit=128)
+            response = client.post(endpoint + "/samples", headers=headers[0], json=query_body)
+            assert response.status_code == 200, response.text
+            for sample in response.json()["chunk"]["samples"]:
+                assert sample["time_s"] == sample["time_index"] * request.grid.dt
+                assert sample["values"][0] == pytest.approx(
+                    expected[sample["time_index"], column], rel=1e-9, abs=1e-11
+                )
+            assert response.json()["chunk"]["samples"][-1]["time_index"] == 260
+            pages.append(dict(body=query_body, expected=response.json()))
+        pending = admit("installed-history-old-authority")
+        with admin_engine.connect() as conn:
+            credential = conn.scalar(
+                select(CredentialRow.id).where(CredentialRow.token_hash == token_digest(token))
+            )
+        with empty_database(admin_url) as target_url:
+&gt;           restored = invoke(
+                "restore",
+                "installed-restore",
+                dict(
+                    source_url=admin_url,
+                    target_url=target_url,
+                    archive=str(tmp_path / "archive"),
+                    destination=str(tmp_path / "restored"),
+                    pg_bin=str(PG_BIN.resolve()),
+                    credential_id=str(credential),
+                    old_token=token,
+                    prefix=prefix,
+                    modal_result_id=result_id,
+                    modal_summary=modal_summary,
+                    history_id=job_id,
+                    history_status=status,
+                    metadata=metadata,
+                    pages=pages,
+                    pending_id=pending,
+                    query=query.model_dump(mode="json"),
+                    settings=dict(
+                        profile="local",
+                        data_dir=str(source_settings.data_dir),
+                        solver_allowlist=["native-modal-3d"],
+                        artifact_backend="local",
+                        queue_policy=source_settings.queue_policy.model_dump(mode="json"),
+                        artifact_max_bytes=source_settings.artifact_max_bytes,
+                        analysis_wall_time_seconds=source_settings.analysis_wall_time_seconds,
+                        analysis_memory_mib=source_settings.analysis_memory_mib,
+                        analysis_max_dofs=source_settings.analysis_max_dofs,
+                    ),
+                ),
+            )
+
+tests\integration\db\test_history_installed_restore.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+action = 'restore', label = 'installed-restore'
+config = {'source_url': 'postgresql://fea_test_admin:839h58IKIwWbHjdOfr5fCiCIXJfupn4zS29doerQeNM@127.0.0.1:56604/fea_test_88501... 'C:\\Users\\CSEen\\AppData\\Local\\Temp\\pytest-of-CSEen\\pytest-798\\test_installed_history_exact_r0\\restored', ...}
+
+    def invoke(action, label, config):
+        request = tmp_path / f"{label}-private.json"
+        write_private_file(request, json.dumps(config))
+        receipt = tmp_path / f"{label}.json"
+        result = subprocess.run(
+            [
+                installed_runtime,
+                "-I",
+                str(BACKEND / "scripts/qualify_history_installed.py"),
+                "--action",
+                action,
+                "--config",
+                str(request),
+                "--workspace",
+                str(BACKEND.parent),
+                "--wheel",
+                str(wheel),
+                "--expected-source",
+                source_hash(),
+                "--output",
+                str(receipt),
+            ],
+            env={
+                k: v
+                for k, v in os.environ.items()
+                if not k.startswith("FEA_") and k != "PYTHONPATH"
+            },
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            timeout=240,
+            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+        )
+        diagnostic = result.stdout + result.stderr
+        for secret in [token, app_url, admin_url, env_values["FEA_WORKER_DATABASE_URL"]]:
+            diagnostic = diagnostic.replace(secret, "[REDACTED]")
+        (out / f"{label}.log").write_text(diagnostic, encoding="utf-8")
+&gt;       assert result.returncode == 0, diagnostic
+E       AssertionError: C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.tools\s2s3-review-2026-11-16\runtime\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+E           from starlette.testclient import TestClient as TestClient  # noqa
+E         Traceback (most recent call last):
+E           File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\qualify_history_installed.py", line 252, in &lt;module&gt;
+E             raise SystemExit(main())
+E                              ^^^^^^
+E           File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\qualify_history_installed.py", line 241, in main
+E             evidence.update(restore_history(config))
+E                             ^^^^^^^^^^^^^^^^^^^^^^^
+E           File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\qualify_history_installed.py", line 180, in restore_history
+E             status["output"]["artifact"]["checksum"]
+E         AssertionError
+E         
+E       assert 1 == 0
+E        +  where 1 = CompletedProcess(args=['C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\runtime\\Scripts\\python.exe', '-I', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py', '--action', 'restore', '--config', 'C:\\Users\\CSEen\\AppData\\Local\\Temp\\pytest-of-CSEen\\pytest-798\\test_installed_history_exact_r0\\installed-restore-private.json', '--workspace', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main', '--wheel', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\wheels\\fea_backend-0.1.0-py3-none-any.whl', '--expected-source', 'sha256:2fd6aedfb8b5fd685c779630232a5160c44e4ac61902cb741208f9fd1471e19c', '--output', 'C:\\Users\\CSEen\\AppData\\Local\\Temp\\pytest-of-CSEen\\pytest-798\\test_installed_history_exact_r0\\installed-restore.json'], returncode=1, stdout='', stderr='C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\s2s3-review-2026-11-16\\runtime\\Lib\\site-packages\\fastapi\\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.\n  from starlette.testclient import TestClient as TestClient  # noqa\nTraceback (most recent call last):\n  File "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py", line 252, in &lt;module&gt;\n    raise SystemExit(main())\n                     ^^^^^^\n  File "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py", line 241, in main\n    evidence.update(restore_history(config))\n                    ^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\qualify_history_installed.py", line 180, in restore_history\n    status["output"]["artifact"]["checksum"]\nAssertionError\n').returncode
+
+tests\integration\db\test_history_installed_restore.py:110: AssertionError</failure></testcase></testsuite></testsuites>

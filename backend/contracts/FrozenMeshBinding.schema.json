@@ -1,0 +1,123 @@
+{
+  "$defs": {
+    "MeshElementBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "input_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Input Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "member_span_m": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Member Span M"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "input_id",
+        "source_id"
+      ],
+      "title": "MeshElementBinding",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "artifact_id": {
+      "format": "uuid",
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Checksum",
+      "type": "string"
+    },
+    "byte_length": {
+      "exclusiveMinimum": 0,
+      "maximum": 8388608,
+      "title": "Byte Length",
+      "type": "integer"
+    },
+    "mesh_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Mesh Hash",
+      "type": "string"
+    },
+    "cache_key": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Cache Key",
+      "type": "string"
+    },
+    "source_revision_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Revision Hash",
+      "type": "string"
+    },
+    "analysis_model_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Analysis Model Hash",
+      "type": "string"
+    },
+    "implementation_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Implementation Hash",
+      "type": "string"
+    },
+    "generator_version": {
+      "title": "Generator Version",
+      "type": "string"
+    },
+    "elements": {
+      "items": {
+        "$ref": "#/$defs/MeshElementBinding"
+      },
+      "maxItems": 5000,
+      "title": "Elements",
+      "type": "array"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "checksum",
+    "byte_length",
+    "mesh_hash",
+    "cache_key",
+    "source_revision_hash",
+    "analysis_model_hash",
+    "implementation_hash",
+    "generator_version",
+    "elements"
+  ],
+  "title": "FrozenMeshBinding",
+  "type": "object"
+}

@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-14",
+  "profiles": {
+    "native": {
+      "same_backend_source": true,
+      "same_lock": true,
+      "frozen_source": true,
+      "totals": {
+        "passed": 66,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      }
+    },
+    "postgres": {
+      "same_backend_source": true,
+      "same_lock": true,
+      "frozen_source": true,
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      }
+    },
+    "browser": {
+      "same_backend_source": true,
+      "same_lock": true,
+      "frozen_source": true,
+      "totals": {
+        "passed": 1,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "files_sha256": {
+    "frontend/src/lib/backend/pdeltaDiagnostic.ts": "b11a203c6d4c91c1324e4195fba8a94ccfa7c6babb28c8da6dd3c8ad77564793",
+    "frontend/src/features/fea/shared/usePDelta.ts": "6c448e3eb49565445f65a913c3c6a8dd66a9464df1b71c786a8a6c2035b6c068",
+    "frontend/src/features/fea/shared/PDeltaControls.tsx": "2447bff34c1d1afe719b152eb50caef366b6c6c8490679a52cde7fce3e582e8f",
+    "frontend/src/lib/backend/contracts.ts": "36e6b4ea470c9f52d2ce6d3c7e68cbb62ff717e247ae20a95bf9c1eafb7cf3bc",
+    "backend/scripts/browser_pdelta_acceptance.mjs": "d6f291f576782df6e555b74b9c3dc66e8cebced2ea09a674961215357049ee64"
+  },
+  "contracts_web_types": 472,
+  "schema_head": "0025_pdelta_diagnostics",
+  "local_build": "passed",
+  "frontend_tests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "persistent_database_changed": false,
+  "main_installed_runtime_changed": false,
+  "not_run": [
+    "dedicated unsupported-object locator browser acceptance",
+    "new-source isolated installed-wheel qualification",
+    "all-platform/full-repository suite"
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "principal_id": {
+      "format": "uuid",
+      "title": "Principal Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "format": "uuid",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "scopes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Scopes",
+      "type": "array",
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "principal_id",
+    "tenant_id",
+    "scopes"
+  ],
+  "title": "Principal",
+  "type": "object"
+}

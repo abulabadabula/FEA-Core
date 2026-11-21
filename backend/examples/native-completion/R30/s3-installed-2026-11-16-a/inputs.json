@@ -1,0 +1,22 @@
+{
+  "files_sha256": {
+    "backend/scripts/qualify_s3_installed.py": "9f9e0f12e16b7c383d5ef7f3aba1ca506893346a7967e436f0efa81abfdac7d4",
+    "backend/scripts/qualify_history_installed.py": "00342d9e6260467e363ade24d8d01a0df45081c4762e6811ad285db073c5598b",
+    "backend/tests/integration/db/test_s3_installed_restore.py": "d9b0958e1a30ee81fd6dda503a37854549eefce1dbcebf89d5ddea8303f44b02"
+  },
+  "scope": [
+    "pdelta",
+    "axial",
+    "hinge_static",
+    "metal_layer_static",
+    "direct_history"
+  ],
+  "expected_original_jobs": 10,
+  "expected_failed_diagnostics": 5,
+  "expected_old_authority_queued_jobs": 5,
+  "expected_fresh_authority_jobs": 5,
+  "per_job_wall_seconds": 60,
+  "per_job_memory_mib": 512,
+  "main_runtime_changed": false,
+  "persistent_user_database_changed": false
+}

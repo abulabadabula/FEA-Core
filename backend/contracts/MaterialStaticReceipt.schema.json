@@ -1,0 +1,925 @@
+{
+  "$defs": {
+    "BilinearHinge": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "end": {
+          "enum": [
+            "I",
+            "J"
+          ],
+          "title": "End",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "RY",
+            "RZ"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "stiffness_nm_rad": {
+          "exclusiveMinimum": 0,
+          "title": "Stiffness Nm Rad",
+          "type": "number"
+        },
+        "yield_moment_nm": {
+          "exclusiveMinimum": 0,
+          "title": "Yield Moment Nm",
+          "type": "number"
+        },
+        "hardening_ratio": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Hardening Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "element_id",
+        "end",
+        "axis",
+        "stiffness_nm_rad",
+        "yield_moment_nm",
+        "hardening_ratio"
+      ],
+      "title": "BilinearHinge",
+      "type": "object"
+    },
+    "HingeObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "hinge",
+          "title": "Kind",
+          "type": "string"
+        },
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "end": {
+          "enum": [
+            "I",
+            "J"
+          ],
+          "title": "End",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "RY",
+            "RZ"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "constitutive": {
+          "const": "bilinear_kinematic_hardening/1",
+          "title": "Constitutive",
+          "type": "string"
+        },
+        "rotation": {
+          "title": "Rotation",
+          "type": "number"
+        },
+        "moment": {
+          "title": "Moment",
+          "type": "number"
+        },
+        "plastic_rotation": {
+          "title": "Plastic Rotation",
+          "type": "number"
+        },
+        "backstress": {
+          "title": "Backstress",
+          "type": "number"
+        },
+        "accumulated_rotation": {
+          "minimum": 0,
+          "title": "Accumulated Rotation",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "element_id",
+        "end",
+        "axis",
+        "constitutive",
+        "rotation",
+        "moment",
+        "plastic_rotation",
+        "backstress",
+        "accumulated_rotation"
+      ],
+      "title": "HingeObservation",
+      "type": "object"
+    },
+    "InelasticModel": {
+      "additionalProperties": false,
+      "properties": {
+        "hinges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BilinearHinge"
+          },
+          "maxItems": 256,
+          "title": "Hinges",
+          "type": "array"
+        },
+        "shells": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LayeredShell"
+          },
+          "maxItems": 256,
+          "title": "Shells",
+          "type": "array"
+        },
+        "max_dofs": {
+          "default": 300,
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Max Dofs",
+          "type": "integer"
+        }
+      },
+      "title": "InelasticModel",
+      "type": "object"
+    },
+    "J2Layer": {
+      "additionalProperties": false,
+      "properties": {
+        "thickness": {
+          "exclusiveMinimum": 0,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "E": {
+          "exclusiveMinimum": 0,
+          "title": "E",
+          "type": "number"
+        },
+        "nu": {
+          "exclusiveMaximum": 0.49,
+          "exclusiveMinimum": -1,
+          "title": "Nu",
+          "type": "number"
+        },
+        "yield_stress": {
+          "exclusiveMinimum": 0,
+          "title": "Yield Stress",
+          "type": "number"
+        },
+        "hardening_pa": {
+          "minimum": 0,
+          "title": "Hardening Pa",
+          "type": "number"
+        },
+        "points": {
+          "default": 3,
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "thickness",
+        "E",
+        "nu",
+        "yield_stress",
+        "hardening_pa"
+      ],
+      "title": "J2Layer",
+      "type": "object"
+    },
+    "LayerObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "layer",
+          "title": "Kind",
+          "type": "string"
+        },
+        "constitutive": {
+          "const": "plane_stress_j2_isotropic_hardening/1",
+          "title": "Constitutive",
+          "type": "string"
+        },
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "in_plane_point": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "In Plane Point",
+          "type": "integer"
+        },
+        "layer_index": {
+          "maximum": 31,
+          "minimum": 0,
+          "title": "Layer Index",
+          "type": "integer"
+        },
+        "thickness_point": {
+          "maximum": 2,
+          "minimum": 0,
+          "title": "Thickness Point",
+          "type": "integer"
+        },
+        "natural_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Natural Coordinates",
+          "type": "array"
+        },
+        "stress_basis": {
+          "const": "shell_local_membrane_x_y_xy",
+          "title": "Stress Basis",
+          "type": "string"
+        },
+        "transverse_shear": {
+          "const": "elastic",
+          "title": "Transverse Shear",
+          "type": "string"
+        },
+        "z": {
+          "title": "Z",
+          "type": "number"
+        },
+        "strain": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Strain",
+          "type": "array"
+        },
+        "stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Stress",
+          "type": "array"
+        },
+        "plastic_strain": {
+          "maxItems": 6,
+          "minItems": 6,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Plastic Strain",
+          "type": "array"
+        },
+        "plastic_strain_basis": {
+          "const": "xx_yy_zz_engineering_xy_yz_xz",
+          "title": "Plastic Strain Basis",
+          "type": "string"
+        },
+        "strain_zz": {
+          "title": "Strain Zz",
+          "type": "number"
+        },
+        "equivalent_plastic_strain": {
+          "minimum": 0,
+          "title": "Equivalent Plastic Strain",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "constitutive",
+        "element_id",
+        "in_plane_point",
+        "layer_index",
+        "thickness_point",
+        "natural_coordinates",
+        "stress_basis",
+        "transverse_shear",
+        "z",
+        "strain",
+        "stress",
+        "plastic_strain",
+        "plastic_strain_basis",
+        "strain_zz",
+        "equivalent_plastic_strain"
+      ],
+      "title": "LayerObservation",
+      "type": "object"
+    },
+    "LayeredShell": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/J2Layer"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "element_id",
+        "layers"
+      ],
+      "title": "LayeredShell",
+      "type": "object"
+    },
+    "MaterialPathIteration": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "maximum": 2099,
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "iteration": {
+          "maximum": 99,
+          "minimum": 0,
+          "title": "Iteration",
+          "type": "integer"
+        },
+        "residual": {
+          "minimum": 0,
+          "title": "Residual",
+          "type": "number"
+        },
+        "control_error": {
+          "title": "Control Error",
+          "type": "number"
+        },
+        "displacement_change": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Displacement Change"
+        },
+        "accepted_fraction": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "maximum": 1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accepted Fraction"
+        }
+      },
+      "required": [
+        "step",
+        "iteration",
+        "residual",
+        "control_error",
+        "displacement_change",
+        "accepted_fraction"
+      ],
+      "title": "MaterialPathIteration",
+      "type": "object"
+    },
+    "MaterialPathSample": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "maximum": 2099,
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "phase": {
+          "enum": [
+            "preload",
+            "path"
+          ],
+          "title": "Phase",
+          "type": "string"
+        },
+        "target": {
+          "title": "Target",
+          "type": "number"
+        },
+        "load_factor": {
+          "title": "Load Factor",
+          "type": "number"
+        },
+        "control_displacement": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Control Displacement"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Displacements",
+          "type": "array"
+        },
+        "internal_coordinates": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 256,
+          "title": "Internal Coordinates",
+          "type": "array"
+        },
+        "constitutive": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "hinge": "#/$defs/HingeObservation",
+                "layer": "#/$defs/LayerObservation"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/HingeObservation"
+              },
+              {
+                "$ref": "#/$defs/LayerObservation"
+              }
+            ]
+          },
+          "maxItems": 6256,
+          "title": "Constitutive",
+          "type": "array"
+        },
+        "residual": {
+          "minimum": 0,
+          "title": "Residual",
+          "type": "number"
+        },
+        "support_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Support Actions",
+          "type": "array"
+        },
+        "constraint_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Constraint Actions",
+          "type": "array"
+        },
+        "base_wrench_global_origin": {
+          "maxItems": 6,
+          "minItems": 6,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Base Wrench Global Origin",
+          "type": "array"
+        }
+      },
+      "required": [
+        "step",
+        "phase",
+        "target",
+        "load_factor",
+        "control_displacement",
+        "displacements",
+        "internal_coordinates",
+        "constitutive",
+        "residual",
+        "support_actions",
+        "constraint_actions",
+        "base_wrench_global_origin"
+      ],
+      "title": "MaterialPathSample",
+      "type": "object"
+    },
+    "MaterialStaticQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "native-material-static-quality/1",
+          "default": "native-material-static-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "status": {
+          "const": "passed",
+          "default": "passed",
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "const": "committed_constitutive_replay_and_augmented_equilibrium",
+          "default": "committed_constitutive_replay_and_augmented_equilibrium",
+          "title": "Basis",
+          "type": "string"
+        },
+        "sample_residuals": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2100,
+          "minItems": 1,
+          "title": "Sample Residuals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "sample_residuals"
+      ],
+      "title": "MaterialStaticQuality",
+      "type": "object"
+    },
+    "MaterialStaticRaw": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "analysis": {
+          "const": "material_nonlinear_static",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "algorithm": {
+          "enum": [
+            "native-material-static-armijo/1",
+            "native-material-static-armijo/2"
+          ],
+          "title": "Algorithm",
+          "type": "string"
+        },
+        "support_basis": {
+          "const": "equilibrium_actions_including_constraint_actions",
+          "title": "Support Basis",
+          "type": "string"
+        },
+        "kinematics": {
+          "const": "small_strain_fixed_geometry",
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/$defs/StaticPathSettings"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/MaterialPathSample"
+          },
+          "maxItems": 2100,
+          "minItems": 1,
+          "title": "Samples",
+          "type": "array"
+        },
+        "iterations": {
+          "items": {
+            "$ref": "#/$defs/MaterialPathIteration"
+          },
+          "maxItems": 100000,
+          "minItems": 1,
+          "title": "Iterations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "analysis",
+        "algorithm",
+        "support_basis",
+        "kinematics",
+        "dependency_hash",
+        "settings",
+        "samples",
+        "iterations"
+      ],
+      "title": "MaterialStaticRaw",
+      "type": "object"
+    },
+    "NewtonSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "max_iterations": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "force_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Force Tolerance",
+          "type": "number"
+        },
+        "displacement_tolerance": {
+          "default": 1e-09,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Displacement Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "NewtonSettings",
+      "type": "object"
+    },
+    "StaticPathSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "constitutive": {
+          "$ref": "#/$defs/InelasticModel"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "control": {
+          "enum": [
+            "load",
+            "displacement"
+          ],
+          "title": "Control",
+          "type": "string"
+        },
+        "targets": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 2000,
+          "minItems": 1,
+          "title": "Targets",
+          "type": "array"
+        },
+        "control_node": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Node"
+        },
+        "control_dof": {
+          "anyOf": [
+            {
+              "enum": [
+                "UX",
+                "UY",
+                "UZ"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Control Dof"
+        },
+        "preload_case_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Preload Case Id"
+        },
+        "preload_steps": {
+          "default": 5,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Preload Steps",
+          "type": "integer"
+        },
+        "newton": {
+          "$ref": "#/$defs/NewtonSettings",
+          "default": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "line_search_reductions": {
+          "default": 8,
+          "maximum": 12,
+          "minimum": 1,
+          "title": "Line Search Reductions",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "constitutive",
+        "case_id",
+        "control",
+        "targets"
+      ],
+      "title": "StaticPathSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "fea-material-static-receipt/1",
+      "default": "fea-material-static-receipt/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "runtime_source_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Runtime Source Hash",
+      "type": "string"
+    },
+    "dof_keys": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 6000,
+      "minItems": 1,
+      "title": "Dof Keys",
+      "type": "array"
+    },
+    "raw": {
+      "$ref": "#/$defs/MaterialStaticRaw"
+    },
+    "quality": {
+      "$ref": "#/$defs/MaterialStaticQuality"
+    }
+  },
+  "required": [
+    "revision_id",
+    "compiled_hash",
+    "runtime_source_hash",
+    "dof_keys",
+    "raw",
+    "quality"
+  ],
+  "title": "MaterialStaticReceipt",
+  "type": "object"
+}

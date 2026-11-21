@@ -1,0 +1,264 @@
+Back to Start
+3D FEA
+File
+Edit
+View
+Draw
+Define
+Assign
+Tools
+Select
+Undo
+Redo
+Check model
+Hide left panel
+Hide right panel
+Import JSON
+Export JSON
+Save & Analyze
+Close
+
+API connection: http://127.0.0.1:54551
+
+Check backend runtime
+
+Runtime not checked
+
+Observed project engines: native-connected-3d 0.1.0
+
+Model gravity (m/s²)
+
+Explicit global acceleration for self-weight. Clear all to leave it undefined. Saving a changed vector creates a new revision.
+
+X
+Y
+Z
+Apply model gravity
+Save revision
+Cartesian FE mesh & openings
+
+Saved revision 424c8a21-945b-4618-8585-b743778c60b6
+
+Saving geometry does not verify stability or analysis support. Review checks the entire frozen model against deployed native rules.
+
+Full property library saved. Analysis uses assigned sections.
+
+Analysis type
+Linear static
+Modal / normalized shapes
+Project P-Delta settings
+
+EB initial-force iteration. Selected static cases and linear-add combinations solve independently.
+
+ case:1
+ combination:1
+Load steps
+Maximum iterations per step
+Relative displacement tolerance
+Relative residual tolerance
+Maximum reduced DOFs
+
+PDELTA_SETTINGS_OR_CASES_INVALID
+
+Apply project P-Delta settingsRemove project P-Delta settings
+
+Apply stores settings in project JSON and undo history. Save the revision before creating its input scope.
+
+Project direct nonlinear history
+
+Fixed-geometry EB hinge dynamics, separate from linear modal history. Define explicit mass, grid dt/steps/output_stride/excitations, mass-proportional damping (1/s), Newton settings, hinges and their engineering sources. Zero displacement/velocity and unstrained initial state; no gravity preload or automatic time-step adjustment.
+
+Required policies: material_policy = fixed_geometry_bilinear_hinge_dynamics; initial_state = zero_displacement_zero_velocity_unstrained; line_search = armijo_20_halvings_fixed_time_step. Excitations use global UX/UY/UZ, time_history functions and explicit scale_m_s2; record damping is not structural damping. Dynamic J2 layers await qualification.
+
+Direct history definition JSON
+Apply direct history to projectRemove direct history definition
+Project material static path definition
+
+Explicit series hinges: source frame, end I/J, local RY/RZ; stiffness in NÂ·m/rad, yield moment in NÂ·m, hardening ratio. Include stiffness_basis, yield_basis and hardening_basis for every hinge. Values must come from engineering sources. Fixed geometry; no P-Delta coupling.
+
+Definition JSON: material_policy = fixed_geometry_bilinear_hinges; settings contains id, constitutive.hinges, case_id, control (load/displacement), targets, optional preload_case_id, and control_node/control_dof for displacement control. hinge_sources binds each hinge_id to its three sources.
+
+For metal layers use material_policy = fixed_geometry_j2_mitc4_layers, mass_policy = not_used_in_static_material_path, transverse_shear = elastic_layer_integrated_5_over_6. settings.constitutive.shells contains element_id and ordered layers: thickness (m), E/yield_stress/hardening_pa (Pa), nu, points (2 or 3). Layer order runs from negative to positive shell-local z. layer_sources binds element_id/layer_index to thickness_basis, elastic_basis, yield_basis, hardening_basis and integration_basis. No concrete damage or transverse shear yielding.
+
+Apply material path to projectRemove material path definition
+Project axial-only one-way analysis
+
+This definition explicitly uses source EB geometry and E×A for axial response only. Flexural/torsional properties stay in the source model. Explicit zero RX/RY/RZ restraints are required at every source node; free translations remain in the analysis.
+
+Global fixed supports and selected nodal-force patterns only. MPCs, releases/end regions/modifiers, member loads, active self-weight and P-Delta coupling are outside this subset. Apply stores parameters and uses one undo step; it does not run analysis.
+
+Create complete axial assignment template
+Axial-only analysis JSON
+Apply axial-only definition
+Remove axial-only definition
+Project linear modal-history definitions
+
+Apply and Remove each use one undo step. Definitions travel with project save/import/export and revision metadata. They store parameters, without job/result IDs. After changing a definition, save a revision and review a modal result for that revision.
+
+Saved project history
+New definition
+Project history JSON
+Apply project history
+Remove project history
+Project spectrum definitions
+
+Save spectrum parameters in project JSON and revision metadata. Apply and Remove each use one undo step. They do not submit analysis or store result IDs. Saving changes the revision; an updated modal result must be reviewed before submitting its spectrum.
+
+Saved project spectrum
+New definition
+
+Enter SpectrumSettings JSON with explicit damping, directions, scale_m_s2, combinations, coverage and extrapolation. The same parameter format is used in the spectrum request editor.
+
+Project spectrum JSON
+Apply project spectrum
+Remove project spectrum
+Static case or linear combination
+case:1 Â· linear_static
+combination:1 Â· linear_add
+Native engine
+Automatic verified native selection
+native-connected-3d@0.1.0/native-connected3d/3+np2.5.4.sp1.18.1
+Prescribed support displacements
+
+Optional plan parameters on existing restraints. Translations in m; rotations in rad. Values apply once as the common boundary baseline.
+
+Add prescribed displacement
+Review analysis planCreate EB second-order input scope
+EB initial-force second-order analysis
+
+Small-displacement Ke + Kg iteration with explicit load steps and dual convergence. Each selected case/combination starts independently. This task publishes distinct second-order results. Nonconvergence or instability never falls back to linear analysis.
+
+Create an EB second-order input scope above, then review these parameters. Shells, Timoshenko members, nonzero prescribed movements, material plasticity and large rotations are outside this profile.
+
+Create input scope for saved P-Delta casesLoad saved P-Delta settingsLoad input-scope cases and default iteration controls
+P-Delta request JSON
+
+Defaults shown above match the numerical settings contract and require review. Apply project settings above to include them in project import/export and undo history. This per-job request draft also holds resource limits and requires its own review.
+
+Review EB second-order parametersSubmit reviewed EB second-order taskRecover original P-Delta submission
+P-Delta job ID
+Refresh P-Delta jobCancel P-Delta job
+Direct nonlinear history jobs
+
+Fixed internal time step; output stride changes stored samples. Dynamic actions include inertia and mass-proportional damping. Current generation is unqualified pending deferred checks.
+
+Create EB source input scopeLoad saved direct definition
+Direct history request JSON
+Review direct historySubmit reviewed direct historyRecover original direct submission
+Direct history job ID
+Refresh direct jobCancel direct job
+Material static path jobs
+
+Small-strain fixed-geometry EB frames with bilinear series hinges, or original Q4 MITC4 metal J2 layers. Layer transverse shear remains elastic. Every task starts with fresh material state. Result quality replays committed states and equilibrium using shared native constitutive helpers; qualification remains pending.
+
+Create main and preload input scopeLoad saved hinge path
+Material static request JSON
+Review material static taskSubmit reviewed material pathRecover original material submission
+Material job ID
+Refresh material job
+
+266bc952-75b0-4549-b976-bf983e798729 Â· failed Â· frozen revision 424c8a21-945b-4618-8585-b743778c60b6 NONLINEAR_NONCONVERGENCE
+
+Failed material step 0 · path · case:1
+
+Steps and iterations start at zero. Frozen target 100.00000000000000; failed iteration 1; last committed step -1. Failed trial responses were discarded.
+
+Configured hinges shown: 1 of 1.
+
+Inspect hinge:RZ / frame:1 / I / RZ
+
+Showing the last 2 of 2 recorded Newton rows. Rows describe trials; step completion requires dual convergence. No successful partial path is published.
+
+Iteration	Relative residual	Control error	Relative displacement change	Accepted fraction
+0	1.0000000000000000	0.0000000000000000	unavailable	1.0000000000000000
+1	8.0388733884609284e-16	0.0000000000000000	1.0000000000000000	1.0000000000000000
+Cancel material job
+Axial-only one-way analysis jobs
+
+Save the project definition and revision, then create an input scope for its saved cases below. This analysis uses axial E×A only and preserves all original source DOFs; source rotations must already be explicitly restrained at zero.
+
+Create input scope for saved axial casesLoad saved axial-only definition
+Axial-only request JSON
+Review axial-only scope and behaviorsSubmit reviewed axial-only taskRecover original axial submission
+Axial job ID
+Refresh axial jobCancel axial job
+
+native-connected-3d 0.1.0
+
+Frozen revision 424c8a21-945b-4618-8585-b743778c60b6 Â· sha256:da8c5ee26530fa534ee9318f770db4e4f003e93badd16b07c2eda31eb9ba6ab3
+
+Cases: case:1
+
+Outputs: constraint_force, constraint_moment, member_displacement, member_force, nodal_rotation, nodal_translation, support_force, support_moment
+
+Requested: 120s Â· 512 MiB
+
+Effective: 120s Â· 512 MiB Â· 50000 DOFs
+
+Frozen compiler and solver parameters
+
+Plan hash sha256:c48c1a8c06a509c6f159339eb6a17648718a22bd83e5b259ca390445100a75e1
+
+Valid until 17:45:44
+
+Submit reviewed plan
+Restore server jobs
+Reconnect events
+A1 · FY = +0.001 kN
+Click to select · Ctrl-click for multiple
+Drag to orbit · Right-drag to pan · Scroll to zoom
+Z up · Green supports · Purple constraints · Red loads
+Structure
+Properties
+Structural Model
+Expand All
+Collapse All
+Nodes
+2
+N1
+(0, 0, 0) m
+N2
+(3, 0, 0) m
+Frame Members
+1
+F1 Â· N1 â†’ N2
+100 mm solid circle
+Shells
+0
+
+None
+
+Restraints
+1
+Restraint Â· N1
+UX, UY, UZ, RX, RY, RZ
+Constraints
+0
+
+None
+
+Groups
+0
+
+None
+
+Load Patterns
+1
+TIP
+Other Â· SW 0
+Load Assignments
+1
+A1 Â· node:2
+TIP
+
+Ctrl / Cmd-click to select multiple objects. Double-click to inspect.
+
+Inspect Selection
+Assign...
+select Â· 0 selected Â· kN, m Â· Saved locally
+ISO
+XY
+XZ
+YZ
+Fit View
+Fullscreen

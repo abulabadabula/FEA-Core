@@ -1,0 +1,196 @@
+{
+  "job": {
+    "kind": "spectrum_export",
+    "job_id": "c31d5728-3cb9-4a1d-a6a6-fc32dba8135e",
+    "tenant_id": "1988bf2b-4118-4781-9319-1d12329b237e",
+    "project_id": "a741ebfc-307e-4f48-a092-156fcd598e79",
+    "created_by": "1cb58506-3daa-4534-88c0-962d6586fc04",
+    "revision_id": "741c2209-847c-4381-9ac9-232476d995f9",
+    "plan_id": "b4610d7f-a2ae-4580-b40f-38762c68da21",
+    "plan_hash": "sha256:d45ea169786ac3c9700263b1208a562a9db8699673aba20850f285d6dc8b1e44",
+    "state": "succeeded",
+    "phase": "publishing",
+    "progress": null,
+    "resource_class": "batch",
+    "max_attempts": 1,
+    "attempt_count": 1,
+    "fencing_token": 1,
+    "active_attempt_id": null,
+    "event_sequence": 3,
+    "reserved_ms": 0,
+    "spent_ms": 2327,
+    "created_at": "2026-11-09T09:41:31.019161+13:00",
+    "available_at": "2026-11-09T09:41:31.019161+13:00",
+    "finished_at": "2026-11-09T09:41:35.276041+13:00",
+    "error_code": null
+  },
+  "source": {
+    "version": "fea-spectrum-export-task/1",
+    "source_job_id": "84f0c320-8e99-4ca2-87f2-8efaecb021a3",
+    "source_result_id": "17169b8b-d312-44be-9679-7dbbff636eb3",
+    "source_manifest_checksum": "sha256:8370987ffe456e4fe72033c0864e655111ce4aa284336675a767b4be63ffbf07",
+    "request": {
+      "format": "csv",
+      "expected_receipt_checksum": "sha256:20e8008ddee5bd4e18687b227369c93e7244376619950104f7519af81a745cac"
+    },
+    "source": {
+      "schema_version": "fea-spectrum-export-metadata/1",
+      "analysis": "response_spectrum",
+      "dtype": "float64",
+      "unsigned_scalar_peaks": true,
+      "simultaneous_signed_vector": false,
+      "source": {
+        "job": {
+          "kind": "response_spectrum",
+          "job_id": "84f0c320-8e99-4ca2-87f2-8efaecb021a3",
+          "tenant_id": "1988bf2b-4118-4781-9319-1d12329b237e",
+          "project_id": "a741ebfc-307e-4f48-a092-156fcd598e79",
+          "created_by": "1cb58506-3daa-4534-88c0-962d6586fc04",
+          "revision_id": "741c2209-847c-4381-9ac9-232476d995f9",
+          "plan_id": "b4610d7f-a2ae-4580-b40f-38762c68da21",
+          "plan_hash": "sha256:d45ea169786ac3c9700263b1208a562a9db8699673aba20850f285d6dc8b1e44",
+          "state": "succeeded",
+          "phase": "publishing",
+          "progress": null,
+          "resource_class": "interactive",
+          "max_attempts": 1,
+          "attempt_count": 1,
+          "fencing_token": 1,
+          "active_attempt_id": null,
+          "event_sequence": 3,
+          "reserved_ms": 0,
+          "spent_ms": 6358,
+          "created_at": "2026-11-09T09:41:23.393816+13:00",
+          "available_at": "2026-11-09T09:41:23.393816+13:00",
+          "finished_at": "2026-11-09T09:41:30.105095+13:00",
+          "error_code": null
+        },
+        "source": {
+          "version": "fea-spectrum-task/1",
+          "source_result_id": "17169b8b-d312-44be-9679-7dbbff636eb3",
+          "source_manifest_checksum": "sha256:8370987ffe456e4fe72033c0864e655111ce4aa284336675a767b4be63ffbf07",
+          "source_raw_checksum": "sha256:766d26a8d0eaa94c2173438a0f4f5d1c215965dac9e6425d4e99151255d8d731",
+          "query": {
+            "modal": {
+              "revision_id": "741c2209-847c-4381-9ac9-232476d995f9",
+              "input": {
+                "case_id": "modal:1",
+                "mass": {
+                  "model": "lumped_translation_with_rigid_line_inertia/1",
+                  "element_self_mass": false,
+                  "nodal": [
+                    {
+                      "node_id": "node:j",
+                      "mass_kg": 1000.0
+                    }
+                  ],
+                  "load_patterns": [],
+                  "projection": null,
+                  "gravity_m_s2": null
+                },
+                "settings": {
+                  "modes": 3,
+                  "max_reduced_dofs": 600,
+                  "residual_tolerance": 1e-8,
+                  "orthogonality_tolerance": 1e-8
+                }
+              },
+              "input_hash": "sha256:bfd442a8eda61199273ee9ec465a7022bae154d017019a6222ac6bc94044c6c8",
+              "mass_hash": "sha256:815c1b7f9a8a8eb1857cdfe74f0ea28590db15f3f13f649175e413c01cd42def",
+              "dependency_hash": "sha256:acdba380e6c8f1248cc1d0aa28b72b69f07b9b16f4d65020b52b04637e10a68f",
+              "compiled_hash": "sha256:4d9c45182271c3eaa303ca50a2be7e76a79cdccbe9c3bfa5237e9ae5155945ae",
+              "mesh_hash": null,
+              "implementation_hash": "sha256:8f68eeac41b924966e76a3cf3942b28d58801a63dcf0388bed14804d9a453d79"
+            },
+            "settings": {
+              "id": "EQ:1",
+              "excitations": [
+                {
+                  "direction": "UY",
+                  "function": {
+                    "id": "S:1",
+                    "kind": "response_spectrum",
+                    "damping": 0.05,
+                    "points": [
+                      [
+                        0.0,
+                        1.0
+                      ],
+                      [
+                        100.0,
+                        1.0
+                      ]
+                    ]
+                  },
+                  "scale_m_s2": 2.0,
+                  "ordinate": "dimensionless_pseudo_acceleration",
+                  "interpolation": "linear_period",
+                  "extrapolation": "reject"
+                }
+              ],
+              "modal_combination": "CQC",
+              "direction_combination": "SRSS",
+              "minimum_mass_ratio": 0.9,
+              "insufficient_mass": "reject"
+            }
+          },
+          "wall_time_seconds": 30.0,
+          "memory_mib": 512
+        },
+        "output": {
+          "version": "fea-spectrum-output/1",
+          "artifact": {
+            "artifact_id": "88ae4ba0-e29d-48c8-9074-87da083cb30c",
+            "checksum": "sha256:20e8008ddee5bd4e18687b227369c93e7244376619950104f7519af81a745cac",
+            "byte_length": 15783,
+            "media_type": "application/json"
+          },
+          "input_hash": "sha256:a68460c1fd0590f8c39126c06df47eae9e2c2f66f5eafa3ab43d3eebeffba2f2",
+          "modal_raw_hash": "sha256:3515e28f0920b801b9e26ab99cbc056c7c2aadec3f15bb1be404fd9a6f52256d",
+          "measurements": {
+            "isolation": "windows-job-object/1",
+            "pid": 5872,
+            "exit_code": 0,
+            "elapsed_ms": 3141,
+            "cpu_ms": 2843,
+            "peak_memory_bytes": 108466176,
+            "log_bytes": 0,
+            "output_bytes": 15941,
+            "error_code": null
+          },
+          "simultaneous_signed_vector": false
+        }
+      }
+    }
+  },
+  "output": {
+    "version": "fea-spectrum-export-output/1",
+    "artifact": {
+      "artifact_id": "caf50db4-7401-4c62-a8c0-6b6bd05d7f14",
+      "checksum": "sha256:055946ace63a215e77c89dcb33926ef3d4fe0e6c974b9479e65348da8057e3a7",
+      "byte_length": 20866,
+      "media_type": "text/csv"
+    },
+    "conversion": {
+      "schema_version": "fea-spectrum-csv-output/1",
+      "export_job_id": "c31d5728-3cb9-4a1d-a6a6-fc32dba8135e",
+      "export_attempt_id": "9c7d9f8b-f97f-479c-b0de-9118ce192b66",
+      "source_exchange_checksum": "sha256:de3a1005867301d4e778337d77868f55ba82ee7f24582c462c8de2c73760e5f0",
+      "source_receipt_checksum": "sha256:20e8008ddee5bd4e18687b227369c93e7244376619950104f7519af81a745cac",
+      "checksum": "sha256:055946ace63a215e77c89dcb33926ef3d4fe0e6c974b9479e65348da8057e3a7",
+      "rows": 54,
+      "byte_length": 20866
+    },
+    "measurements": {
+      "isolation": "windows-job-object/1",
+      "pid": 16724,
+      "exit_code": 0,
+      "elapsed_ms": 1016,
+      "cpu_ms": 906,
+      "peak_memory_bytes": 114597888,
+      "log_bytes": 0,
+      "output_bytes": 21342,
+      "error_code": null
+    }
+  }
+}

@@ -1,0 +1,257 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="8" skipped="0" tests="9" time="1.565" timestamp="2026-11-05T23:01:27.888262+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_r21_exports" name="test_lossless_streamed_exchange[0-csv]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'csv', count = 0
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    @pytest.mark.parametrize("count", [0, 1, 1010])
+    def test_lossless_streamed_exchange(format, count):
+        stream = io.BytesIO()
+&gt;       row = sample()
+              ^^^^^^^^
+
+tests\contracts\test_r21_exports.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_lossless_streamed_exchange[0-json]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'json', count = 0
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    @pytest.mark.parametrize("count", [0, 1, 1010])
+    def test_lossless_streamed_exchange(format, count):
+        stream = io.BytesIO()
+&gt;       row = sample()
+              ^^^^^^^^
+
+tests\contracts\test_r21_exports.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_lossless_streamed_exchange[1-csv]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'csv', count = 1
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    @pytest.mark.parametrize("count", [0, 1, 1010])
+    def test_lossless_streamed_exchange(format, count):
+        stream = io.BytesIO()
+&gt;       row = sample()
+              ^^^^^^^^
+
+tests\contracts\test_r21_exports.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_lossless_streamed_exchange[1-json]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'json', count = 1
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    @pytest.mark.parametrize("count", [0, 1, 1010])
+    def test_lossless_streamed_exchange(format, count):
+        stream = io.BytesIO()
+&gt;       row = sample()
+              ^^^^^^^^
+
+tests\contracts\test_r21_exports.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_lossless_streamed_exchange[1010-csv]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'csv', count = 1010
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    @pytest.mark.parametrize("count", [0, 1, 1010])
+    def test_lossless_streamed_exchange(format, count):
+        stream = io.BytesIO()
+&gt;       row = sample()
+              ^^^^^^^^
+
+tests\contracts\test_r21_exports.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_lossless_streamed_exchange[1010-json]" time="0.002"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'json', count = 1010
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    @pytest.mark.parametrize("count", [0, 1, 1010])
+    def test_lossless_streamed_exchange(format, count):
+        stream = io.BytesIO()
+&gt;       row = sample()
+              ^^^^^^^^
+
+tests\contracts\test_r21_exports.py:35: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_bound_and_cancellation[csv]" time="0.003"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'csv'
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    def test_bound_and_cancellation(format):
+        stream = io.BytesIO()
+        with pytest.raises(BackendError, match="byte budget"):
+&gt;           write_exchange(
+                BoundedSink(stream, 2000), format, {}, (sample() for _ in range(100)), lambda: None
+            )
+
+tests\contracts\test_r21_exports.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\application\result_queries\export_writer.py:65: in write_exchange
+    for row in rows:
+               ^^^^
+tests\contracts\test_r21_exports.py:71: in &lt;genexpr&gt;
+    BoundedSink(stream, 2000), format, {}, (sample() for _ in range(100)), lambda: None
+                                            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_bound_and_cancellation[json]" time="0.001"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField&#10;entity_id&#10;  String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch">format = 'json'
+
+    @pytest.mark.parametrize("format", ["csv", "json"])
+    def test_bound_and_cancellation(format):
+        stream = io.BytesIO()
+        with pytest.raises(BackendError, match="byte budget"):
+&gt;           write_exchange(
+                BoundedSink(stream, 2000), format, {}, (sample() for _ in range(100)), lambda: None
+            )
+
+tests\contracts\test_r21_exports.py:70: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\application\result_queries\export_writer.py:65: in write_exchange
+    for row in rows:
+               ^^^^
+tests\contracts\test_r21_exports.py:71: in &lt;genexpr&gt;
+    BoundedSink(stream, 2000), format, {}, (sample() for _ in range(100)), lambda: None
+                                            ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def sample():
+&gt;       return ResultField(
+            field="member_force",
+            unit="N",
+            coordinate_system="local",
+            location="member_station",
+            entity_id="=unsafe",
+            case_id="case:1",
+            components=(0.10000000000000002, None, -1.2345678901234567e-250),
+            component_names=("FX", "FY", "FZ"),
+            availability=(True, False, True),
+            station=0.12345678901234568,
+        )
+E       pydantic_core._pydantic_core.ValidationError: 1 validation error for ResultField
+E       entity_id
+E         String should match pattern '^[A-Za-z][A-Za-z0-9_.:-]{0,127}$' [type=string_pattern_mismatch, input_value='=unsafe', input_type=str]
+E           For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch
+
+tests\contracts\test_r21_exports.py:17: ValidationError</failure></testcase><testcase classname="tests.contracts.test_r21_exports" name="test_explicit_export_scope" time="0.001" /></testsuite></testsuites>

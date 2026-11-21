@@ -1,0 +1,22 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "test_timeout_seconds": 300,
+  "periodic_traceback_seconds": 30,
+  "periodic_traceback_mode": "python-gil-frames",
+  "database": "fea_test_92bd23733cf147be973b9159cdc3e72d",
+  "runtime": "postgres (PostgreSQL) 17.11",
+  "stopped_after_tests": true,
+  "test_totals": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_test_paths": [
+    "tests/integration/db/test_r06_surface_production.py::test_r06_unverified_surface_request_never_publishes_success",
+    "tests/integration/db/test_r07_production.py::test_r07_invalid_spatial_and_building_plans_are_located_without_job"
+  ],
+  "database_data_cleanup": "removed_after_success",
+  "database_data_retained": false
+}

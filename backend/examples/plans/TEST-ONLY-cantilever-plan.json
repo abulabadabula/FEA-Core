@@ -1,0 +1,139 @@
+{
+  "plan_id": "00000000-0000-0000-0000-000000000008",
+  "revision_id": "00000000-0000-0000-0000-000000000008",
+  "revision_hash": "sha256:af4201830559c587feb1e826e18a1d1e4fcfad59fb8b47abd6fbc3ea896edcd3",
+  "plan_hash": "sha256:2ffce4e065d9a8fcb523e225eb5f63a37537f2443af0bed4956a10983b84e8e0",
+  "request": {
+    "kind": "linear_static",
+    "case_ids": [
+      "case:1"
+    ],
+    "output_fields": [
+      "nodal_translation"
+    ],
+    "wall_time_seconds": 300.0,
+    "memory_mib": 4096.0
+  },
+  "solver": {
+    "engine": "fixture-a",
+    "engine_version": "1",
+    "adapter_version": "fixture-adapter/1",
+    "verified_rules": [
+      {
+        "dimension": 2,
+        "formulation": "euler_bernoulli",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:global",
+          "uniform_frame:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "support_force"
+        ],
+        "rule_id": "fixture-frame",
+        "elements": [
+          "frame2d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add",
+          "envelope"
+        ],
+        "mass": []
+      }
+    ]
+  },
+  "execution": {
+    "schema_version": "fea-plan/1.0",
+    "planner_version": "fea-planner/1",
+    "hash_algorithm": "fea-plan-json/1",
+    "compiler_version": "fea-compiler/1",
+    "validator_version": "fea-validator/1",
+    "compiled_hash": "sha256:2be5a7ac7b5a365129a7fca45cec8cfe0bd3b1c4ea2d77a73eeabd35c41d1839",
+    "mesh_strategy": "preserve_explicit_elements",
+    "mesh_provenance": [],
+    "settings": {
+      "compiler": {
+        "length_tolerance": 1e-9,
+        "jacobian_tolerance": 1e-14,
+        "reference_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "coordinate_limit": 1000000000000.0,
+        "max_nodes": 10000,
+        "max_elements": 10000,
+        "max_cases": 1000,
+        "max_loads": 50000,
+        "topology_check_budget": 100000,
+        "prescribed_displacements": []
+      },
+      "solver_options": [],
+      "max_dofs": 50000
+    },
+    "requirements": {
+      "dimension": 2,
+      "elements": [
+        "frame2d:euler_bernoulli"
+      ],
+      "materials": [
+        "isotropic_elastic"
+      ],
+      "constraints": [
+        "global_fixed"
+      ],
+      "loads": [
+        "nodal:global"
+      ],
+      "analyses": [
+        "linear_static"
+      ],
+      "mass": [],
+      "outputs": [
+        "nodal_translation"
+      ]
+    },
+    "case_dag": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "dependencies": [],
+        "patterns": [
+          {
+            "pattern_id": "pattern:1",
+            "factor": 1.0
+          }
+        ],
+        "cases": []
+      }
+    ],
+    "budgets": {
+      "wall_time_seconds": 120.0,
+      "memory_mib": 2048.0,
+      "max_dofs": 50000
+    },
+    "postprocessor_version": "TEST-ONLY-post/1",
+    "result_schema_version": "fea-result/1.0",
+    "rule_id": "fixture-frame",
+    "verification": {
+      "capabilities_hash": "sha256:481f17b46b417d3f0c8713a00397b49e3d284c858fe6621ae3d46b86f47fd6d9",
+      "rule_ids": [
+        "fixture-frame"
+      ],
+      "suite_version": "TEST-ONLY-contract/1",
+      "evidence_hash": "sha256:e783de3cbee8f8c5de7a55d3a9f72856c9be12e6609175887e93cc4377550ec5"
+    },
+    "test_only": true
+  }
+}

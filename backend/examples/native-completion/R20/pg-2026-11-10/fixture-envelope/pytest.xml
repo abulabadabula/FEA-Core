@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="37.716" timestamp="2026-11-10T10:03:46.960333+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[publish]" time="16.681"><failure message="fea_backend.errors.BackendError: Complete structural input required; draft retained">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000017FE965ED50&gt;, [{'Authorization': 'Bearer fea_2FKUsmMSNxhY47Ny26dmVL...orkers.runner.worker.Worker object at 0x0000017FE92535C0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000017FE9150200&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000017FE8DEC9B0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000017FE4A8A8E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63161/fea_test_e7b68cff2dd54721b6729e51aa1e447c)
+finish = 'publish'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+&gt;       publication, _ = pipeline[4](benchmark_model())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_preprocessing.py:66: in publish
+    publication = models.publish(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;fea_backend.application.models.service.ModelService object at 0x0000017FE8DEC9B0&gt;
+identity = AuthenticatedIdentity(principal_id=UUID('aa18f886-5a35-45f6-9353-fbf199e75e7f'), kind='local', expires_at=datetime.dat...ysis:cancel:any', 'model:write', 'results:read', 'model:read', 'analysis:submit', 'results:export', 'proposal:apply'}))
+project_id = UUID('ce65e6af-4e69-4ecf-8821-81bb8cc3895b')
+branch_id = UUID('535b64ab-983c-4656-8d7f-4eec27f16604')
+draft_id = UUID('f4f8c6e7-8f73-4765-8cdc-a856d6d24ceb')
+source = b'{\n  "dimension": 3,\n  "coordinate_system": {\n    "plane": "XYZ",\n    "up_axis": "Z"\n  },\n  "nodes": [\n    {\n...atterns": [\n        {\n          "pattern_id": "pattern:1",\n          "factor": 1\n        }\n      ]\n    }\n  ]\n}'
+source_profile = 'canonical-si/1', base_revision_id = None
+if_match = '"branch:535b64ab-983c-4656-8d7f-4eec27f16604:0"'
+draft_etag = '"draft:f4f8c6e7-8f73-4765-8cdc-a856d6d24ceb:0"'
+
+    def publish(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        draft_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+        draft_etag: str | None,
+    ) -&gt; Publication:
+        scope = self._scope(identity, project_id, write=True)
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+&gt;           raise BackendError(
+                "REVISION_INPUT_INVALID",
+                "Complete structural input required; draft retained",
+                issues=report.issues,
+            )
+E           fea_backend.errors.BackendError: Complete structural input required; draft retained
+
+src\fea_backend\application\models\service.py:324: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[fail]" time="8.468"><failure message="fea_backend.errors.BackendError: Complete structural input required; draft retained">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000017FE9BA5BE0&gt;, [{'Authorization': 'Bearer fea_73XWHX-Y_1SLVmyNqTFcNY...orkers.runner.worker.Worker object at 0x0000017FE8E4A4E0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000017FEAE79400&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000017FE8ECF590&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000017FE8B42B60&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63161/fea_test_e7b68cff2dd54721b6729e51aa1e447c)
+finish = 'fail'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+&gt;       publication, _ = pipeline[4](benchmark_model())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_preprocessing.py:66: in publish
+    publication = models.publish(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;fea_backend.application.models.service.ModelService object at 0x0000017FE8ECF590&gt;
+identity = AuthenticatedIdentity(principal_id=UUID('699691f3-10ab-4361-b558-a0fdbb2fa01d'), kind='local', expires_at=datetime.dat...ysis:cancel:any', 'model:write', 'results:read', 'model:read', 'analysis:submit', 'results:export', 'proposal:apply'}))
+project_id = UUID('acbc72b4-0e93-4d45-95e8-87aeceb3f649')
+branch_id = UUID('5e9ff2d3-d78c-4170-a96d-9a526cd1b802')
+draft_id = UUID('f5a88144-ffd3-410d-9d44-9a1773c74e0f')
+source = b'{\n  "dimension": 3,\n  "coordinate_system": {\n    "plane": "XYZ",\n    "up_axis": "Z"\n  },\n  "nodes": [\n    {\n...atterns": [\n        {\n          "pattern_id": "pattern:1",\n          "factor": 1\n        }\n      ]\n    }\n  ]\n}'
+source_profile = 'canonical-si/1', base_revision_id = None
+if_match = '"branch:5e9ff2d3-d78c-4170-a96d-9a526cd1b802:0"'
+draft_etag = '"draft:f5a88144-ffd3-410d-9d44-9a1773c74e0f:0"'
+
+    def publish(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        draft_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+        draft_etag: str | None,
+    ) -&gt; Publication:
+        scope = self._scope(identity, project_id, write=True)
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+&gt;           raise BackendError(
+                "REVISION_INPUT_INVALID",
+                "Complete structural input required; draft retained",
+                issues=report.issues,
+            )
+E           fea_backend.errors.BackendError: Complete structural input required; draft retained
+
+src\fea_backend\application\models\service.py:324: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[cancel]" time="9.166"><failure message="fea_backend.errors.BackendError: Complete structural input required; draft retained">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000017FEB71C6E0&gt;, [{'Authorization': 'Bearer fea_yiwFEdFxn19A0VqBwNQhCZ...orkers.runner.worker.Worker object at 0x0000017FEB71C3E0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000017FE9ACADE0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000017FE9C46510&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000017FE8C6EB60&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63161/fea_test_e7b68cff2dd54721b6729e51aa1e447c)
+finish = 'cancel'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+&gt;       publication, _ = pipeline[4](benchmark_model())
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_preprocessing.py:66: in publish
+    publication = models.publish(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;fea_backend.application.models.service.ModelService object at 0x0000017FE9C46510&gt;
+identity = AuthenticatedIdentity(principal_id=UUID('0d040530-90df-42b8-b5a2-bce5ea4dd6ac'), kind='local', expires_at=datetime.dat...ysis:cancel:any', 'model:write', 'results:read', 'model:read', 'analysis:submit', 'results:export', 'proposal:apply'}))
+project_id = UUID('438416fd-0753-4918-a130-de9544b0c674')
+branch_id = UUID('fff51760-b681-4f11-880a-999f5b90343e')
+draft_id = UUID('73abd363-379c-472e-8945-bd980cee7336')
+source = b'{\n  "dimension": 3,\n  "coordinate_system": {\n    "plane": "XYZ",\n    "up_axis": "Z"\n  },\n  "nodes": [\n    {\n...atterns": [\n        {\n          "pattern_id": "pattern:1",\n          "factor": 1\n        }\n      ]\n    }\n  ]\n}'
+source_profile = 'canonical-si/1', base_revision_id = None
+if_match = '"branch:fff51760-b681-4f11-880a-999f5b90343e:0"'
+draft_etag = '"draft:73abd363-379c-472e-8945-bd980cee7336:0"'
+
+    def publish(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        draft_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+        draft_etag: str | None,
+    ) -&gt; Publication:
+        scope = self._scope(identity, project_id, write=True)
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+&gt;           raise BackendError(
+                "REVISION_INPUT_INVALID",
+                "Complete structural input required; draft retained",
+                issues=report.issues,
+            )
+E           fea_backend.errors.BackendError: Complete structural input required; draft retained
+
+src\fea_backend\application\models\service.py:324: BackendError</failure></testcase></testsuite></testsuites>

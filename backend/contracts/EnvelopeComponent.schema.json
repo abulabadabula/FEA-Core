@@ -1,0 +1,481 @@
+{
+  "$defs": {
+    "BuildingResultLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "building_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Building Id",
+          "type": "string"
+        },
+        "story_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Story Id",
+          "type": "string"
+        },
+        "definition_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "elevation": {
+          "title": "Elevation",
+          "type": "number"
+        },
+        "story_height": {
+          "exclusiveMinimum": 0,
+          "title": "Story Height",
+          "type": "number"
+        },
+        "basis": {
+          "enum": [
+            "declared_rigid_floor_reference",
+            "paired_physical_nodes",
+            "maximum_absolute_monitor_drift",
+            "componentwise_monitor_extrema",
+            "mesh_aligned_upper_assembly",
+            "mesh_aligned_pier_interface"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "interface": {
+          "enum": [
+            "level",
+            "monitor",
+            "bottom",
+            "top"
+          ],
+          "title": "Interface",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Node Id"
+        },
+        "monitor_pair_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monitor Pair Id"
+        },
+        "top_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top Node Id"
+        },
+        "bottom_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bottom Node Id"
+        }
+      },
+      "required": [
+        "building_id",
+        "story_id",
+        "definition_id",
+        "elevation",
+        "story_height",
+        "basis",
+        "interface"
+      ],
+      "title": "BuildingResultLocation",
+      "type": "object"
+    },
+    "ResultControl": {
+      "additionalProperties": false,
+      "properties": {
+        "building_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildingResultLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "station_reference": {
+          "anyOf": [
+            {
+              "const": "elastic_face",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Reference"
+        },
+        "surface_side": {
+          "anyOf": [
+            {
+              "enum": [
+                "top",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Side"
+        },
+        "mesh_cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mesh Cell Id"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "station": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station"
+        },
+        "subelement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subelement Id"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "right",
+                "left",
+                "interior"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Side"
+        },
+        "point_index": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point Index"
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinates"
+        },
+        "natural_coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Natural Coordinates"
+        }
+      },
+      "required": [
+        "value",
+        "case_id",
+        "entity_id"
+      ],
+      "title": "ResultControl",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "mesh_cell_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mesh Cell Id"
+    },
+    "envelope_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Envelope Id",
+      "type": "string"
+    },
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "subelement_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Subelement Id"
+    },
+    "station": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Station"
+    },
+    "side": {
+      "anyOf": [
+        {
+          "enum": [
+            "right",
+            "left",
+            "interior"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Side"
+    },
+    "point_index": {
+      "anyOf": [
+        {
+          "maximum": 3,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Point Index"
+    },
+    "coordinates": {
+      "anyOf": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Coordinates"
+    },
+    "natural_coordinates": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Natural Coordinates"
+    },
+    "component": {
+      "title": "Component",
+      "type": "string"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    },
+    "available": {
+      "title": "Available",
+      "type": "boolean"
+    },
+    "minimum": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResultControl"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maximum": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ResultControl"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "co_occurring_vector": {
+      "const": false,
+      "default": false,
+      "title": "Co Occurring Vector",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "envelope_id",
+    "field",
+    "entity_id",
+    "component",
+    "unit",
+    "available",
+    "minimum",
+    "maximum"
+  ],
+  "title": "EnvelopeComponent",
+  "type": "object"
+}

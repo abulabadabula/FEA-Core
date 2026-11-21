@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "checks_passed": 13,
+  "installed_restore_integration_seconds": 191.98,
+  "scientific_checks": 12,
+  "scientific_evidence": "../scientific-2026-11-14-b/acceptance.json",
+  "fresh_authority_reanalysis": true,
+  "fresh_receipt_hash": "sha256:d74b3334a3ee589bac09bb76a4923643d044cca8bfbde44a6bbdbf52dcac23a0",
+  "fresh_signed_queries_exact": 4,
+  "schema": "0025_pdelta_diagnostics",
+  "product_source_modified": false,
+  "persistent_user_database_modified": false,
+  "main_installed_runtime_modified": false,
+  "covered": [
+    "Rotated credentials create a fresh plan/review/job; old-token admission refused",
+    "Installed worker successfully reanalyses restored model with exactly matching receipt checksum",
+    "Responses, iterations, deformation and member query data match original except new job id",
+    "Source DB never contains target-only job and source credentials/results/pending job stay unchanged"
+  ],
+  "remaining": [
+    "Maximum-scale/general3D qualification and other platforms",
+    "Remaining continuous section-force/curvature and richer failure-diagnostic code gaps",
+    "Wider migration/concurrency/engineering acceptance review"
+  ]
+}

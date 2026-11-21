@@ -1,0 +1,180 @@
+{
+  "$defs": {
+    "AffineTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minimum": 0,
+          "title": "Column",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "coefficient"
+      ],
+      "title": "AffineTerm",
+      "type": "object"
+    },
+    "SpatialConstraintEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "support",
+            "Equal",
+            "Diaphragm",
+            "Body",
+            "rigid_arm"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "terms": {
+          "items": {
+            "$ref": "#/$defs/SpatialConstraintTerm"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Terms",
+          "type": "array"
+        },
+        "value": {
+          "default": 0.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "kind",
+        "node_id",
+        "dof",
+        "terms"
+      ],
+      "title": "SpatialConstraintEquation",
+      "type": "object"
+    },
+    "SpatialConstraintTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient"
+      ],
+      "title": "SpatialConstraintTerm",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "spatial-rigid-reduction/1",
+      "default": "spatial-rigid-reduction/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "application": {
+      "const": "native_transform_once",
+      "default": "native_transform_once",
+      "title": "Application",
+      "type": "string"
+    },
+    "rows": {
+      "items": {
+        "items": {
+          "$ref": "#/$defs/AffineTerm"
+        },
+        "type": "array"
+      },
+      "maxItems": 6000,
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+    },
+    "offsets": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Offsets",
+      "type": "array"
+    },
+    "representatives": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Representatives",
+      "type": "array"
+    },
+    "pivots": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Pivots",
+      "type": "array"
+    },
+    "equations": {
+      "items": {
+        "$ref": "#/$defs/SpatialConstraintEquation"
+      },
+      "title": "Equations",
+      "type": "array"
+    },
+    "support_count": {
+      "minimum": 0,
+      "title": "Support Count",
+      "type": "integer"
+    },
+    "rotation_length_scale": {
+      "minimum": 1,
+      "title": "Rotation Length Scale",
+      "type": "number"
+    }
+  },
+  "required": [
+    "rows",
+    "offsets",
+    "representatives",
+    "pivots",
+    "equations",
+    "support_count",
+    "rotation_length_scale"
+  ],
+  "title": "SpatialReduction",
+  "type": "object"
+}

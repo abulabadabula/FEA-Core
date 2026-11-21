@@ -1,0 +1,130 @@
+{
+  "status": {
+    "job": {
+      "kind": "material_static",
+      "job_id": "73ddc566-e7f3-4489-9f23-f4f4ea172346",
+      "tenant_id": "a495598f-1dc9-4844-9a0e-b80d29c00c3f",
+      "project_id": "3e8422ec-4518-40fd-96fe-2d103768d4aa",
+      "created_by": "359cd990-c913-48c5-998d-72013eca9a64",
+      "revision_id": "249c008a-fe87-4291-bc16-3a86e3569ac3",
+      "plan_id": "8266d486-7ee3-4c8d-b03c-5e15147f89c5",
+      "plan_hash": "sha256:6f3b71b8a3536b020d8eaa5ae37e0b3000dfccfbcd175848a83262ec9b738560",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 2681,
+      "created_at": "2026-11-16T16:34:05.203590+13:00",
+      "available_at": "2026-11-16T16:34:05.203590+13:00",
+      "finished_at": "2026-11-16T16:34:08.172312+13:00",
+      "error_code": "NONLINEAR_NONCONVERGENCE"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinges",
+        "settings": {
+          "id": "hinge:path",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge:RZ",
+                "element_id": "member:1",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 300
+          },
+          "case_id": "case:1",
+          "control": "load",
+          "targets": [
+            100.0,
+            400.0
+          ],
+          "control_node": null,
+          "control_dof": null,
+          "preload_case_id": null,
+          "preload_steps": 5,
+          "newton": {
+            "max_iterations": 2,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge:RZ",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment My",
+            "hardening_basis": "Explicit bilinear benchmark ratio"
+          }
+        ]
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-material-static-task/1",
+      "source_plan_id": "8266d486-7ee3-4c8d-b03c-5e15147f89c5",
+      "source_plan_hash": "sha256:6f3b71b8a3536b020d8eaa5ae37e0b3000dfccfbcd175848a83262ec9b738560",
+      "revision_id": "249c008a-fe87-4291-bc16-3a86e3569ac3",
+      "compiled_hash": "sha256:a01a9f6a547965de3b489957c77b68c62831d0d49523c8618dbaf19f36e608a3",
+      "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+    },
+    "output": null,
+    "diagnostic": {
+      "attempt_id": "fc646e67-563f-48a5-acdc-b5985f01a688",
+      "report": {
+        "version": "fea-material-static-failure/1",
+        "context_hash": "sha256:8649b5e5b121a0276023ba6dc288572c4a4653b354fe57c261b6b593010b4e12",
+        "task_hash": "sha256:e51239436e00e6a8f2bc5787dbccfd43faa0614c2b2155479415c9897788e080",
+        "revision_id": "249c008a-fe87-4291-bc16-3a86e3569ac3",
+        "compiled_hash": "sha256:a01a9f6a547965de3b489957c77b68c62831d0d49523c8618dbaf19f36e608a3",
+        "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b",
+        "diagnostic": {
+          "error_code": "NONLINEAR_NONCONVERGENCE",
+          "case_id": "case:1",
+          "phase": "path",
+          "target": 100.0,
+          "failed_step": 0,
+          "last_committed_step": -1,
+          "failed_iteration": 1,
+          "recorded_iterations": 2,
+          "iterations": [
+            {
+              "step": 0,
+              "iteration": 0,
+              "residual": 1.0,
+              "control_error": 0.0,
+              "displacement_change": null,
+              "accepted_fraction": 1.0
+            },
+            {
+              "step": 0,
+              "iteration": 1,
+              "residual": 2.049518613753201e-15,
+              "control_error": 0.0,
+              "displacement_change": 1.0,
+              "accepted_fraction": 1.0
+            }
+          ],
+          "hinge_count": 1,
+          "hinge_ids": [
+            "hinge:RZ"
+          ],
+          "state_policy": "uncommitted_trial_discarded"
+        }
+      }
+    }
+  },
+  "sdk_exact_readback": true,
+  "no_fallback": true
+}

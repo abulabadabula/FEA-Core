@@ -1,0 +1,1099 @@
+{
+  "quality": "passed",
+  "fields": [
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "declared_rigid_floor_reference",
+        "interface": "level",
+        "reference_node_id": "c0_1"
+      },
+      "field": "story_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.10124999999999974,
+        0.0,
+        0.0
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "declared_rigid_floor_reference",
+        "interface": "level",
+        "reference_node_id": "c0_1"
+      },
+      "field": "story_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.0
+      ],
+      "component_names": [
+        "RZ"
+      ],
+      "availability": [
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor0",
+        "top_node_id": "c0_1",
+        "bottom_node_id": "c0_0"
+      },
+      "field": "story_drift",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.10124999999999974,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor0",
+        "top_node_id": "c0_1",
+        "bottom_node_id": "c0_0"
+      },
+      "field": "story_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.03374999999999991,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor1",
+        "top_node_id": "c1_1",
+        "bottom_node_id": "c1_0"
+      },
+      "field": "story_drift",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.10124999999999974,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor1",
+        "top_node_id": "c1_1",
+        "bottom_node_id": "c1_0"
+      },
+      "field": "story_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.03374999999999991,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_controls": [
+        {
+          "component": "DX",
+          "coordinates": [
+            -2.0,
+            0.0,
+            3.0
+          ],
+          "location": {
+            "building_id": "building",
+            "story_id": "story1",
+            "definition_id": "story1",
+            "elevation": 3.0,
+            "story_height": 3.0,
+            "basis": "maximum_absolute_monitor_drift",
+            "interface": "monitor",
+            "monitor_pair_id": "monitor0",
+            "top_node_id": "c0_1",
+            "bottom_node_id": "c0_0"
+          }
+        },
+        {
+          "component": "DY",
+          "coordinates": [
+            -2.0,
+            0.0,
+            3.0
+          ],
+          "location": {
+            "building_id": "building",
+            "story_id": "story1",
+            "definition_id": "story1",
+            "elevation": 3.0,
+            "story_height": 3.0,
+            "basis": "maximum_absolute_monitor_drift",
+            "interface": "monitor",
+            "monitor_pair_id": "monitor0",
+            "top_node_id": "c0_1",
+            "bottom_node_id": "c0_0"
+          }
+        }
+      ],
+      "co_occurring_vector": false,
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "componentwise_monitor_extrema",
+        "interface": "level"
+      },
+      "field": "story_max_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.03374999999999991,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 0.0,
+        "story_height": 3.0,
+        "basis": "mesh_aligned_upper_assembly",
+        "interface": "bottom"
+      },
+      "field": "story_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "section_cut",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        5999.999999999942,
+        0.0,
+        0.0
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story1",
+        "definition_id": "story1",
+        "elevation": 0.0,
+        "story_height": 3.0,
+        "basis": "mesh_aligned_upper_assembly",
+        "interface": "bottom"
+      },
+      "field": "story_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "section_cut",
+      "entity_id": "story1",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        41999.999999999854,
+        0.0
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "declared_rigid_floor_reference",
+        "interface": "level",
+        "reference_node_id": "c0_2"
+      },
+      "field": "story_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.3403124999999995,
+        0.0,
+        0.0
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "declared_rigid_floor_reference",
+        "interface": "level",
+        "reference_node_id": "c0_2"
+      },
+      "field": "story_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.0
+      ],
+      "component_names": [
+        "RZ"
+      ],
+      "availability": [
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor0",
+        "top_node_id": "c0_2",
+        "bottom_node_id": "c0_1"
+      },
+      "field": "story_drift",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.2390624999999998,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor0",
+        "top_node_id": "c0_2",
+        "bottom_node_id": "c0_1"
+      },
+      "field": "story_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.07968749999999993,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor1",
+        "top_node_id": "c1_2",
+        "bottom_node_id": "c1_1"
+      },
+      "field": "story_drift",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.2390624999999998,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        2.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor1",
+        "top_node_id": "c1_2",
+        "bottom_node_id": "c1_1"
+      },
+      "field": "story_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.07968749999999993,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        2.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_controls": [
+        {
+          "component": "DX",
+          "coordinates": [
+            -2.0,
+            0.0,
+            6.0
+          ],
+          "location": {
+            "building_id": "building",
+            "story_id": "story2",
+            "definition_id": "story2",
+            "elevation": 6.0,
+            "story_height": 3.0,
+            "basis": "maximum_absolute_monitor_drift",
+            "interface": "monitor",
+            "monitor_pair_id": "monitor0",
+            "top_node_id": "c0_2",
+            "bottom_node_id": "c0_1"
+          }
+        },
+        {
+          "component": "DY",
+          "coordinates": [
+            -2.0,
+            0.0,
+            6.0
+          ],
+          "location": {
+            "building_id": "building",
+            "story_id": "story2",
+            "definition_id": "story2",
+            "elevation": 6.0,
+            "story_height": 3.0,
+            "basis": "maximum_absolute_monitor_drift",
+            "interface": "monitor",
+            "monitor_pair_id": "monitor0",
+            "top_node_id": "c0_2",
+            "bottom_node_id": "c0_1"
+          }
+        }
+      ],
+      "co_occurring_vector": false,
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "componentwise_monitor_extrema",
+        "interface": "level"
+      },
+      "field": "story_max_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.07968749999999993,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "mesh_aligned_upper_assembly",
+        "interface": "bottom"
+      },
+      "field": "story_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "section_cut",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        4999.999999999956,
+        0.0,
+        0.0
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        0.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story2",
+        "definition_id": "story2",
+        "elevation": 3.0,
+        "story_height": 3.0,
+        "basis": "mesh_aligned_upper_assembly",
+        "interface": "bottom"
+      },
+      "field": "story_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "section_cut",
+      "entity_id": "story2",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        24000.000000000015,
+        0.0
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        0.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "declared_rigid_floor_reference",
+        "interface": "level",
+        "reference_node_id": "c0_3"
+      },
+      "field": "story_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.6356249999999997,
+        0.0,
+        0.0
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        9.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "declared_rigid_floor_reference",
+        "interface": "level",
+        "reference_node_id": "c0_3"
+      },
+      "field": "story_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.0
+      ],
+      "component_names": [
+        "RZ"
+      ],
+      "availability": [
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        9.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor0",
+        "top_node_id": "c0_3",
+        "bottom_node_id": "c0_2"
+      },
+      "field": "story_drift",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.29531250000000014,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        9.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor0",
+        "top_node_id": "c0_3",
+        "bottom_node_id": "c0_2"
+      },
+      "field": "story_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.09843750000000005,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        -2.0,
+        0.0,
+        9.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor1",
+        "top_node_id": "c1_3",
+        "bottom_node_id": "c1_2"
+      },
+      "field": "story_drift",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.29531250000000014,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        2.0,
+        0.0,
+        9.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "paired_physical_nodes",
+        "interface": "monitor",
+        "monitor_pair_id": "monitor1",
+        "top_node_id": "c1_3",
+        "bottom_node_id": "c1_2"
+      },
+      "field": "story_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.09843750000000005,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ],
+      "coordinates": [
+        2.0,
+        0.0,
+        9.0
+      ]
+    },
+    {
+      "building_controls": [
+        {
+          "component": "DX",
+          "coordinates": [
+            -2.0,
+            0.0,
+            9.0
+          ],
+          "location": {
+            "building_id": "building",
+            "story_id": "story3",
+            "definition_id": "story3",
+            "elevation": 9.0,
+            "story_height": 3.0,
+            "basis": "maximum_absolute_monitor_drift",
+            "interface": "monitor",
+            "monitor_pair_id": "monitor0",
+            "top_node_id": "c0_3",
+            "bottom_node_id": "c0_2"
+          }
+        },
+        {
+          "component": "DY",
+          "coordinates": [
+            -2.0,
+            0.0,
+            9.0
+          ],
+          "location": {
+            "building_id": "building",
+            "story_id": "story3",
+            "definition_id": "story3",
+            "elevation": 9.0,
+            "story_height": 3.0,
+            "basis": "maximum_absolute_monitor_drift",
+            "interface": "monitor",
+            "monitor_pair_id": "monitor0",
+            "top_node_id": "c0_3",
+            "bottom_node_id": "c0_2"
+          }
+        }
+      ],
+      "co_occurring_vector": false,
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 9.0,
+        "story_height": 3.0,
+        "basis": "componentwise_monitor_extrema",
+        "interface": "level"
+      },
+      "field": "story_max_drift_ratio",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "story",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.09843750000000005,
+        0.0
+      ],
+      "component_names": [
+        "DX",
+        "DY"
+      ],
+      "availability": [
+        true,
+        true
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "mesh_aligned_upper_assembly",
+        "interface": "bottom"
+      },
+      "field": "story_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "section_cut",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        2999.999999999942,
+        0.0,
+        0.0
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        0.0,
+        0.0,
+        6.0
+      ]
+    },
+    {
+      "building_location": {
+        "building_id": "building",
+        "story_id": "story3",
+        "definition_id": "story3",
+        "elevation": 6.0,
+        "story_height": 3.0,
+        "basis": "mesh_aligned_upper_assembly",
+        "interface": "bottom"
+      },
+      "field": "story_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "section_cut",
+      "entity_id": "story3",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        9000.0,
+        0.0
+      ],
+      "component_names": [
+        "MX",
+        "MY",
+        "MZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true
+      ],
+      "coordinates": [
+        0.0,
+        0.0,
+        6.0
+      ]
+    }
+  ],
+  "source_hash": "sha256:5abc57d1fd4a97b5db9cbe33732be1beb636b002dd9bd64ed501bb8758bbca7a",
+  "request_hash": "sha256:f33dbd003bcd0959abc1f138379b22f579fee85f1f8e8beb85b9a9602a5ec28f"
+}

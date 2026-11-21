@@ -1,0 +1,86 @@
+"""Historical one-time extraction executed from backend/scripts; do not rerun."""
+
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1] / "src/fea_backend"
+meshing = (root / "preprocessing/meshing.py").read_text(encoding="utf-8")
+body = meshing[meshing.index("    analysis_nodes = {n.source_id"):]
+body = body[:body.index("    if len(mesh.model_dump_json().encode())")]
+body = body.replace('if compiled_element.kind not in {"plane3", "plane4"}:',
+                    'if source_elements[compiled_element.source_id].kind != "surface":')
+body = body.replace('{"frame2d", "truss2d"}', '{"frame2d", "truss2d", "frame3d"}')
+body = body.replace('generator_version=VERSION,', 'generator_version=request.settings.generator_version,')
+body = body.replace('revision_id=request.revision_id,', 'revision_id=request.revision_id,')
+body = body.replace('revision_hash=revision_hash,', 'revision_hash=report.revision_hash,')
+body = body.replace('cache_key=cache,', 'cache_key=report.cache_key,')
+body = body.replace('implementation_hash=code_hash,', 'implementation_hash=report.implementation_hash,')
+body = body.replace('settings=settings,', 'settings=request.settings,')
+header = '''"""Reuse existing source/FE/render assembly for the Cartesian quality gate."""
+
+from collections import defaultdict
+
+from fea_backend.domain.compilation import AnalysisModel, CompileSettings
+from fea_backend.domain.mesh import (
+    AnalysisMesh, MeshEdge, MeshNodeOwners, MeshQualityReport, MeshRequest,
+    MeshSourceMap, RenderFacet, RenderMember,
+)
+from fea_backend.domain.serialization import digest
+from fea_backend.preprocessing.meshing import encoded
+
+
+def assemble_explicit(
+    request: MeshRequest,
+    report: MeshQualityReport,
+    geometry_hash: str,
+    model: AnalysisModel,
+    compiler: CompileSettings,
+    plane_edges: dict[tuple[str, str], list[tuple[str, str, str]]],
+    member_edges: dict[tuple[str, str], list[str]],
+) -> AnalysisMesh:
+    source_elements = {e.id: e for e in request.model.elements}
+    by_source = {e.source_id: e for e in model.elements}
+    node_elements: dict[str, list[str]] = defaultdict(list)
+    for element in request.model.elements:
+        for node_id in element.node_ids:
+            node_elements[node_id].append(element.id)
+'''
+(root / "preprocessing/mesh_explicit_assembly.py").write_text(header + body + "    return mesh\n", encoding="utf-8")
+
+path = root / "domain/mesh.py"
+text = path.read_text(encoding="utf-8")
+text = text.replace('Literal["structured-rectangle/1", "structured-boundary/1"]',
+                    'Literal["structured-rectangle/1", "structured-boundary/1", "structured-cartesian/1"]')
+text = text.replace('{"frame2d", "truss2d"}', '{"frame2d", "truss2d", "frame3d"}')
+text = text.replace('if child.kind == source.kind == "frame2d" and (',
+                    'if child.kind == source.kind and child.kind in {"frame2d", "frame3d"} and (')
+# Different groups/pier memberships are checked explicitly for this profile below.
+text = text.replace('generated.source_model.model_dump(exclude={"nodes", "elements", "loads"})',
+                    'generated.source_model.model_dump(exclude={"nodes", "elements", "loads", "building", "groups"})')
+text = text.replace('generated.generated_model.model_dump(exclude={"nodes", "elements", "loads"})',
+                    'generated.generated_model.model_dump(exclude={"nodes", "elements", "loads", "building", "groups"})')
+text = text.replace('"explicit-planar/1", "structured-rectangle/1", "structured-boundary/1"',
+                    '"explicit-planar/1", "structured-rectangle/1", "structured-boundary/1", "structured-cartesian/1"')
+text = text.replace('Literal["explicit_planar_mesh", "axis_aligned_rectangles"]',
+                    'Literal["explicit_planar_mesh", "axis_aligned_rectangles", "cartesian_rectangles"]')
+text = text.replace('tuple[Literal["frame2d", "truss2d"], ...]',
+                    'tuple[Literal["frame2d", "truss2d", "frame3d"], ...]')
+text = text.replace('    target_size_required: bool\n',
+                    '    target_size_required: bool\n    rectangular_openings: bool = False\n    dimensions: tuple[Literal[2, 3], ...] = (2,)\n')
+text = text.replace('\n)\n\n\nclass MeshCapabilities', '''
+    MeshProfileCapabilities(
+        generator="generate", generator_version="structured-cartesian/1",
+        source_domain="cartesian_rectangles", topologies=("plane4",),
+        member_kinds=("frame2d", "truss2d", "frame3d"),
+        member_placement="region_boundary", subdivides_members=True,
+        requires_compilable_source_mesh=False, target_size_required=True,
+        rectangular_openings=True, dimensions=(2, 3),
+    ),
+)
+
+
+class MeshCapabilities''')
+text = text.replace('tuple[Literal["native-plane-2d"], ...]',
+                    'tuple[Literal["native-plane-2d", "native-shell-3d", "native-connected-3d"], ...]')
+text = text.replace('= ("native-plane-2d",)',
+                    '= ("native-plane-2d", "native-shell-3d", "native-connected-3d")')
+path.write_text(text, encoding="utf-8")

@@ -1,0 +1,202 @@
+{
+  "$defs": {
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "checksum": {
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "minimum": 0,
+          "title": "Byte Length",
+          "type": "integer"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checksum",
+        "byte_length",
+        "media_type"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "ProcessMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "isolation": {
+          "const": "windows-job-object/1",
+          "default": "windows-job-object/1",
+          "title": "Isolation",
+          "type": "string"
+        },
+        "pid": {
+          "minimum": 1,
+          "title": "Pid",
+          "type": "integer"
+        },
+        "exit_code": {
+          "title": "Exit Code",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "cpu_ms": {
+          "minimum": 0,
+          "title": "Cpu Ms",
+          "type": "integer"
+        },
+        "peak_memory_bytes": {
+          "minimum": 0,
+          "title": "Peak Memory Bytes",
+          "type": "integer"
+        },
+        "log_bytes": {
+          "minimum": 0,
+          "title": "Log Bytes",
+          "type": "integer"
+        },
+        "output_bytes": {
+          "minimum": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        }
+      },
+      "required": [
+        "pid",
+        "exit_code",
+        "elapsed_ms",
+        "cpu_ms",
+        "peak_memory_bytes",
+        "log_bytes",
+        "output_bytes",
+        "error_code"
+      ],
+      "title": "ProcessMeasurements",
+      "type": "object"
+    },
+    "SpectrumCSVReceipt": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "fea-spectrum-csv-output/1",
+          "default": "fea-spectrum-csv-output/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "export_job_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Export Job Id"
+        },
+        "export_attempt_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Export Attempt Id"
+        },
+        "source_exchange_checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Source Exchange Checksum",
+          "type": "string"
+        },
+        "source_receipt_checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Source Receipt Checksum",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "rows": {
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "byte_length": {
+          "maximum": 16777216,
+          "minimum": 1,
+          "title": "Byte Length",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "source_exchange_checksum",
+        "source_receipt_checksum",
+        "checksum",
+        "rows",
+        "byte_length"
+      ],
+      "title": "SpectrumCSVReceipt",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "fea-spectrum-export-output/1",
+      "default": "fea-spectrum-export-output/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "artifact": {
+      "$ref": "#/$defs/ArtifactRef"
+    },
+    "conversion": {
+      "$ref": "#/$defs/SpectrumCSVReceipt"
+    },
+    "measurements": {
+      "$ref": "#/$defs/ProcessMeasurements"
+    }
+  },
+  "required": [
+    "artifact",
+    "conversion",
+    "measurements"
+  ],
+  "title": "SpectrumExportOutput",
+  "type": "object"
+}

@@ -1,0 +1,235 @@
+{
+  "step": "R11",
+  "subphase": "R11-S3",
+  "status": "READY_FOR_REVIEW",
+  "scope": "Selected Windows/local bounded native modal backend and minimum request/result UI",
+  "verified_at": "2026-11-06T08:10:49.945425+00:00",
+  "platform": "win32",
+  "minimum_ui_ready": true,
+  "ordinary": {
+    "passed": 2304,
+    "duration_seconds": 915.807,
+    "frozen_source": true,
+    "vendor_imports": [],
+    "deselected": [
+      {
+        "nodeid": "tests/numerical/equal/test_equal.py::test_production_adapters_and_legacy_kernel_cannot_silently_ignore_equal[pynite]",
+        "reason": "historical vendor-only parameter; native cases retained"
+      },
+      {
+        "nodeid": "tests/numerical/native3d/test_native3d_mechanics.py::test_native3d_cross_engine_common_subset",
+        "reason": "historical vendor comparison/interface test; no vendor execution"
+      },
+      {
+        "nodeid": "tests/numerical/test_body_rigid.py::test_production_and_plain_kernel_cannot_ignore_body[pynite]",
+        "reason": "historical vendor-only parameter; native cases retained"
+      },
+      {
+        "nodeid": "tests/numerical/test_body_rigid.py::test_spatial_adapter_rejects_body_and_redundant_rotation_is_not_dropped",
+        "reason": "historical vendor comparison/interface test; no vendor execution"
+      },
+      {
+        "nodeid": "tests/numerical/test_diaphragm_xy.py::test_production_and_plain_kernel_cannot_ignore_diaphragm[pynite]",
+        "reason": "historical vendor-only parameter; native cases retained"
+      }
+    ]
+  },
+  "frontend": {
+    "tests": 136,
+    "pass": 136,
+    "fail": 0,
+    "skipped": 0,
+    "local_build": true
+  },
+  "postgres": {
+    "passed": 15,
+    "distinct_nodes": 15,
+    "profiles": {
+      "pg-modal-browser": {
+        "tests": 1,
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_6a763d3dcd3443349fa8a62d564b07e7",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r11_modal_browser.py"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "native_sha256": "d3d2a4844e54b5e7829ab7ff7ad11d72dbef20178f78f21964045c4ccb4df098"
+      },
+      "pg-modal-reads": {
+        "tests": 5,
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_fd755592ef0c41f2885c306d02b222c8",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r11_modal.py::test_real_modal_worker_publishes_and_queries"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "native_sha256": "344e0cd0ef769130f1aa27076526b6313f533c83de4b79c871cc5262458ff0d9"
+      },
+      "pg-modal-clients": {
+        "tests": 2,
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_e02a44cace8946c4b178a33985d95504",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r11_modal.py::test_modal_sdk_over_actual_tcp",
+            "tests/integration/db/test_r11_modal.py::test_noneditable_installed_modal_worker"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "native_sha256": "0f7f86dcd64357efdfd860fe33028eacb242c504260cd636e117be664c4c2ef4"
+      },
+      "pg-modal-guards": {
+        "tests": 5,
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_eb6c43d7764b49019dad578cf57b47e0",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 5,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r11_modal.py::test_modal_failure_never_publishes"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "native_sha256": "32b6f316e15d9b6d16d2eae4d34ac56ff26fc2dfa4d5f44f928238d4b226a64d"
+      },
+      "pg-static-regression": {
+        "tests": 2,
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_87d0b7e6178e466abe574c11973bbcb4",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r04_browser.py",
+            "tests/integration/db/test_http_jobs.py::test_result_query_pagination_masks_and_filter_errors"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "native_sha256": "5a24dc5d614314e17b0d08773be0dba8d6ab0bcf11dc785fcab3c57d208ac6d6"
+      }
+    }
+  },
+  "actual_browser_run": true,
+  "modal_browser": {
+    "status": "passed",
+    "pageErrors": [],
+    "external": [],
+    "removeAndUndo": true,
+    "undoRedoRoundtrip": true,
+    "planId": "bf1d876e-d7bd-49b7-8f13-0a66036fb43a",
+    "revisionId": "b585a1a9-6e50-447f-9299-9627b9457702",
+    "editInvalidatesReview": true,
+    "jobId": "3a865f55-4826-4a27-91cb-fd60c723334c",
+    "resultId": "bb6a8e75-7761-4015-b2fb-d0aa93ab79a4",
+    "frequencies": [
+      1.5005271935951767,
+      2.1220659078919373,
+      129.94946687227934
+    ],
+    "frozenResultsSurviveEdit": true,
+    "reloadAndServerRestore": true,
+    "deletedReadClearsResults": true,
+    "worker_cli": {
+      "exit_code": 0,
+      "status": "processed",
+      "job_id": "3a865f55-4826-4a27-91cb-fd60c723334c"
+    },
+    "analytical_frequencies": [
+      1.500527193595177,
+      2.122065907891938,
+      129.94946687227934
+    ]
+  },
+  "installed_audit_sha256": "5330199b710fd4c011a787bfc5540b22ddd5a83dacc7dd238174284bd6e2e950",
+  "application_sources": 293,
+  "migrations": 13,
+  "public_json_files": 242,
+  "web_types": 289,
+  "preservation": {
+    "predecessor": 2547,
+    "locks": 2,
+    "migrations": 13,
+    "unchanged_application_sources": 289,
+    "gui_plan_unchanged": true
+  },
+  "application_changes": [
+    "backend/src/fea_backend/api/results.py",
+    "backend/src/fea_backend/domain/queries.py",
+    "backend/src/fea_backend/preprocessing/importers/frontend.py",
+    "backend/src/fea_backend/sdk/client.py"
+  ],
+  "not_qualified": [
+    "R02 cold-start/long-session reliability",
+    "R12 animated/full mass-source interactions",
+    "actual Linux/cloud/clean-machine runtime",
+    "sparse/engineering scale",
+    "full R30/G1"
+  ],
+  "frontend_late_change": "Review is not a stability certificate; Worker publication checks still reject mechanisms. Frontend build/test repeats cover this text-only correction after the browser flow.",
+  "trial_failures_retained": true
+}

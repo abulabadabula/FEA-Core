@@ -1,0 +1,44 @@
+[
+  {
+    "target": "test_surface_behaviors_production.py",
+    "command": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "scripts/run_postgres_tests.py",
+      "--timeout-seconds",
+      "300",
+      "--test-path",
+      "tests/integration/db/test_surface_behaviors_production.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 170.0,
+    "log": "concurrent-first-test_surface_behaviors_production.log"
+  },
+  {
+    "target": "test_mitc4_production.py",
+    "command": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "scripts/run_postgres_tests.py",
+      "--timeout-seconds",
+      "300",
+      "--test-path",
+      "tests/integration/db/test_mitc4_production.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 154.34299999999348,
+    "log": "concurrent-first-test_mitc4_production.log"
+  },
+  {
+    "target": "test_native3d_production.py",
+    "command": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "scripts/run_postgres_tests.py",
+      "--timeout-seconds",
+      "300",
+      "--test-path",
+      "tests/integration/db/test_native3d_production.py"
+    ],
+    "exit_code": 0,
+    "elapsed_seconds": 113.65599999995902,
+    "log": "concurrent-first-test_native3d_production.log"
+  }
+]

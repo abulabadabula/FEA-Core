@@ -1,0 +1,574 @@
+{
+  "job_id": "4bc846b8-f543-4c9c-8f01-e75aeac611d2",
+  "revision_id": "06171e4b-9ed7-4862-a096-c452076f2db7",
+  "plan_id": "64b0a858-d276-4357-8dba-07ccc62f05ef",
+  "attempt_id": "11fb2411-8c58-4311-a7fc-fc44a37e3ae6",
+  "engine": {
+    "engine": "native-3d",
+    "engine_version": "0.1.0",
+    "adapter_version": "native-3d/1+np2.5.4.sp1.18.1",
+    "verified_rules": [
+      {
+        "dimension": 3,
+        "formulation": "spatial-linear",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement"
+        ],
+        "rule_id": "native-spatial-eb-linear/1",
+        "elements": [
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "postprocessing": [
+          "linear_add",
+          "envelope"
+        ],
+        "shell_policies": [
+          "reject"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      }
+    ],
+    "result_stage": "raw",
+    "recovery_version": "native-spatial-recovery/1",
+    "default_options": [
+      {
+        "name": "condition_limit",
+        "value": 1000000000000.0
+      },
+      {
+        "name": "member_stations",
+        "value": 11
+      },
+      {
+        "name": "residual_tolerance",
+        "value": 1e-08
+      },
+      {
+        "name": "split_at_existing_nodes",
+        "value": false
+      }
+    ],
+    "raw_schema_version": "fea-native3d-raw/1.0"
+  },
+  "quality": "passed",
+  "process_exit_code": 0,
+  "measurements": [
+    {
+      "field": "nodal_translation",
+      "case": "case:1",
+      "component": "UX",
+      "unit": "m",
+      "expected": 1.5e-06,
+      "actual": 1.5000000000000005e-06,
+      "absolute_error": 4.235164736271502e-22
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:1",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.002,
+      "actual": 0.0020000000000000013,
+      "absolute_error": 1.3010426069826053e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:1",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": -4.44409771961145e-19,
+      "absolute_error": 4.44409771961145e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:2",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:2",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.00566226993676469,
+      "actual": -0.005662269936764701,
+      "absolute_error": 1.0408340855860843e-17
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:2",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.0027035485198265217,
+      "actual": 0.0027035485198265248,
+      "absolute_error": 3.0357660829594124e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:3",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:3",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.002766226993676469,
+      "actual": 0.0027662269936764724,
+      "absolute_error": 3.469446951953614e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:3",
+      "component": "UZ",
+      "unit": "m",
+      "expected": -0.0002703548519826522,
+      "actual": -0.0002703548519826533,
+      "absolute_error": 1.1384122811097797e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:4",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:4",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.002310026839430138,
+      "actual": -0.0023100268394301436,
+      "absolute_error": 5.637851296924623e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:4",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.0015207460424024179,
+      "actual": 0.0015207460424024202,
+      "absolute_error": 2.3852447794681098e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:5",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:5",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.00434140759574593,
+      "actual": 0.004341407595745936,
+      "absolute_error": 6.071532165918825e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:5",
+      "component": "UZ",
+      "unit": "m",
+      "expected": -0.007978682827190456,
+      "actual": -0.007978682827190456,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:6",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:6",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.0007035485198265217,
+      "actual": -0.0007035485198265246,
+      "absolute_error": 2.927345865710862e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:6",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.00921273006323531,
+      "actual": 0.00921273006323531,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:7",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:7",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.002,
+      "actual": 0.0020000000000000013,
+      "absolute_error": 1.3010426069826053e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:7",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": -4.44409771961145e-19,
+      "absolute_error": 4.44409771961145e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:8",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:8",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.001594467722026022,
+      "actual": 0.0015944677220260223,
+      "absolute_error": 2.168404344971009e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:8",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.0013819095094852961,
+      "actual": 0.0013819095094852966,
+      "absolute_error": 4.336808689942018e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "combination:1",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "combination:1",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.0036509240783639593,
+      "actual": -0.0036509240783639666,
+      "absolute_error": 7.37257477290143e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "combination:1",
+      "component": "UZ",
+      "unit": "m",
+      "expected": 0.0019938670333720593,
+      "actual": 0.001993867033372062,
+      "absolute_error": 2.6020852139652106e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:1",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:1",
+      "component": "RY",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 2.3695490466976796e-19,
+      "absolute_error": 2.3695490466976796e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:1",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 7.415110271599455e-19,
+      "absolute_error": 7.415110271599455e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:2",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:2",
+      "component": "RY",
+      "unit": "rad",
+      "expected": -0.0013517742599132609,
+      "actual": -0.0013517742599132626,
+      "absolute_error": 1.734723475976807e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:2",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.003831134968382345,
+      "actual": -0.00383113496838235,
+      "absolute_error": 4.7704895589362195e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:3",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:3",
+      "component": "RY",
+      "unit": "rad",
+      "expected": 0.00018023656798843478,
+      "actual": 0.00018023656798843538,
+      "absolute_error": 5.963111948670274e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:3",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": 0.0005108179957843126,
+      "actual": 0.0005108179957843142,
+      "absolute_error": 1.5178830414797062e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:4",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:4",
+      "component": "RY",
+      "unit": "rad",
+      "expected": -0.0006758871299566304,
+      "actual": -0.0006758871299566313,
+      "absolute_error": 8.673617379884035e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:4",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.0019155674841911726,
+      "actual": -0.0019155674841911754,
+      "absolute_error": 2.8189256484623115e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:5",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:5",
+      "component": "RY",
+      "unit": "rad",
+      "expected": 0.0035460812565290918,
+      "actual": 0.0035460812565290913,
+      "absolute_error": 4.336808689942018e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:5",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": 0.0010406255981093026,
+      "actual": 0.0010406255981093055,
+      "absolute_error": 2.8189256484623115e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:6",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:6",
+      "component": "RY",
+      "unit": "rad",
+      "expected": -0.004606365031617655,
+      "actual": -0.004606365031617654,
+      "absolute_error": 8.673617379884035e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:6",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.0013517742599132609,
+      "actual": -0.0013517742599132624,
+      "absolute_error": 1.5178830414797062e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:7",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.00195,
+      "actual": 0.0019500000000000003,
+      "absolute_error": 4.336808689942018e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:7",
+      "component": "RY",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 2.3695490466976796e-19,
+      "absolute_error": 2.3695490466976796e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:7",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 7.415110271599455e-19,
+      "absolute_error": 7.415110271599455e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:8",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:8",
+      "component": "RY",
+      "unit": "rad",
+      "expected": -0.0009212730063235309,
+      "actual": -0.0009212730063235311,
+      "absolute_error": 2.168404344971009e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:8",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.0002703548519826522,
+      "actual": -0.0002703548519826519,
+      "absolute_error": 2.710505431213761e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "combination:1",
+      "component": "RX",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "combination:1",
+      "component": "RY",
+      "unit": "rad",
+      "expected": -0.0009462419819392826,
+      "actual": -0.0009462419819392837,
+      "absolute_error": 1.0842021724855044e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "combination:1",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.0026817944778676417,
+      "actual": -0.0026817944778676456,
+      "absolute_error": 3.903127820947816e-18
+    }
+  ],
+  "unchanged_revision": true,
+  "idempotent_single_job_result": true
+}

@@ -1,0 +1,139 @@
+{
+  "$defs": {
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "checksum": {
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "minimum": 0,
+          "title": "Byte Length",
+          "type": "integer"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checksum",
+        "byte_length",
+        "media_type"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "ProcessMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "isolation": {
+          "const": "windows-job-object/1",
+          "default": "windows-job-object/1",
+          "title": "Isolation",
+          "type": "string"
+        },
+        "pid": {
+          "minimum": 1,
+          "title": "Pid",
+          "type": "integer"
+        },
+        "exit_code": {
+          "title": "Exit Code",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "cpu_ms": {
+          "minimum": 0,
+          "title": "Cpu Ms",
+          "type": "integer"
+        },
+        "peak_memory_bytes": {
+          "minimum": 0,
+          "title": "Peak Memory Bytes",
+          "type": "integer"
+        },
+        "log_bytes": {
+          "minimum": 0,
+          "title": "Log Bytes",
+          "type": "integer"
+        },
+        "output_bytes": {
+          "minimum": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        }
+      },
+      "required": [
+        "pid",
+        "exit_code",
+        "elapsed_ms",
+        "cpu_ms",
+        "peak_memory_bytes",
+        "log_bytes",
+        "output_bytes",
+        "error_code"
+      ],
+      "title": "ProcessMeasurements",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "fea-static-export/1",
+      "default": "fea-static-export/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "artifact": {
+      "$ref": "#/$defs/ArtifactRef"
+    },
+    "rows": {
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Rows",
+      "type": "integer"
+    },
+    "scanned_rows": {
+      "maximum": 500000,
+      "minimum": 0,
+      "title": "Scanned Rows",
+      "type": "integer"
+    },
+    "measurements": {
+      "$ref": "#/$defs/ProcessMeasurements"
+    }
+  },
+  "required": [
+    "artifact",
+    "rows",
+    "scanned_rows",
+    "measurements"
+  ],
+  "title": "ExportOutput",
+  "type": "object"
+}

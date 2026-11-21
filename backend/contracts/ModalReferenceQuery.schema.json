@@ -1,0 +1,323 @@
+{
+  "$defs": {
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "ModalCoveragePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "directions": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "minimum_ratio": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Ratio",
+          "type": "number"
+        },
+        "insufficient": {
+          "enum": [
+            "warn",
+            "reject"
+          ],
+          "title": "Insufficient",
+          "type": "string"
+        }
+      },
+      "required": [
+        "directions",
+        "minimum_ratio",
+        "insufficient"
+      ],
+      "title": "ModalCoveragePolicy",
+      "type": "object"
+    },
+    "ModalInput": {
+      "additionalProperties": false,
+      "description": "Explicit plan-side mapping; never infer mass from a static case.",
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "mass": {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        "settings": {
+          "$ref": "#/$defs/ModalSettings"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModalCoveragePolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "case_id",
+        "mass",
+        "settings"
+      ],
+      "title": "ModalInput",
+      "type": "object"
+    },
+    "ModalSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "reciprocal_symmetric_dense/1",
+                "reciprocal_sparse_coordinate/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "enum": [
+                "dense_spectral/1",
+                "sparse_inertia/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "orthogonality_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Orthogonality Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modes"
+      ],
+      "title": "ModalSettings",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "input": {
+      "$ref": "#/$defs/ModalInput"
+    },
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "mass_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Mass Hash",
+      "type": "string"
+    },
+    "dependency_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Dependency Hash",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "mesh_hash": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Mesh Hash"
+    },
+    "implementation_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Implementation Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision_id",
+    "input",
+    "input_hash",
+    "mass_hash",
+    "dependency_hash",
+    "compiled_hash",
+    "mesh_hash",
+    "implementation_hash"
+  ],
+  "title": "ModalReferenceQuery",
+  "type": "object"
+}

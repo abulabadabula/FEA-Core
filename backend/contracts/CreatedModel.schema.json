@@ -1,0 +1,104 @@
+{
+  "$defs": {
+    "Branch": {
+      "additionalProperties": false,
+      "properties": {
+        "branch_id": {
+          "format": "uuid",
+          "title": "Branch Id",
+          "type": "string"
+        },
+        "model_id": {
+          "format": "uuid",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "head_revision_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Head Revision Id"
+        },
+        "version": {
+          "minimum": 0,
+          "title": "Version",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "branch_id",
+        "model_id",
+        "name",
+        "head_revision_id",
+        "version"
+      ],
+      "title": "Branch",
+      "type": "object"
+    },
+    "StoredModel": {
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "format": "uuid",
+          "title": "Model Id",
+          "type": "string"
+        },
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "model_id",
+        "project_id",
+        "dimension",
+        "name"
+      ],
+      "title": "StoredModel",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "model": {
+      "$ref": "#/$defs/StoredModel"
+    },
+    "branch": {
+      "$ref": "#/$defs/Branch"
+    },
+    "etag": {
+      "title": "Etag",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model",
+    "branch",
+    "etag"
+  ],
+  "title": "CreatedModel",
+  "type": "object"
+}

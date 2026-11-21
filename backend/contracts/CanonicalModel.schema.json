@@ -1,0 +1,2259 @@
+{
+  "$defs": {
+    "BodyDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        },
+        "kinematics": {
+          "const": "linearized_rigid_body",
+          "default": "linearized_rigid_body",
+          "title": "Kinematics",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_node_id"
+      ],
+      "title": "BodyDefinition",
+      "type": "object"
+    },
+    "BuildingDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "base_elevation": {
+          "title": "Base Elevation",
+          "type": "number"
+        },
+        "stories": {
+          "items": {
+            "$ref": "#/$defs/BuildingStory"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "Stories",
+          "type": "array"
+        },
+        "piers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BuildingPier"
+          },
+          "maxItems": 2000,
+          "title": "Piers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "base_elevation",
+        "stories"
+      ],
+      "title": "BuildingDefinition",
+      "type": "object"
+    },
+    "BuildingPier": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "story_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Story Id",
+          "type": "string"
+        },
+        "element_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 2000,
+          "minItems": 1,
+          "title": "Element Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "story_id",
+        "element_ids"
+      ],
+      "title": "BuildingPier",
+      "type": "object"
+    },
+    "BuildingStory": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "elevation": {
+          "title": "Elevation",
+          "type": "number"
+        },
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        },
+        "diaphragm_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Diaphragm Id",
+          "type": "string"
+        },
+        "origin_xy": {
+          "default": [
+            0.0,
+            0.0
+          ],
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Origin Xy",
+          "type": "array"
+        },
+        "drift_pairs": {
+          "items": {
+            "$ref": "#/$defs/StoryDriftPair"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Drift Pairs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "elevation",
+        "reference_node_id",
+        "diaphragm_id",
+        "drift_pairs"
+      ],
+      "title": "BuildingStory",
+      "type": "object"
+    },
+    "CaseFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "factor"
+      ],
+      "title": "CaseFactor",
+      "type": "object"
+    },
+    "Combination": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "linear_add",
+            "envelope"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/CaseFactor"
+          },
+          "minItems": 1,
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "cases"
+      ],
+      "title": "Combination",
+      "type": "object"
+    },
+    "Constraint": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "Equal",
+            "Diaphragm",
+            "Body"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "node_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "dofs": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Dofs",
+          "type": "array"
+        },
+        "diaphragm": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/DiaphragmDefinition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "body": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BodyDefinition"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "node_ids",
+        "dofs"
+      ],
+      "title": "Constraint",
+      "type": "object"
+    },
+    "Coordinates": {
+      "additionalProperties": false,
+      "properties": {
+        "plane": {
+          "enum": [
+            "XY",
+            "XYZ"
+          ],
+          "title": "Plane",
+          "type": "string"
+        },
+        "up_axis": {
+          "enum": [
+            "Y",
+            "Z"
+          ],
+          "title": "Up Axis",
+          "type": "string"
+        },
+        "handedness": {
+          "const": "right",
+          "default": "right",
+          "title": "Handedness",
+          "type": "string"
+        }
+      },
+      "required": [
+        "plane",
+        "up_axis"
+      ],
+      "title": "Coordinates",
+      "type": "object"
+    },
+    "DiaphragmDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "plane": {
+          "const": "XY",
+          "default": "XY",
+          "title": "Plane",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_node_id"
+      ],
+      "title": "DiaphragmDefinition",
+      "type": "object"
+    },
+    "DistributedLoad": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "uniform_frame",
+            "body_force",
+            "surface_traction"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "target_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ],
+          "title": "Coordinate System",
+          "type": "string"
+        },
+        "value": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "pattern_id",
+        "target_id",
+        "coordinate_system",
+        "value"
+      ],
+      "title": "DistributedLoad",
+      "type": "object"
+    },
+    "DynamicFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "response_spectrum",
+            "time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "damping",
+        "points"
+      ],
+      "title": "DynamicFunction",
+      "type": "object"
+    },
+    "EdgeTractionLoad": {
+      "additionalProperties": false,
+      "description": "Signed global surface traction Pa on an explicit plane-element edge.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "edge_traction",
+          "default": "edge_traction",
+          "title": "Kind",
+          "type": "string"
+        },
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "target_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "coordinate_system": {
+          "const": "global",
+          "default": "global",
+          "title": "Coordinate System",
+          "type": "string"
+        },
+        "value": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value",
+          "type": "array"
+        },
+        "edge": {
+          "maximum": 3,
+          "minimum": 0,
+          "title": "Edge",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "id",
+        "pattern_id",
+        "target_id",
+        "value",
+        "edge"
+      ],
+      "title": "EdgeTractionLoad",
+      "type": "object"
+    },
+    "Excitation": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "function_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Function Id",
+          "type": "string"
+        },
+        "scale": {
+          "title": "Scale",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "function_id",
+        "scale"
+      ],
+      "title": "Excitation",
+      "type": "object"
+    },
+    "Frame2D": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame2d",
+          "default": "frame2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "const": "euler_bernoulli",
+          "default": "euler_bernoulli",
+          "title": "Formulation",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "section_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "releases_i": {
+          "default": [],
+          "items": {
+            "const": "RZ",
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "default": [],
+          "items": {
+            "const": "RZ",
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "node_ids",
+        "section_id"
+      ],
+      "title": "Frame2D",
+      "type": "object"
+    },
+    "Frame2DSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame2d",
+          "default": "frame2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "A": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        },
+        "Iz": {
+          "exclusiveMinimum": 0,
+          "title": "Iz",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "A",
+        "Iz"
+      ],
+      "title": "Frame2DSection",
+      "type": "object"
+    },
+    "Frame3D": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame3d",
+          "default": "frame3d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "default": "euler_bernoulli",
+          "enum": [
+            "euler_bernoulli",
+            "timoshenko"
+          ],
+          "title": "Formulation",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "section_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "rotation": {
+          "default": 0,
+          "title": "Rotation",
+          "type": "number"
+        },
+        "releases_i": {
+          "default": [],
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "default": [],
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        },
+        "release_coordinates": {
+          "const": "local",
+          "default": "local",
+          "title": "Release Coordinates",
+          "type": "string"
+        },
+        "end_geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameEndGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stiffness_modifiers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameStiffnessModifiers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "node_ids",
+        "section_id"
+      ],
+      "title": "Frame3D",
+      "type": "object"
+    },
+    "Frame3DSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame3d",
+          "default": "frame3d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "A": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        },
+        "Iy": {
+          "exclusiveMinimum": 0,
+          "title": "Iy",
+          "type": "number"
+        },
+        "Iz": {
+          "exclusiveMinimum": 0,
+          "title": "Iz",
+          "type": "number"
+        },
+        "J": {
+          "exclusiveMinimum": 0,
+          "title": "J",
+          "type": "number"
+        },
+        "torsion_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SectionPropertySource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "shear_area_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SectionPropertySource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "Ay": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ay"
+        },
+        "Az": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Az"
+        },
+        "shear_area_basis": {
+          "anyOf": [
+            {
+              "const": "effective_includes_shear_correction",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shear Area Basis"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "A",
+        "Iy",
+        "Iz",
+        "J"
+      ],
+      "title": "Frame3DSection",
+      "type": "object"
+    },
+    "FrameEndGeometry": {
+      "additionalProperties": false,
+      "description": "Explicit global centroid offsets and fully rigid six-DOF end lengths, SI.",
+      "properties": {
+        "offset_i": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset I",
+          "type": "array"
+        },
+        "offset_j": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset J",
+          "type": "array"
+        },
+        "rigid_length_i": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Rigid Length I",
+          "type": "number"
+        },
+        "rigid_length_j": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Rigid Length J",
+          "type": "number"
+        }
+      },
+      "title": "FrameEndGeometry",
+      "type": "object"
+    },
+    "FrameStiffnessModifiers": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "frame",
+          "default": "frame",
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "axial": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Axial",
+          "type": "number"
+        },
+        "torsion": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Torsion",
+          "type": "number"
+        },
+        "bending_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Y",
+          "type": "number"
+        },
+        "bending_z": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Z",
+          "type": "number"
+        },
+        "shear_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Y",
+          "type": "number"
+        },
+        "shear_z": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "title": "FrameStiffnessModifiers",
+      "type": "object"
+    },
+    "Group": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "entity_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "entity_ids"
+      ],
+      "title": "Group",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "MassSource": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "mass_source",
+          "default": "mass_source",
+          "title": "Kind",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "from_loads": {
+          "title": "From Loads",
+          "type": "boolean"
+        },
+        "gravity": {
+          "exclusiveMinimum": 0,
+          "title": "Gravity",
+          "type": "number"
+        },
+        "patterns": {
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "title": "Patterns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "element_self_mass",
+        "from_loads",
+        "gravity",
+        "patterns"
+      ],
+      "title": "MassSource",
+      "type": "object"
+    },
+    "Material": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "isotropic_elastic",
+          "default": "isotropic_elastic",
+          "title": "Kind",
+          "type": "string"
+        },
+        "E": {
+          "exclusiveMinimum": 0,
+          "title": "E",
+          "type": "number"
+        },
+        "nu": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 0.5,
+              "exclusiveMinimum": -1,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nu"
+        },
+        "mass_density": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mass Density"
+        },
+        "G": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "G"
+        }
+      },
+      "required": [
+        "id",
+        "E"
+      ],
+      "title": "Material",
+      "type": "object"
+    },
+    "ModalCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "modal",
+          "default": "modal",
+          "title": "Kind",
+          "type": "string"
+        },
+        "mass_source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Mass Source Id",
+          "type": "string"
+        },
+        "modes": {
+          "exclusiveMinimum": 0,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "method": {
+          "const": "Eigen",
+          "title": "Method",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "mass_source_id",
+        "modes",
+        "method"
+      ],
+      "title": "ModalCase",
+      "type": "object"
+    },
+    "NodalLoad": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "nodal",
+          "default": "nodal",
+          "title": "Kind",
+          "type": "string"
+        },
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "target_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "coordinate_system": {
+          "const": "global",
+          "default": "global",
+          "title": "Coordinate System",
+          "type": "string"
+        },
+        "force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Force",
+          "type": "array"
+        },
+        "moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Moment",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "pattern_id",
+        "target_id",
+        "force",
+        "moment"
+      ],
+      "title": "NodalLoad",
+      "type": "object"
+    },
+    "Node": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "coordinates"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "NormalPressureLoad": {
+      "additionalProperties": false,
+      "description": "Signed Pa, positive compressive along minus the ordered surface normal.",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "normal_pressure",
+          "default": "normal_pressure",
+          "title": "Kind",
+          "type": "string"
+        },
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "target_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Target Id",
+          "type": "string"
+        },
+        "coordinate_system": {
+          "const": "local",
+          "default": "local",
+          "title": "Coordinate System",
+          "type": "string"
+        },
+        "pressure": {
+          "title": "Pressure",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "pattern_id",
+        "target_id",
+        "pressure"
+      ],
+      "title": "NormalPressureLoad",
+      "type": "object"
+    },
+    "Pattern": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "self_weight_multiplier": {
+          "title": "Self Weight Multiplier",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "self_weight_multiplier"
+      ],
+      "title": "Pattern",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "RectangularOpening": {
+      "additionalProperties": false,
+      "description": "Metres along ordered rectangle edges 0->1 (u) and 0->3 (v).",
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "u_min_m": {
+          "title": "U Min M",
+          "type": "number"
+        },
+        "u_max_m": {
+          "title": "U Max M",
+          "type": "number"
+        },
+        "v_min_m": {
+          "title": "V Min M",
+          "type": "number"
+        },
+        "v_max_m": {
+          "title": "V Max M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "u_min_m",
+        "u_max_m",
+        "v_min_m",
+        "v_max_m"
+      ],
+      "title": "RectangularOpening",
+      "type": "object"
+    },
+    "SectionPropertySource": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "explicit",
+          "default": "explicit",
+          "title": "Method",
+          "type": "string"
+        },
+        "version": {
+          "default": "section-input/1",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "mm4",
+            "mm2"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "source"
+      ],
+      "title": "SectionPropertySource",
+      "type": "object"
+    },
+    "SpectrumCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "response_spectrum",
+          "default": "response_spectrum",
+          "title": "Kind",
+          "type": "string"
+        },
+        "modal_case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Modal Case Id",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "modal_combination": {
+          "enum": [
+            "CQC",
+            "SRSS"
+          ],
+          "title": "Modal Combination",
+          "type": "string"
+        },
+        "direction_combination": {
+          "enum": [
+            "SRSS",
+            "ABS"
+          ],
+          "title": "Direction Combination",
+          "type": "string"
+        },
+        "excitations": {
+          "items": {
+            "$ref": "#/$defs/Excitation"
+          },
+          "minItems": 1,
+          "title": "Excitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "modal_case_id",
+        "damping",
+        "modal_combination",
+        "direction_combination",
+        "excitations"
+      ],
+      "title": "SpectrumCase",
+      "type": "object"
+    },
+    "StaticCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "linear_static",
+          "default": "linear_static",
+          "title": "Kind",
+          "type": "string"
+        },
+        "patterns": {
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "minItems": 1,
+          "title": "Patterns",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "patterns"
+      ],
+      "title": "StaticCase",
+      "type": "object"
+    },
+    "StoryDriftPair": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "top_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Top Node Id",
+          "type": "string"
+        },
+        "bottom_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Bottom Node Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "top_node_id",
+        "bottom_node_id"
+      ],
+      "title": "StoryDriftPair",
+      "type": "object"
+    },
+    "Support": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "fixed_dofs": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Fixed Dofs",
+          "type": "array"
+        },
+        "coordinate_system": {
+          "const": "global",
+          "default": "global",
+          "title": "Coordinate System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "fixed_dofs"
+      ],
+      "title": "Support",
+      "type": "object"
+    },
+    "Surface": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "surface",
+          "default": "surface",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "enum": [
+            "plane-stress",
+            "plane-strain",
+            "Shell-Thin",
+            "Shell-Thick",
+            "Membrane",
+            "Plate-Thin"
+          ],
+          "title": "Formulation",
+          "type": "string"
+        },
+        "node_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "minItems": 3,
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "section_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "stiffness_modifiers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SurfaceStiffnessModifiers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "openings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/RectangularOpening"
+          },
+          "maxItems": 32,
+          "title": "Openings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "formulation",
+        "node_ids",
+        "section_id"
+      ],
+      "title": "Surface",
+      "type": "object"
+    },
+    "SurfaceSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "surface",
+          "default": "surface",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "thickness": {
+          "exclusiveMinimum": 0,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "behavior": {
+          "enum": [
+            "plane-stress",
+            "plane-strain",
+            "Shell-Thin",
+            "Shell-Thick",
+            "Membrane",
+            "Plate-Thin"
+          ],
+          "title": "Behavior",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "thickness",
+        "behavior"
+      ],
+      "title": "SurfaceSection",
+      "type": "object"
+    },
+    "SurfaceStiffnessModifiers": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "surface",
+          "default": "surface",
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "membrane_x": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Membrane X",
+          "type": "number"
+        },
+        "membrane_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Membrane Y",
+          "type": "number"
+        },
+        "membrane_xy": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Membrane Xy",
+          "type": "number"
+        },
+        "bending_x": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending X",
+          "type": "number"
+        },
+        "bending_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Y",
+          "type": "number"
+        },
+        "bending_xy": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Xy",
+          "type": "number"
+        },
+        "shear_xz": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Xz",
+          "type": "number"
+        },
+        "shear_yz": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Yz",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "title": "SurfaceStiffnessModifiers",
+      "type": "object"
+    },
+    "TimeHistoryCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "modal_time_history",
+          "default": "modal_time_history",
+          "title": "Kind",
+          "type": "string"
+        },
+        "modal_case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Modal Case Id",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "time_step": {
+          "exclusiveMinimum": 0,
+          "title": "Time Step",
+          "type": "number"
+        },
+        "steps": {
+          "exclusiveMinimum": 0,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "excitations": {
+          "items": {
+            "$ref": "#/$defs/Excitation"
+          },
+          "minItems": 1,
+          "title": "Excitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "modal_case_id",
+        "damping",
+        "time_step",
+        "steps",
+        "excitations"
+      ],
+      "title": "TimeHistoryCase",
+      "type": "object"
+    },
+    "Truss2D": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "truss2d",
+          "default": "truss2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "const": "linear_axial",
+          "default": "linear_axial",
+          "title": "Formulation",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "section_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Section Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "node_ids",
+        "section_id"
+      ],
+      "title": "Truss2D",
+      "type": "object"
+    },
+    "Truss2DSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "truss2d",
+          "default": "truss2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "A": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "A"
+      ],
+      "title": "Truss2DSection",
+      "type": "object"
+    },
+    "Units": {
+      "additionalProperties": false,
+      "properties": {
+        "force": {
+          "const": "N",
+          "default": "N",
+          "title": "Force",
+          "type": "string"
+        },
+        "length": {
+          "const": "m",
+          "default": "m",
+          "title": "Length",
+          "type": "string"
+        },
+        "mass": {
+          "const": "kg",
+          "default": "kg",
+          "title": "Mass",
+          "type": "string"
+        },
+        "time": {
+          "const": "s",
+          "default": "s",
+          "title": "Time",
+          "type": "string"
+        },
+        "angle": {
+          "const": "rad",
+          "default": "rad",
+          "title": "Angle",
+          "type": "string"
+        }
+      },
+      "title": "Units",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "building": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BuildingDefinition"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "schema_version": {
+      "const": "fea-model/1.0",
+      "default": "fea-model/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "dimension": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "units": {
+      "$ref": "#/$defs/Units",
+      "default": {
+        "force": "N",
+        "length": "m",
+        "mass": "kg",
+        "time": "s",
+        "angle": "rad"
+      }
+    },
+    "coordinate_system": {
+      "$ref": "#/$defs/Coordinates"
+    },
+    "gravity": {
+      "anyOf": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Gravity"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/Node"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "materials": {
+      "items": {
+        "$ref": "#/$defs/Material"
+      },
+      "title": "Materials",
+      "type": "array"
+    },
+    "sections": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "frame2d": "#/$defs/Frame2DSection",
+            "frame3d": "#/$defs/Frame3DSection",
+            "surface": "#/$defs/SurfaceSection",
+            "truss2d": "#/$defs/Truss2DSection"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Truss2DSection"
+          },
+          {
+            "$ref": "#/$defs/Frame2DSection"
+          },
+          {
+            "$ref": "#/$defs/Frame3DSection"
+          },
+          {
+            "$ref": "#/$defs/SurfaceSection"
+          }
+        ]
+      },
+      "title": "Sections",
+      "type": "array"
+    },
+    "elements": {
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "frame2d": "#/$defs/Frame2D",
+            "frame3d": "#/$defs/Frame3D",
+            "surface": "#/$defs/Surface",
+            "truss2d": "#/$defs/Truss2D"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Truss2D"
+          },
+          {
+            "$ref": "#/$defs/Frame2D"
+          },
+          {
+            "$ref": "#/$defs/Frame3D"
+          },
+          {
+            "$ref": "#/$defs/Surface"
+          }
+        ]
+      },
+      "title": "Elements",
+      "type": "array"
+    },
+    "supports": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Support"
+      },
+      "title": "Supports",
+      "type": "array"
+    },
+    "constraints": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Constraint"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "load_patterns": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Pattern"
+      },
+      "title": "Load Patterns",
+      "type": "array"
+    },
+    "loads": {
+      "default": [],
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "body_force": "#/$defs/DistributedLoad",
+            "edge_traction": "#/$defs/EdgeTractionLoad",
+            "nodal": "#/$defs/NodalLoad",
+            "normal_pressure": "#/$defs/NormalPressureLoad",
+            "surface_traction": "#/$defs/DistributedLoad",
+            "uniform_frame": "#/$defs/DistributedLoad"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/NodalLoad"
+          },
+          {
+            "$ref": "#/$defs/DistributedLoad"
+          },
+          {
+            "$ref": "#/$defs/EdgeTractionLoad"
+          },
+          {
+            "$ref": "#/$defs/NormalPressureLoad"
+          }
+        ]
+      },
+      "title": "Loads",
+      "type": "array"
+    },
+    "load_cases": {
+      "default": [],
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "linear_static": "#/$defs/StaticCase",
+            "modal": "#/$defs/ModalCase",
+            "modal_time_history": "#/$defs/TimeHistoryCase",
+            "response_spectrum": "#/$defs/SpectrumCase"
+          },
+          "propertyName": "kind"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/StaticCase"
+          },
+          {
+            "$ref": "#/$defs/ModalCase"
+          },
+          {
+            "$ref": "#/$defs/SpectrumCase"
+          },
+          {
+            "$ref": "#/$defs/TimeHistoryCase"
+          }
+        ]
+      },
+      "title": "Load Cases",
+      "type": "array"
+    },
+    "load_combinations": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Combination"
+      },
+      "title": "Load Combinations",
+      "type": "array"
+    },
+    "mass_sources": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/MassSource"
+      },
+      "title": "Mass Sources",
+      "type": "array"
+    },
+    "functions": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/DynamicFunction"
+      },
+      "title": "Functions",
+      "type": "array"
+    },
+    "groups": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Group"
+      },
+      "title": "Groups",
+      "type": "array"
+    },
+    "metadata": {
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      },
+      "title": "Metadata",
+      "type": "object"
+    }
+  },
+  "required": [
+    "dimension",
+    "coordinate_system",
+    "nodes",
+    "materials",
+    "sections",
+    "elements"
+  ],
+  "title": "CanonicalModel",
+  "type": "object"
+}

@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="125.404" timestamp="2026-11-06T16:13:39.935775+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r11_modal" name="test_modal_failure_never_publishes[cancel]" time="16.960" /><testcase classname="tests.integration.db.test_r11_modal" name="test_modal_failure_never_publishes[revoke]" time="18.520" /><testcase classname="tests.integration.db.test_r11_modal" name="test_modal_failure_never_publishes[tamper]" time="18.485" /><testcase classname="tests.integration.db.test_r11_modal" name="test_modal_failure_never_publishes[output_limit]" time="16.883" /><testcase classname="tests.integration.db.test_r11_modal" name="test_modal_failure_never_publishes[mechanism]" time="16.262" /><testcase classname="tests.integration.db.test_r11_recovery" name="test_modal_backup_restore_query_and_tombstone" time="35.923"><failure message="pydantic_core._pydantic_core.ValidationError: 1 validation error for BackupManifest&#10;engines.0&#10;  Input should be 'native-2d', 'pynite-3d', 'native-plane-2d', 'native-3d', 'native-shell-3d', 'native-connected-3d', 'native-equal-2d', 'native-diaphragm-2d' or 'native-body-2d' [type=literal_error, input_value='native-modal-3d', input_type=str]&#10;    For further information visit https://errors.pydantic.dev/2.14/v/literal_error">admin_url = 'postgresql://fea_test_admin:kArzwK8E1P93IS1udlF6CUMUcAWn4zMM9ojY1yonStw@127.0.0.1:63396/fea_test_bd7cb09e112549fda8e1a870c2774b61'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-551/test_modal_backup_restore_quer0')
+
+    def test_modal_backup_restore_query_and_tombstone(admin_url, tmp_path):
+        with empty_database(admin_url) as source_url, empty_database(admin_url) as target_url:
+            source = tmp_path / "source"
+            initialize(source, source_url, ("native-modal-3d",))
+            settings = Settings(_env_file=source / ".env")
+            credential = json.loads((source / "credential.json").read_text())
+            headers = {"Authorization": "Bearer " + credential["token"]}
+            operator = make_engine(source_url)
+            try:
+                with TestClient(create_app(settings), base_url="http://127.0.0.1") as client:
+                    prefix, job_id, _ = publish(
+                        client,
+                        headers,
+                        credential["tenant_id"],
+                        CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json"),
+                        request_factory=lambda *_: modal_request().model_dump(mode="json"),
+                    )
+                    run_worker(settings, once=True)
+                    overview = client.get(
+                        prefix + f"/analysis-jobs/{job_id}/modal-result", headers=headers
+                    )
+                    assert overview.status_code == 200, overview.text
+                    base = prefix + "/results/" + overview.json()["result_id"]
+                    before = capture(client, headers, base)
+                    rejected = client.post(
+                        base + "/exports",
+                        headers={**headers, "Idempotency-Key": "r11-no-static-modal-export"},
+                        json=dict(format="json", query=dict(field="nodal_translation")),
+                    )
+                    assert (
+                        rejected.status_code == 422
+                        and rejected.json()["code"] == "EXPORT_ANALYSIS_UNSUPPORTED"
+                    )
+                    archive = tmp_path / "backup"
+&gt;                   backup(operator, source_url, settings, archive, PG_BIN)
+
+tests\integration\db\test_r11_recovery.py:73: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63396/fea_test_recovery_c0b97feb10f243c79577b64d976dbe4f)
+url = 'postgresql://fea_test_admin:kArzwK8E1P93IS1udlF6CUMUcAWn4zMM9ojY1yonStw@127.0.0.1:63396/fea_test_recovery_c0b97feb10f243c79577b64d976dbe4f'
+settings = Settings(profile='local', host='127.0.0.1', port=8000, data_dir=WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-..._allowlist=('native-modal-3d',), analysis_wall_time_seconds=120.0, analysis_memory_mib=2048.0, analysis_max_dofs=50000)
+destination = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-551/test_modal_backup_restore_quer0/backup')
+binary_dir = WindowsPath('C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/.tools/postgresql/pgsql/bin')
+
+    def backup(
+        engine: Engine, url: str, settings: Settings, destination: Path, binary_dir: Path | None = None
+    ) -&gt; dict[str, object]:
+        if settings.profile != "local" or settings.artifact_backend != "local":
+            raise BackendError("BACKUP_BACKEND_UNSUPPORTED", "Only verified local backup is available")
+        started = perf_counter()
+        store = LocalArtifactStore(
+            settings.data_dir / "artifacts", max_bytes=settings.artifact_max_bytes
+        )
+        if destination.absolute().resolve().is_relative_to(settings.data_dir.absolute().resolve()):
+            raise BackendError("BACKUP_PATH_UNSAFE", "Backup must be outside the live data root")
+        with maintenance(
+            engine, allowed_revisions=("0010_lifecycle", "0011_model_proposals", HEAD)
+        ) as conn:
+            snapshot_at = conn.scalar(text("SELECT clock_timestamp()"))
+            schema = conn.scalar(text("SELECT version_num FROM fea.alembic_version"))
+            references = (
+                inventory(conn, store.store_id, code="BACKUP_REFERENCE_INVALID")
+                if schema == HEAD
+                else None
+            )
+            rows = (
+                conn.execute(
+                    text("""SELECT storage_key,store_id,checksum,byte_length,state
+                FROM fea.artifacts WHERE state IN ('staged','published','corrupt') ORDER BY storage_key
+                LIMIT 10001""")
+                )
+                .mappings()
+                .all()
+            )
+            if len(rows) &gt; 10000:
+                raise BackendError(
+                    "BACKUP_TOO_LARGE", "Use an independently reviewed larger-data backup procedure"
+                )
+            object_bytes = sum(int(row["byte_length"]) for row in rows)
+            if object_bytes &gt;= 17179869184:
+                raise BackendError("BACKUP_TOO_LARGE", "Artifacts exceed the local backup budget")
+            if any(row["store_id"] != store.store_id for row in rows):
+                raise BackendError(
+                    "BACKUP_STORE_MISMATCH", "Every retained artifact must use this local store"
+                )
+            target = new_private_directory(destination)
+            write_private_file(target / "incomplete.json", '{"operation":"backup"}\n')
+            blobs = LocalArtifactStore(target / "objects", max_bytes=settings.artifact_max_bytes)
+            objects = []
+            for row in rows:
+                actual = store.head(row["storage_key"])
+                if (actual.checksum, actual.byte_length) != (row["checksum"], row["byte_length"]):
+                    raise BackendError("ARTIFACT_CORRUPT", "Retained content differs from metadata")
+                with store._open(store._path(row["storage_key"])) as source:
+                    copied = blobs.put_new(row["storage_key"], source)
+                if copied != actual:
+                    raise BackendError("ARTIFACT_CORRUPT", "Backup copy changed")
+                objects.append(
+                    BackupObject(
+                        key=row["storage_key"], checksum=actual.checksum, byte_length=actual.byte_length
+                    )
+                )
+            snapshot = conn.scalar(text("SELECT pg_export_snapshot()"))
+            pg_tool(
+                "pg_dump",
+                [
+                    "--format=custom",
+                    "--schema=fea",
+                    "--no-owner",
+                    "--no-acl",
+                    "--snapshot=" + str(snapshot),
+                ],
+                url,
+                binary_dir,
+                output=target / "database.dump",
+                maximum=17179869184 - object_bytes,
+            )
+            dump_hash, dump_size = checksum(target / "database.dump")
+&gt;           manifest = BackupManifest(
+                schema_version="fea-local-backup/2" if references is not None else "fea-local-backup/1",
+                schema_revision=schema,
+                created_at=datetime.now(UTC),
+                snapshot_at=snapshot_at,
+                app_version=__version__,
+                store_id=store.store_id,
+                dump_checksum=dump_hash,
+                dump_bytes=dump_size,
+                objects=tuple(objects),
+                engines=settings.solver_allowlist,
+                queue_policy=settings.queue_policy,
+                artifact_max_bytes=settings.artifact_max_bytes,
+                wall_seconds=settings.analysis_wall_time_seconds,
+                memory_mib=settings.analysis_memory_mib,
+                max_dofs=settings.analysis_max_dofs,
+                references=references,
+            )
+E           pydantic_core._pydantic_core.ValidationError: 1 validation error for BackupManifest
+E           engines.0
+E             Input should be 'native-2d', 'pynite-3d', 'native-plane-2d', 'native-3d', 'native-shell-3d', 'native-connected-3d', 'native-equal-2d', 'native-diaphragm-2d' or 'native-body-2d' [type=literal_error, input_value='native-modal-3d', input_type=str]
+E               For further information visit https://errors.pydantic.dev/2.14/v/literal_error
+
+src\fea_backend\infrastructure\backup\snapshot.py:100: ValidationError</failure></testcase></testsuite></testsuites>

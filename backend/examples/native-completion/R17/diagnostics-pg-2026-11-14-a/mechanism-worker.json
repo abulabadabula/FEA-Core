@@ -1,0 +1,97 @@
+{
+  "status": {
+    "job": {
+      "kind": "unilateral_axial",
+      "job_id": "e7ebab6d-2161-457c-9718-3db5d70186a0",
+      "tenant_id": "beff6eda-5199-4241-855f-34348d55f9b6",
+      "project_id": "1e3a2789-dbc5-44e5-b223-d29442741182",
+      "created_by": "157c3c28-a38d-4222-b568-50fe789a419c",
+      "revision_id": "3ca13036-53c7-4912-98a4-145999af8889",
+      "plan_id": "37917495-589d-49f0-b2c7-25927b3fc20c",
+      "plan_hash": "sha256:12500969d46ae863c055eb3f086430d1e0958f3261314f5f259da2628e5bab02",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 5702,
+      "created_at": "2026-11-14T11:25:12.004923+13:00",
+      "available_at": "2026-11-14T11:25:12.004923+13:00",
+      "finished_at": "2026-11-14T11:25:18.276258+13:00",
+      "error_code": "UNILATERAL_MECHANISM"
+    },
+    "source": {
+      "settings": {
+        "id": "axial",
+        "idealization": "axial_only_from_eb_geometry/1",
+        "assignments": [
+          {
+            "element_id": "e0",
+            "behavior": "tension_only"
+          }
+        ],
+        "case_ids": [
+          "case:1",
+          "case:reverse"
+        ],
+        "max_iterations": 40,
+        "force_tolerance_n": 1e-07,
+        "extension_tolerance_m": 1e-12,
+        "member_load_policy": "reject_member_loads_and_active_self_weight",
+        "mass_policy": "not_used_in_static_axial_analysis",
+        "geometric_policy": "fixed_geometry_no_pdelta"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-axial-task/1",
+      "source_plan_id": "37917495-589d-49f0-b2c7-25927b3fc20c",
+      "source_plan_hash": "sha256:12500969d46ae863c055eb3f086430d1e0958f3261314f5f259da2628e5bab02",
+      "revision_id": "3ca13036-53c7-4912-98a4-145999af8889",
+      "compiled_hash": "sha256:1c1a93e087193cb3011c22d963b0fc7dacd8847cfab063309ec142c8590ed12e",
+      "runtime_source_hash": "sha256:64fa453cec17201a6364abb10b2c99251bc07b4a1b48893be251dc08b80fecd1"
+    },
+    "output": null,
+    "diagnostic": {
+      "attempt_id": "8312e114-e02e-4a89-8e5b-d534e8571359",
+      "report": {
+        "version": "fea-axial-failure/1",
+        "context_hash": "sha256:3ae8254228a1472faef9ffc74def27655d140c86ef875349099e850b4e2ca123",
+        "task_hash": "sha256:67e2c945dab8d8603c13e2463555d8940fa996f36c4a6d1d2df8070635d9074f",
+        "revision_id": "3ca13036-53c7-4912-98a4-145999af8889",
+        "compiled_hash": "sha256:1c1a93e087193cb3011c22d963b0fc7dacd8847cfab063309ec142c8590ed12e",
+        "runtime_source_hash": "sha256:64fa453cec17201a6364abb10b2c99251bc07b4a1b48893be251dc08b80fecd1",
+        "diagnostic": {
+          "error_code": "UNILATERAL_MECHANISM",
+          "case_id": "case:1",
+          "failed_iteration": 1,
+          "completed_iterations": 1,
+          "member_count": 1,
+          "active_member_count": 0,
+          "inactive_member_ids": [
+            "e0"
+          ],
+          "history": [
+            {
+              "iteration": 0,
+              "residual_n": 10.0,
+              "trial_active_count": 1,
+              "active_count": 0,
+              "changed_member_count": 1,
+              "changed_member_ids": [
+                "e0"
+              ]
+            }
+          ],
+          "state_policy": "uncommitted_trial_discarded"
+        }
+      }
+    }
+  },
+  "independent_cases": false,
+  "no_fallback": true
+}

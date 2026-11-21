@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "dof": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "title": "Dof",
+      "type": "string"
+    },
+    "unit": {
+      "enum": [
+        "1",
+        "1/m"
+      ],
+      "title": "Unit",
+      "type": "string"
+    },
+    "index": {
+      "maximum": 5999,
+      "minimum": 0,
+      "title": "Index",
+      "type": "integer"
+    },
+    "amplitude": {
+      "title": "Amplitude",
+      "type": "number"
+    }
+  },
+  "required": [
+    "node_id",
+    "dof",
+    "unit",
+    "index",
+    "amplitude"
+  ],
+  "title": "ModalShapeRow",
+  "type": "object"
+}

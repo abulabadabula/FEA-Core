@@ -1,0 +1,1185 @@
+{
+  "metadata": {
+    "job_id": "b70feb6b-e3e1-4491-b5af-39c7b79e7c15",
+    "artifact_checksum": "sha256:c68344a88e72bade927de9a3880dee1d3890c3851aa970d51477a41d0e8379ca",
+    "settings": {
+      "id": "history:qualification",
+      "mass": {
+        "model": "lumped_translation_with_rigid_line_inertia/1",
+        "element_self_mass": false,
+        "nodal": [
+          {
+            "node_id": "node:j",
+            "mass_kg": 1000.0
+          }
+        ],
+        "load_patterns": [],
+        "projection": null,
+        "gravity_m_s2": null
+      },
+      "modal": {
+        "modes": 3,
+        "max_reduced_dofs": 600,
+        "residual_tolerance": 1e-08,
+        "orthogonality_tolerance": 1e-08
+      },
+      "grid": {
+        "dt": 0.005,
+        "steps": 260,
+        "output_stride": 7,
+        "excitations": [
+          {
+            "direction": "UY",
+            "function": {
+              "id": "nonuniform",
+              "kind": "time_history",
+              "damping": 0.0,
+              "points": [
+                [
+                  0.03,
+                  1.0
+                ],
+                [
+                  0.071,
+                  -0.4
+                ],
+                [
+                  0.19,
+                  0.5
+                ],
+                [
+                  0.333,
+                  -0.6
+                ],
+                [
+                  0.83,
+                  0.2
+                ]
+              ]
+            },
+            "scale_m_s2": 2.0,
+            "extrapolation": "zero"
+          }
+        ]
+      },
+      "damping": 0.05,
+      "initial_coordinates": [],
+      "initial_velocities": [],
+      "minimum_mass_ratio": 0.9,
+      "insufficient_mass": "reject"
+    },
+    "channels": [
+      {
+        "entity_id": "node:i",
+        "field": "nodal_displacement",
+        "component": "UX",
+        "unit": "m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "nodal_displacement",
+        "component": "UY",
+        "unit": "m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "nodal_displacement",
+        "component": "UZ",
+        "unit": "m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "nodal_displacement",
+        "component": "RX",
+        "unit": "rad"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "nodal_displacement",
+        "component": "RY",
+        "unit": "rad"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "nodal_displacement",
+        "component": "RZ",
+        "unit": "rad"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "nodal_displacement",
+        "component": "UX",
+        "unit": "m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "nodal_displacement",
+        "component": "UY",
+        "unit": "m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "nodal_displacement",
+        "component": "UZ",
+        "unit": "m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "nodal_displacement",
+        "component": "RX",
+        "unit": "rad"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "nodal_displacement",
+        "component": "RY",
+        "unit": "rad"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "nodal_displacement",
+        "component": "RZ",
+        "unit": "rad"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "support_action",
+        "component": "UX",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "constraint_action",
+        "component": "UX",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "support_action",
+        "component": "UY",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "constraint_action",
+        "component": "UY",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "support_action",
+        "component": "UZ",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "constraint_action",
+        "component": "UZ",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "support_action",
+        "component": "RX",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "constraint_action",
+        "component": "RX",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "support_action",
+        "component": "RY",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "constraint_action",
+        "component": "RY",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "support_action",
+        "component": "RZ",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:i",
+        "field": "constraint_action",
+        "component": "RZ",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "support_action",
+        "component": "UX",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "constraint_action",
+        "component": "UX",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "support_action",
+        "component": "UY",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "constraint_action",
+        "component": "UY",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "support_action",
+        "component": "UZ",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "constraint_action",
+        "component": "UZ",
+        "unit": "N"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "support_action",
+        "component": "RX",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "constraint_action",
+        "component": "RX",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "support_action",
+        "component": "RY",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "constraint_action",
+        "component": "RY",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "support_action",
+        "component": "RZ",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "node:j",
+        "field": "constraint_action",
+        "component": "RZ",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "global-origin",
+        "field": "support_resultant",
+        "component": "FX",
+        "unit": "N"
+      },
+      {
+        "entity_id": "global-origin",
+        "field": "support_resultant",
+        "component": "FY",
+        "unit": "N"
+      },
+      {
+        "entity_id": "global-origin",
+        "field": "support_resultant",
+        "component": "FZ",
+        "unit": "N"
+      },
+      {
+        "entity_id": "global-origin",
+        "field": "support_resultant",
+        "component": "MX",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "global-origin",
+        "field": "support_resultant",
+        "component": "MY",
+        "unit": "N*m"
+      },
+      {
+        "entity_id": "global-origin",
+        "field": "support_resultant",
+        "component": "MZ",
+        "unit": "N*m"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "I:FX",
+        "unit": "N"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "I:FY",
+        "unit": "N"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "I:FZ",
+        "unit": "N"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "I:MX",
+        "unit": "N*m"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "I:MY",
+        "unit": "N*m"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "I:MZ",
+        "unit": "N*m"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "J:FX",
+        "unit": "N"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "J:FY",
+        "unit": "N"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "J:FZ",
+        "unit": "N"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "J:MX",
+        "unit": "N*m"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "J:MY",
+        "unit": "N*m"
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "entity_id": "member:1",
+        "field": "member_generalized_end_action",
+        "component": "J:MZ",
+        "unit": "N*m"
+      }
+    ],
+    "dof_keys": [
+      [
+        "node:i",
+        "UX"
+      ],
+      [
+        "node:i",
+        "UY"
+      ],
+      [
+        "node:i",
+        "UZ"
+      ],
+      [
+        "node:i",
+        "RX"
+      ],
+      [
+        "node:i",
+        "RY"
+      ],
+      [
+        "node:i",
+        "RZ"
+      ],
+      [
+        "node:j",
+        "UX"
+      ],
+      [
+        "node:j",
+        "UY"
+      ],
+      [
+        "node:j",
+        "UZ"
+      ],
+      [
+        "node:j",
+        "RX"
+      ],
+      [
+        "node:j",
+        "RY"
+      ],
+      [
+        "node:j",
+        "RZ"
+      ]
+    ],
+    "sample_count": 39,
+    "support_basis": "retained_modal_restoring_force",
+    "minima": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -0.008530848603713939,
+      0.0,
+      0.0,
+      0.0,
+      -0.004265424301856971,
+      0.0,
+      0.0,
+      -2211.6818625478254,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -6635.045587643483,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      -2211.6818625478254,
+      0.0,
+      0.0,
+      0.0,
+      -6635.045587643483,
+      0.0,
+      -2211.6818625478254,
+      0.0,
+      0.0,
+      0.0,
+      -6635.045587643483,
+      0.0,
+      -1516.5953073269202,
+      0.0,
+      0.0,
+      0.0,
+      -4.041021670158756e-12
+    ],
+    "maxima": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.012440710476831535,
+      0.0,
+      0.0,
+      0.0,
+      0.00622035523841577,
+      0.0,
+      0.0,
+      1516.5953073269202,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      4549.785921980766,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      1516.5953073269202,
+      0.0,
+      0.0,
+      0.0,
+      4549.785921980766,
+      0.0,
+      1516.5953073269202,
+      0.0,
+      0.0,
+      0.0,
+      4549.785921980766,
+      0.0,
+      2211.6818625478254,
+      0.0,
+      0.0,
+      0.0,
+      5.89310430467148e-12
+    ],
+    "minimum_internal_steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      154,
+      0,
+      0,
+      0,
+      154,
+      0,
+      0,
+      102,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      102,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      102,
+      0,
+      0,
+      0,
+      102,
+      0,
+      102,
+      0,
+      0,
+      0,
+      102,
+      0,
+      154,
+      0,
+      0,
+      0,
+      154
+    ],
+    "maximum_internal_steps": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      102,
+      0,
+      0,
+      0,
+      102,
+      0,
+      0,
+      154,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      154,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      154,
+      0,
+      0,
+      0,
+      154,
+      0,
+      154,
+      0,
+      0,
+      0,
+      154,
+      0,
+      102,
+      0,
+      0,
+      0,
+      102
+    ]
+  },
+  "pages": [
+    {
+      "body": {
+        "field": "signed_responses",
+        "entity_indices": [
+          7
+        ],
+        "first_time_index": 127,
+        "limit": 128
+      },
+      "expected": {
+        "job_id": "b70feb6b-e3e1-4491-b5af-39c7b79e7c15",
+        "artifact_checksum": "sha256:c68344a88e72bade927de9a3880dee1d3890c3851aa970d51477a41d0e8379ca",
+        "chunk": {
+          "schema_version": "fea-history-chunk/1",
+          "field": "signed_responses",
+          "entity_indices": [
+            7
+          ],
+          "samples": [
+            {
+              "time_index": 133,
+              "time_s": 0.665,
+              "values": [
+                -0.0013322297911331073
+              ]
+            },
+            {
+              "time_index": 140,
+              "time_s": 0.7000000000000001,
+              "values": [
+                -0.005101366004133732
+              ]
+            },
+            {
+              "time_index": 147,
+              "time_s": 0.735,
+              "values": [
+                -0.007612463119559972
+              ]
+            },
+            {
+              "time_index": 154,
+              "time_s": 0.77,
+              "values": [
+                -0.008530848603713939
+              ]
+            },
+            {
+              "time_index": 161,
+              "time_s": 0.805,
+              "values": [
+                -0.007869643381614258
+              ]
+            },
+            {
+              "time_index": 168,
+              "time_s": 0.84,
+              "values": [
+                -0.005938401775038675
+              ]
+            },
+            {
+              "time_index": 175,
+              "time_s": 0.875,
+              "values": [
+                -0.0029450350514722383
+              ]
+            },
+            {
+              "time_index": 182,
+              "time_s": 0.91,
+              "values": [
+                0.0005269075326151285
+              ]
+            },
+            {
+              "time_index": 189,
+              "time_s": 0.9450000000000001,
+              "values": [
+                0.0037307038013797917
+              ]
+            },
+            {
+              "time_index": 196,
+              "time_s": 0.98,
+              "values": [
+                0.006009628919909931
+              ]
+            },
+            {
+              "time_index": 203,
+              "time_s": 1.0150000000000001,
+              "values": [
+                0.006929977506408386
+              ]
+            },
+            {
+              "time_index": 210,
+              "time_s": 1.05,
+              "values": [
+                0.006361461803717228
+              ]
+            },
+            {
+              "time_index": 217,
+              "time_s": 1.085,
+              "values": [
+                0.004490595919831477
+              ]
+            },
+            {
+              "time_index": 224,
+              "time_s": 1.12,
+              "values": [
+                0.0017673237370769243
+              ]
+            },
+            {
+              "time_index": 231,
+              "time_s": 1.155,
+              "values": [
+                -0.0012009252341078698
+              ]
+            },
+            {
+              "time_index": 238,
+              "time_s": 1.19,
+              "values": [
+                -0.003783237008793148
+              ]
+            },
+            {
+              "time_index": 245,
+              "time_s": 1.225,
+              "values": [
+                -0.0054580146131169485
+              ]
+            },
+            {
+              "time_index": 252,
+              "time_s": 1.26,
+              "values": [
+                -0.005916906213994018
+              ]
+            },
+            {
+              "time_index": 259,
+              "time_s": 1.295,
+              "values": [
+                -0.0051194752314373025
+              ]
+            },
+            {
+              "time_index": 260,
+              "time_s": 1.3,
+              "values": [
+                -0.0049130878273572045
+              ]
+            }
+          ],
+          "precision": "float64"
+        },
+        "next_time_index": null
+      }
+    },
+    {
+      "body": {
+        "field": "relative_accelerations",
+        "entity_indices": [
+          7
+        ],
+        "first_time_index": 127,
+        "limit": 128
+      },
+      "expected": {
+        "job_id": "b70feb6b-e3e1-4491-b5af-39c7b79e7c15",
+        "artifact_checksum": "sha256:c68344a88e72bade927de9a3880dee1d3890c3851aa970d51477a41d0e8379ca",
+        "chunk": {
+          "schema_version": "fea-history-chunk/1",
+          "field": "relative_accelerations",
+          "entity_indices": [
+            7
+          ],
+          "samples": [
+            {
+              "time_index": 133,
+              "time_s": 0.665,
+              "values": [
+                0.5284033232307253
+              ]
+            },
+            {
+              "time_index": 140,
+              "time_s": 0.7000000000000001,
+              "values": [
+                1.0482446495392235
+              ]
+            },
+            {
+              "time_index": 147,
+              "time_s": 0.735,
+              "values": [
+                1.3255411087567224
+              ]
+            },
+            {
+              "time_index": 154,
+              "time_s": 0.77,
+              "values": [
+                1.3134412682664245
+              ]
+            },
+            {
+              "time_index": 161,
+              "time_s": 0.805,
+              "values": [
+                1.0276521449846616
+              ]
+            },
+            {
+              "time_index": 168,
+              "time_s": 0.84,
+              "values": [
+                0.9598901917492099
+              ]
+            },
+            {
+              "time_index": 175,
+              "time_s": 0.875,
+              "values": [
+                0.3956355869538937
+              ]
+            },
+            {
+              "time_index": 182,
+              "time_s": 0.91,
+              "values": [
+                -0.22552675434731584
+              ]
+            },
+            {
+              "time_index": 189,
+              "time_s": 0.9450000000000001,
+              "values": [
+                -0.7713091731766119
+              ]
+            },
+            {
+              "time_index": 196,
+              "time_s": 0.98,
+              "values": [
+                -1.13118805920797
+              ]
+            },
+            {
+              "time_index": 203,
+              "time_s": 1.0150000000000001,
+              "values": [
+                -1.2384894128840807
+              ]
+            },
+            {
+              "time_index": 210,
+              "time_s": 1.05,
+              "values": [
+                -1.082312922121345
+              ]
+            },
+            {
+              "time_index": 217,
+              "time_s": 1.085,
+              "values": [
+                -0.7072676697445334
+              ]
+            },
+            {
+              "time_index": 224,
+              "time_s": 1.12,
+              "values": [
+                -0.20162977703178714
+              ]
+            },
+            {
+              "time_index": 231,
+              "time_s": 1.155,
+              "values": [
+                0.3230780623546115
+              ]
+            },
+            {
+              "time_index": 238,
+              "time_s": 1.19,
+              "values": [
+                0.7564307684137911
+              ]
+            },
+            {
+              "time_index": 245,
+              "time_s": 1.225,
+              "values": [
+                1.0121071222151865
+              ]
+            },
+            {
+              "time_index": 252,
+              "time_s": 1.26,
+              "values": [
+                1.0448154149267224
+              ]
+            },
+            {
+              "time_index": 259,
+              "time_s": 1.295,
+              "values": [
+                0.8578814447516583
+              ]
+            },
+            {
+              "time_index": 260,
+              "time_s": 1.3,
+              "values": [
+                0.8156120390802013
+              ]
+            }
+          ],
+          "precision": "float64"
+        },
+        "next_time_index": null
+      }
+    },
+    {
+      "body": {
+        "field": "absolute_accelerations",
+        "entity_indices": [
+          7
+        ],
+        "first_time_index": 127,
+        "limit": 128
+      },
+      "expected": {
+        "job_id": "b70feb6b-e3e1-4491-b5af-39c7b79e7c15",
+        "artifact_checksum": "sha256:c68344a88e72bade927de9a3880dee1d3890c3851aa970d51477a41d0e8379ca",
+        "chunk": {
+          "schema_version": "fea-history-chunk/1",
+          "field": "absolute_accelerations",
+          "entity_indices": [
+            7
+          ],
+          "samples": [
+            {
+              "time_index": 133,
+              "time_s": 0.665,
+              "values": [
+                0.39721620049430717
+              ]
+            },
+            {
+              "time_index": 140,
+              "time_s": 0.7000000000000001,
+              "values": [
+                1.0297335831408336
+              ]
+            },
+            {
+              "time_index": 147,
+              "time_s": 0.735,
+              "values": [
+                1.4197060986963603
+              ]
+            },
+            {
+              "time_index": 154,
+              "time_s": 0.77,
+              "values": [
+                1.520282314544091
+              ]
+            },
+            {
+              "time_index": 161,
+              "time_s": 0.805,
+              "values": [
+                1.3471692476003563
+              ]
+            },
+            {
+              "time_index": 168,
+              "time_s": 0.84,
+              "values": [
+                0.9598901917492099
+              ]
+            },
+            {
+              "time_index": 175,
+              "time_s": 0.875,
+              "values": [
+                0.3956355869538937
+              ]
+            },
+            {
+              "time_index": 182,
+              "time_s": 0.91,
+              "values": [
+                -0.22552675434731584
+              ]
+            },
+            {
+              "time_index": 189,
+              "time_s": 0.9450000000000001,
+              "values": [
+                -0.7713091731766119
+              ]
+            },
+            {
+              "time_index": 196,
+              "time_s": 0.98,
+              "values": [
+                -1.13118805920797
+              ]
+            },
+            {
+              "time_index": 203,
+              "time_s": 1.0150000000000001,
+              "values": [
+                -1.2384894128840807
+              ]
+            },
+            {
+              "time_index": 210,
+              "time_s": 1.05,
+              "values": [
+                -1.082312922121345
+              ]
+            },
+            {
+              "time_index": 217,
+              "time_s": 1.085,
+              "values": [
+                -0.7072676697445334
+              ]
+            },
+            {
+              "time_index": 224,
+              "time_s": 1.12,
+              "values": [
+                -0.20162977703178714
+              ]
+            },
+            {
+              "time_index": 231,
+              "time_s": 1.155,
+              "values": [
+                0.3230780623546115
+              ]
+            },
+            {
+              "time_index": 238,
+              "time_s": 1.19,
+              "values": [
+                0.7564307684137911
+              ]
+            },
+            {
+              "time_index": 245,
+              "time_s": 1.225,
+              "values": [
+                1.0121071222151865
+              ]
+            },
+            {
+              "time_index": 252,
+              "time_s": 1.26,
+              "values": [
+                1.0448154149267224
+              ]
+            },
+            {
+              "time_index": 259,
+              "time_s": 1.295,
+              "values": [
+                0.8578814447516583
+              ]
+            },
+            {
+              "time_index": 260,
+              "time_s": 1.3,
+              "values": [
+                0.8156120390802013
+              ]
+            }
+          ],
+          "precision": "float64"
+        },
+        "next_time_index": null
+      }
+    }
+  ],
+  "source_unchanged": true,
+  "oracle": "Independent scalar physical oscillator/trapezoidal state-space solve"
+}

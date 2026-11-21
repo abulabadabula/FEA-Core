@@ -1,0 +1,95 @@
+[
+  {
+    "argv": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "scripts.check_milestone",
+      "--evidence",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\S2-Windows-local-2026-11-16",
+      "--output",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\S2-milestone.json"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"status\": \"READY_FOR_REVIEW\", \"full_g1_release_allowed\": false}\n",
+    "stderr": "",
+    "require_full_g1": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "scripts.check_milestone",
+      "--evidence",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\S2-Windows-local-2026-11-16",
+      "--output",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\S2-full-g1.json",
+      "--require-g1"
+    ],
+    "exit_code": 2,
+    "stdout": "{\"status\": \"READY_FOR_REVIEW\", \"full_g1_release_allowed\": false}\n",
+    "stderr": "",
+    "require_full_g1": true
+  },
+  {
+    "argv": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "scripts.check_milestone",
+      "--evidence",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\S3-Windows-local-2026-11-16",
+      "--output",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\S3-milestone.json"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"status\": \"READY_FOR_REVIEW\", \"full_g1_release_allowed\": false}\n",
+    "stderr": "",
+    "require_full_g1": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "scripts.check_milestone",
+      "--evidence",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\S3-Windows-local-2026-11-16",
+      "--output",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\S3-full-g1.json",
+      "--require-g1"
+    ],
+    "exit_code": 2,
+    "stdout": "{\"status\": \"READY_FOR_REVIEW\", \"full_g1_release_allowed\": false}\n",
+    "stderr": "",
+    "require_full_g1": true
+  },
+  {
+    "argv": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "scripts.check_spectrum_milestone",
+      "--evidence",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\S2-spectrum-Windows-local-2026-11-16",
+      "--output",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\S2-spectrum-milestone.json"
+    ],
+    "exit_code": 0,
+    "stdout": "{\"status\": \"READY_FOR_REVIEW\", \"full_g1_release_allowed\": false}\n",
+    "stderr": "",
+    "require_full_g1": false
+  },
+  {
+    "argv": [
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+      "-m",
+      "scripts.check_spectrum_milestone",
+      "--evidence",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\S2-spectrum-Windows-local-2026-11-16",
+      "--output",
+      "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\S2-spectrum-full-g1.json",
+      "--require-g1"
+    ],
+    "exit_code": 2,
+    "stdout": "{\"status\": \"READY_FOR_REVIEW\", \"full_g1_release_allowed\": false}\n",
+    "stderr": "",
+    "require_full_g1": true
+  }
+]

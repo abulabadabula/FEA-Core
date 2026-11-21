@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-14",
+  "assessment": "PARTIAL",
+  "scope": "Fixed-geometry sourced bilinear RY/RZ series hinges",
+  "profiles": {
+    "analytical-2026-11-14-a": {
+      "passed": 15,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "combination-2026-11-14": {
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "production-2026-11-14-a": {
+      "passed": 5,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  },
+  "backend_source_unchanged": true,
+  "source_matches_R17_diagnostics": true,
+  "same_lock": true,
+  "frontend_tests": {
+    "passed": 7,
+    "failed": 0
+  },
+  "local_build": "passed",
+  "schema_head": "0026_axial_diagnostics",
+  "web_types": 476,
+  "files_sha256": {
+    "backend/tests/numerical/native3d/test_hinge_qualification.py": "ff9faba7e914c45749671b4d06edb12736a5359588db9c1bf6c5b95d2a6ee8c8",
+    "backend/tests/integration/db/test_r18_material_static.py": "36f3c16cb6c66e71a0c18f5c92609689a189af3ae42705a5dd9bfcea33d20402",
+    "frontend/src/lib/backend/materialPath.ts": "07785f8d4bfe84477b2a5bb48086421a9dcdb030b6f115dc9393c81db80becce",
+    "frontend/src/features/fea/shared/useMaterialStatic.ts": "4af2403db692659da6e53536de523517d0217bb7f0e337f2225adcc940305ced",
+    "frontend/src/features/fea/shared/MaterialStaticControls.tsx": "c2df70100939408f90a0cb7e9d170ada1b566d0ffb031a0e942d6e2095f5e443",
+    "frontend/dist/index.html": "9a9e7d9a1de451f48e838e5b0d01fe162a7ff6e824dc4ac9b6567f793c96d69f"
+  },
+  "closed_work": {
+    "perfect_plastic_expected_j": 3.6,
+    "hardening_002_expected_j": 3.528
+  },
+  "new_frontend_feature": "Explicit source monitor for load-controlled displacement/base-force plots; fixed abscissa across preload/path; paging retains source monitor",
+  "not_run": [
+    "R18 real browser/visual path acceptance",
+    "R18 active cancellation/resources/revocation/publication races",
+    "current installed runtime/restore",
+    "full repository/all platforms"
+  ],
+  "remaining_code_gap": "MaterialStaticStatus exposes stable failure code but no bounded failed step/phase/iteration history",
+  "persistent_user_database_changed": false,
+  "main_installed_runtime_changed": false
+}

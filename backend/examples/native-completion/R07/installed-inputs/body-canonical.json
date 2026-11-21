@@ -1,0 +1,254 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:1",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:2",
+      "coordinates": [
+        2.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:3",
+      "coordinates": [
+        2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:4",
+      "coordinates": [
+        0.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:5",
+      "coordinates": [
+        1.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:6",
+      "coordinates": [
+        4.0,
+        0.0,
+        3.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "material:r07-material-1",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": 0.3,
+      "mass_density": 7850.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section:r07-section-1",
+      "kind": "frame3d",
+      "material_id": "material:r07-material-1",
+      "A": 0.01,
+      "Iy": 4e-6,
+      "Iz": 8e-6,
+      "J": 9.999999999999999e-6,
+      "torsion_source": {
+        "method": "explicit",
+        "version": "section-input/1",
+        "unit": "mm4",
+        "source": "R07 explicit synthetic Saint-Venant J"
+      },
+      "shear_area_source": {
+        "method": "explicit",
+        "version": "section-input/1",
+        "unit": "mm2",
+        "source": "R07 explicitly prescribed synthetic effective areas"
+      },
+      "Ay": 0.008,
+      "Az": 0.008,
+      "shear_area_basis": "effective_includes_shear_correction"
+    },
+    {
+      "id": "section:shell:2",
+      "kind": "surface",
+      "material_id": "material:r07-material-1",
+      "thickness": 0.2,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame:1",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:5",
+        "node:6"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "end_geometry": {
+        "offset_i": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "offset_j": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rigid_length_i": 1.0,
+        "rigid_length_j": 0.0
+      },
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "R07 synthetic Body beam assumption",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "shell:1",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:1",
+        "node:2",
+        "node:3",
+        "node:4"
+      ],
+      "section_id": "section:shell:2"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:2",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint:1",
+      "kind": "Body",
+      "node_ids": [
+        "node:5",
+        "node:3",
+        "node:4"
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX"
+      ],
+      "body": {
+        "reference_node_id": "node:5",
+        "kinematics": "linearized_rigid_body"
+      }
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:6",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        -1000.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "importer_version": "frontend-importer/1",
+    "section_calculator": "circular-sections/1",
+    "library_scope": "assigned-frame-sections/1"
+  }
+}

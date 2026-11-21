@@ -1,0 +1,56 @@
+{
+  "environment": {
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S9",
+    "PYTHONUTF8": "1",
+    "VITE_FEA_PROFILE": "local",
+    "VITE_FEA_API_URL": ""
+  },
+  "commands": [
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py -q",
+      "scope": "19 focused checks before final comparison-solve guard; retained initial logs"
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m pytest tests/numerical/native3d tests/contracts -q --junitxml=examples/native-completion/R13/S9/native-regression.xml",
+      "scope": "final frozen source, 907 passed; report copied from .pytest_cache/native-profile.json"
+    },
+    {
+      "cwd": "backend",
+      "command": "ruff check src scripts/export_contracts.py scripts/audit_r13_installed.py tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py tests/integration/db/test_r13_resources.py tests/integration/db/test_r13_sparse_verification.py tests/integration/db/test_r13_method_browser.py"
+    },
+    {
+      "cwd": "backend",
+      "command": "mypy --platform win32 src"
+    },
+    {
+      "cwd": "backend",
+      "command": "python scripts/export_contracts.py --check; python scripts/export_web_types.py --check",
+      "scope": "generation and final drift checks; 304 web types"
+    },
+    {
+      "cwd": ".",
+      "command": "npm --prefix frontend run check:native",
+      "scope": "161 tests, TypeScript and local Vite production build"
+    },
+    {
+      "cwd": ".",
+      "command": "backend/.venv/Scripts/uv.exe build --offline --wheel --out-dir .tools/native-completion-r13-s9 backend"
+    },
+    {
+      "cwd": ".",
+      "command": "backend/.venv/Scripts/uv.exe pip install --offline --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r13-s9/fea_backend-0.1.0-py3-none-any.whl"
+    },
+    {
+      "cwd": ".",
+      "command": "backend/.venv-native/Scripts/python.exe -I backend/scripts/audit_r13_installed.py <workspace> <S9 wheel> <S9 installed-audit.json>"
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_sparse_verification.py --test-path tests/integration/db/test_r13_method_browser.py::test_sparse_verification_installed_browser --run-browser --timeout-seconds 600",
+      "scope": "fresh disposable loopback PostgreSQL; actual installed child/SDK and Edge"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "requests": [
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/capabilities",
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/capabilities",
+    "POST /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/models",
+    "POST /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/branches/aac3f9d3-84ac-4014-b6d1-a6c62c3573f0/drafts",
+    "POST /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/branches/aac3f9d3-84ac-4014-b6d1-a6c62c3573f0/revisions",
+    "GET /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/revisions/132afa11-56fa-4dbf-aa55-fe13bdb3e759",
+    "GET /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/capabilities",
+    "POST /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/analysis-plans",
+    "POST /api/v1/projects/20d2aad6-f6d7-4c62-ba9d-3b6b1fb603ae/analysis-plans/a75e9c3a-1ab2-4db5-9223-30232fd5302c/pdelta-review"
+  ],
+  "browserVersion": "157.0.4341.60",
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "revisionId": "132afa11-56fa-4dbf-aa55-fe13bdb3e759",
+  "multiCaseScope": true,
+  "unsupportedLocated": true,
+  "originalModelPreserved": true,
+  "issue": {
+    "code": "PDELTA_ELEMENT_UNSUPPORTED",
+    "message": "EB initial-force analysis requires every element to be an EB frame",
+    "pointer": "/elements/0",
+    "entity_ids": [
+      "frame:1"
+    ],
+    "stage": "capability",
+    "severity": "error",
+    "retryable": false
+  },
+  "noDuplicateJobs": true,
+  "dispatcher": "Refused before job admission"
+}

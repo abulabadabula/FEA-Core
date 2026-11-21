@@ -1,0 +1,630 @@
+{
+  "$defs": {
+    "AnalysisJob": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "default": "analysis",
+          "enum": [
+            "analysis",
+            "result_export",
+            "response_spectrum",
+            "spectrum_export",
+            "modal_history",
+            "p_delta",
+            "unilateral_axial",
+            "material_static",
+            "direct_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "format": "uuid",
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "created_by": {
+          "format": "uuid",
+          "title": "Created By",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "queued",
+            "running",
+            "retry_wait",
+            "cancel_requested",
+            "cancelled",
+            "failed",
+            "succeeded"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "enum": [
+                "loading",
+                "validating",
+                "meshing",
+                "assembling",
+                "solving",
+                "postprocessing",
+                "publishing"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phase"
+        },
+        "progress": {
+          "default": null,
+          "title": "Progress",
+          "type": "null"
+        },
+        "resource_class": {
+          "enum": [
+            "interactive",
+            "batch"
+          ],
+          "title": "Resource Class",
+          "type": "string"
+        },
+        "max_attempts": {
+          "title": "Max Attempts",
+          "type": "integer"
+        },
+        "attempt_count": {
+          "title": "Attempt Count",
+          "type": "integer"
+        },
+        "fencing_token": {
+          "title": "Fencing Token",
+          "type": "integer"
+        },
+        "active_attempt_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Active Attempt Id"
+        },
+        "event_sequence": {
+          "title": "Event Sequence",
+          "type": "integer"
+        },
+        "reserved_ms": {
+          "title": "Reserved Ms",
+          "type": "integer"
+        },
+        "spent_ms": {
+          "title": "Spent Ms",
+          "type": "integer"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "available_at": {
+          "format": "date-time",
+          "title": "Available At",
+          "type": "string"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Finished At"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        }
+      },
+      "required": [
+        "job_id",
+        "tenant_id",
+        "project_id",
+        "created_by",
+        "revision_id",
+        "plan_id",
+        "plan_hash",
+        "state",
+        "phase",
+        "resource_class",
+        "max_attempts",
+        "attempt_count",
+        "fencing_token",
+        "active_attempt_id",
+        "event_sequence",
+        "reserved_ms",
+        "spent_ms",
+        "created_at",
+        "available_at",
+        "finished_at",
+        "error_code"
+      ],
+      "title": "AnalysisJob",
+      "type": "object"
+    },
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "checksum": {
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "minimum": 0,
+          "title": "Byte Length",
+          "type": "integer"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checksum",
+        "byte_length",
+        "media_type"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "ExportOutput": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "fea-static-export/1",
+          "default": "fea-static-export/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "artifact": {
+          "$ref": "#/$defs/ArtifactRef"
+        },
+        "rows": {
+          "maximum": 100000,
+          "minimum": 0,
+          "title": "Rows",
+          "type": "integer"
+        },
+        "scanned_rows": {
+          "maximum": 500000,
+          "minimum": 0,
+          "title": "Scanned Rows",
+          "type": "integer"
+        },
+        "measurements": {
+          "$ref": "#/$defs/ProcessMeasurements"
+        }
+      },
+      "required": [
+        "artifact",
+        "rows",
+        "scanned_rows",
+        "measurements"
+      ],
+      "title": "ExportOutput",
+      "type": "object"
+    },
+    "ExportRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "enum": [
+            "csv",
+            "json"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "query": {
+          "$ref": "#/$defs/ResultQuery"
+        }
+      },
+      "required": [
+        "format",
+        "query"
+      ],
+      "title": "ExportRequest",
+      "type": "object"
+    },
+    "FrozenExport": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "fea-static-export/1",
+          "default": "fea-static-export/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "source_result_id": {
+          "format": "uuid",
+          "title": "Source Result Id",
+          "type": "string"
+        },
+        "source_manifest_checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Source Manifest Checksum",
+          "type": "string"
+        },
+        "request": {
+          "$ref": "#/$defs/ExportRequest"
+        }
+      },
+      "required": [
+        "source_result_id",
+        "source_manifest_checksum",
+        "request"
+      ],
+      "title": "FrozenExport",
+      "type": "object"
+    },
+    "ProcessMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "isolation": {
+          "const": "windows-job-object/1",
+          "default": "windows-job-object/1",
+          "title": "Isolation",
+          "type": "string"
+        },
+        "pid": {
+          "minimum": 1,
+          "title": "Pid",
+          "type": "integer"
+        },
+        "exit_code": {
+          "title": "Exit Code",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "integer"
+        },
+        "cpu_ms": {
+          "minimum": 0,
+          "title": "Cpu Ms",
+          "type": "integer"
+        },
+        "peak_memory_bytes": {
+          "minimum": 0,
+          "title": "Peak Memory Bytes",
+          "type": "integer"
+        },
+        "log_bytes": {
+          "minimum": 0,
+          "title": "Log Bytes",
+          "type": "integer"
+        },
+        "output_bytes": {
+          "minimum": 0,
+          "title": "Output Bytes",
+          "type": "integer"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Z][A-Z0-9_]{0,63}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Error Code"
+        }
+      },
+      "required": [
+        "pid",
+        "exit_code",
+        "elapsed_ms",
+        "cpu_ms",
+        "peak_memory_bytes",
+        "log_bytes",
+        "output_bytes",
+        "error_code"
+      ],
+      "title": "ProcessMeasurements",
+      "type": "object"
+    },
+    "ResultQuery": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "nodal_translation",
+            "nodal_rotation",
+            "support_force",
+            "support_moment",
+            "constraint_force",
+            "constraint_moment",
+            "member_force",
+            "member_moment",
+            "member_displacement",
+            "member_rotation",
+            "member_axial_stress",
+            "plane_stress",
+            "plane_strain",
+            "shell_membrane_force",
+            "shell_bending_moment",
+            "shell_shear_force",
+            "shell_surface_stress",
+            "story_translation",
+            "story_rotation",
+            "story_drift",
+            "story_drift_ratio",
+            "story_max_drift_ratio",
+            "story_force",
+            "story_moment",
+            "pier_force",
+            "pier_moment"
+          ],
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "case_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 128,
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "entity_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "components": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Components",
+          "type": "array"
+        },
+        "analysis_entity_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Analysis Entity Ids",
+          "type": "array"
+        },
+        "mesh_cell_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Mesh Cell Ids",
+          "type": "array"
+        },
+        "mesh_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mesh Hash"
+        },
+        "point_indices": {
+          "default": [],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 256,
+          "title": "Point Indices",
+          "type": "array"
+        },
+        "coordinate_min": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinate Min"
+        },
+        "coordinate_max": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinate Max"
+        },
+        "station_min": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Min"
+        },
+        "station_max": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Max"
+        },
+        "limit": {
+          "default": 200,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "ResultQuery",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "job": {
+      "$ref": "#/$defs/AnalysisJob"
+    },
+    "source": {
+      "$ref": "#/$defs/FrozenExport"
+    },
+    "output": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ExportOutput"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "job",
+    "source"
+  ],
+  "title": "ExportStatus",
+  "type": "object"
+}

@@ -1,0 +1,187 @@
+{
+  "step": "R12",
+  "status": "PARTIAL",
+  "subphase": "R12-S2",
+  "subphase_status": "READY_FOR_REVIEW",
+  "verified_at": "2026-11-06T19:48:06.485093+00:00",
+  "platform": "win32",
+  "scope": "Authoritative frozen compiled/generated modal geometry, rigid links, lineage and guarded viewer",
+  "native": {
+    "passed": 2315,
+    "full_ordinary_suite": true,
+    "frozen_source": true,
+    "vendor_modules_imported": []
+  },
+  "frontend": {
+    "tests": 152,
+    "pass": 152,
+    "fail": 0,
+    "skipped": 0,
+    "local_build": true
+  },
+  "postgres": {
+    "distinct_nodes": 8,
+    "independently_green_profiles": {
+      "pg-geometry": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_6448e49b1c46496d8d12038c43045ac5",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_geometry.py",
+            "tests/integration/db/test_r11_mesh.py"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_geometry.py::test_compiled_geometry_authorization_and_sdk",
+          "tests/integration/db/test_r12_geometry.py::test_legacy_publication_without_geometry_reads_without_recompile",
+          "tests/integration/db/test_r11_mesh.py::test_generated_shell_modal_freezes_mesh_and_mass[wall-piers]",
+          "tests/integration/db/test_r11_mesh.py::test_generated_shell_modal_freezes_mesh_and_mass[shell-thick]"
+        ]
+      },
+      "pg-wall-browser": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_a312a62f00f842f684caaba4a5c27460",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_compiled_browser.py::test_r12_compiled_geometry_browser[wall]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_compiled_browser.py::test_r12_compiled_geometry_browser[wall]"
+        ]
+      },
+      "pg-mesh-browser": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_8e1a6e7bcfe74c20b40fc84bef8d7dad",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_compiled_browser.py::test_r12_compiled_geometry_browser[mesh]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_compiled_browser.py::test_r12_compiled_geometry_browser[mesh]"
+        ]
+      },
+      "pg-recovery": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_02e01d3d98d449919ab96a6d00e92e88",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r11_recovery.py"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r11_recovery.py::test_modal_backup_restore_query_and_tombstone"
+        ]
+      },
+      "pg-static-browser": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_52d82a26150340f0bc6603b97cf33b5f",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r09_browser.py::test_r09_real_static_viewer_probes_cancel_history_and_revocation[building]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r09_browser.py::test_r09_real_static_viewer_probes_cancel_history_and_revocation[building]"
+        ]
+      }
+    }
+  },
+  "installed_source_count": 295,
+  "public_json_count": 246,
+  "web_type_count": 293,
+  "runtime_wheel": ".tools/native-completion-r12-s2/fea_backend-0.1.0-py3-none-any.whl",
+  "runtime_wheel_sha256": "62cf06d28f874fdb161a07b0529117c4e6d79a65b7acd7cc3b423003a19aedea",
+  "predecessor_files_preserved": 2761,
+  "migrations_unchanged": 13,
+  "locks_unchanged": true,
+  "gui_plan_unchanged": true,
+  "solvers_unchanged": true,
+  "retained_failed_trials": [
+    "pg-geometry-trial1.log",
+    "ordinary.log"
+  ],
+  "initial_full_trial": {
+    "passed": 2314,
+    "failed": 1,
+    "error": 0,
+    "skipped": 0
+  },
+  "not_qualified": [
+    "full mass-source/contribution/coverage/dependency UI",
+    "missing XYZ/formulation channels",
+    "R02 timing reliability",
+    "Linux/cloud/clean-machine/engineering scale/full R30/G1"
+  ]
+}

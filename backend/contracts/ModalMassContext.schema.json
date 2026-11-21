@@ -1,0 +1,158 @@
+{
+  "$defs": {
+    "ModalCoverageAssessment": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/ModalCoveragePolicy"
+        },
+        "status": {
+          "enum": [
+            "met",
+            "insufficient"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "directions": {
+          "items": {
+            "$ref": "#/$defs/ModalCoverageDirection"
+          },
+          "title": "Directions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "policy",
+        "status",
+        "directions"
+      ],
+      "title": "ModalCoverageAssessment",
+      "type": "object"
+    },
+    "ModalCoverageDirection": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "accessible_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible Ratio"
+        },
+        "status": {
+          "enum": [
+            "met",
+            "insufficient",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "accessible_ratio",
+        "status"
+      ],
+      "title": "ModalCoverageDirection",
+      "type": "object"
+    },
+    "ModalCoveragePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "directions": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "minimum_ratio": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Ratio",
+          "type": "number"
+        },
+        "insufficient": {
+          "enum": [
+            "warn",
+            "reject"
+          ],
+          "title": "Insufficient",
+          "type": "string"
+        }
+      },
+      "required": [
+        "directions",
+        "minimum_ratio",
+        "insufficient"
+      ],
+      "title": "ModalCoveragePolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "mass_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Mass Hash",
+      "type": "string"
+    },
+    "dependency_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Dependency Hash",
+      "type": "string"
+    },
+    "coverage": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModalCoverageAssessment"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "contribution_count": {
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Contribution Count",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "input_hash",
+    "mass_hash",
+    "dependency_hash",
+    "coverage",
+    "contribution_count"
+  ],
+  "title": "ModalMassContext",
+  "type": "object"
+}

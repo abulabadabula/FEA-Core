@@ -1,0 +1,373 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 3,
+    "units": {
+      "force": "N",
+      "length": "m",
+      "mass": "kg",
+      "time": "s",
+      "angle": "rad"
+    },
+    "coordinate_system": {
+      "plane": "XYZ",
+      "up_axis": "Z",
+      "handedness": "right"
+    },
+    "gravity": null,
+    "nodes": [
+      {
+        "id": "node:i",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "node:j",
+        "coordinates": [
+          3.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "mat:1",
+        "kind": "isotropic_elastic",
+        "E": 200000000000.0,
+        "nu": 0.3,
+        "mass_density": 7850.0,
+        "G": null
+      }
+    ],
+    "sections": [
+      {
+        "id": "sec:1",
+        "kind": "frame3d",
+        "material_id": "mat:1",
+        "A": 0.01,
+        "Iy": 4e-6,
+        "Iz": 8e-6,
+        "J": 0.00001
+      }
+    ],
+    "elements": [
+      {
+        "id": "member:1",
+        "kind": "frame3d",
+        "formulation": "euler_bernoulli",
+        "node_ids": [
+          "node:i",
+          "node:j"
+        ],
+        "section_id": "sec:1",
+        "rotation": 0.0,
+        "releases_i": [],
+        "releases_j": [],
+        "release_coordinates": "local"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "node:i",
+        "fixed_dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "coordinate_system": "global"
+      }
+    ],
+    "constraints": [],
+    "load_patterns": [
+      {
+        "id": "pattern:1",
+        "name": "benchmark",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "id": "load:1",
+        "kind": "nodal",
+        "pattern_id": "pattern:1",
+        "target_id": "node:j",
+        "coordinate_system": "global",
+        "force": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "moment": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "pattern:1",
+            "factor": 1.0
+          }
+        ]
+      }
+    ],
+    "load_combinations": [],
+    "mass_sources": [],
+    "functions": [],
+    "groups": [],
+    "metadata": {}
+  },
+  "revision_id": "00000000-0000-0000-0000-000000000b0d",
+  "compiler": {
+    "shell_policy": "planar_surface_cartesian",
+    "constraint_policy": "spatial_rigid_3d",
+    "length_tolerance": 1e-9,
+    "jacobian_tolerance": 1e-14,
+    "reference_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "coordinate_limit": 1000000000000.0,
+    "max_nodes": 10000,
+    "max_elements": 10000,
+    "max_cases": 1000,
+    "max_loads": 50000,
+    "topology_check_budget": 100000,
+    "prescribed_displacements": []
+  },
+  "analysis": {
+    "modal_histories": [
+      {
+        "id": "modal-history",
+        "mass": {
+          "model": "lumped_translation_with_rigid_line_inertia/1",
+          "element_self_mass": false,
+          "nodal": [
+            {
+              "node_id": "node:j",
+              "mass_kg": 1000.0
+            }
+          ],
+          "load_patterns": [],
+          "projection": null,
+          "gravity_m_s2": null
+        },
+        "modal": {
+          "modes": 3,
+          "max_reduced_dofs": 600,
+          "residual_tolerance": 1e-8,
+          "orthogonality_tolerance": 1e-8
+        },
+        "grid": {
+          "dt": 0.002,
+          "steps": 200,
+          "output_stride": 10,
+          "excitations": [
+            {
+              "direction": "UY",
+              "function": {
+                "id": "record",
+                "kind": "time_history",
+                "damping": 0.0,
+                "points": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.05,
+                    1.0
+                  ],
+                  [
+                    0.15,
+                    -1.0
+                  ],
+                  [
+                    0.3,
+                    0.0
+                  ],
+                  [
+                    0.4,
+                    0.0
+                  ]
+                ]
+              },
+              "scale_m_s2": 2.0,
+              "extrapolation": "reject"
+            }
+          ]
+        },
+        "damping": 0.05,
+        "initial_coordinates": [],
+        "initial_velocities": [],
+        "minimum_mass_ratio": 0.9,
+        "insufficient_mass": "reject"
+      }
+    ],
+    "static_paths": [
+      {
+        "id": "hinge-cycle",
+        "constitutive": {
+          "hinges": [
+            {
+              "id": "hinge",
+              "element_id": "member:1",
+              "end": "I",
+              "axis": "RZ",
+              "stiffness_nm_rad": 10000000.0,
+              "yield_moment_nm": 1000.0,
+              "hardening_ratio": 0.02
+            }
+          ],
+          "shells": [],
+          "max_dofs": 300
+        },
+        "case_id": "case:1",
+        "control": "load",
+        "targets": [
+          100.0,
+          400.0,
+          800.0,
+          0.0,
+          -800.0,
+          0.0
+        ],
+        "control_node": null,
+        "control_dof": null,
+        "preload_case_id": null,
+        "preload_steps": 5,
+        "newton": {
+          "max_iterations": 30,
+          "force_tolerance": 1e-8,
+          "displacement_tolerance": 1e-9
+        }
+      },
+      {
+        "id": "pushover",
+        "constitutive": {
+          "hinges": [
+            {
+              "id": "hinge",
+              "element_id": "member:1",
+              "end": "I",
+              "axis": "RZ",
+              "stiffness_nm_rad": 10000000.0,
+              "yield_moment_nm": 1000.0,
+              "hardening_ratio": 0.02
+            }
+          ],
+          "shells": [],
+          "max_dofs": 300
+        },
+        "case_id": "case:1",
+        "control": "displacement",
+        "targets": [
+          0.0001,
+          0.001,
+          0.005,
+          0.01
+        ],
+        "control_node": "node:j",
+        "control_dof": "UY",
+        "preload_case_id": null,
+        "preload_steps": 5,
+        "newton": {
+          "max_iterations": 30,
+          "force_tolerance": 1e-8,
+          "displacement_tolerance": 1e-9
+        }
+      }
+    ],
+    "direct_histories": [
+      {
+        "id": "nonlinear-history",
+        "constitutive": {
+          "hinges": [
+            {
+              "id": "hinge",
+              "element_id": "member:1",
+              "end": "I",
+              "axis": "RZ",
+              "stiffness_nm_rad": 10000000.0,
+              "yield_moment_nm": 1000.0,
+              "hardening_ratio": 0.02
+            }
+          ],
+          "shells": [],
+          "max_dofs": 300
+        },
+        "mass": {
+          "model": "lumped_translation_with_rigid_line_inertia/1",
+          "element_self_mass": false,
+          "nodal": [
+            {
+              "node_id": "node:j",
+              "mass_kg": 1000.0
+            }
+          ],
+          "load_patterns": [],
+          "projection": null,
+          "gravity_m_s2": null
+        },
+        "grid": {
+          "dt": 0.002,
+          "steps": 200,
+          "output_stride": 10,
+          "excitations": [
+            {
+              "direction": "UY",
+              "function": {
+                "id": "record",
+                "kind": "time_history",
+                "damping": 0.0,
+                "points": [
+                  [
+                    0.0,
+                    0.0
+                  ],
+                  [
+                    0.05,
+                    1.0
+                  ],
+                  [
+                    0.15,
+                    -1.0
+                  ],
+                  [
+                    0.3,
+                    0.0
+                  ],
+                  [
+                    0.4,
+                    0.0
+                  ]
+                ]
+              },
+              "scale_m_s2": 2.0,
+              "extrapolation": "reject"
+            }
+          ]
+        },
+        "damping_mass_per_s": 0.2,
+        "newton": {
+          "max_iterations": 30,
+          "force_tolerance": 1e-8,
+          "displacement_tolerance": 1e-9
+        }
+      }
+    ]
+  }
+}

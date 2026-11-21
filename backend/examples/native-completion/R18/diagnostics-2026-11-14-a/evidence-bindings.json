@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-14",
+  "assessment": "PARTIAL",
+  "scope": "Bounded failed-step scalar diagnostics for fixed-geometry material-static tasks",
+  "profiles": {
+    "diagnostics-2026-11-14-a": {
+      "passed": 31,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-shared-2026-11-14": {
+      "passed": 52,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-collapse-2026-11-14": {
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-layer-regression-2026-11-14": {
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-pg-2026-11-14-a": {
+      "passed": 5,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-axial-2026-11-14": {
+      "passed": 2,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-legacy-2026-11-14": {
+      "passed": 3,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  },
+  "same_backend_source_and_lock": true,
+  "backend_distinct_checks": 85,
+  "integration_checks": 10,
+  "frontend_checks": 6,
+  "local_build": "passed",
+  "schema_head": "0027_material_static_diagnostics",
+  "web_types": 479,
+  "files_sha256": {
+    "backend/migrations/versions/0027_material_static_diagnostics.py": "1a372c997e64a0d26747b19c41eaf29e575fc8a79c68a797eaf17c044984228e",
+    "backend/tests/contracts/test_material_static_diagnostics.py": "fb84e93f02eec44206f1d33795046446e05ca0b0272c4f9ede771b85354b2b72",
+    "backend/tests/integration/db/test_r18_material_static.py": "0ea51782683a4a73c6aa3eb78370730a682a3c6e5b180cb581c7e6860820cba1",
+    "frontend/src/lib/backend/materialStaticDiagnostic.ts": "9f1f75e471f05ae611a40a8320c2e791ad48de0dfa48fb027776d8d82a2f5a19",
+    "frontend/src/features/fea/shared/useMaterialStatic.ts": "269b7af6917d3fca5ae5b87ceebeefeecf07f2c9b74a6dcfb1ef69e3bc5b788e",
+    "frontend/src/features/fea/shared/MaterialStaticControls.tsx": "ea53ea7eca59afd22ded1c27ba805eab1cc3c8ca05bf90f7a336a66f75fb62ad",
+    "frontend/src/lib/backend/contracts.ts": "04b5f14ba8ab0d0722a1328c4f0e98b190e31bcdf86ff436cd64dbd107af57cc",
+    "frontend/dist/index.html": "679047248bee18255512a0ce988cccc6f9bd3b1cdf1908553716cc78e47b4813"
+  },
+  "diagnostic_limits": {
+    "recorded_iteration_tail": 8,
+    "configured_hinge_id_excerpt": 16,
+    "report_max_bytes": 65536
+  },
+  "source_inspection": "Enabled only for an unchanged workspace whose revision matches the frozen job source",
+  "not_run": [
+    "R18 browser/visual inspection",
+    "R18 active cancellation/resource/revocation publication boundaries",
+    "current-source installed Worker/restore",
+    "full repository/all platforms"
+  ],
+  "layered_scope": "One existing shared-solver success regression; no broader R19 qualification claim",
+  "persistent_user_database_changed": false,
+  "main_installed_runtime_changed": false
+}

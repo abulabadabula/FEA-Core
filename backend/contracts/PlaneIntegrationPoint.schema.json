@@ -1,0 +1,94 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "natural_coordinates": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Natural Coordinates",
+      "type": "array"
+    },
+    "coordinates": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Coordinates",
+      "type": "array"
+    },
+    "integration_measure": {
+      "exclusiveMinimum": 0,
+      "title": "Integration Measure",
+      "type": "number"
+    },
+    "strain": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Strain",
+      "type": "array"
+    },
+    "stress": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Stress",
+      "type": "array"
+    },
+    "epsilon_zz": {
+      "title": "Epsilon Zz",
+      "type": "number"
+    },
+    "sigma_zz": {
+      "title": "Sigma Zz",
+      "type": "number"
+    }
+  },
+  "required": [
+    "natural_coordinates",
+    "coordinates",
+    "integration_measure",
+    "strain",
+    "stress",
+    "epsilon_zz",
+    "sigma_zz"
+  ],
+  "title": "PlaneIntegrationPoint",
+  "type": "object"
+}

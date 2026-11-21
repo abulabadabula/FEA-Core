@@ -1,0 +1,1588 @@
+{
+  "stations": 16,
+  "request": {
+    "analysis": {
+      "kind": "modal",
+      "case_ids": [
+        "modal:1"
+      ],
+      "output_fields": [
+        "modal_summary",
+        "modal_shape"
+      ],
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512.0
+    },
+    "solver": {
+      "mode": "auto",
+      "engine": null,
+      "engine_version": null,
+      "adapter_version": null,
+      "allowed_engines": [
+        "native-modal-3d"
+      ]
+    },
+    "settings": {
+      "modal": {
+        "case_id": "modal:1",
+        "mass": {
+          "nodal": [
+            {
+              "node_id": "n1",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n2",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n3",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n4",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n5",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n6",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n7",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n8",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n9",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n10",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n11",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n12",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n13",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n14",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n15",
+              "mass_kg": 15000.0
+            },
+            {
+              "node_id": "n16",
+              "mass_kg": 15000.0
+            }
+          ]
+        },
+        "settings": {
+          "modes": 3,
+          "max_reduced_dofs": 600,
+          "residual_tolerance": 1e-08,
+          "orthogonality_tolerance": 1e-08,
+          "method": "reciprocal_sparse_coordinate/1",
+          "verification": "sparse_inertia/1"
+        }
+      },
+      "compiler": {
+        "shell_policy": "planar_surface_cartesian",
+        "constraint_policy": "spatial_rigid_3d",
+        "length_tolerance": 1e-09,
+        "jacobian_tolerance": 1e-14,
+        "reference_axis": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "coordinate_limit": 1000000000000.0,
+        "max_nodes": 10000,
+        "max_elements": 10000,
+        "max_cases": 1000,
+        "max_loads": 50000,
+        "topology_check_budget": 100000,
+        "prescribed_displacements": []
+      },
+      "solver_options": [],
+      "max_dofs": 50000
+    }
+  },
+  "plan": {
+    "plan_id": "f96cbcb3-ff49-4358-af60-894bb3bebd42",
+    "revision_id": "b6df3854-f345-4079-b819-0bbcb0ed858d",
+    "revision_hash": "sha256:f709b5636356179b04d526e61da44055f6f81fec3bd28bb07a1ad33575cb4e2e",
+    "plan_hash": "sha256:f80e8bb553cee2c71d17c58b7028801b0a783e0e8571ca12f563413d7725e1e7",
+    "request": {
+      "kind": "modal",
+      "case_ids": [
+        "modal:1"
+      ],
+      "output_fields": [
+        "modal_shape",
+        "modal_summary"
+      ],
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512.0
+    },
+    "solver": {
+      "engine": "native-modal-3d",
+      "engine_version": "0.1.0",
+      "adapter_version": "native-modal-adapter/1",
+      "verified_rules": [
+        {
+          "dimension": 3,
+          "formulation": "lumped-spatial-reciprocal-dense/1",
+          "analysis": "modal",
+          "constraints": [
+            "global_fixed",
+            "prescribed_displacement",
+            "local_end_release:RX",
+            "local_end_release:RY",
+            "local_end_release:RZ",
+            "mpc:Equal",
+            "mpc:Body",
+            "mpc:Diaphragm",
+            "mpc:rigid_end_geometry"
+          ],
+          "loads": [
+            "nodal:global",
+            "uniform_frame:local",
+            "uniform_frame:global",
+            "surface_traction:local",
+            "surface_traction:global",
+            "normal_pressure:local",
+            "self_weight"
+          ],
+          "outputs": [
+            "modal_summary",
+            "modal_shape"
+          ],
+          "rule_id": "native-dense-modal-spatial/1",
+          "elements": [
+            "frame3d:euler_bernoulli",
+            "frame3d:timoshenko",
+            "surface:Membrane",
+            "surface:Plate-Thin",
+            "surface:Shell-Thin",
+            "surface:Shell-Thick"
+          ],
+          "materials": [
+            "isotropic_elastic",
+            "element_stiffness_modifiers",
+            "building_aggregation",
+            "pier_aggregation"
+          ],
+          "analyses": [
+            "linear_static",
+            "linear_add",
+            "modal"
+          ],
+          "mass": [
+            "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass",
+            "nodal_mass",
+            "from_loads"
+          ],
+          "shell_policies": [
+            "reject",
+            "planar_surface_cartesian"
+          ],
+          "constraint_policies": [
+            "spatial_rigid_3d"
+          ]
+        }
+      ],
+      "result_stage": "modal",
+      "recovery_version": "native-modal-quality/1",
+      "raw_schema_version": "fea-modal-raw/1"
+    },
+    "execution": {
+      "modal": {
+        "solver_diagnostics_version": "native-modal-sparse-diagnostics/1",
+        "reference_version": "sparse_inertia/1",
+        "modal_dependency_hash": "sha256:7d6f86a52b627ab1b001de8a5e1838cb3385ec7dafdce4af4815e3f25a2178fd",
+        "geometry": {
+          "schema_version": "fea-modal-geometry/1",
+          "coordinate_system": "global",
+          "length_unit": "m",
+          "compiled_hash": "sha256:e80053c09e68a6c266ee3da8432e0cc8609a4ba0b4ea7ee2686180dcf7134fab",
+          "mesh_hash": null,
+          "nodes": [
+            {
+              "node_id": "n0",
+              "analysis_id": "an:node:0",
+              "source_id": "n0",
+              "coordinates": [
+                0.0,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n1",
+              "analysis_id": "an:node:1",
+              "source_id": "n1",
+              "coordinates": [
+                0.1875,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n10",
+              "analysis_id": "an:node:2",
+              "source_id": "n10",
+              "coordinates": [
+                1.875,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n11",
+              "analysis_id": "an:node:3",
+              "source_id": "n11",
+              "coordinates": [
+                2.0625,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n12",
+              "analysis_id": "an:node:4",
+              "source_id": "n12",
+              "coordinates": [
+                2.25,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n13",
+              "analysis_id": "an:node:5",
+              "source_id": "n13",
+              "coordinates": [
+                2.4375,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n14",
+              "analysis_id": "an:node:6",
+              "source_id": "n14",
+              "coordinates": [
+                2.625,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n15",
+              "analysis_id": "an:node:7",
+              "source_id": "n15",
+              "coordinates": [
+                2.8125,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n16",
+              "analysis_id": "an:node:8",
+              "source_id": "n16",
+              "coordinates": [
+                3.0,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n2",
+              "analysis_id": "an:node:9",
+              "source_id": "n2",
+              "coordinates": [
+                0.375,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n3",
+              "analysis_id": "an:node:10",
+              "source_id": "n3",
+              "coordinates": [
+                0.5625,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n4",
+              "analysis_id": "an:node:11",
+              "source_id": "n4",
+              "coordinates": [
+                0.75,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n5",
+              "analysis_id": "an:node:12",
+              "source_id": "n5",
+              "coordinates": [
+                0.9375,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n6",
+              "analysis_id": "an:node:13",
+              "source_id": "n6",
+              "coordinates": [
+                1.125,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n7",
+              "analysis_id": "an:node:14",
+              "source_id": "n7",
+              "coordinates": [
+                1.3125,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n8",
+              "analysis_id": "an:node:15",
+              "source_id": "n8",
+              "coordinates": [
+                1.5,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            },
+            {
+              "node_id": "n9",
+              "analysis_id": "an:node:16",
+              "source_id": "n9",
+              "coordinates": [
+                1.6875,
+                0.0,
+                0.0
+              ],
+              "dofs": [
+                "UX",
+                "UY",
+                "UZ",
+                "RX",
+                "RY",
+                "RZ"
+              ],
+              "generated_for_member": null,
+              "rigid_reference_node_id": null
+            }
+          ],
+          "elements": [
+            {
+              "analysis_id": "an:element:0",
+              "input_id": "e0",
+              "source_id": "e0",
+              "kind": "frame3d",
+              "node_ids": [
+                "n0",
+                "n1"
+              ]
+            },
+            {
+              "analysis_id": "an:element:1",
+              "input_id": "e1",
+              "source_id": "e1",
+              "kind": "frame3d",
+              "node_ids": [
+                "n1",
+                "n2"
+              ]
+            },
+            {
+              "analysis_id": "an:element:2",
+              "input_id": "e10",
+              "source_id": "e10",
+              "kind": "frame3d",
+              "node_ids": [
+                "n10",
+                "n11"
+              ]
+            },
+            {
+              "analysis_id": "an:element:3",
+              "input_id": "e11",
+              "source_id": "e11",
+              "kind": "frame3d",
+              "node_ids": [
+                "n11",
+                "n12"
+              ]
+            },
+            {
+              "analysis_id": "an:element:4",
+              "input_id": "e12",
+              "source_id": "e12",
+              "kind": "frame3d",
+              "node_ids": [
+                "n12",
+                "n13"
+              ]
+            },
+            {
+              "analysis_id": "an:element:5",
+              "input_id": "e13",
+              "source_id": "e13",
+              "kind": "frame3d",
+              "node_ids": [
+                "n13",
+                "n14"
+              ]
+            },
+            {
+              "analysis_id": "an:element:6",
+              "input_id": "e14",
+              "source_id": "e14",
+              "kind": "frame3d",
+              "node_ids": [
+                "n14",
+                "n15"
+              ]
+            },
+            {
+              "analysis_id": "an:element:7",
+              "input_id": "e15",
+              "source_id": "e15",
+              "kind": "frame3d",
+              "node_ids": [
+                "n15",
+                "n16"
+              ]
+            },
+            {
+              "analysis_id": "an:element:8",
+              "input_id": "e2",
+              "source_id": "e2",
+              "kind": "frame3d",
+              "node_ids": [
+                "n2",
+                "n3"
+              ]
+            },
+            {
+              "analysis_id": "an:element:9",
+              "input_id": "e3",
+              "source_id": "e3",
+              "kind": "frame3d",
+              "node_ids": [
+                "n3",
+                "n4"
+              ]
+            },
+            {
+              "analysis_id": "an:element:10",
+              "input_id": "e4",
+              "source_id": "e4",
+              "kind": "frame3d",
+              "node_ids": [
+                "n4",
+                "n5"
+              ]
+            },
+            {
+              "analysis_id": "an:element:11",
+              "input_id": "e5",
+              "source_id": "e5",
+              "kind": "frame3d",
+              "node_ids": [
+                "n5",
+                "n6"
+              ]
+            },
+            {
+              "analysis_id": "an:element:12",
+              "input_id": "e6",
+              "source_id": "e6",
+              "kind": "frame3d",
+              "node_ids": [
+                "n6",
+                "n7"
+              ]
+            },
+            {
+              "analysis_id": "an:element:13",
+              "input_id": "e7",
+              "source_id": "e7",
+              "kind": "frame3d",
+              "node_ids": [
+                "n7",
+                "n8"
+              ]
+            },
+            {
+              "analysis_id": "an:element:14",
+              "input_id": "e8",
+              "source_id": "e8",
+              "kind": "frame3d",
+              "node_ids": [
+                "n8",
+                "n9"
+              ]
+            },
+            {
+              "analysis_id": "an:element:15",
+              "input_id": "e9",
+              "source_id": "e9",
+              "kind": "frame3d",
+              "node_ids": [
+                "n9",
+                "n10"
+              ]
+            }
+          ],
+          "rigid_links": []
+        },
+        "schema_version": "fea-modal-input/1",
+        "revision_id": "b6df3854-f345-4079-b819-0bbcb0ed858d",
+        "source_revision_hash": "sha256:f709b5636356179b04d526e61da44055f6f81fec3bd28bb07a1ad33575cb4e2e",
+        "compiled_revision_hash": "sha256:f709b5636356179b04d526e61da44055f6f81fec3bd28bb07a1ad33575cb4e2e",
+        "compiled_hash": "sha256:e80053c09e68a6c266ee3da8432e0cc8609a4ba0b4ea7ee2686180dcf7134fab",
+        "compiled_dependency_hash": "sha256:f05a3d8edec6a8f8dce6b8b09ff344f11d9ad6a9f0515c62d0873fc764387d46",
+        "constraint_hash": "sha256:f979a50bd985d355a9a151bfff9895b19c841cb82170b1b5a7a2531ba8d72d4d",
+        "runtime_source_hash": "sha256:cbb816dd70f08f0548087104b75ec42d3157cf4cc2778e6b7ae733d1a3afc6ee",
+        "compiler_version": "fea-compiler/1",
+        "kernel_version": "native-advanced3d/1",
+        "quality_version": "native-modal-quality/1",
+        "mesh": null,
+        "analysis": {
+          "case_id": "modal:1",
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "n1",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n2",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n3",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n4",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n5",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n6",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n7",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n8",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n9",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n10",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n11",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n12",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n13",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n14",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n15",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n16",
+                "mass_kg": 15000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "settings": {
+            "method": "reciprocal_sparse_coordinate/1",
+            "verification": "sparse_inertia/1",
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-08,
+            "orthogonality_tolerance": 1e-08
+          }
+        },
+        "mass_hash": "sha256:a862822b16b71b6f62df8f5c9390a549a52fc81ff821a99f3676f7ce91adc4b0",
+        "mass_contributions": [
+          {
+            "source_id": "n1",
+            "target_id": "n1",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n2",
+            "target_id": "n2",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n3",
+            "target_id": "n3",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n4",
+            "target_id": "n4",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n5",
+            "target_id": "n5",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n6",
+            "target_id": "n6",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n7",
+            "target_id": "n7",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n8",
+            "target_id": "n8",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n9",
+            "target_id": "n9",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n10",
+            "target_id": "n10",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n11",
+            "target_id": "n11",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n12",
+            "target_id": "n12",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n13",
+            "target_id": "n13",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n14",
+            "target_id": "n14",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n15",
+            "target_id": "n15",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          },
+          {
+            "source_id": "n16",
+            "target_id": "n16",
+            "origin": "nodal",
+            "mass_kg": 15000.0,
+            "distribution": "nodal_translation"
+          }
+        ],
+        "physical_dofs": 102,
+        "reduced_dofs": 32,
+        "dof_keys": [
+          [
+            "n0",
+            "UX"
+          ],
+          [
+            "n0",
+            "UY"
+          ],
+          [
+            "n0",
+            "UZ"
+          ],
+          [
+            "n0",
+            "RX"
+          ],
+          [
+            "n0",
+            "RY"
+          ],
+          [
+            "n0",
+            "RZ"
+          ],
+          [
+            "n1",
+            "UX"
+          ],
+          [
+            "n1",
+            "UY"
+          ],
+          [
+            "n1",
+            "UZ"
+          ],
+          [
+            "n1",
+            "RX"
+          ],
+          [
+            "n1",
+            "RY"
+          ],
+          [
+            "n1",
+            "RZ"
+          ],
+          [
+            "n10",
+            "UX"
+          ],
+          [
+            "n10",
+            "UY"
+          ],
+          [
+            "n10",
+            "UZ"
+          ],
+          [
+            "n10",
+            "RX"
+          ],
+          [
+            "n10",
+            "RY"
+          ],
+          [
+            "n10",
+            "RZ"
+          ],
+          [
+            "n11",
+            "UX"
+          ],
+          [
+            "n11",
+            "UY"
+          ],
+          [
+            "n11",
+            "UZ"
+          ],
+          [
+            "n11",
+            "RX"
+          ],
+          [
+            "n11",
+            "RY"
+          ],
+          [
+            "n11",
+            "RZ"
+          ],
+          [
+            "n12",
+            "UX"
+          ],
+          [
+            "n12",
+            "UY"
+          ],
+          [
+            "n12",
+            "UZ"
+          ],
+          [
+            "n12",
+            "RX"
+          ],
+          [
+            "n12",
+            "RY"
+          ],
+          [
+            "n12",
+            "RZ"
+          ],
+          [
+            "n13",
+            "UX"
+          ],
+          [
+            "n13",
+            "UY"
+          ],
+          [
+            "n13",
+            "UZ"
+          ],
+          [
+            "n13",
+            "RX"
+          ],
+          [
+            "n13",
+            "RY"
+          ],
+          [
+            "n13",
+            "RZ"
+          ],
+          [
+            "n14",
+            "UX"
+          ],
+          [
+            "n14",
+            "UY"
+          ],
+          [
+            "n14",
+            "UZ"
+          ],
+          [
+            "n14",
+            "RX"
+          ],
+          [
+            "n14",
+            "RY"
+          ],
+          [
+            "n14",
+            "RZ"
+          ],
+          [
+            "n15",
+            "UX"
+          ],
+          [
+            "n15",
+            "UY"
+          ],
+          [
+            "n15",
+            "UZ"
+          ],
+          [
+            "n15",
+            "RX"
+          ],
+          [
+            "n15",
+            "RY"
+          ],
+          [
+            "n15",
+            "RZ"
+          ],
+          [
+            "n16",
+            "UX"
+          ],
+          [
+            "n16",
+            "UY"
+          ],
+          [
+            "n16",
+            "UZ"
+          ],
+          [
+            "n16",
+            "RX"
+          ],
+          [
+            "n16",
+            "RY"
+          ],
+          [
+            "n16",
+            "RZ"
+          ],
+          [
+            "n2",
+            "UX"
+          ],
+          [
+            "n2",
+            "UY"
+          ],
+          [
+            "n2",
+            "UZ"
+          ],
+          [
+            "n2",
+            "RX"
+          ],
+          [
+            "n2",
+            "RY"
+          ],
+          [
+            "n2",
+            "RZ"
+          ],
+          [
+            "n3",
+            "UX"
+          ],
+          [
+            "n3",
+            "UY"
+          ],
+          [
+            "n3",
+            "UZ"
+          ],
+          [
+            "n3",
+            "RX"
+          ],
+          [
+            "n3",
+            "RY"
+          ],
+          [
+            "n3",
+            "RZ"
+          ],
+          [
+            "n4",
+            "UX"
+          ],
+          [
+            "n4",
+            "UY"
+          ],
+          [
+            "n4",
+            "UZ"
+          ],
+          [
+            "n4",
+            "RX"
+          ],
+          [
+            "n4",
+            "RY"
+          ],
+          [
+            "n4",
+            "RZ"
+          ],
+          [
+            "n5",
+            "UX"
+          ],
+          [
+            "n5",
+            "UY"
+          ],
+          [
+            "n5",
+            "UZ"
+          ],
+          [
+            "n5",
+            "RX"
+          ],
+          [
+            "n5",
+            "RY"
+          ],
+          [
+            "n5",
+            "RZ"
+          ],
+          [
+            "n6",
+            "UX"
+          ],
+          [
+            "n6",
+            "UY"
+          ],
+          [
+            "n6",
+            "UZ"
+          ],
+          [
+            "n6",
+            "RX"
+          ],
+          [
+            "n6",
+            "RY"
+          ],
+          [
+            "n6",
+            "RZ"
+          ],
+          [
+            "n7",
+            "UX"
+          ],
+          [
+            "n7",
+            "UY"
+          ],
+          [
+            "n7",
+            "UZ"
+          ],
+          [
+            "n7",
+            "RX"
+          ],
+          [
+            "n7",
+            "RY"
+          ],
+          [
+            "n7",
+            "RZ"
+          ],
+          [
+            "n8",
+            "UX"
+          ],
+          [
+            "n8",
+            "UY"
+          ],
+          [
+            "n8",
+            "UZ"
+          ],
+          [
+            "n8",
+            "RX"
+          ],
+          [
+            "n8",
+            "RY"
+          ],
+          [
+            "n8",
+            "RZ"
+          ],
+          [
+            "n9",
+            "UX"
+          ],
+          [
+            "n9",
+            "UY"
+          ],
+          [
+            "n9",
+            "UZ"
+          ],
+          [
+            "n9",
+            "RX"
+          ],
+          [
+            "n9",
+            "RY"
+          ],
+          [
+            "n9",
+            "RZ"
+          ]
+        ]
+      },
+      "schema_version": "fea-plan/1.0",
+      "planner_version": "fea-planner/1",
+      "hash_algorithm": "fea-plan-json/1",
+      "compiler_version": "fea-compiler/1",
+      "validator_version": "fea-validator/1",
+      "compiled_hash": "sha256:e80053c09e68a6c266ee3da8432e0cc8609a4ba0b4ea7ee2686180dcf7134fab",
+      "mesh_strategy": "preserve_explicit_elements",
+      "mesh_provenance": [
+        {
+          "kind": "mpc",
+          "version": "spatial-rigid-reduction/1",
+          "input_hash": "sha256:f709b5636356179b04d526e61da44055f6f81fec3bd28bb07a1ad33575cb4e2e",
+          "output_hash": "sha256:1db88fbdbcbe543452fa382278c815e3754096ca14fc58dc30a34b68fcbd563d"
+        }
+      ],
+      "settings": {
+        "modal": {
+          "case_id": "modal:1",
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "n1",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n2",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n3",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n4",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n5",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n6",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n7",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n8",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n9",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n10",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n11",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n12",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n13",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n14",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n15",
+                "mass_kg": 15000.0
+              },
+              {
+                "node_id": "n16",
+                "mass_kg": 15000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "settings": {
+            "method": "reciprocal_sparse_coordinate/1",
+            "verification": "sparse_inertia/1",
+            "modes": 3,
+            "max_reduced_dofs": 600,
+            "residual_tolerance": 1e-08,
+            "orthogonality_tolerance": 1e-08
+          }
+        },
+        "compiler": {
+          "shell_policy": "planar_surface_cartesian",
+          "constraint_policy": "spatial_rigid_3d",
+          "length_tolerance": 1e-09,
+          "jacobian_tolerance": 1e-14,
+          "reference_axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "coordinate_limit": 1000000000000.0,
+          "max_nodes": 10000,
+          "max_elements": 10000,
+          "max_cases": 1000,
+          "max_loads": 50000,
+          "topology_check_budget": 100000,
+          "prescribed_displacements": []
+        },
+        "solver_options": [],
+        "max_dofs": 50000
+      },
+      "requirements": {
+        "dimension": 3,
+        "elements": [
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "constraints": [
+          "global_fixed"
+        ],
+        "loads": [
+          "nodal:global"
+        ],
+        "analyses": [
+          "linear_static",
+          "modal"
+        ],
+        "mass": [
+          "lumped_translation_with_rigid_line_inertia/1",
+          "nodal_mass"
+        ],
+        "outputs": [
+          "modal_shape",
+          "modal_summary"
+        ],
+        "shell_policy": "planar_surface_cartesian",
+        "constraint_policy": "spatial_rigid_3d"
+      },
+      "case_dag": [],
+      "budgets": {
+        "wall_time_seconds": 60.0,
+        "memory_mib": 512.0,
+        "max_dofs": 50000
+      },
+      "postprocessor_version": "native-modal-quality/1",
+      "result_schema_version": "fea-modal-raw/1",
+      "result_stage": "modal",
+      "recovery_version": "native-modal-quality/1",
+      "rule_id": "native-dense-modal-spatial/1",
+      "verification": {
+        "capabilities_hash": "sha256:00b5439d830f956589163651892dd82d025175c611cfd0742c8c99f35cba3951",
+        "rule_ids": [
+          "native-dense-modal-spatial/1"
+        ],
+        "suite_version": "native-modal-startup/1",
+        "evidence_hash": "sha256:794015c0eb68499a48c09492164efdc35e58a2b6b296fed18144c47b155823b4"
+      },
+      "test_only": false
+    }
+  },
+  "state": {
+    "kind": "analysis",
+    "job_id": "2212d7fe-cf44-4099-98b7-9405cc934f8b",
+    "tenant_id": "9db3d207-18a9-438b-a594-eb569ee617ab",
+    "project_id": "69ce4a95-fb93-46df-b32e-681602d6e5dc",
+    "created_by": "29e515cd-6ebf-497c-9303-76b35a1d5f4c",
+    "revision_id": "b6df3854-f345-4079-b819-0bbcb0ed858d",
+    "plan_id": "f96cbcb3-ff49-4358-af60-894bb3bebd42",
+    "plan_hash": "sha256:f80e8bb553cee2c71d17c58b7028801b0a783e0e8571ca12f563413d7725e1e7",
+    "state": "failed",
+    "phase": "postprocessing",
+    "progress": null,
+    "resource_class": "interactive",
+    "max_attempts": 3,
+    "attempt_count": 1,
+    "fencing_token": 1,
+    "active_attempt_id": null,
+    "event_sequence": 7,
+    "reserved_ms": 0,
+    "spent_ms": 9439,
+    "created_at": "2026-11-08T08:43:10.683141+13:00",
+    "available_at": "2026-11-08T08:43:10.683141+13:00",
+    "finished_at": "2026-11-08T08:43:20.321774+13:00",
+    "error_code": "MODAL_SPARSE_REFERENCE_UNRESOLVED",
+    "links": {
+      "status": "/api/v1/projects/69ce4a95-fb93-46df-b32e-681602d6e5dc/analysis-jobs/2212d7fe-cf44-4099-98b7-9405cc934f8b",
+      "events": "/api/v1/projects/69ce4a95-fb93-46df-b32e-681602d6e5dc/analysis-jobs/2212d7fe-cf44-4099-98b7-9405cc934f8b/events",
+      "event_history": "/api/v1/projects/69ce4a95-fb93-46df-b32e-681602d6e5dc/analysis-jobs/2212d7fe-cf44-4099-98b7-9405cc934f8b/event-history",
+      "cancel": "/api/v1/projects/69ce4a95-fb93-46df-b32e-681602d6e5dc/analysis-jobs/2212d7fe-cf44-4099-98b7-9405cc934f8b/cancel",
+      "result": "/api/v1/projects/69ce4a95-fb93-46df-b32e-681602d6e5dc/analysis-jobs/2212d7fe-cf44-4099-98b7-9405cc934f8b/result"
+    }
+  },
+  "published": false,
+  "installed_python": "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe",
+  "processes": [
+    {
+      "measurements": {
+        "isolation": "windows-job-object/1",
+        "pid": 17092,
+        "exit_code": 0,
+        "elapsed_ms": 9155,
+        "cpu_ms": 8750,
+        "peak_memory_bytes": 146698240,
+        "log_bytes": 0,
+        "output_bytes": 8724,
+        "error_code": null
+      },
+      "limits": {
+        "wall_seconds": 59.758342,
+        "cpu_seconds": 59.758342,
+        "memory_mib": 512,
+        "output_bytes": 67108864,
+        "log_bytes": 65536,
+        "blas_threads": 1,
+        "grace_seconds": 0.5
+      }
+    }
+  ],
+  "header": null
+}

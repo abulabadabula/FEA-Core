@@ -1,0 +1,58 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.46",
+  "revisionId": "66cda56b-7278-4f54-b0ab-0c2a3219fa7d",
+  "settings": {
+    "id": "axial:analysis",
+    "idealization": "axial_only_from_eb_geometry/1",
+    "assignments": [
+      {
+        "element_id": "frame:1",
+        "behavior": "tension_only"
+      }
+    ],
+    "case_ids": [
+      "case:1",
+      "combination:1"
+    ],
+    "max_iterations": 40,
+    "force_tolerance_n": 1e-07,
+    "extension_tolerance_m": 1e-12,
+    "member_load_policy": "reject_member_loads_and_active_self_weight",
+    "mass_policy": "not_used_in_static_axial_analysis",
+    "geometric_policy": "fixed_geometry_no_pdelta"
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "jobId": "9dfa00bb-07f6-4b8a-b58c-a3375373cd1c",
+  "diagnostic": {
+    "error_code": "UNILATERAL_MECHANISM",
+    "case_id": "case:1",
+    "failed_iteration": 1,
+    "completed_iterations": 1,
+    "member_count": 1,
+    "active_member_count": 0,
+    "inactive_member_ids": [
+      "frame:1"
+    ],
+    "history": [
+      {
+        "iteration": 0,
+        "residual_n": 10000,
+        "trial_active_count": 1,
+        "active_count": 0,
+        "changed_member_count": 1,
+        "changed_member_ids": [
+          "frame:1"
+        ]
+      }
+    ],
+    "state_policy": "uncommitted_trial_discarded"
+  },
+  "sourceInspected": true,
+  "originalModelPreserved": true,
+  "noDuplicateJobs": true,
+  "dispatcher": "Actual Worker.tick and OS-limited native axial child"
+}

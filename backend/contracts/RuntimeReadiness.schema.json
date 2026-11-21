@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ready",
+        "not_ready"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "code": {
+      "enum": [
+        "READY",
+        "DEPENDENCIES_UNAVAILABLE"
+      ],
+      "title": "Code",
+      "type": "string"
+    },
+    "mode": {
+      "enum": [
+        "analysis",
+        "modeling_only"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "checks": {
+      "additionalProperties": {
+        "enum": [
+          "not_checked",
+          "not_configured",
+          "unavailable",
+          "ok",
+          "migration_required",
+          "rls_invalid",
+          "target_probe_required",
+          "not_required"
+        ],
+        "type": "string"
+      },
+      "title": "Checks",
+      "type": "object"
+    }
+  },
+  "required": [
+    "status",
+    "code",
+    "mode",
+    "checks"
+  ],
+  "title": "RuntimeReadiness",
+  "type": "object"
+}

@@ -1,0 +1,114 @@
+{
+  "$defs": {
+    "NumericalMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "free_residual": {
+          "title": "Free Residual",
+          "type": "number"
+        },
+        "equilibrium": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Equilibrium",
+          "type": "array"
+        },
+        "equilibrium_relative": {
+          "title": "Equilibrium Relative",
+          "type": "number"
+        },
+        "energy_basis": {
+          "const": "condensed_nodal",
+          "default": "condensed_nodal",
+          "title": "Energy Basis",
+          "type": "string"
+        },
+        "discrete_strain_energy": {
+          "title": "Discrete Strain Energy",
+          "type": "number"
+        },
+        "load_work": {
+          "title": "Load Work",
+          "type": "number"
+        },
+        "prescribed_work": {
+          "title": "Prescribed Work",
+          "type": "number"
+        },
+        "energy_relative": {
+          "title": "Energy Relative",
+          "type": "number"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "free_residual",
+        "equilibrium",
+        "equilibrium_relative",
+        "discrete_strain_energy",
+        "load_work",
+        "prescribed_work",
+        "energy_relative"
+      ],
+      "title": "NumericalMeasurements",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "displacements": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Displacements",
+      "type": "array"
+    },
+    "applied_loads": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Applied Loads",
+      "type": "array"
+    },
+    "reactions": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Reactions",
+      "type": "array"
+    },
+    "measurements": {
+      "$ref": "#/$defs/NumericalMeasurements"
+    }
+  },
+  "required": [
+    "case_id",
+    "displacements",
+    "applied_loads",
+    "reactions",
+    "measurements"
+  ],
+  "title": "NativeCaseResult",
+  "type": "object"
+}

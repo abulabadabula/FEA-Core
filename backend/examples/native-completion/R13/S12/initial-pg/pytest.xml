@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="120.977" timestamp="2026-11-07T23:16:02.222680+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r13_coupled_scale" name="test_installed_coupled_scale[coupled-80-True-4]" time="51.234" /><testcase classname="tests.integration.db.test_r13_coupled_scale" name="test_installed_coupled_scale[repeated-120-False-4]" time="35.080"><failure message="AssertionError: AnalysisJob(kind='analysis', job_id=UUID('a30016b1-1dfd-4b6c-873a-e26c3f296f3c'), tenant_id=UUID('2c1675de-06ab-47d6-913a-418d2e7b9671'), project_id=UUID('97ce5ae5-e01b-4396-aff5-3b1066c29dc1'), created_by=UUID('bc6d19cd-e71e-4d3b-99e5-47aae5887753'), revision_id=UUID('d91d051e-afe8-4ac6-8023-921b9e58932b'), plan_id=UUID('d94c93a4-74cb-4137-bf00-3705aee53fdc'), plan_hash='sha256:802a3495134f619937c1d817da420debd2351f221f4b4517db3240fc50607d7e', state='failed', phase='solving', progress=None, resource_class='interactive', max_attempts=3, attempt_count=1, fencing_token=1, active_attempt_id=None, event_sequence=6, reserved_ms=0, spent_ms=18459, created_at=datetime.datetime(2026, 11, 7, 23, 17, 11, 565434, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), available_at=datetime.datetime(2026, 11, 7, 23, 17, 11, 565434, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), finished_at=datetime.datetime(2026, 11, 7, 23, 17, 30, 642950, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), error_code='SPARSE_MODAL_RESIDUAL')&#10;assert False">http = (&lt;starlette.testclient.TestClient object at 0x0000023E77B891F0&gt;, [{'Authorization': 'Bearer fea_EW9s7dwYuRHYRPEhtO4mSf...orkers.runner.worker.Worker object at 0x0000023E77B885F0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000023E7868CD10&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000023E786E81A0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000023E774E99E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63072/fea_test_c118cb1726674ec7aace38e70ed63a2f)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023E77B8AF60&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+kind = 'repeated', count = 120, coupled = False, modes = 4
+
+    @pytest.mark.parametrize(
+        "kind,count,coupled,modes",
+        [
+            ("coupled", 80, True, 4),
+            ("repeated", 120, False, 4),
+            ("truncated", 120, False, 1),
+        ],
+    )
+    def test_installed_coupled_scale(
+        http, pipeline, admin_engine, monkeypatch, installed_runtime, kind, count, coupled, modes
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+        import fea_backend.workers.runner.worker as runner
+    
+        client, headers, worker, app = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"].update(
+            modes=modes, method="reciprocal_sparse_coordinate/1", verification="sparse_inertia/1"
+        )
+        request["settings"]["modal"]["mass"] = mass(count)
+        prefix, revision = save(
+            http,
+            pipeline,
+            CanonicalModel.model_validate(document(count, coupled)).model_dump(mode="json"),
+        )
+        response = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+        assert response.status_code == 201, response.text
+        plan = response.json()["plan"]
+        assert plan["execution"]["modal"]["reduced_dofs"] == 2 * count
+        response = client.post(
+            prefix + "/analysis-jobs",
+            headers={**headers[0], "Idempotency-Key": "r13-coupled-" + kind},
+            json=dict(plan_id=plan["plan_id"], expected_plan_hash=plan["plan_hash"]),
+        )
+        assert response.status_code == 202, response.text
+        job = response.json()
+        processes = []
+        phases = []
+        start = perf_counter()
+        run = numerical.run_process
+    
+        def installed(argv, directory, limits, cancel, tick):
+            result = run((installed_runtime, *argv[1:]), directory, limits, cancel, tick)
+            wait_dead(result.pid)
+            outcome = directory / "outcome.json"
+            processes.append(
+                dict(
+                    measurements=result.model_dump(mode="json"),
+                    limits=limits.model_dump(mode="json"),
+                    outcome=json.loads(outcome.read_bytes()) if outcome.exists() else None,
+                )
+            )
+            return result
+    
+        monkeypatch.setattr(numerical, "run_process", installed)
+        execute = runner.execute
+    
+        def observe(context, directory, cancel, progress):
+            def event(value):
+                progress(value)
+                phases.append(dict(phase=value.phase, elapsed_seconds=perf_counter() - start))
+    
+            return execute(context, directory, cancel, event)
+    
+        monkeypatch.setattr(runner, "execute", observe)
+        result = worker.tick()
+        reaped = worker.queue.reap(limit=100)
+        state = client.get(prefix + f"/analysis-jobs/{job['job_id']}", headers=headers[0]).json()
+        published = isinstance(result, PublishedModalResult)
+        receipt = dict(
+            kind=kind,
+            stations_per_chain=count,
+            reduced_dofs=2 * count,
+            total_mass_kg=TOTAL_MASS,
+            request=request,
+            plan=plan,
+            job=job,
+            state=state,
+            published=published,
+            processes=processes,
+            phases=phases,
+            reaped=[str(v) for v in reaped],
+            installed_python=installed_runtime,
+            engineering_scale_qualified=False,
+            header=result.header.model_dump(mode="json") if published else None,
+        )
+        path = completion_evidence("R13") / f"coupled-{kind}.json"
+        path.write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        assert len(processes) == 1 and processes[0]["measurements"]["pid"] &gt; 0
+        assert processes[0]["measurements"]["isolation"] == "windows-job-object/1"
+        assert (
+            processes[0]["limits"]["wall_seconds"] &lt;= 60 and processes[0]["limits"]["memory_mib"] == 512
+        )
+        if kind == "truncated":
+            assert not published and state["state"] == "failed", state
+            assert state["error_code"] == "MODAL_REPEATED_GROUP_TRUNCATED"
+            assert_absent(admin_engine, job["job_id"])
+            return
+&gt;       assert published, result
+E       AssertionError: AnalysisJob(kind='analysis', job_id=UUID('a30016b1-1dfd-4b6c-873a-e26c3f296f3c'), tenant_id=UUID('2c1675de-06ab-47d6-913a-418d2e7b9671'), project_id=UUID('97ce5ae5-e01b-4396-aff5-3b1066c29dc1'), created_by=UUID('bc6d19cd-e71e-4d3b-99e5-47aae5887753'), revision_id=UUID('d91d051e-afe8-4ac6-8023-921b9e58932b'), plan_id=UUID('d94c93a4-74cb-4137-bf00-3705aee53fdc'), plan_hash='sha256:802a3495134f619937c1d817da420debd2351f221f4b4517db3240fc50607d7e', state='failed', phase='solving', progress=None, resource_class='interactive', max_attempts=3, attempt_count=1, fencing_token=1, active_attempt_id=None, event_sequence=6, reserved_ms=0, spent_ms=18459, created_at=datetime.datetime(2026, 11, 7, 23, 17, 11, 565434, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), available_at=datetime.datetime(2026, 11, 7, 23, 17, 11, 565434, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), finished_at=datetime.datetime(2026, 11, 7, 23, 17, 30, 642950, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), error_code='SPARSE_MODAL_RESIDUAL')
+E       assert False
+
+tests\integration\db\test_r13_coupled_scale.py:140: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r13_coupled_scale" name="test_installed_coupled_scale[truncated-120-False-1]" time="31.512" /></testsuite></testsuites>

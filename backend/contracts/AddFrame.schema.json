@@ -1,0 +1,350 @@
+{
+  "$defs": {
+    "Frame2D": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame2d",
+          "default": "frame2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "const": "euler_bernoulli",
+          "default": "euler_bernoulli",
+          "title": "Formulation",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "section_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "releases_i": {
+          "default": [],
+          "items": {
+            "const": "RZ",
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "default": [],
+          "items": {
+            "const": "RZ",
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "node_ids",
+        "section_id"
+      ],
+      "title": "Frame2D",
+      "type": "object"
+    },
+    "Frame3D": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame3d",
+          "default": "frame3d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "default": "euler_bernoulli",
+          "enum": [
+            "euler_bernoulli",
+            "timoshenko"
+          ],
+          "title": "Formulation",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "section_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Section Id",
+          "type": "string"
+        },
+        "rotation": {
+          "default": 0,
+          "title": "Rotation",
+          "type": "number"
+        },
+        "releases_i": {
+          "default": [],
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "default": [],
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        },
+        "release_coordinates": {
+          "const": "local",
+          "default": "local",
+          "title": "Release Coordinates",
+          "type": "string"
+        },
+        "end_geometry": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameEndGeometry"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "stiffness_modifiers": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrameStiffnessModifiers"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "id",
+        "node_ids",
+        "section_id"
+      ],
+      "title": "Frame3D",
+      "type": "object"
+    },
+    "FrameEndGeometry": {
+      "additionalProperties": false,
+      "description": "Explicit global centroid offsets and fully rigid six-DOF end lengths, SI.",
+      "properties": {
+        "offset_i": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset I",
+          "type": "array"
+        },
+        "offset_j": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset J",
+          "type": "array"
+        },
+        "rigid_length_i": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Rigid Length I",
+          "type": "number"
+        },
+        "rigid_length_j": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Rigid Length J",
+          "type": "number"
+        }
+      },
+      "title": "FrameEndGeometry",
+      "type": "object"
+    },
+    "FrameStiffnessModifiers": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "frame",
+          "default": "frame",
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "axial": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Axial",
+          "type": "number"
+        },
+        "torsion": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Torsion",
+          "type": "number"
+        },
+        "bending_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Y",
+          "type": "number"
+        },
+        "bending_z": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Z",
+          "type": "number"
+        },
+        "shear_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Y",
+          "type": "number"
+        },
+        "shear_z": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "title": "FrameStiffnessModifiers",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "const": "AddFrame",
+      "title": "Op",
+      "type": "string"
+    },
+    "frame": {
+      "discriminator": {
+        "mapping": {
+          "frame2d": "#/$defs/Frame2D",
+          "frame3d": "#/$defs/Frame3D"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Frame2D"
+        },
+        {
+          "$ref": "#/$defs/Frame3D"
+        }
+      ],
+      "title": "Frame"
+    }
+  },
+  "required": [
+    "op",
+    "frame"
+  ],
+  "title": "AddFrame",
+  "type": "object"
+}

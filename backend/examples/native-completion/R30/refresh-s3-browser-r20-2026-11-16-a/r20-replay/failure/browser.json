@@ -1,0 +1,112 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.60",
+  "revisionId": "9e5f1aa0-c17a-4789-b7ba-0d24bbcc40c1",
+  "settings": {
+    "material_policy": "fixed_geometry_bilinear_hinge_dynamics",
+    "settings": {
+      "id": "direct",
+      "constitutive": {
+        "hinges": [
+          {
+            "id": "hinge",
+            "element_id": "frame:1",
+            "end": "I",
+            "axis": "RZ",
+            "stiffness_nm_rad": 10000000,
+            "yield_moment_nm": 1e+30,
+            "hardening_ratio": 0.02
+          }
+        ],
+        "shells": [],
+        "max_dofs": 300
+      },
+      "newton": {
+        "max_iterations": 2,
+        "force_tolerance": 1e-08,
+        "displacement_tolerance": 1e-09
+      },
+      "mass": {
+        "model": "lumped_translation_with_rigid_line_inertia/1",
+        "element_self_mass": false,
+        "nodal": [
+          {
+            "node_id": "node:2",
+            "mass_kg": 1000
+          }
+        ],
+        "load_patterns": [],
+        "projection": null,
+        "gravity_m_s2": null
+      },
+      "grid": {
+        "dt": 0.01,
+        "steps": 80,
+        "output_stride": 3,
+        "excitations": [
+          {
+            "direction": "UY",
+            "function": {
+              "id": "a",
+              "kind": "time_history",
+              "damping": 0,
+              "points": [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            },
+            "scale_m_s2": 2,
+            "extrapolation": "reject"
+          }
+        ]
+      },
+      "damping_mass_per_s": 0
+    },
+    "hinge_sources": [
+      {
+        "hinge_id": "hinge",
+        "stiffness_basis": "independent series spring benchmark",
+        "yield_basis": "elastic-limit benchmark",
+        "hardening_basis": "explicit benchmark"
+      }
+    ],
+    "initial_state": "zero_displacement_zero_velocity_unstrained",
+    "line_search": "armijo_20_halvings_fixed_time_step"
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "jobId": "dd22864e-e6d6-4cbb-8db4-5b55576c8b11",
+  "diagnostic": {
+    "error_code": "NONLINEAR_NONCONVERGENCE",
+    "failed_step": 1,
+    "failed_time": 0.01,
+    "last_committed_step": 0,
+    "iterations": [
+      {
+        "iteration": 0,
+        "residual": 0.9975167186228596,
+        "displacement_change": null,
+        "accepted_fraction": 1
+      },
+      {
+        "iteration": 1,
+        "residual": 2.2738061423126007e-16,
+        "displacement_change": 0.49875835931142976,
+        "accepted_fraction": 1
+      }
+    ],
+    "state_policy": "uncommitted_trial_discarded"
+  },
+  "failureVisible": true,
+  "originalModelPreserved": true,
+  "noDuplicateJobs": true,
+  "dispatcher": "Actual Worker.tick and OS-limited native material-static child"
+}

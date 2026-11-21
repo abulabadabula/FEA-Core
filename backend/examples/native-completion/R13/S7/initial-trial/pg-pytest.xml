@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="270.023" timestamp="2026-11-07T16:55:29.231393+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r13_resources" name="test_installed_sparse_worker_resources[success]" time="75.724" /><testcase classname="tests.integration.db.test_r13_resources" name="test_installed_sparse_worker_resources[cancel]" time="50.976" /><testcase classname="tests.integration.db.test_r13_resources" name="test_installed_sparse_worker_resources[output]" time="64.190" /><testcase classname="tests.integration.db.test_r13_resources" name="test_installed_sparse_worker_resources[wall]" time="34.046"><failure message="assert 0 == 1&#10; +  where 0 = len([])">http = (&lt;starlette.testclient.TestClient object at 0x0000016B43A58380&gt;, [{'Authorization': 'Bearer fea_EqiK9X258uarKvhRT4YeH9...orkers.runner.worker.Worker object at 0x0000016B43A59880&gt;, &lt;fastapi.applications.FastAPI object at 0x0000016B439F9910&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000016B43BC7350&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000016B43392840&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:55398/fea_test_7260bb9c31d346cabaa70f32fc0ade5e)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000016B437943B0&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+fault = 'wall'
+
+    @pytest.mark.parametrize("fault", ["success", "cancel", "output", "wall", "memory"])
+    def test_installed_sparse_worker_resources(
+        http, pipeline, admin_engine, monkeypatch, installed_runtime, fault
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+        import fea_backend.workers.runner.worker as runner
+    
+        client, headers, worker, app = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"]["method"] = "reciprocal_sparse_coordinate/1"
+        request["settings"]["modal"]["mass"] = dict(
+            nodal=[dict(node_id=f"n{i}", mass_kg=1000) for i in range(1, COUNT + 1)]
+        )
+        if fault == "wall":
+            request["analysis"]["wall_time_seconds"] = 0.5
+        if fault == "memory":
+            request["analysis"]["memory_mib"] = 32
+        prefix, revision = save(
+            http, pipeline, CanonicalModel.model_validate(axial_chain()).model_dump(mode="json")
+        )
+        response = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+        assert response.status_code == 201, response.text
+        plan = response.json()["plan"]
+        assert plan["execution"]["modal"]["reduced_dofs"] == COUNT
+        created = client.post(
+            prefix + "/analysis-jobs",
+            headers={**headers[0], "Idempotency-Key": "r13-resource-" + fault},
+            json=dict(plan_id=plan["plan_id"], expected_plan_hash=plan["plan_hash"]),
+        )
+        assert created.status_code == 202, created.text
+        job = created.json()
+        measured, phases, triggered = [], [], []
+        run = numerical.run_process
+    
+        def installed(argv, directory, limits, cancel, tick):
+            result = run((installed_runtime, *argv[1:]), directory, limits, cancel, tick)
+            outcome = directory / "outcome.json"
+            measured.append(
+                dict(
+                    measurements=result.model_dump(mode="json"),
+                    limits=limits.model_dump(mode="json"),
+                    outcome=json.loads(outcome.read_text()) if outcome.exists() else None,
+                )
+            )
+            wait_dead(result.pid)
+            return result
+    
+        monkeypatch.setattr(numerical, "run_process", installed)
+        execute = runner.execute
+    
+        def observed(context, directory, cancel, progress):
+            assert (
+                context.plan.execution.modal.analysis.settings.method
+                == "reciprocal_sparse_coordinate/1"
+            )
+    
+            def observe(event):
+                progress(event)
+                phases.append(event.phase)
+                if fault == "cancel" and event.phase == "solving" and not triggered:
+                    app.state.jobs.cancel(
+                        pipeline[2][0], pipeline[3][0].project_id, UUID(job["job_id"])
+                    )
+                    triggered.append("solving")
+    
+            return execute(context, directory, cancel, observe)
+    
+        monkeypatch.setattr(runner, "execute", observed)
+        if fault == "output":
+            worker.output_bytes = 1024
+        value = worker.tick()
+&gt;       assert len(measured) == 1
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\integration\db\test_r13_resources.py:142: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r13_resources" name="test_installed_sparse_worker_resources[memory]" time="41.797" /></testsuite></testsuites>

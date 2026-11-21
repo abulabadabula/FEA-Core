@@ -1,0 +1,39 @@
+{
+  "error_code": "ADVANCED_INSTABILITY",
+  "strong_axis_ratio": 0.6,
+  "weak_axis_ratio": 1.2,
+  "no_result": true,
+  "detailed_instability_trace_available": true,
+  "diagnostic": {
+    "error_code": "ADVANCED_INSTABILITY",
+    "case_id": "case:1",
+    "failed_step": 4,
+    "last_converged_step": 3,
+    "failed_iteration": 2,
+    "load_factor": 1.0,
+    "failure_phase": "reduced_solve",
+    "iterations": [
+      {
+        "step": 4,
+        "iteration": 1,
+        "load_factor": 1.0,
+        "displacement_change": 0.2499999999999997,
+        "residual_relative": 0.0013409777370122099,
+        "scaled_stiffness_condition": 3210470.054227296
+      }
+    ],
+    "state_policy": "uncommitted_trial_discarded",
+    "failed_matrix_metrics": "unavailable"
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 16416,
+    "exit_code": 0,
+    "elapsed_ms": 5250,
+    "cpu_ms": 3718,
+    "peak_memory_bytes": 145592320,
+    "log_bytes": 0,
+    "output_bytes": 990,
+    "error_code": null
+  }
+}

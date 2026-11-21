@@ -1,0 +1,89 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "restraints": {
+        "ux": true,
+        "uy": true,
+        "rz": true
+      }
+    },
+    {
+      "id": 2,
+      "x": 3,
+      "y": 0,
+      "restraints": {
+        "ux": true,
+        "uy": true,
+        "rz": true
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": 1,
+      "nodes": [
+        1,
+        2
+      ],
+      "E": 200000000.0,
+      "A": 0.01,
+      "I": 8e-06,
+      "massDensity": 7850.0,
+      "releasesI": [
+        "RZ"
+      ],
+      "releasesJ": [
+        "RZ"
+      ]
+    }
+  ],
+  "areas": [],
+  "definitions": {
+    "patterns": [
+      {
+        "id": 4,
+        "name": "UDL_Y",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "areaSections": [],
+    "massSources": [],
+    "functions": [],
+    "loadCases": [
+      {
+        "id": 4,
+        "name": "UDL_Y",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 4,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": []
+  },
+  "loads": [
+    {
+      "id": 4,
+      "patternId": 4,
+      "target": "frame:1",
+      "values": [
+        0,
+        -0.5,
+        0
+      ]
+    }
+  ],
+  "gravity": [
+    0.0,
+    -9.80665,
+    0.0
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "step": "R14",
+  "subphase": "S1",
+  "overall_status": "PARTIAL",
+  "selected_subphase_status": "READY_FOR_REVIEW",
+  "scope": "Windows/local numerical frozen modal dependency and independent spectrum quality only",
+  "native": {
+    "passed": 1029,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "native_selected": 1029,
+  "native_seconds": 804.08,
+  "spectrum_tests": 66,
+  "native_frozen_source": true,
+  "frontend_tests": 161,
+  "frontend_build": "passed",
+  "typing_sources": 308,
+  "ruff": "passed",
+  "source_and_installed_analytical_replays": "passed",
+  "installed_cli": "passed",
+  "installed_wheel_sha256": "990ecf94890df69d3a56ca8df0f48fea37d80c5a5b4e8f350a3730926e5bcce3",
+  "runtime_source_hash": "sha256:3afeb5ef76cc82075a2c6750f5388c40e8ec08509d8d652dddf364ec5d8c7afb",
+  "installed_distribution_count": 34,
+  "dependency_versions_unchanged": true,
+  "historical_evidence_entries_verified": 56,
+  "historical_evidence_mismatches": [],
+  "excluded_before_import": [
+    {
+      "path": "tests/adapters/pynite/test_pynite_adapter.py",
+      "reason": "historical vendor suite; excluded before module import"
+    },
+    {
+      "path": "tests/numerical/frame3d/test_releases_cases.py",
+      "reason": "historical vendor suite; excluded before module import"
+    },
+    {
+      "path": "tests/numerical/frame3d/test_spatial_analytical.py",
+      "reason": "historical vendor suite; excluded before module import"
+    },
+    {
+      "path": "tests/numerical/frame3d/test_spatial_boundaries.py",
+      "reason": "historical vendor suite; excluded before module import"
+    },
+    {
+      "path": "tests/integration/db/test_pynite_plans.py",
+      "reason": "historical vendor suite; excluded before module import"
+    },
+    {
+      "path": "tests/numerical/postprocessing/test_shared_static.py",
+      "reason": "historical vendor suite; excluded before module import"
+    },
+    {
+      "path": "tests/numerical/postprocessing/test_combinations_quality.py",
+      "reason": "historical vendor suite; excluded before module import"
+    }
+  ],
+  "deselected": [
+    {
+      "nodeid": "tests/numerical/native3d/test_native3d_mechanics.py::test_native3d_cross_engine_common_subset",
+      "reason": "historical vendor comparison/interface test; no vendor execution"
+    }
+  ],
+  "vendor_modules_imported": [],
+  "not_run": [
+    "production spectrum PG/DAG/Worker/query/export/SDK/lifecycle",
+    "spectrum browser UI",
+    "Linux/cloud",
+    "engineering-scale spectrum qualification"
+  ],
+  "retained_intermediate_profiles": [
+    "initial-native.json",
+    "focused-initial.json",
+    "corrected-targeted.json",
+    "drift-corrected.json",
+    "extended-targeted.json",
+    "collection-only.json"
+  ],
+  "next": "R14-S2 production dependency and result integration; do not advance to R15"
+}

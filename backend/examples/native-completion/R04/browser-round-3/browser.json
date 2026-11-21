@@ -1,0 +1,46 @@
+{
+  "status": "failed",
+  "external": [],
+  "pageErrors": [],
+  "requests": [
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/capabilities",
+    "POST /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/models",
+    "POST /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/branches/f8e2f291-8b60-48fe-a315-54ae4264f6e2/drafts",
+    "POST /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/branches/f8e2f291-8b60-48fe-a315-54ae4264f6e2/revisions",
+    "GET /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/revisions/effe3164-f3bb-4740-8c23-0716db9fa764",
+    "GET /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/capabilities",
+    "POST /api/v1/projects/351a7f7c-bb33-4ed0-a353-71916f33a952/analysis-plans"
+  ],
+  "browserVersion": "156.0.4314.58",
+  "rejection": {
+    "code": "SOLVER_CAPABILITY_UNSUPPORTED",
+    "message": "No verified plan is available for this revision",
+    "trace_id": "32c23ec9490b46c7be790178b10501e7",
+    "retryable": false,
+    "issues": [
+      {
+        "pointer": "",
+        "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+        "message": "No stiffness rank, conditioning or solver capability certification in M07",
+        "entity_ids": []
+      },
+      {
+        "pointer": "/elements/0",
+        "code": "SOLVER_CAPABILITY_UNSUPPORTED",
+        "message": "No whole-model rule covers surface with the requested outputs and compiler policies",
+        "entity_ids": [
+          "area:1"
+        ]
+      },
+      {
+        "pointer": "/analysis/output_fields",
+        "code": "SOLVER_CAPABILITY_UNSUPPORTED",
+        "message": "Outputs or compiler policies lack a single whole-model rule",
+        "entity_ids": []
+      }
+    ]
+  },
+  "error": "TimeoutError: locator.waitFor: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByText('Area A1', { exact: true }) to be visible\u001b[22m\n"
+}

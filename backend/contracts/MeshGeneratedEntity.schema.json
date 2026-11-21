@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "generated_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Generated Id",
+      "type": "string"
+    },
+    "source_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "generated_id",
+    "source_id"
+  ],
+  "title": "MeshGeneratedEntity",
+  "type": "object"
+}

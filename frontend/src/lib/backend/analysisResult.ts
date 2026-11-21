@@ -1,0 +1,22 @@
+import type { FEAApi } from './api';
+import { APIError } from './api.ts';
+import type { JobResponse, RevisionDetail, ResultOverview, ModalOverview, ResultManifest } from './contracts';
+
+export type LoadedAnalysisResult = { kind: 'modal'; overview: ModalOverview; manifest: ResultManifest } | { kind: 'linear_static'; overview: ResultOverview; manifest: ResultManifest };
+export async function loadAnalysisResult(api: FEAApi, project: string, job: JobResponse, revision: RevisionDetail, signal: AbortSignal): Promise<LoadedAnalysisResult> {
+  if ((job.kind ?? 'analysis') !== 'analysis') throw new APIError('RESULT_KIND_REQUIRES_TYPED_WORKFLOW');
+  const descriptor = await api.resultDescriptor(project, job.job_id, signal);
+  if (!['modal', 'linear_static'].includes(descriptor.analysis)) throw new APIError('RESULT_BINDING_INVALID');
+  if (descriptor.job_id !== job.job_id || descriptor.revision_id !== job.revision_id || descriptor.plan_id !== job.plan_id) throw new APIError('RESULT_BINDING_INVALID');
+  const [overview, manifest] = await Promise.all([
+    descriptor.analysis === 'modal' ? api.modalSummary(project, descriptor.result_id, signal) : api.summary(project, job.job_id, signal),
+    api.manifest(project, descriptor.result_id, signal),
+  ]);
+  if (overview.result_id !== descriptor.result_id || overview.job_id !== job.job_id || overview.revision_id !== job.revision_id || overview.plan_id !== job.plan_id || overview.attempt_id !== descriptor.attempt_id || overview.provenance.plan_hash !== job.plan_hash || overview.provenance.revision_hash !== revision.metadata.content_hash || manifest.result_id !== descriptor.result_id || manifest.revision_id !== job.revision_id || manifest.plan_id !== job.plan_id || manifest.attempt_id !== descriptor.attempt_id) throw new APIError('RESULT_BINDING_INVALID');
+  if (descriptor.analysis === 'modal') {
+    const modal = overview as ModalOverview;
+    if (modal.analysis !== 'modal' || modal.provenance.summary.shape_is_physical_displacement !== false) throw new APIError('RESULT_BINDING_INVALID');
+    return { kind: 'modal', overview: modal, manifest };
+  }
+  return { kind: 'linear_static', overview: overview as ResultOverview, manifest };
+}

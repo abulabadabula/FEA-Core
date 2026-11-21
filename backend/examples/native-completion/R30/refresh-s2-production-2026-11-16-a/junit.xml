@@ -1,0 +1,341 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="8" time="275.033" timestamp="2026-11-16T16:17:29.832845+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r15_history" name="test_actual_history_worker_indexed_sdk_and_exact_boundary_reads[1]" time="55.816" /><testcase classname="tests.integration.db.test_r15_history" name="test_actual_history_worker_indexed_sdk_and_exact_boundary_reads[7]" time="42.224" /><testcase classname="tests.integration.db.test_r15_history" name="test_history_review_refuses_out_of_record_resource_and_modal_mismatch" time="25.350" /><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[wall]" time="32.634"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">http = (&lt;starlette.testclient.TestClient object at 0x0000023191ED8260&gt;, [{'Authorization': 'Bearer fea_AqNthV-2CN_Vr6d_B_xNUq...orkers.runner.worker.Worker object at 0x000002318814FD40&gt;, &lt;fastapi.applications.FastAPI object at 0x000002318F0001D0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002318A38F3E0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002319065F920&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58721/fea_test_065c5bcf773840c6a9a5f3db8ee9f07a)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-807/test_history_real_failures_nev0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002319062ADE0&gt;
+failure = 'wall'
+
+    @pytest.mark.parametrize('failure',['wall','output','file','database','cancel_solving'])
+    def test_history_real_failures_never_publish_incomplete_success(http,pipeline,admin_engine,tmp_path,monkeypatch,failure):
+        request=settings()
+        if failure in {'output','cancel_solving'}:
+            value=request.model_dump(mode='json');value['grid'].update(steps=50000 if failure=='output' else 30000,excitations=[])
+            from fea_backend.domain.inelastic3d import ModalHistorySettings
+            request=ModalHistorySettings.model_validate(value)
+        prefix,base,job,body,auth=admit(http,pipeline,tmp_path,request,wall=3 if failure=='wall' else 60)
+        client,headers,worker,app=http
+        entered=threading.Event();observations,limits=observe_process(monkeypatch,entered if failure=='cancel_solving' else None)
+        if failure=='file':
+            store=app.state.artifacts.store;original=store.put_new
+            def obstructed(key,source):
+                path=store._path(key,create=True);path.mkdir()
+                try:return original(key,source)
+                finally:path.rmdir()
+            monkeypatch.setattr(store,'put_new',obstructed)
+        if failure=='database':
+            with admin_engine.begin() as conn:
+                conn.execute(text("""CREATE FUNCTION fea.r15_reject_success() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN RAISE EXCEPTION 'R15 publication fault probe' USING ERRCODE='40001'; END $$"""))
+                conn.execute(text("""CREATE TRIGGER r15_reject_history_success BEFORE UPDATE ON fea.analysis_jobs
+                    FOR EACH ROW WHEN(NEW.kind='modal_history' AND NEW.state='succeeded') EXECUTE FUNCTION fea.r15_reject_success()"""))
+        try:
+            if failure=='cancel_solving':
+                thread,values,errors=start_worker(worker)
+                try:
+                    assert entered.wait(40),'History child solving phase not observed'
+                    response=client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+                    assert response.status_code==200 and response.json()['state']=='cancel_requested',response.text
+                finally:join_worker(thread,worker)
+                assert not errors and values,errors
+                result=values[0]
+            else:result=worker.tick()
+        finally:
+            if failure=='database':
+                with admin_engine.begin() as conn:
+                    conn.execute(text('DROP TRIGGER r15_reject_history_success ON fea.analysis_jobs'))
+                    conn.execute(text('DROP FUNCTION fea.r15_reject_success()'))
+        reaped=result is None
+        if reaped:
+            assert failure=='wall'
+            assert [str(v) for v in worker.queue.reap()]==[job]
+&gt;       status=terminal(http,admin_engine,prefix,job,'cancelled' if failure=='cancel_solving' else 'failed',attempt_state='expired' if reaped else None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r15_failures.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_r15_failures.py:45: in terminal
+    inventory(conn,app.state.artifacts.store.store_id,code='BACKUP_INVALID')
+src\fea_backend\infrastructure\backup\references.py:151: in inventory
+    checked = artifact(ref, row, kind, job=value.job_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:104: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:59: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[output]" time="31.433"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">http = (&lt;starlette.testclient.TestClient object at 0x000002319223FFB0&gt;, [{'Authorization': 'Bearer fea_E7RINVSnNrVOAd8HdbJSnZ...orkers.runner.worker.Worker object at 0x0000023190698B60&gt;, &lt;fastapi.applications.FastAPI object at 0x000002318F1DACC0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002318F1E4F20&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000023191E17060&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58721/fea_test_065c5bcf773840c6a9a5f3db8ee9f07a)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-807/test_history_real_failures_nev1')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002319223E330&gt;
+failure = 'output'
+
+    @pytest.mark.parametrize('failure',['wall','output','file','database','cancel_solving'])
+    def test_history_real_failures_never_publish_incomplete_success(http,pipeline,admin_engine,tmp_path,monkeypatch,failure):
+        request=settings()
+        if failure in {'output','cancel_solving'}:
+            value=request.model_dump(mode='json');value['grid'].update(steps=50000 if failure=='output' else 30000,excitations=[])
+            from fea_backend.domain.inelastic3d import ModalHistorySettings
+            request=ModalHistorySettings.model_validate(value)
+        prefix,base,job,body,auth=admit(http,pipeline,tmp_path,request,wall=3 if failure=='wall' else 60)
+        client,headers,worker,app=http
+        entered=threading.Event();observations,limits=observe_process(monkeypatch,entered if failure=='cancel_solving' else None)
+        if failure=='file':
+            store=app.state.artifacts.store;original=store.put_new
+            def obstructed(key,source):
+                path=store._path(key,create=True);path.mkdir()
+                try:return original(key,source)
+                finally:path.rmdir()
+            monkeypatch.setattr(store,'put_new',obstructed)
+        if failure=='database':
+            with admin_engine.begin() as conn:
+                conn.execute(text("""CREATE FUNCTION fea.r15_reject_success() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN RAISE EXCEPTION 'R15 publication fault probe' USING ERRCODE='40001'; END $$"""))
+                conn.execute(text("""CREATE TRIGGER r15_reject_history_success BEFORE UPDATE ON fea.analysis_jobs
+                    FOR EACH ROW WHEN(NEW.kind='modal_history' AND NEW.state='succeeded') EXECUTE FUNCTION fea.r15_reject_success()"""))
+        try:
+            if failure=='cancel_solving':
+                thread,values,errors=start_worker(worker)
+                try:
+                    assert entered.wait(40),'History child solving phase not observed'
+                    response=client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+                    assert response.status_code==200 and response.json()['state']=='cancel_requested',response.text
+                finally:join_worker(thread,worker)
+                assert not errors and values,errors
+                result=values[0]
+            else:result=worker.tick()
+        finally:
+            if failure=='database':
+                with admin_engine.begin() as conn:
+                    conn.execute(text('DROP TRIGGER r15_reject_history_success ON fea.analysis_jobs'))
+                    conn.execute(text('DROP FUNCTION fea.r15_reject_success()'))
+        reaped=result is None
+        if reaped:
+            assert failure=='wall'
+            assert [str(v) for v in worker.queue.reap()]==[job]
+&gt;       status=terminal(http,admin_engine,prefix,job,'cancelled' if failure=='cancel_solving' else 'failed',attempt_state='expired' if reaped else None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r15_failures.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_r15_failures.py:45: in terminal
+    inventory(conn,app.state.artifacts.store.store_id,code='BACKUP_INVALID')
+src\fea_backend\infrastructure\backup\references.py:151: in inventory
+    checked = artifact(ref, row, kind, job=value.job_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:104: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:59: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[file]" time="28.488"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">http = (&lt;starlette.testclient.TestClient object at 0x000002318E683500&gt;, [{'Authorization': 'Bearer fea_gVBbBUbL4LTH8-0lkXbCPG...orkers.runner.worker.Worker object at 0x00000231FFAE7890&gt;, &lt;fastapi.applications.FastAPI object at 0x000002319223FAD0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000023190DA4830&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002318EC10E00&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58721/fea_test_065c5bcf773840c6a9a5f3db8ee9f07a)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-807/test_history_real_failures_nev2')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002318EE9E780&gt;
+failure = 'file'
+
+    @pytest.mark.parametrize('failure',['wall','output','file','database','cancel_solving'])
+    def test_history_real_failures_never_publish_incomplete_success(http,pipeline,admin_engine,tmp_path,monkeypatch,failure):
+        request=settings()
+        if failure in {'output','cancel_solving'}:
+            value=request.model_dump(mode='json');value['grid'].update(steps=50000 if failure=='output' else 30000,excitations=[])
+            from fea_backend.domain.inelastic3d import ModalHistorySettings
+            request=ModalHistorySettings.model_validate(value)
+        prefix,base,job,body,auth=admit(http,pipeline,tmp_path,request,wall=3 if failure=='wall' else 60)
+        client,headers,worker,app=http
+        entered=threading.Event();observations,limits=observe_process(monkeypatch,entered if failure=='cancel_solving' else None)
+        if failure=='file':
+            store=app.state.artifacts.store;original=store.put_new
+            def obstructed(key,source):
+                path=store._path(key,create=True);path.mkdir()
+                try:return original(key,source)
+                finally:path.rmdir()
+            monkeypatch.setattr(store,'put_new',obstructed)
+        if failure=='database':
+            with admin_engine.begin() as conn:
+                conn.execute(text("""CREATE FUNCTION fea.r15_reject_success() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN RAISE EXCEPTION 'R15 publication fault probe' USING ERRCODE='40001'; END $$"""))
+                conn.execute(text("""CREATE TRIGGER r15_reject_history_success BEFORE UPDATE ON fea.analysis_jobs
+                    FOR EACH ROW WHEN(NEW.kind='modal_history' AND NEW.state='succeeded') EXECUTE FUNCTION fea.r15_reject_success()"""))
+        try:
+            if failure=='cancel_solving':
+                thread,values,errors=start_worker(worker)
+                try:
+                    assert entered.wait(40),'History child solving phase not observed'
+                    response=client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+                    assert response.status_code==200 and response.json()['state']=='cancel_requested',response.text
+                finally:join_worker(thread,worker)
+                assert not errors and values,errors
+                result=values[0]
+            else:result=worker.tick()
+        finally:
+            if failure=='database':
+                with admin_engine.begin() as conn:
+                    conn.execute(text('DROP TRIGGER r15_reject_history_success ON fea.analysis_jobs'))
+                    conn.execute(text('DROP FUNCTION fea.r15_reject_success()'))
+        reaped=result is None
+        if reaped:
+            assert failure=='wall'
+            assert [str(v) for v in worker.queue.reap()]==[job]
+&gt;       status=terminal(http,admin_engine,prefix,job,'cancelled' if failure=='cancel_solving' else 'failed',attempt_state='expired' if reaped else None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r15_failures.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_r15_failures.py:45: in terminal
+    inventory(conn,app.state.artifacts.store.store_id,code='BACKUP_INVALID')
+src\fea_backend\infrastructure\backup\references.py:151: in inventory
+    checked = artifact(ref, row, kind, job=value.job_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:104: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:59: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[database]" time="28.800"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">http = (&lt;starlette.testclient.TestClient object at 0x000002318EE0E660&gt;, [{'Authorization': 'Bearer fea_hvy6ZdK3uIiQIEeLmDpEeh...orkers.runner.worker.Worker object at 0x0000023190C4F5F0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000231929C1280&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000023190964C50&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000023190527BA0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58721/fea_test_065c5bcf773840c6a9a5f3db8ee9f07a)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-807/test_history_real_failures_nev3')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023190C476E0&gt;
+failure = 'database'
+
+    @pytest.mark.parametrize('failure',['wall','output','file','database','cancel_solving'])
+    def test_history_real_failures_never_publish_incomplete_success(http,pipeline,admin_engine,tmp_path,monkeypatch,failure):
+        request=settings()
+        if failure in {'output','cancel_solving'}:
+            value=request.model_dump(mode='json');value['grid'].update(steps=50000 if failure=='output' else 30000,excitations=[])
+            from fea_backend.domain.inelastic3d import ModalHistorySettings
+            request=ModalHistorySettings.model_validate(value)
+        prefix,base,job,body,auth=admit(http,pipeline,tmp_path,request,wall=3 if failure=='wall' else 60)
+        client,headers,worker,app=http
+        entered=threading.Event();observations,limits=observe_process(monkeypatch,entered if failure=='cancel_solving' else None)
+        if failure=='file':
+            store=app.state.artifacts.store;original=store.put_new
+            def obstructed(key,source):
+                path=store._path(key,create=True);path.mkdir()
+                try:return original(key,source)
+                finally:path.rmdir()
+            monkeypatch.setattr(store,'put_new',obstructed)
+        if failure=='database':
+            with admin_engine.begin() as conn:
+                conn.execute(text("""CREATE FUNCTION fea.r15_reject_success() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN RAISE EXCEPTION 'R15 publication fault probe' USING ERRCODE='40001'; END $$"""))
+                conn.execute(text("""CREATE TRIGGER r15_reject_history_success BEFORE UPDATE ON fea.analysis_jobs
+                    FOR EACH ROW WHEN(NEW.kind='modal_history' AND NEW.state='succeeded') EXECUTE FUNCTION fea.r15_reject_success()"""))
+        try:
+            if failure=='cancel_solving':
+                thread,values,errors=start_worker(worker)
+                try:
+                    assert entered.wait(40),'History child solving phase not observed'
+                    response=client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+                    assert response.status_code==200 and response.json()['state']=='cancel_requested',response.text
+                finally:join_worker(thread,worker)
+                assert not errors and values,errors
+                result=values[0]
+            else:result=worker.tick()
+        finally:
+            if failure=='database':
+                with admin_engine.begin() as conn:
+                    conn.execute(text('DROP TRIGGER r15_reject_history_success ON fea.analysis_jobs'))
+                    conn.execute(text('DROP FUNCTION fea.r15_reject_success()'))
+        reaped=result is None
+        if reaped:
+            assert failure=='wall'
+            assert [str(v) for v in worker.queue.reap()]==[job]
+&gt;       status=terminal(http,admin_engine,prefix,job,'cancelled' if failure=='cancel_solving' else 'failed',attempt_state='expired' if reaped else None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r15_failures.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_r15_failures.py:45: in terminal
+    inventory(conn,app.state.artifacts.store.store_id,code='BACKUP_INVALID')
+src\fea_backend\infrastructure\backup\references.py:151: in inventory
+    checked = artifact(ref, row, kind, job=value.job_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:104: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:59: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[cancel_solving]" time="27.746"><failure message="fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent">http = (&lt;starlette.testclient.TestClient object at 0x000002318ED90AA0&gt;, [{'Authorization': 'Bearer fea_uFNw5JgQoV-7q1kqijvCqi...orkers.runner.worker.Worker object at 0x000002318ED90D40&gt;, &lt;fastapi.applications.FastAPI object at 0x000002318EC704D0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000023192A947A0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000231903D63E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58721/fea_test_065c5bcf773840c6a9a5f3db8ee9f07a)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-807/test_history_real_failures_nev4')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000023190598920&gt;
+failure = 'cancel_solving'
+
+    @pytest.mark.parametrize('failure',['wall','output','file','database','cancel_solving'])
+    def test_history_real_failures_never_publish_incomplete_success(http,pipeline,admin_engine,tmp_path,monkeypatch,failure):
+        request=settings()
+        if failure in {'output','cancel_solving'}:
+            value=request.model_dump(mode='json');value['grid'].update(steps=50000 if failure=='output' else 30000,excitations=[])
+            from fea_backend.domain.inelastic3d import ModalHistorySettings
+            request=ModalHistorySettings.model_validate(value)
+        prefix,base,job,body,auth=admit(http,pipeline,tmp_path,request,wall=3 if failure=='wall' else 60)
+        client,headers,worker,app=http
+        entered=threading.Event();observations,limits=observe_process(monkeypatch,entered if failure=='cancel_solving' else None)
+        if failure=='file':
+            store=app.state.artifacts.store;original=store.put_new
+            def obstructed(key,source):
+                path=store._path(key,create=True);path.mkdir()
+                try:return original(key,source)
+                finally:path.rmdir()
+            monkeypatch.setattr(store,'put_new',obstructed)
+        if failure=='database':
+            with admin_engine.begin() as conn:
+                conn.execute(text("""CREATE FUNCTION fea.r15_reject_success() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN RAISE EXCEPTION 'R15 publication fault probe' USING ERRCODE='40001'; END $$"""))
+                conn.execute(text("""CREATE TRIGGER r15_reject_history_success BEFORE UPDATE ON fea.analysis_jobs
+                    FOR EACH ROW WHEN(NEW.kind='modal_history' AND NEW.state='succeeded') EXECUTE FUNCTION fea.r15_reject_success()"""))
+        try:
+            if failure=='cancel_solving':
+                thread,values,errors=start_worker(worker)
+                try:
+                    assert entered.wait(40),'History child solving phase not observed'
+                    response=client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+                    assert response.status_code==200 and response.json()['state']=='cancel_requested',response.text
+                finally:join_worker(thread,worker)
+                assert not errors and values,errors
+                result=values[0]
+            else:result=worker.tick()
+        finally:
+            if failure=='database':
+                with admin_engine.begin() as conn:
+                    conn.execute(text('DROP TRIGGER r15_reject_history_success ON fea.analysis_jobs'))
+                    conn.execute(text('DROP FUNCTION fea.r15_reject_success()'))
+        reaped=result is None
+        if reaped:
+            assert failure=='wall'
+            assert [str(v) for v in worker.queue.reap()]==[job]
+&gt;       status=terminal(http,admin_engine,prefix,job,'cancelled' if failure=='cancel_solving' else 'failed',attempt_state='expired' if reaped else None)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r15_failures.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_r15_failures.py:45: in terminal
+    inventory(conn,app.state.artifacts.store.store_id,code='BACKUP_INVALID')
+src\fea_backend\infrastructure\backup\references.py:151: in inventory
+    checked = artifact(ref, row, kind, job=value.job_id)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\infrastructure\backup\references.py:104: in artifact
+    fail()
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+    def fail() -&gt; None:
+&gt;       raise BackendError(code, "Retained lifecycle reference is inconsistent")
+E       fea_backend.errors.BackendError: Retained lifecycle reference is inconsistent
+
+src\fea_backend\infrastructure\backup\references.py:59: BackendError</failure></testcase></testsuite></testsuites>

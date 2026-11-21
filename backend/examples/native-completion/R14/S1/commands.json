@@ -1,0 +1,75 @@
+[
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/python.exe -m pytest tests/numerical/native3d tests/contracts --native-report examples/native-completion/R14/S1/native-regression.json --junitxml examples/native-completion/R14/S1/native-regression.xml -q",
+    "environment": {
+      "FEA_NATIVE_EVIDENCE_STEP": "R14",
+      "FEA_NATIVE_EVIDENCE_RUN": "S1"
+    },
+    "result": "native-regression.json"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/python.exe -m mypy src",
+    "result": "mypy-final.log"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/python.exe -m ruff check src scripts/export_contracts.py scripts/replay_spectrum_quality.py tests/numerical/native3d/test_spectrum_quality.py",
+    "result": "ruff-final.log"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/python.exe scripts/export_contracts.py; .venv/Scripts/python.exe scripts/export_web_types.py",
+    "result": "actual exported schemas and generated TypeScript"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/uv.exe build --offline --wheel --out-dir ../.tools/native-completion-r14-s1",
+    "result": "wheel-build.log"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/uv.exe pip install --offline --python .venv-native/Scripts/python.exe --no-deps ../.tools/native-completion-r14-s1/fea_backend-0.1.0-py3-none-any.whl",
+    "result": "wheel-install.log"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv-native/Scripts/python.exe -I scripts/audit_r13_installed.py .. ../.tools/native-completion-r14-s1/fea_backend-0.1.0-py3-none-any.whl examples/native-completion/R14/S1/installed-audit.json",
+    "result": "installed-audit.json"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv/Scripts/python.exe scripts/replay_spectrum_quality.py examples/native-completion/R14/S1/source-replay",
+    "result": "source-replay/acceptance.json"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv-native/Scripts/python.exe -I scripts/replay_spectrum_quality.py examples/native-completion/R14/S1/installed-replay",
+    "result": "installed-replay/acceptance.json"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv-native/Scripts/python.exe -I -m fea_backend.solvers.native.advanced3d examples/native-advanced/cantilever.request.json examples/native-completion/R14/S1/installed-cli-result.json",
+    "result": "installed-cli.log; installed-cli-check.json; repeat exit 2/no overwrite"
+  },
+  {
+    "cwd": "backend",
+    "command": ".venv-native/Scripts/python.exe -I -m fea_backend.solvers.native.advanced3d examples/native-completion/R14/S1/invalid-units.request.json examples/native-completion/R14/S1/invalid-units.result.json",
+    "result": "invalid-units.log; exit 2/no success output"
+  },
+  {
+    "cwd": "frontend",
+    "command": "npm run test:native",
+    "environment": {
+      "FEA_NATIVE_EVIDENCE_STEP": "R14",
+      "FEA_NATIVE_EVIDENCE_RUN": "S1"
+    },
+    "result": "frontend-native.log"
+  },
+  {
+    "cwd": "frontend",
+    "command": "npm run build",
+    "result": "frontend-build.log"
+  }
+]

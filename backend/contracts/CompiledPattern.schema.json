@@ -1,0 +1,25 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "self_weight_multiplier": {
+      "title": "Self Weight Multiplier",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "name",
+    "self_weight_multiplier"
+  ],
+  "title": "CompiledPattern",
+  "type": "object"
+}

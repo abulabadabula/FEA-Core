@@ -1,0 +1,1130 @@
+{
+  "$defs": {
+    "DirectionMass": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "represented_mass_kg": {
+          "title": "Represented Mass Kg",
+          "type": "number"
+        },
+        "accessible_mass_kg": {
+          "title": "Accessible Mass Kg",
+          "type": "number"
+        },
+        "captured_mass_kg": {
+          "title": "Captured Mass Kg",
+          "type": "number"
+        },
+        "accessible_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible Ratio"
+        }
+      },
+      "required": [
+        "direction",
+        "represented_mass_kg",
+        "accessible_mass_kg",
+        "captured_mass_kg",
+        "accessible_ratio"
+      ],
+      "title": "DirectionMass",
+      "type": "object"
+    },
+    "FrozenMeshBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "exclusiveMinimum": 0,
+          "maximum": 8388608,
+          "title": "Byte Length",
+          "type": "integer"
+        },
+        "mesh_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Mesh Hash",
+          "type": "string"
+        },
+        "cache_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Cache Key",
+          "type": "string"
+        },
+        "source_revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Source Revision Hash",
+          "type": "string"
+        },
+        "analysis_model_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Analysis Model Hash",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "generator_version": {
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/MeshElementBinding"
+          },
+          "maxItems": 5000,
+          "title": "Elements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checksum",
+        "byte_length",
+        "mesh_hash",
+        "cache_key",
+        "source_revision_hash",
+        "analysis_model_hash",
+        "implementation_hash",
+        "generator_version",
+        "elements"
+      ],
+      "title": "FrozenMeshBinding",
+      "type": "object"
+    },
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "MeshElementBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "input_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Input Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "member_span_m": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Member Span M"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "input_id",
+        "source_id"
+      ],
+      "title": "MeshElementBinding",
+      "type": "object"
+    },
+    "ModalAdmissionBound": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "exclusiveMinimum": 0,
+          "title": "Lower",
+          "type": "number"
+        },
+        "upper": {
+          "exclusiveMinimum": 0,
+          "title": "Upper",
+          "type": "number"
+        },
+        "reconstruction_error": {
+          "minimum": 0,
+          "title": "Reconstruction Error",
+          "type": "number"
+        },
+        "factor_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Factor Nnz",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "reconstruction_error",
+        "factor_nnz"
+      ],
+      "title": "ModalAdmissionBound",
+      "type": "object"
+    },
+    "ModalModeSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "mode_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Mode Id",
+          "type": "string"
+        },
+        "index": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Index",
+          "type": "integer"
+        },
+        "frequency_hz": {
+          "exclusiveMinimum": 0,
+          "title": "Frequency Hz",
+          "type": "number"
+        },
+        "period_s": {
+          "exclusiveMinimum": 0,
+          "title": "Period S",
+          "type": "number"
+        },
+        "eigenvalue_rad2_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Eigenvalue Rad2 S2",
+          "type": "number"
+        },
+        "modal_mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Modal Mass Kg",
+          "type": "number"
+        },
+        "participation_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Participation Xyz",
+          "type": "array"
+        },
+        "effective_mass_xyz_kg": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Effective Mass Xyz Kg",
+          "type": "array"
+        },
+        "residual_relative": {
+          "title": "Residual Relative",
+          "type": "number"
+        }
+      },
+      "required": [
+        "mode_id",
+        "index",
+        "frequency_hz",
+        "period_s",
+        "eigenvalue_rad2_s2",
+        "modal_mass_kg",
+        "participation_xyz",
+        "effective_mass_xyz_kg",
+        "residual_relative"
+      ],
+      "title": "ModalModeSummary",
+      "type": "object"
+    },
+    "ModalProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "native-modal-quality/1",
+          "default": "native-modal-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "raw_checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Raw Checksum",
+          "type": "string"
+        },
+        "mesh": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FrozenMeshBinding"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "summary": {
+          "$ref": "#/$defs/ModalSummary"
+        },
+        "quality": {
+          "$ref": "#/$defs/ModalQualityReport"
+        }
+      },
+      "required": [
+        "revision_hash",
+        "plan_hash",
+        "compiled_hash",
+        "implementation_hash",
+        "raw_checksum",
+        "summary",
+        "quality"
+      ],
+      "title": "ModalProvenance",
+      "type": "object"
+    },
+    "ModalQualityMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "error": {
+          "minimum": 0,
+          "title": "Error",
+          "type": "number"
+        },
+        "limit": {
+          "exclusiveMinimum": 0,
+          "title": "Limit",
+          "type": "number"
+        },
+        "mode_index": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode Index"
+        }
+      },
+      "required": [
+        "name",
+        "error",
+        "limit"
+      ],
+      "title": "ModalQualityMetric",
+      "type": "object"
+    },
+    "ModalQualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "reference_version": {
+          "anyOf": [
+            {
+              "enum": [
+                "dense_spectral/1",
+                "sparse_inertia/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Version"
+        },
+        "sparse_reference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModalSparseReferenceEvidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "schema_version": {
+          "const": "fea-modal-quality/1",
+          "default": "fea-modal-quality/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "quality_version": {
+          "const": "native-modal-quality/1",
+          "default": "native-modal-quality/1",
+          "title": "Quality Version",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "input_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "raw_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Raw Hash",
+          "type": "string"
+        },
+        "runtime_source_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Runtime Source Hash",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/ModalQualityMetric"
+          },
+          "maxItems": 4096,
+          "minItems": 1,
+          "title": "Metrics",
+          "type": "array"
+        },
+        "shape_is_physical_displacement": {
+          "const": false,
+          "default": false,
+          "title": "Shape Is Physical Displacement",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "status",
+        "input_hash",
+        "raw_hash",
+        "runtime_source_hash",
+        "metrics"
+      ],
+      "title": "ModalQualityReport",
+      "type": "object"
+    },
+    "ModalSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "reciprocal_symmetric_dense/1",
+                "reciprocal_sparse_coordinate/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "enum": [
+                "dense_spectral/1",
+                "sparse_inertia/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "orthogonality_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Orthogonality Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modes"
+      ],
+      "title": "ModalSettings",
+      "type": "object"
+    },
+    "ModalSparseDiagnostics": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "native-modal-sparse-diagnostics/1",
+          "default": "native-modal-sparse-diagnostics/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "reduced_dofs": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Reduced Dofs",
+          "type": "integer"
+        },
+        "finite_modes": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Finite Modes",
+          "type": "integer"
+        },
+        "massless_dofs": {
+          "maximum": 1200,
+          "minimum": 0,
+          "title": "Massless Dofs",
+          "type": "integer"
+        },
+        "requested_modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Requested Modes",
+          "type": "integer"
+        },
+        "matrix_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Matrix Nnz",
+          "type": "integer"
+        },
+        "pair_factor_nnz": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Pair Factor Nnz",
+          "type": "integer"
+        },
+        "mass_factor_columns": {
+          "maximum": 2400,
+          "minimum": 1,
+          "title": "Mass Factor Columns",
+          "type": "integer"
+        },
+        "mass_factor_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Mass Factor Nnz",
+          "type": "integer"
+        },
+        "arpack_inverse_applications": {
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Arpack Inverse Applications",
+          "type": "integer"
+        },
+        "refinement_inverse_applications": {
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Refinement Inverse Applications",
+          "type": "integer"
+        },
+        "inverse_applications": {
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Inverse Applications",
+          "type": "integer"
+        },
+        "refinement_steps": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Refinement Steps",
+          "type": "integer"
+        },
+        "projected_modes": {
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Projected Modes",
+          "type": "integer"
+        },
+        "arpack_iteration_limit": {
+          "const": 1000,
+          "default": 1000,
+          "title": "Arpack Iteration Limit",
+          "type": "integer"
+        },
+        "eigenpair_tolerance": {
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Eigenpair Tolerance",
+          "type": "number"
+        },
+        "eigenpair_elapsed_seconds": {
+          "minimum": 0,
+          "title": "Eigenpair Elapsed Seconds",
+          "type": "number"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/ModalAdmissionBound"
+        },
+        "active_mass": {
+          "$ref": "#/$defs/ModalAdmissionBound"
+        },
+        "reciprocal_lower": {
+          "exclusiveMinimum": 0,
+          "title": "Reciprocal Lower",
+          "type": "number"
+        },
+        "reciprocal_upper": {
+          "exclusiveMinimum": 0,
+          "title": "Reciprocal Upper",
+          "type": "number"
+        },
+        "range_iteration_limit": {
+          "const": 1000,
+          "default": 1000,
+          "title": "Range Iteration Limit",
+          "type": "integer"
+        },
+        "range_iterations_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Range Iterations Xyz",
+          "type": "array"
+        },
+        "range_residuals_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Range Residuals Xyz",
+          "type": "array"
+        },
+        "range_condition_estimates_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Range Condition Estimates Xyz",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reduced_dofs",
+        "finite_modes",
+        "massless_dofs",
+        "requested_modes",
+        "matrix_nnz",
+        "pair_factor_nnz",
+        "mass_factor_columns",
+        "mass_factor_nnz",
+        "arpack_inverse_applications",
+        "refinement_inverse_applications",
+        "inverse_applications",
+        "refinement_steps",
+        "projected_modes",
+        "eigenpair_tolerance",
+        "eigenpair_elapsed_seconds",
+        "stiffness",
+        "active_mass",
+        "reciprocal_lower",
+        "reciprocal_upper",
+        "range_iterations_xyz",
+        "range_residuals_xyz",
+        "range_condition_estimates_xyz"
+      ],
+      "title": "ModalSparseDiagnostics",
+      "type": "object"
+    },
+    "ModalSparseReferenceEvidence": {
+      "additionalProperties": false,
+      "properties": {
+        "reduced_dofs": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Reduced Dofs",
+          "type": "integer"
+        },
+        "finite_modes": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Finite Modes",
+          "type": "integer"
+        },
+        "matrix_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Matrix Nnz",
+          "type": "integer"
+        },
+        "max_factor_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Max Factor Nnz",
+          "type": "integer"
+        },
+        "factorizations": {
+          "maximum": 67,
+          "minimum": 1,
+          "title": "Factorizations",
+          "type": "integer"
+        },
+        "brackets": {
+          "items": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "type": "array"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Brackets",
+          "type": "array"
+        },
+        "accessible_error_bound_kg": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Accessible Error Bound Kg",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reduced_dofs",
+        "finite_modes",
+        "matrix_nnz",
+        "max_factor_nnz",
+        "factorizations",
+        "brackets",
+        "accessible_error_bound_kg"
+      ],
+      "title": "ModalSparseReferenceEvidence",
+      "type": "object"
+    },
+    "ModalSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "solver_diagnostics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModalSparseDiagnostics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "analysis": {
+          "const": "modal",
+          "default": "modal",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "mass_definition": {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        "settings": {
+          "$ref": "#/$defs/ModalSettings"
+        },
+        "modes": {
+          "items": {
+            "$ref": "#/$defs/ModalModeSummary"
+          },
+          "maxItems": 256,
+          "minItems": 1,
+          "title": "Modes",
+          "type": "array"
+        },
+        "direction_mass": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/DirectionMass"
+            },
+            {
+              "$ref": "#/$defs/DirectionMass"
+            },
+            {
+              "$ref": "#/$defs/DirectionMass"
+            }
+          ],
+          "title": "Direction Mass",
+          "type": "array"
+        },
+        "physical_dofs": {
+          "maximum": 6000,
+          "minimum": 1,
+          "title": "Physical Dofs",
+          "type": "integer"
+        },
+        "reduced_dofs": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Reduced Dofs",
+          "type": "integer"
+        },
+        "resolved_finite_modes": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Resolved Finite Modes",
+          "type": "integer"
+        },
+        "normalization": {
+          "const": "max_translation_one; translation=1,rotation=1/m",
+          "default": "max_translation_one; translation=1,rotation=1/m",
+          "title": "Normalization",
+          "type": "string"
+        },
+        "shape_is_physical_displacement": {
+          "const": false,
+          "default": false,
+          "title": "Shape Is Physical Displacement",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "case_id",
+        "mass_definition",
+        "settings",
+        "modes",
+        "direction_mass",
+        "physical_dofs",
+        "reduced_dofs",
+        "resolved_finite_modes"
+      ],
+      "title": "ModalSummary",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "result_id": {
+      "format": "uuid",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "job_id": {
+      "format": "uuid",
+      "title": "Job Id",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "plan_id": {
+      "format": "uuid",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "attempt_id": {
+      "format": "uuid",
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    },
+    "quality": {
+      "const": "passed",
+      "default": "passed",
+      "title": "Quality",
+      "type": "string"
+    },
+    "analysis": {
+      "const": "modal",
+      "default": "modal",
+      "title": "Analysis",
+      "type": "string"
+    },
+    "provenance": {
+      "$ref": "#/$defs/ModalProvenance"
+    }
+  },
+  "required": [
+    "result_id",
+    "job_id",
+    "revision_id",
+    "plan_id",
+    "attempt_id",
+    "created_at",
+    "provenance"
+  ],
+  "title": "ModalOverview",
+  "type": "object"
+}

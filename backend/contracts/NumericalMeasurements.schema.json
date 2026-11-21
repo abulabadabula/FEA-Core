@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "free_residual": {
+      "title": "Free Residual",
+      "type": "number"
+    },
+    "equilibrium": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Equilibrium",
+      "type": "array"
+    },
+    "equilibrium_relative": {
+      "title": "Equilibrium Relative",
+      "type": "number"
+    },
+    "energy_basis": {
+      "const": "condensed_nodal",
+      "default": "condensed_nodal",
+      "title": "Energy Basis",
+      "type": "string"
+    },
+    "discrete_strain_energy": {
+      "title": "Discrete Strain Energy",
+      "type": "number"
+    },
+    "load_work": {
+      "title": "Load Work",
+      "type": "number"
+    },
+    "prescribed_work": {
+      "title": "Prescribed Work",
+      "type": "number"
+    },
+    "energy_relative": {
+      "title": "Energy Relative",
+      "type": "number"
+    },
+    "quality_certified": {
+      "const": false,
+      "default": false,
+      "title": "Quality Certified",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "free_residual",
+    "equilibrium",
+    "equilibrium_relative",
+    "discrete_strain_energy",
+    "load_work",
+    "prescribed_work",
+    "energy_relative"
+  ],
+  "title": "NumericalMeasurements",
+  "type": "object"
+}

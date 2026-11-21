@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="13.958" timestamp="2026-11-06T16:44:29.349738+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r11_mesh" name="test_generated_shell_modal_freezes_mesh_and_mass" time="12.280"><failure message="AssertionError: {&quot;code&quot;:&quot;MESH_COMPILER_CONFLICT&quot;,&quot;message&quot;:&quot;Selected mesh owns compiler settings&quot;,&quot;trace_id&quot;:&quot;26d1b7eef2da425e99fd3889541259ca&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 409 == 201&#10; +  where 409 = &lt;Response [409 Conflict]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x0000011C14C4B6B0&gt;, [{'Authorization': 'Bearer fea_1cOrYoSB_uU_U5MtyFihk-...orkers.runner.worker.Worker object at 0x0000011C1B6862D0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000011C1AFA28D0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000011C16D86AE0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000011C15D39F80&gt;)
+
+    def test_generated_shell_modal_freezes_mesh_and_mass(http, pipeline):
+        client, headers, worker, _ = http
+        source = source_model("shell-thick").model_dump(mode="json")
+        for material in source["materials"]:
+            material["mass_density"] = 2500.0  # Declared synthetic test density, kg/m3.
+        prefix, revision = save(http, pipeline, source)
+        endpoint = prefix + f"/revisions/{revision}"
+        settings = dict(
+            generator="generate", generator_version="structured-cartesian/1", target_size_m=0.4
+        )
+        preview = client.post(endpoint + "/mesh-validation", headers=headers[0], json=settings)
+        assert preview.status_code == 200, preview.text
+        saved = client.post(endpoint + "/meshes", headers=headers[0], json=settings)
+        assert saved.status_code == 201, saved.text
+        mesh = saved.json()
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["mesh"] = dict(
+            artifact_id=mesh["artifact"]["artifact_id"], mesh_hash=mesh["mesh_hash"]
+        )
+        request["settings"]["compiler"] = preview.json()["mesh"]["compiler_settings"]
+        request["settings"]["compiler"]["constraint_policy"] = "spatial_rigid_3d"
+        request["settings"]["modal"]["mass"] = dict(element_self_mass=True)
+        request["settings"]["modal"]["settings"]["modes"] = 1
+        created = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+&gt;       assert created.status_code == 201, created.text
+E       AssertionError: {"code":"MESH_COMPILER_CONFLICT","message":"Selected mesh owns compiler settings","trace_id":"26d1b7eef2da425e99fd3889541259ca","retryable":false,"issues":[]}
+E       assert 409 == 201
+E        +  where 409 = &lt;Response [409 Conflict]&gt;.status_code
+
+tests\integration\db\test_r11_mesh.py:46: AssertionError</failure></testcase></testsuite></testsuites>

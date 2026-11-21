@@ -1,0 +1,82 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-9.1.1, pluggy-1.7.0 -- C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+Native-only; real PostgreSQL integration tests enabled (no SQLite/mocks)
+rootdir: C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend
+configfile: pyproject.toml
+plugins: anyio-4.15.1
+collecting ... collected 1 item
+
+tests/integration/db/test_r03_sections_browser.py::test_r03_real_section_edit_undo_eb_timoshenko_save_reload Timeout (0:00:30)!
+Thread 0x00001d30 (most recent call first):
+  File "C:\Program Files\Python312\Lib\threading.py", line 355 in wait
+  File "C:\Program Files\Python312\Lib\queue.py", line 171 in get
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1089 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x00001d18 (most recent call first):
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1599 in _readerthread
+  File "C:\Program Files\Python312\Lib\threading.py", line 1012 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x000050a4 (most recent call first):
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1599 in _readerthread
+  File "C:\Program Files\Python312\Lib\threading.py", line 1012 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x000048c4 (most recent call first):
+  File "C:\Program Files\Python312\Lib\threading.py", line 355 in wait
+  File "C:\Program Files\Python312\Lib\queue.py", line 171 in get
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1089 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x00005f6c (most recent call first):
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\psycopg\waiting.py", line 347 in wait_select
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\psycopg\connection.py", line 495 in wait
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\psycopg\cursor.py", line 0 in execute
+Windows fatal exception: access violation
+
+Thread 0x00001d30 (most recent call first):
+  File "C:\Program Files\Python312\Lib\threading.py", line 355 in wait
+  File "C:\Program Files\Python312\Lib\queue.py", line 171 in get
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1089 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x00001d18 (most recent call first):
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1599 in _readerthread
+  File "C:\Program Files\Python312\Lib\threading.py", line 1012 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x000050a4 (most recent call first):
+  File "C:\Program Files\Python312\Lib\subprocess.py", line 1599 in _readerthread
+  File "C:\Program Files\Python312\Lib\threading.py", line 1012 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x000048c4 (most recent call first):
+  File "C:\Program Files\Python312\Lib\threading.py", line 355 in wait
+  File "C:\Program Files\Python312\Lib\queue.py", line 171 in get
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\anyio\_backends\_asyncio.py", line 1089 in run
+  File "C:\Program Files\Python312\Lib\threading.py", line 1075 in _bootstrap_inner
+  File "C:\Program Files\Python312\Lib\threading.py", line 1032 in _bootstrap
+
+Thread 0x00005f6c (most recent call first):
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\psycopg\waiting.py", line 347 in wait_select
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\psycopg\connection.py", line 495 in wait
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\psycopg\cursor.py", line 113 in execute
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\engine\default.py", line 964 in do_execute
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1976 in _exec_single_context
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1855 in _execute_context
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1650 in _execute_clauseelement
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 526 in _execute_on_connection
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\sql\elements.py", line 544 in _execute_on_scalar
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\engine\base.py", line 1317 in scalar
+  File "C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\.venv\Lib\site-packages\sqlalchemy\orm\session.py", line 2266 in _execute_internal
+  File Windows fatal exception: access violation
+

@@ -1,0 +1,31 @@
+{
+  "environment": {
+    "PYTHONUTF8": "1",
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S13",
+    "FEA_TEST_RUNTIME_PYTHON": "C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/.venv-native/Scripts/python.exe",
+    "FEA_BROWSER_MODULE": "C:/Users/CSEen/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright",
+    "FEA_BROWSER_EXECUTABLE": "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe",
+    "VITE_FEA_PROFILE": "local",
+    "VITE_FEA_API_URL": ""
+  },
+  "commands": [
+    "backend cwd: .venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_solver_diagnostics.py tests/contracts/test_solver_diagnostics_pipeline.py tests/numerical/native3d/test_sparse_quality_gate.py -q --native-report=examples/native-completion/R13/S13/native-focused.json --junitxml=examples/native-completion/R13/S13/native-focused.xml",
+    "backend cwd: .venv/Scripts/python.exe -m pytest tests/numerical/native3d tests/contracts -q --native-report=examples/native-completion/R13/S13/native-regression.json --junitxml=examples/native-completion/R13/S13/native-regression.xml",
+    "backend cwd: .venv/Scripts/python.exe -m mypy --platform win32 src",
+    "backend cwd: .venv/Scripts/python.exe -m ruff check src tests/numerical/native3d/test_solver_diagnostics.py tests/contracts/test_solver_diagnostics_pipeline.py tests/integration/db/test_r13_diagnostics.py tests/integration/db/test_r13_method_browser.py scripts/audit_r13_installed.py scripts/export_contracts.py",
+    "backend cwd: .venv/Scripts/python.exe scripts/export_contracts.py; .venv/Scripts/python.exe scripts/export_web_types.py; .venv/Scripts/python.exe scripts/export_web_types.py --check",
+    "npm --prefix frontend run check:native",
+    "backend/.venv/Scripts/uv.exe build --offline --wheel --out-dir .tools/native-completion-r13-s13 backend",
+    "backend/.venv/Scripts/uv.exe pip install --offline --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r13-s13/fea_backend-0.1.0-py3-none-any.whl",
+    "backend/.venv-native/Scripts/python.exe -I backend/scripts/audit_r13_installed.py <workspace> <S13 wheel> <S13 installed-audit.json>",
+    "backend cwd: .venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_diagnostics.py --test-path tests/integration/db/test_r13_method_browser.py::test_sparse_verification_installed_browser --run-browser --timeout-seconds 600",
+    "Final browser-only follow-up: backend cwd .venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_method_browser.py::test_sparse_verification_installed_browser --run-browser --timeout-seconds 600"
+  ],
+  "retained_initial_failures": [
+    "Pytest collection import mismatch from two newly added modules sharing one basename; contract test renamed before final focused profile. No numerical execution in failed collection.",
+    "Mypy invoked from repository root without backend pyproject configuration reported 88 errors. Correct backend cwd invocation with project configuration passes all 301 sources.",
+    "Initial full regression: 937 passed/1 failed/1 historical comparison deselected in405.69s. Existing hostile-method test encountered the new earlier schema rejection. Test now asserts both early rejection and independent quality rejection with historical diagnostics omission. No production code change. Final independent full run:938 passed/1 deselected in278.70s."
+  ],
+  "visual_followup": "Initial2-case PG functional profile passed; screenshot prompted UI spacing/precision adjustment, then frontend161/build and browser-only1-case profile passed again. All original artifacts retained separately."
+}

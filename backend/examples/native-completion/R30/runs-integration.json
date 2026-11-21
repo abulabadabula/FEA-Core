@@ -1,0 +1,182 @@
+{
+  "ordinary": {
+    "kind": "ordinary",
+    "junit": "backend/examples/native-completion/R30/ordinary-first.xml",
+    "native": "backend/examples/native-completion/R30/ordinary-first-native.json",
+    "runner": "backend/examples/native-completion/R30/ordinary-first-runner.json"
+  },
+  "core_long": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_http_jobs.py",
+      "tests/integration/db/test_workers.py",
+      "tests/integration/db/test_sdk.py",
+      "tests/integration/db/test_deployment.py",
+      "tests/integration/db/test_recovery.py",
+      "tests/integration/db/test_web_workspace.py",
+      "tests/integration/db/test_r22_runtime.py",
+      "tests/integration/db/test_runtime_health.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/core_long/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/core_long/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/core_long/round-1/result.json"
+  },
+  "access_queue": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_security.py",
+      "tests/integration/db/test_jobs.py",
+      "tests/integration/db/test_artifacts.py",
+      "tests/integration/db/test_storage.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/access_queue/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/access_queue/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/access_queue/round-1/result.json"
+  },
+  "lifecycle_publication": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_publication.py",
+      "tests/integration/db/test_lifecycle.py",
+      "tests/integration/db/test_r24_lifecycle.py",
+      "tests/integration/db/test_r23_scopes.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/lifecycle_publication/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/lifecycle_publication/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/lifecycle_publication/round-1/result.json"
+  },
+  "indexed_results": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r08_results.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/indexed_results/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/indexed_results/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/indexed_results/round-1/result.json"
+  },
+  "exports_faults": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r21_exports.py",
+      "tests/integration/db/test_observability.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/exports_faults/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/exports_faults/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/exports_faults/round-1/result.json"
+  },
+  "extra_recovery": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r24_recovery.py",
+      "tests/integration/db/test_proposal_recovery.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/extra_recovery/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/extra_recovery/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/extra_recovery/round-1/result.json"
+  },
+  "validation": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r06_surface_production.py::test_r06_unverified_surface_request_never_publishes_success",
+      "tests/integration/db/test_r07_production.py::test_r07_invalid_spatial_and_building_plans_are_located_without_job"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/validation/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/validation/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/validation/round-1/result.json"
+  },
+  "sections_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r03_sections_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/sections_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/sections_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/sections_ui/round-1/result.json"
+  },
+  "frames_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r05_frames_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/frames_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/frames_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/frames_ui/round-1/result.json"
+  },
+  "surface_membrane_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-stress]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plane-strain]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[membrane]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[plate-thin]"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/surface_membrane_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/surface_membrane_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/surface_membrane_ui/round-1/result.json"
+  },
+  "surface_bending_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[shell-thin]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[shell-thick]",
+      "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[mixed]"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/surface_bending_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/surface_bending_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/surface_bending_ui/round-1/result.json"
+  },
+  "connected_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r07_connected_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/connected_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/connected_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/connected_ui/round-1/result.json"
+  },
+  "viewer_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r09_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/viewer_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/viewer_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/viewer_ui/round-1/result.json"
+  },
+  "mesh_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r10_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/mesh_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/mesh_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/mesh_ui/round-1/result.json"
+  },
+  "export_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r21_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/export_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/export_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/export_ui/round-1/result.json"
+  },
+  "runtime_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r22_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/runtime_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/runtime_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/runtime_ui/round-1/result.json"
+  },
+  "restored_ui": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r24_browser.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/profiles/restored_ui/round-1/pytest.xml",
+    "native": "backend/examples/native-completion/R30/profiles/restored_ui/round-1/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/profiles/restored_ui/round-1/result.json"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "$defs": {
+    "DynamicFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "response_spectrum",
+            "time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "damping",
+        "points"
+      ],
+      "title": "DynamicFunction",
+      "type": "object"
+    },
+    "SpectrumExcitation": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/DynamicFunction"
+        },
+        "scale_m_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Scale M S2",
+          "type": "number"
+        },
+        "ordinate": {
+          "const": "dimensionless_pseudo_acceleration",
+          "default": "dimensionless_pseudo_acceleration",
+          "title": "Ordinate",
+          "type": "string"
+        },
+        "interpolation": {
+          "const": "linear_period",
+          "default": "linear_period",
+          "title": "Interpolation",
+          "type": "string"
+        },
+        "extrapolation": {
+          "enum": [
+            "reject",
+            "constant"
+          ],
+          "title": "Extrapolation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "function",
+        "scale_m_s2",
+        "extrapolation"
+      ],
+      "title": "SpectrumExcitation",
+      "type": "object"
+    },
+    "SpectrumSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "excitations": {
+          "items": {
+            "$ref": "#/$defs/SpectrumExcitation"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Excitations",
+          "type": "array"
+        },
+        "modal_combination": {
+          "enum": [
+            "SRSS",
+            "CQC"
+          ],
+          "title": "Modal Combination",
+          "type": "string"
+        },
+        "direction_combination": {
+          "enum": [
+            "SRSS",
+            "ABS"
+          ],
+          "title": "Direction Combination",
+          "type": "string"
+        },
+        "minimum_mass_ratio": {
+          "default": 0.9,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Mass Ratio",
+          "type": "number"
+        },
+        "insufficient_mass": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "warn"
+          ],
+          "title": "Insufficient Mass",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excitations",
+        "modal_combination",
+        "direction_combination"
+      ],
+      "title": "SpectrumSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "expected_plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Expected Plan Hash",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/SpectrumSettings"
+    },
+    "wall_time_seconds": {
+      "exclusiveMinimum": 0,
+      "maximum": 120,
+      "title": "Wall Time Seconds",
+      "type": "number"
+    },
+    "memory_mib": {
+      "maximum": 2048,
+      "minimum": 32,
+      "title": "Memory Mib",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "expected_plan_hash",
+    "settings",
+    "wall_time_seconds",
+    "memory_mib"
+  ],
+  "title": "SpectrumWaitingSubmission",
+  "type": "object"
+}

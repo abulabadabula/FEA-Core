@@ -1,0 +1,53 @@
+{
+  "status": "passed_across_targeted_runs",
+  "distinct_checks_passed": 7,
+  "coverage": {
+    "tests/integration/db/test_r16_limits.py::test_active_pdelta_cancellation[solving]": {
+      "outcome": "passed",
+      "profile": "../limits-2026-11-13-a/native-profile.json"
+    },
+    "tests/integration/db/test_r16_limits.py::test_active_pdelta_cancellation[publication]": {
+      "outcome": "passed",
+      "profile": "../limits-2026-11-13-a/native-profile.json"
+    },
+    "tests/integration/db/test_r16_limits.py::test_pdelta_resource_failures[reduced_dofs]": {
+      "outcome": "passed",
+      "profile": "../limits-2026-11-13-a/native-profile.json"
+    },
+    "tests/integration/db/test_r16_limits.py::test_pdelta_resource_failures[memory]": {
+      "outcome": "passed",
+      "profile": "../limits-2026-11-13-a/native-profile.json"
+    },
+    "tests/integration/db/test_r16_limits.py::test_pdelta_iteration_budget_refused_before_admission": {
+      "outcome": "passed",
+      "profile": "../limits-2026-11-13-a/native-profile.json"
+    },
+    "tests/integration/db/test_r16_limits.py::test_pdelta_resource_failures[wall]": {
+      "outcome": "passed",
+      "profile": "native-profile.json"
+    },
+    "tests/reliability/workers/test_process.py::test_memory_limit_rejects_real_allocation": {
+      "outcome": "passed",
+      "profile": "../memory-enforcement-2026-11-13.json"
+    }
+  },
+  "schema": "0025_pdelta_diagnostics",
+  "product_source_modified": false,
+  "persistent_user_database_modified": false,
+  "checks": [
+    "Actual P-Delta solving-phase cancellation with process termination",
+    "Cancellation after artifact staging before real fenced publication; staged artifact stays private",
+    "Wall-time process termination followed by real lease reaper settlement/refund",
+    "Reduced-DOF refusal in actual native child",
+    "32MiB P-Delta startup OOM; OS memory counters recorded",
+    "110000 iteration records refused in metadata review with no admitted job",
+    "Independent real OS allocation-denial check"
+  ],
+  "earlier_failure": "Original wall test incorrectly expected the stale worker to settle after deadline. Existing design delegates to reaper. Corrected test uses real reaper and confirms failed job/expired attempt; production code unchanged.",
+  "remaining": [
+    "Credential/membership revocation races",
+    "Additional lost-owner/stale publication/expiry races",
+    "Larger scientific/scale/restore/install/platform coverage",
+    "Continuous section-force distributions/curved shapes and richer instability/limit diagnostics"
+  ]
+}

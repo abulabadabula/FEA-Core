@@ -1,0 +1,37 @@
+"""Historical local-name cleanup executed from backend/scripts; do not rerun."""
+from pathlib import Path
+
+root=Path(__file__).resolve().parents[1]/"src/fea_backend"
+p=root/"preprocessing/mesh_cartesian.py"
+s=p.read_text(encoding="utf-8")
+start=s.index("        for box in boxes:\n")
+end=s.index("        for p in points.values():",start)
+block=s[start:end].replace("e, p, u, v =", "e, corners0, u, v =").replace("p[", "corners0[")
+block=block.replace("local_holes = []", "local_holes: list[tuple[Fraction, Fraction, Fraction, Fraction]] = []")
+s=s[:start]+block+s[end:]
+s=s.replace("for edge, (a, b) in enumerate(zip(ids, (*ids[1:], ids[0]), strict=True)):","for edge, (edge_a, edge_b) in enumerate(zip(ids, (*ids[1:], ids[0]), strict=True)):")
+s=s.replace("edges[tuple(sorted((a, b)))]", "edges[tuple(sorted((edge_a, edge_b)))]")
+start=s.index("        for member in source.elements:\n")
+end=s.index("        loads: list[Load]",start)
+block=s[start:end].replace("a, b = (points[n]", "member_a, member_b = (points[n]")
+import re
+block=re.sub(r"\ba\[", "member_a[",block)
+block=re.sub(r"\bb\[", "member_b[",block)
+block=block.replace('if member.kind in {"frame2d", "frame3d"}:','if isinstance(member, (Frame2D, Frame3D)):')
+s=s[:start]+block+s[end:]
+s=s.replace('    CanonicalModel,','    CanonicalModel,')
+# Ruff previously expanded this import.
+s=s.replace('from fea_backend.domain.models import CanonicalModel, Element, Issue, Load, Node, Surface',
+            'from fea_backend.domain.models import CanonicalModel, Element, Frame2D, Frame3D, Issue, Load, Node, Surface')
+s=s.replace("load_sources = []","load_sources: list[MeshGeneratedEntity] = []")
+s=s.replace("        for load in source.loads:\n            if load.kind", "        for load in source.loads:\n            copies: list[Load]\n            if load.kind")
+p.write_text(s,encoding="utf-8")
+p=root/"preprocessing/mesh_cartesian_validation.py"
+s=p.read_text(encoding="utf-8").replace('key = tuple(sorted(member.node_ids))','key = (min(member.node_ids), max(member.node_ids))')
+s=s.replace('        ids = sorted(points)','        ordered_ids = sorted(points)').replace('enumerate(ids):','enumerate(ordered_ids):').replace('ids[index + 1 :]','ordered_ids[index + 1 :]')
+s=s.replace('            a, b = (points[n] for n in key)','            edge_a, edge_b = (points[n] for n in key)').replace('point_on_segment(p, a, b,','point_on_segment(p, edge_a, edge_b,')
+p.write_text(s,encoding="utf-8")
+p=root/"domain/mesh.py"
+s=p.read_text(encoding="utf-8").replace('from fea_backend.domain.models import CanonicalModel, Contract, Identifier, Issue, Positive, Scalar', 'from fea_backend.domain.models import CanonicalModel, Contract, Frame2D, Frame3D, Identifier, Issue, Positive, Scalar')
+s=s.replace('child.kind in {"frame2d", "frame3d"}\n                    and member.kind in {"frame2d", "frame3d"}', 'isinstance(child, (Frame2D, Frame3D))\n                    and isinstance(member, (Frame2D, Frame3D))')
+p.write_text(s,encoding="utf-8")

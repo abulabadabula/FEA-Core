@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-14",
+  "profiles": {
+    "diagnostics-2026-11-14-a": {
+      "passed": 53,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-context-2026-11-14": {
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-lifecycle-2026-11-14": {
+      "passed": 19,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-pg-2026-11-14-b": {
+      "passed": 2,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-pdelta-2026-11-14": {
+      "passed": 2,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    },
+    "diagnostics-direct-2026-11-14-b": {
+      "passed": 1,
+      "failed": 0,
+      "error": 0,
+      "skipped": 0
+    }
+  },
+  "same_backend_source_and_lock": true,
+  "schema_head": "0026_axial_diagnostics",
+  "web_contract_types": 476,
+  "local_frontend_build": "passed",
+  "frontend_tests": {
+    "passed": 6,
+    "failed": 0
+  },
+  "files_sha256": {
+    "backend/migrations/versions/0026_axial_diagnostics.py": "ae9aba46d663055070a2202e0a59f76a7861f1f9f938f9b905f970f1270ab83b",
+    "frontend/src/lib/backend/axialDiagnostic.ts": "2f640c0cb3f5b179b2b990c9ecea4bd6285809189b2bd048a715a645f8dd4450",
+    "frontend/src/features/fea/shared/useAxial.ts": "a81b99c20b0df2a56b9c9ad41527ecc6173171411aba9b4cbce8b03130d3399a",
+    "frontend/src/features/fea/shared/AxialControls.tsx": "f3010c173c47de4ee8722441483af1c7acd63aa1da5f3809ec80ce5f94cd0df1",
+    "frontend/src/lib/backend/contracts.ts": "f41e477b7b92048af788a4877c3c0792a7b7dd0cefc390a3f6a1f56d98ff8075"
+  },
+  "failed_runs_retained": {
+    "diagnostics-pg-2026-11-14-a": "2 axial cases passed;2 later P-Delta inventory checks encountered earlier artifact from a different module test store. Separate disposable-database groups pass without product changes.",
+    "diagnostics-direct-2026-11-14": "Old fixture asserted schema0025; changed assertion to current application HEAD and reran."
+  },
+  "limits": {
+    "history_tail": 8,
+    "member_id_excerpt": 16,
+    "db_report_bytes": 65536
+  },
+  "not_run": [
+    "dedicated R17 failure browser",
+    "active cancellation/resource/revocation races",
+    "new-source installed wheel/backup restore",
+    "full repository/all platforms"
+  ],
+  "persistent_user_database_changed": false,
+  "main_installed_runtime_changed": false
+}

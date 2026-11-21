@@ -1,0 +1,244 @@
+{
+  "job_id": "78ce8417-8f84-48e1-9e77-3ce7dfcc8bbb",
+  "revision_id": "f658e71e-5d99-4964-9033-e28094106c81",
+  "plan_id": "c127100b-a702-4a27-9e56-fd2149f62cef",
+  "attempt_id": "fb9a539e-f438-43c5-9cf8-4b13cfadb7d4",
+  "engine": {
+    "engine": "native-2d",
+    "engine_version": "0.1.0",
+    "adapter_version": "native-2d/1+np2.5.4.sp1.18.1",
+    "verified_rules": [
+      {
+        "dimension": 2,
+        "formulation": "planar-linear",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement"
+        ],
+        "rule_id": "native-planar-linear/1",
+        "elements": [
+          "frame2d:euler_bernoulli",
+          "truss2d:linear_axial"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "postprocessing": [
+          "linear_add",
+          "envelope"
+        ],
+        "shell_policies": [
+          "reject"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      }
+    ],
+    "result_stage": "raw",
+    "recovery_version": "native-recovery/1",
+    "default_options": [
+      {
+        "name": "condition_limit",
+        "value": 1000000000000.0
+      },
+      {
+        "name": "member_stations",
+        "value": 11
+      },
+      {
+        "name": "residual_tolerance",
+        "value": 1e-08
+      }
+    ]
+  },
+  "quality": "passed",
+  "process_exit_code": 0,
+  "measurements": [
+    {
+      "field": "nodal_translation",
+      "case": "case:1",
+      "component": "UX",
+      "unit": "m",
+      "expected": 1.5e-06,
+      "actual": 1.5000000000000005e-06,
+      "absolute_error": 4.235164736271502e-22
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:1",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.002,
+      "actual": 0.002000000000000001,
+      "absolute_error": 8.673617379884035e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:2",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:2",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.0036249999999999998,
+      "actual": -0.0036250000000000015,
+      "absolute_error": 1.734723475976807e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:3",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:3",
+      "component": "UY",
+      "unit": "m",
+      "expected": 0.0025625,
+      "actual": 0.002562500000000001,
+      "absolute_error": 8.673617379884035e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:4",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:4",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.0011640625000000002,
+      "actual": -0.0011640625,
+      "absolute_error": 2.168404344971009e-19
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:5",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "case:5",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.002871530001953125,
+      "actual": -0.002871530001953126,
+      "absolute_error": 1.3010426069826053e-18
+    },
+    {
+      "field": "nodal_translation",
+      "case": "combination:1",
+      "component": "UX",
+      "unit": "m",
+      "expected": 0.0,
+      "actual": 0.0,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_translation",
+      "case": "combination:1",
+      "component": "UY",
+      "unit": "m",
+      "expected": -0.0021484374999999993,
+      "actual": -0.0021484375000000006,
+      "absolute_error": 1.3010426069826053e-18
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:1",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": 0.0,
+      "actual": 6.080941944488118e-19,
+      "absolute_error": 6.080941944488118e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:2",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.0028125,
+      "actual": -0.0028125000000000008,
+      "absolute_error": 8.673617379884035e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:3",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": 0.000375,
+      "actual": 0.00037500000000000044,
+      "absolute_error": 4.336808689942018e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:4",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.00140625,
+      "actual": -0.00140625,
+      "absolute_error": 0.0
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "case:5",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.0021651244453125,
+      "actual": -0.0021651244453125005,
+      "absolute_error": 4.336808689942018e-19
+    },
+    {
+      "field": "nodal_rotation",
+      "case": "combination:1",
+      "component": "RZ",
+      "unit": "rad",
+      "expected": -0.00196875,
+      "actual": -0.0019687500000000004,
+      "absolute_error": 4.336808689942018e-19
+    }
+  ],
+  "unchanged_revision": true,
+  "idempotent_single_job_result": true
+}

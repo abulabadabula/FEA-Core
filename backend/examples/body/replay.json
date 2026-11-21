@@ -1,0 +1,380 @@
+{
+  "scope": "Installed offline 2D Body solve/check and 3D compilation; no spatial solve, production publication or Worker-isolation claim",
+  "observations": [
+    {
+      "name": "eccentric",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.0035714285714285713
+          ],
+          [
+            "r",
+            "UX",
+            0.0017857142857142857
+          ],
+          [
+            "s",
+            "UX",
+            -0.005357142857142857
+          ],
+          [
+            "s",
+            "UY",
+            0.0035714285714285713
+          ],
+          [
+            "s",
+            "RZ",
+            0.0035714285714285713
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "aligned",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.025
+          ],
+          [
+            "s",
+            "UX",
+            -0.0125
+          ],
+          [
+            "s",
+            "UY",
+            0.025
+          ],
+          [
+            "s",
+            "RZ",
+            0.025
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "rotation",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.01
+          ],
+          [
+            "s",
+            "UX",
+            -0.015
+          ],
+          [
+            "s",
+            "UY",
+            0.01
+          ],
+          [
+            "s",
+            "RZ",
+            0.01
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "settlement",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.004666666666666667
+          ],
+          [
+            "s",
+            "UY",
+            0.02
+          ]
+        ],
+        "reverse": [
+          [
+            "r",
+            "RZ",
+            -0.0003333333333333333
+          ],
+          [
+            "s",
+            "UY",
+            0.02
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "fully-prescribed",
+      "expected": {
+        "c": [
+          [
+            "s",
+            "UX",
+            -0.015
+          ],
+          [
+            "s",
+            "UY",
+            0.04
+          ],
+          [
+            "s",
+            "RZ",
+            0.01
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "released",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.005555555555555556
+          ],
+          [
+            "s",
+            "RZ",
+            0.005555555555555556
+          ],
+          [
+            "s",
+            "UX",
+            -0.011111111111111112
+          ],
+          [
+            "s",
+            "UY",
+            0.005555555555555556
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "uniform-local",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.0033928571428571428
+          ],
+          [
+            "s",
+            "UX",
+            -0.005089285714285715
+          ],
+          [
+            "s",
+            "UY",
+            0.0008928571428571428
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "uniform-global",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.0033928571428571428
+          ],
+          [
+            "s",
+            "UX",
+            -0.005089285714285715
+          ],
+          [
+            "s",
+            "UY",
+            0.0008928571428571428
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "self-weight",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.0035714285714285713
+          ],
+          [
+            "s",
+            "UX",
+            -0.005357142857142857
+          ],
+          [
+            "s",
+            "UY",
+            -0.0014285714285714286
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "coincident-weld",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.05
+          ],
+          [
+            "s",
+            "RZ",
+            0.05
+          ],
+          [
+            "s",
+            "UX",
+            -0.025
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "spatial-free",
+      "compilation_only": true,
+      "spatial_solve": false
+    },
+    {
+      "name": "spatial-prescribed",
+      "compilation_only": true,
+      "spatial_solve": false
+    },
+    {
+      "name": "reference",
+      "rejected_code": "BODY_REFERENCE_REQUIRED"
+    },
+    {
+      "name": "conflict",
+      "rejected_code": "MPC_PRESCRIBED_CONFLICT"
+    },
+    {
+      "name": "overlap",
+      "rejected_code": "MPC_OVERLAPPING_GROUP"
+    },
+    {
+      "name": "equal",
+      "rejected_code": "UNSUPPORTED_FEATURE"
+    },
+    {
+      "name": "inactive",
+      "rejected_code": "MPC_INACTIVE_DOF"
+    },
+    {
+      "name": "mechanism",
+      "rejected_code": "NUMERICAL_INSTABILITY"
+    },
+    {
+      "name": "3d",
+      "rejected_code": "BODY_SPATIAL_SOLVE_UNAVAILABLE"
+    }
+  ],
+  "forged_result_rejected": true,
+  "files": {
+    "aligned.check.json": "sha256:29e32b3957b8d710b40984f4072ce841cc36c2fa14ba5325f840329b93dbf88e",
+    "aligned.raw.json": "sha256:412401a833f3c287afeffcc604410835c9ba7789574e3ac4baa9a7efa39761b3",
+    "aligned.request.json": "sha256:0ecd8f12335beaaf10899ed6b89ba08670f31c68e7f13864bdd886c02e7ed7f3",
+    "api-body-gate-2-False-False.json": "sha256:85685c2470916b45fc33db8c5ada8a3ccf140eab90d1e36f65b63bf8bb18af39",
+    "api-body-gate-2-False-True.json": "sha256:3134c1704c7ace16060f1b74380baab273379881fa6ea63b385d9a5931e451a8",
+    "api-body-gate-2-True-False.json": "sha256:3bc0b6ae9f325159b8ae51249a39dd96fd52b5cb6677d65635133be533394da3",
+    "api-body-gate-2-True-True.json": "sha256:bc2847239ffb73c253fd082f661646151a1789ce71b9e7fa5fde25d65544bb5b",
+    "api-body-gate-3-False-False.json": "sha256:4e8de5f009c9eabd3287d6d64f0416802b388ff2e86045fd42f11b56b40ad929",
+    "api-body-gate-3-False-True.json": "sha256:2237345c60361feb38cc1905794df5101f33ed761af63f60ae9d83e8734a58d4",
+    "api-body-gate-3-True-False.json": "sha256:890e54b6587735984b0c16d5fcc5cf731a834c26d931db1372e2080c08efeedc",
+    "api-body-gate-3-True-True.json": "sha256:3b93e1368d2688dd092110f1009f916ad65ca7b8b9e74434eab4d7c704f59e14",
+    "capabilities.json": "sha256:4dfce66d8c1eafd194506eb374d6fc1c06920df4f00cd6ce319d9dc1fdb257c7",
+    "coincident-weld.check.json": "sha256:1b728fd3fe5c79fd9f68859c704103692a28e3274beaa5447e483f6350475cc3",
+    "coincident-weld.raw.json": "sha256:14eecdb112132967a3610176fec8294d3f4b6cb4b62d266cb03940a6b99071f8",
+    "coincident-weld.request.json": "sha256:df73ad2c8d5eb1dd0f83d1015eb4eb9790c1d189707a6c1e08caf73496085343",
+    "eccentric.check.json": "sha256:586d1476fc7c9deb967f6dce1417cb734bf12ec902e38245706da21849f083f4",
+    "eccentric.raw.json": "sha256:2a82d066116252ecb2341e8cbb0b67022d8d9c59864d2b4e00ef0b739dcb4438",
+    "eccentric.request.json": "sha256:68b2e23be3c30de6c33c6fff91e8af17a38c9120db0a99b384a0bba164337f9e",
+    "forged.check.json": "sha256:837cb49807cb9945e16d2880a52bdb57d335e7e501d4813dff0d183f144e9a22",
+    "forged.raw.json": "sha256:4c13547982628abbd056465058255c9e6de87a71954a79e1b494daed4b85bf83",
+    "fully-prescribed.check.json": "sha256:3d166163551fdf3422c3f61aafbc10048a30c00fef76e04ca602200a6abafa6d",
+    "fully-prescribed.raw.json": "sha256:89b82c350a8e5e4d2ada731f4a1117abb399ef7ac16e815abc8aa99354d04a79",
+    "fully-prescribed.request.json": "sha256:b12de14e5dc5f25241149c847853406b628546b69d32e95500937455541a7a39",
+    "invalid-3d.rejected.json": "sha256:c7917ca8f5fedb23b6fc7c23e7f7d282cb123973c0754971c4ea39d32e095d3c",
+    "invalid-3d.request.json": "sha256:3fd6145f9348380fa2bbf504512030c4b47a0acbbbd62a439a59ab273dab93ef",
+    "invalid-conflict.rejected.json": "sha256:ad8956773cf6fa6864ca4e620764c2e83d5196e6df1b9a17cdcdd8b2f0790f06",
+    "invalid-conflict.request.json": "sha256:72f20bbf93eceb5c6f779781faa9193f990dcca653d0954cff6bdca01cb58efa",
+    "invalid-equal.rejected.json": "sha256:abf62f3742eb073ce6442a71bf6b91205b215d1f739ae569af81051678a62826",
+    "invalid-equal.request.json": "sha256:a0d9a5c23880da3123ada92b813f8332bac720009512d9edf1c4ff0e3d3141b8",
+    "invalid-inactive.rejected.json": "sha256:6187e910f3264f49faa65b21d6eede3cdbd6f9582779cd543608e9900aa5b850",
+    "invalid-inactive.request.json": "sha256:119b5b8649994c8f78318d25de471e3b1459a2411b0c262b995cf4440262bae5",
+    "invalid-mechanism.rejected.json": "sha256:6e9a88e25a5f9eb70ca98be4a7597cdc57f5854d6d87a61efbeed5755b44ddfc",
+    "invalid-mechanism.request.json": "sha256:6c8b7f5723338f85d329ed1ec01508136b322f0fab7acdaf3ff83e57d3835a69",
+    "invalid-overlap.rejected.json": "sha256:3a3db2c4bdbf6b5f5ec5bb816a121d50689eba09c27baa15b82138ca71437ea3",
+    "invalid-overlap.request.json": "sha256:448b66b0f027da56ae64f95eb7201ff82bf1995fc1313b51ff6a5470890ae781",
+    "invalid-reference.rejected.json": "sha256:5f89207b3879f53e6ea560de4f482a50a85003aa128c644b8bcf6288e080b759",
+    "invalid-reference.request.json": "sha256:dfcf453bcd239bb05ff2a0b0b9959c2e8b1c2ed2e1a41280607402e72e9a49cf",
+    "released.check.json": "sha256:1cfee2215d39454ffcd5c7ce46acea58b96a848ac9a08359712c7a08a84aeb09",
+    "released.raw.json": "sha256:68f1085bf2600e6e01eade467c066680b593ef735c32c7c50e98a409fde4d1c3",
+    "released.request.json": "sha256:9351dc613f90c4eaf5f545d43503a6f048f1691693e9711558981da8550f9e72",
+    "rotation.check.json": "sha256:e51a19b0058a3015c418e99ebc2ba506e1093fab0f40def45b4796ea939c75e0",
+    "rotation.raw.json": "sha256:874e2304732355f139706603b22b42c2666289c85d5572c3f5166dc4b3e46d82",
+    "rotation.request.json": "sha256:dade537f8d7e2d4b7c45ef176d835c31734fbf505bee22b828fe94a8b3513bad",
+    "runtime.json": "sha256:c36e1a0f47a1e878a636daac9fd61c85528c5a0883225d9236f6503eceef9c52",
+    "self-weight.check.json": "sha256:77d51b8e718424afb887dd222c41e80caad636d5ce6bcab0b2dc4bb3c0f59883",
+    "self-weight.raw.json": "sha256:4ea75b772ea33edcce5f6ae224a63abbea6fab9e8d13e64f31c20a81c8693e71",
+    "self-weight.request.json": "sha256:30fa9d09a99d5fe15467828e2a8eae622713a5bf5c6c67684dada019afe48286",
+    "settlement.check.json": "sha256:b6e0fb78c9eb31a4516a38b46d1aa10f06ae41ff49e2791024cdfba51075c65e",
+    "settlement.raw.json": "sha256:5abc31fd7689f3b582434a803d2d589febe18a32e3884d59d0460cc4aefe0bcb",
+    "settlement.request.json": "sha256:781c134ae2109da7eaccaf3b53ea5c3f021c8681ea8096d37f7ffdffe280f54f",
+    "spatial-free.compiled.json": "sha256:dfb654ddafaa9a1746871f5a91dc684bbc7ee5db409772613c2c3d39a5c014f2",
+    "spatial-free.model.json": "sha256:1c1f244437b0a7133f7727773603b7f5f52f3fceb415772df7ae04cad81a7f12",
+    "spatial-free.settings.json": "sha256:91db51f4875fad67d0c7b6a6427ba5bdcd5da20bc3aaf3d48c94f58afd4381ee",
+    "spatial-prescribed.compiled.json": "sha256:18e79cc3f08376c6e9de32bbad27140ff1d184a8aafabdebd32e0306843b86d2",
+    "spatial-prescribed.model.json": "sha256:ace2303f37bbd47324605b55c8c13faa7a349c0b27c21e5d89dcc8357af11002",
+    "spatial-prescribed.settings.json": "sha256:0b661abc4768880f6ee82c9a5cb9f8b4bbb6271ef82d07a0c945addfb26033f6",
+    "uniform-global.check.json": "sha256:31b9770c3bcd3aecb404a2464155f93551993211acc9fa9d33dafb7a4672b299",
+    "uniform-global.raw.json": "sha256:b19425deee3574ca67dc83f3355be0156c8e6fe90ada2cd268df53faa2bf8393",
+    "uniform-global.request.json": "sha256:6ae2adfa55efdaa9b8b7d249aac012d642f453b9f9a53a6d9dd17f2693af247c",
+    "uniform-local.check.json": "sha256:5ce9cb53acbe5c59341b2e4b5f0abe888003d456866e406eaece82dfbb512210",
+    "uniform-local.raw.json": "sha256:c97408ce00b3b6cd2b2518df8612af8d439d8e3a041d126328c61d6bea2cdd57",
+    "uniform-local.request.json": "sha256:5f5257e2d1727d8d5c6b18f3cd93c12e02cc83e22001741fdd8a5492d31eb437"
+  },
+  "api_gate_snapshots": [
+    "api-body-gate-2-False-False.json",
+    "api-body-gate-3-False-False.json",
+    "api-body-gate-2-True-False.json",
+    "api-body-gate-3-True-False.json",
+    "api-body-gate-2-False-True.json",
+    "api-body-gate-3-False-True.json",
+    "api-body-gate-2-True-True.json",
+    "api-body-gate-3-True-True.json"
+  ]
+}

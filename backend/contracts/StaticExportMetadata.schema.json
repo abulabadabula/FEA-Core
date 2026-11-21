@@ -1,0 +1,1269 @@
+{
+  "$defs": {
+    "ArtifactRef": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "checksum": {
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "minimum": 0,
+          "title": "Byte Length",
+          "type": "integer"
+        },
+        "media_type": {
+          "title": "Media Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checksum",
+        "byte_length",
+        "media_type"
+      ],
+      "title": "ArtifactRef",
+      "type": "object"
+    },
+    "BuildingResultLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "building_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Building Id",
+          "type": "string"
+        },
+        "story_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Story Id",
+          "type": "string"
+        },
+        "definition_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "elevation": {
+          "title": "Elevation",
+          "type": "number"
+        },
+        "story_height": {
+          "exclusiveMinimum": 0,
+          "title": "Story Height",
+          "type": "number"
+        },
+        "basis": {
+          "enum": [
+            "declared_rigid_floor_reference",
+            "paired_physical_nodes",
+            "maximum_absolute_monitor_drift",
+            "componentwise_monitor_extrema",
+            "mesh_aligned_upper_assembly",
+            "mesh_aligned_pier_interface"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "interface": {
+          "enum": [
+            "level",
+            "monitor",
+            "bottom",
+            "top"
+          ],
+          "title": "Interface",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Node Id"
+        },
+        "monitor_pair_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monitor Pair Id"
+        },
+        "top_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top Node Id"
+        },
+        "bottom_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bottom Node Id"
+        }
+      },
+      "required": [
+        "building_id",
+        "story_id",
+        "definition_id",
+        "elevation",
+        "story_height",
+        "basis",
+        "interface"
+      ],
+      "title": "BuildingResultLocation",
+      "type": "object"
+    },
+    "ComponentExtrema": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "minimum": {
+          "$ref": "#/$defs/ResultControl"
+        },
+        "maximum": {
+          "$ref": "#/$defs/ResultControl"
+        }
+      },
+      "required": [
+        "field",
+        "component",
+        "unit",
+        "minimum",
+        "maximum"
+      ],
+      "title": "ComponentExtrema",
+      "type": "object"
+    },
+    "FrozenMeshBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Checksum",
+          "type": "string"
+        },
+        "byte_length": {
+          "exclusiveMinimum": 0,
+          "maximum": 8388608,
+          "title": "Byte Length",
+          "type": "integer"
+        },
+        "mesh_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Mesh Hash",
+          "type": "string"
+        },
+        "cache_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Cache Key",
+          "type": "string"
+        },
+        "source_revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Source Revision Hash",
+          "type": "string"
+        },
+        "analysis_model_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Analysis Model Hash",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "generator_version": {
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "elements": {
+          "items": {
+            "$ref": "#/$defs/MeshElementBinding"
+          },
+          "maxItems": 5000,
+          "title": "Elements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "checksum",
+        "byte_length",
+        "mesh_hash",
+        "cache_key",
+        "source_revision_hash",
+        "analysis_model_hash",
+        "implementation_hash",
+        "generator_version",
+        "elements"
+      ],
+      "title": "FrozenMeshBinding",
+      "type": "object"
+    },
+    "MeshElementBinding": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "input_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Input Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "member_span_m": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Member Span M"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "input_id",
+        "source_id"
+      ],
+      "title": "MeshElementBinding",
+      "type": "object"
+    },
+    "QualityMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "case_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Case Id"
+        },
+        "unit": {
+          "enum": [
+            "N",
+            "N*m",
+            "m",
+            "rad",
+            "J",
+            "relative"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "error": {
+          "title": "Error",
+          "type": "number"
+        },
+        "scale": {
+          "title": "Scale",
+          "type": "number"
+        },
+        "warning_limit": {
+          "title": "Warning Limit",
+          "type": "number"
+        },
+        "failure_limit": {
+          "title": "Failure Limit",
+          "type": "number"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "warning",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "unit",
+        "error",
+        "scale",
+        "warning_limit",
+        "failure_limit",
+        "status",
+        "basis"
+      ],
+      "title": "QualityMetric",
+      "type": "object"
+    },
+    "QualityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "static-quality/1",
+          "default": "static-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "warning_relative": {
+          "default": 1e-10,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-08,
+          "title": "Warning Relative",
+          "type": "number"
+        },
+        "failure_relative": {
+          "default": 1e-08,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-06,
+          "title": "Failure Relative",
+          "type": "number"
+        },
+        "force_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Force Absolute",
+          "type": "number"
+        },
+        "moment_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Moment Absolute",
+          "type": "number"
+        },
+        "translation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Translation Absolute",
+          "type": "number"
+        },
+        "rotation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Rotation Absolute",
+          "type": "number"
+        },
+        "energy_absolute": {
+          "default": 1e-09,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-07,
+          "title": "Energy Absolute",
+          "type": "number"
+        }
+      },
+      "title": "QualityPolicy",
+      "type": "object"
+    },
+    "QualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "policy": {
+          "$ref": "#/$defs/QualityPolicy"
+        },
+        "status": {
+          "enum": [
+            "passed",
+            "warning",
+            "failed"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/QualityMetric"
+          },
+          "title": "Metrics",
+          "type": "array"
+        },
+        "equilibrium_origin": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Equilibrium Origin",
+          "type": "array"
+        },
+        "scope": {
+          "const": "linear_static_numerical_checks",
+          "default": "linear_static_numerical_checks",
+          "title": "Scope",
+          "type": "string"
+        },
+        "design_code_checked": {
+          "const": false,
+          "default": false,
+          "title": "Design Code Checked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "policy",
+        "status",
+        "metrics",
+        "equilibrium_origin"
+      ],
+      "title": "QualityReport",
+      "type": "object"
+    },
+    "ResultControl": {
+      "additionalProperties": false,
+      "properties": {
+        "building_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildingResultLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "station_reference": {
+          "anyOf": [
+            {
+              "const": "elastic_face",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Reference"
+        },
+        "surface_side": {
+          "anyOf": [
+            {
+              "enum": [
+                "top",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Side"
+        },
+        "mesh_cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mesh Cell Id"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "station": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station"
+        },
+        "subelement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subelement Id"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "right",
+                "left",
+                "interior"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Side"
+        },
+        "point_index": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point Index"
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinates"
+        },
+        "natural_coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Natural Coordinates"
+        }
+      },
+      "required": [
+        "value",
+        "case_id",
+        "entity_id"
+      ],
+      "title": "ResultControl",
+      "type": "object"
+    },
+    "ResultManifest": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "fea-result/1.0",
+          "default": "fea-result/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "result_id": {
+          "format": "uuid",
+          "title": "Result Id",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "artifacts": {
+          "items": {
+            "$ref": "#/$defs/ArtifactRef"
+          },
+          "title": "Artifacts",
+          "type": "array"
+        },
+        "postprocessor_version": {
+          "anyOf": [
+            {
+              "enum": [
+                "fea-post/1",
+                "native-modal-quality/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Postprocessor Version"
+        },
+        "raw_checksum": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Checksum"
+        }
+      },
+      "required": [
+        "result_id",
+        "revision_id",
+        "plan_id",
+        "attempt_id",
+        "engine",
+        "engine_version",
+        "adapter_version",
+        "artifacts"
+      ],
+      "title": "ResultManifest",
+      "type": "object"
+    },
+    "ResultOverview": {
+      "additionalProperties": false,
+      "properties": {
+        "result_id": {
+          "format": "uuid",
+          "title": "Result Id",
+          "type": "string"
+        },
+        "job_id": {
+          "format": "uuid",
+          "title": "Job Id",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "attempt_id": {
+          "format": "uuid",
+          "title": "Attempt Id",
+          "type": "string"
+        },
+        "quality": {
+          "enum": [
+            "passed",
+            "warning"
+          ],
+          "title": "Quality",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "summary": {
+          "$ref": "#/$defs/ResultSummary"
+        },
+        "quality_report": {
+          "$ref": "#/$defs/QualityReport"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ResultProvenance"
+        }
+      },
+      "required": [
+        "result_id",
+        "job_id",
+        "revision_id",
+        "plan_id",
+        "attempt_id",
+        "quality",
+        "created_at",
+        "summary",
+        "quality_report",
+        "provenance"
+      ],
+      "title": "ResultOverview",
+      "type": "object"
+    },
+    "ResultProvenance": {
+      "additionalProperties": false,
+      "properties": {
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "policy_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Policy Hash",
+          "type": "string"
+        },
+        "raw_checksum": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Raw Checksum",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision_hash",
+        "plan_hash",
+        "compiled_hash",
+        "implementation_hash",
+        "policy_hash",
+        "raw_checksum",
+        "version"
+      ],
+      "title": "ResultProvenance",
+      "type": "object"
+    },
+    "ResultQuery": {
+      "additionalProperties": false,
+      "properties": {
+        "field": {
+          "enum": [
+            "nodal_translation",
+            "nodal_rotation",
+            "support_force",
+            "support_moment",
+            "constraint_force",
+            "constraint_moment",
+            "member_force",
+            "member_moment",
+            "member_displacement",
+            "member_rotation",
+            "member_axial_stress",
+            "plane_stress",
+            "plane_strain",
+            "shell_membrane_force",
+            "shell_bending_moment",
+            "shell_shear_force",
+            "shell_surface_stress",
+            "story_translation",
+            "story_rotation",
+            "story_drift",
+            "story_drift_ratio",
+            "story_max_drift_ratio",
+            "story_force",
+            "story_moment",
+            "pier_force",
+            "pier_moment"
+          ],
+          "maxLength": 64,
+          "minLength": 1,
+          "title": "Field",
+          "type": "string"
+        },
+        "case_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 128,
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "entity_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "components": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 6,
+          "title": "Components",
+          "type": "array"
+        },
+        "analysis_entity_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Analysis Entity Ids",
+          "type": "array"
+        },
+        "mesh_cell_ids": {
+          "default": [],
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 256,
+          "title": "Mesh Cell Ids",
+          "type": "array"
+        },
+        "mesh_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mesh Hash"
+        },
+        "point_indices": {
+          "default": [],
+          "items": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 256,
+          "title": "Point Indices",
+          "type": "array"
+        },
+        "coordinate_min": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinate Min"
+        },
+        "coordinate_max": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinate Max"
+        },
+        "station_min": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Min"
+        },
+        "station_max": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Max"
+        },
+        "limit": {
+          "default": 200,
+          "maximum": 1000,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "cursor": {
+          "anyOf": [
+            {
+              "maxLength": 2048,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cursor"
+        }
+      },
+      "required": [
+        "field"
+      ],
+      "title": "ResultQuery",
+      "type": "object"
+    },
+    "ResultSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "field_rows": {
+          "title": "Field Rows",
+          "type": "integer"
+        },
+        "case_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "extrema": {
+          "items": {
+            "$ref": "#/$defs/ComponentExtrema"
+          },
+          "title": "Extrema",
+          "type": "array"
+        },
+        "extrema_basis": {
+          "default": "uniform_EB_polynomial_candidates",
+          "enum": [
+            "uniform_EB_polynomial_candidates",
+            "raw_integration_points",
+            "member_polynomial_candidates_and_raw_integration_points",
+            "shell_gauss_points_and_member_polynomial_candidates",
+            "building_monitors_interfaces_and_existing_field_candidates"
+          ],
+          "title": "Extrema Basis",
+          "type": "string"
+        },
+        "stress_scope": {
+          "default": "axial_contribution_only_no_fibers",
+          "enum": [
+            "axial_contribution_only_no_fibers",
+            "plane_tensor_including_sigma_zz",
+            "member_axial_only_and_plane_tensor_including_sigma_zz",
+            "shell_top_bottom_plane_stress_and_member_axial_only"
+          ],
+          "title": "Stress Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "field_rows",
+        "case_ids",
+        "extrema"
+      ],
+      "title": "ResultSummary",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-static-export-metadata/1",
+      "default": "fea-static-export-metadata/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "export_job_id": {
+      "format": "uuid",
+      "title": "Export Job Id",
+      "type": "string"
+    },
+    "export_attempt_id": {
+      "format": "uuid",
+      "title": "Export Attempt Id",
+      "type": "string"
+    },
+    "generated_at": {
+      "format": "date-time",
+      "title": "Generated At",
+      "type": "string"
+    },
+    "source_manifest_checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Source Manifest Checksum",
+      "type": "string"
+    },
+    "source_manifest": {
+      "$ref": "#/$defs/ResultManifest"
+    },
+    "source_overview": {
+      "$ref": "#/$defs/ResultOverview"
+    },
+    "query": {
+      "$ref": "#/$defs/ResultQuery"
+    },
+    "analysis_kind": {
+      "const": "linear_static",
+      "title": "Analysis Kind",
+      "type": "string"
+    },
+    "dtype": {
+      "const": "float64",
+      "title": "Dtype",
+      "type": "string"
+    },
+    "axes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Axes",
+      "type": "array"
+    },
+    "member_signs": {
+      "title": "Member Signs",
+      "type": "string"
+    },
+    "mesh": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FrozenMeshBinding"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "summary_scope": {
+      "const": "entire frozen source result, not filtered export scope",
+      "title": "Summary Scope",
+      "type": "string"
+    },
+    "sampling": {
+      "title": "Sampling",
+      "type": "string"
+    },
+    "time_and_mode": {
+      "const": "Not applicable: static cases only",
+      "title": "Time And Mode",
+      "type": "string"
+    },
+    "uncovered_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncovered Checks",
+      "type": "array"
+    },
+    "csv_cell_encoding": {
+      "title": "Csv Cell Encoding",
+      "type": "string"
+    }
+  },
+  "required": [
+    "export_job_id",
+    "export_attempt_id",
+    "generated_at",
+    "source_manifest_checksum",
+    "source_manifest",
+    "source_overview",
+    "query",
+    "analysis_kind",
+    "dtype",
+    "axes",
+    "member_signs",
+    "mesh",
+    "summary_scope",
+    "sampling",
+    "time_and_mode",
+    "uncovered_checks",
+    "csv_cell_encoding"
+  ],
+  "title": "StaticExportMetadata",
+  "type": "object"
+}

@@ -1,0 +1,97 @@
+{
+  "boundary": "publication",
+  "status": {
+    "job": {
+      "kind": "material_static",
+      "job_id": "ba6138c2-8e8d-4463-bb9c-7038fa4866b2",
+      "tenant_id": "109d1142-5300-45b3-94be-eb773e6e55f3",
+      "project_id": "4eaac819-a2fe-47cb-8cb1-ce473b0c61c4",
+      "created_by": "4b8001c3-d7cc-4457-94d9-867f73ffefe6",
+      "revision_id": "e36beacf-69e4-45d0-895c-2225af40812a",
+      "plan_id": "5d302afd-6781-4499-8963-54e7b9a611cf",
+      "plan_hash": "sha256:d9f407c119332b435f9b85f30936935aa2c2cc38f5efbc5073e28e1de9236135",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 3566,
+      "created_at": "2026-11-16T16:41:30.295247+13:00",
+      "available_at": "2026-11-16T16:41:30.295247+13:00",
+      "finished_at": "2026-11-16T16:41:34.159743+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinges",
+        "settings": {
+          "id": "hinge:path",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge:RZ",
+                "element_id": "e0",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000000000000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 600
+          },
+          "case_id": "case:1",
+          "control": "load",
+          "targets": [
+            100.0,
+            400.0
+          ],
+          "control_node": null,
+          "control_dof": null,
+          "preload_case_id": null,
+          "preload_steps": 5,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge:RZ",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment My",
+            "hardening_basis": "Explicit bilinear benchmark ratio"
+          }
+        ]
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-material-static-task/1",
+      "source_plan_id": "5d302afd-6781-4499-8963-54e7b9a611cf",
+      "source_plan_hash": "sha256:d9f407c119332b435f9b85f30936935aa2c2cc38f5efbc5073e28e1de9236135",
+      "revision_id": "e36beacf-69e4-45d0-895c-2225af40812a",
+      "compiled_hash": "sha256:0fdf4c73d53efdf671b20b14f6c594bfc2b48cb2c4774b9b417e8b6d0018ec99",
+      "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+    },
+    "output": null,
+    "diagnostic": null
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 16784,
+    "exit_code": 0,
+    "elapsed_ms": 2718,
+    "cpu_ms": 2265,
+    "peak_memory_bytes": 113405952,
+    "log_bytes": 0,
+    "output_bytes": 7335,
+    "error_code": null
+  }
+}

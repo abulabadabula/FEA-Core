@@ -1,0 +1,275 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="70.024" timestamp="2026-11-04T21:21:51.964396+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r05_frames_browser" name="test_r05_frame_ui_parameters_refresh_retry_history_and_cancel[2]" time="43.274"><failure message="AssertionError: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:&#10;  + actual - expected&#10;  &#10;  + 'queued'&#10;  - 'cancelled'&#10;  &#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_frames_acceptance.mjs'], returncode=1, stdout='', stderr=&quot;AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'queued'\n- 'cancelled'\n\n&quot;).returncode">http = (&lt;starlette.testclient.TestClient object at 0x0000027763A24AA0&gt;, [{'Authorization': 'Bearer fea_pOKX1dfnxO6YmWrVDKj5QR...orkers.runner.worker.Worker object at 0x00000277636CB320&gt;, &lt;fastapi.applications.FastAPI object at 0x00000277637582F0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002775DF47B30&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002775E0C8400&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-374/test_r05_frame_ui_parameters_r0')
+dimension = 2
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_r05_frame_ui_parameters_refresh_retry_history_and_cancel(
+        http, pipeline, tmp_path, dimension
+    ):
+&gt;       workspace.test_actual_workspace_refresh_edit_sdk_api_equivalence(
+            http, pipeline, tmp_path, dimension, frame_case=True
+        )
+
+tests\integration\db\test_r05_frames_browser.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x0000027763A24AA0&gt;, [{'Authorization': 'Bearer fea_pOKX1dfnxO6YmWrVDKj5QR...orkers.runner.worker.Worker object at 0x00000277636CB320&gt;, &lt;fastapi.applications.FastAPI object at 0x00000277637582F0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002775DF47B30&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002775E0C8400&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-374/test_r05_frame_ui_parameters_r0')
+dimension = 2, section_case = False, contract_case = False, frame_case = True
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_actual_workspace_refresh_edit_sdk_api_equivalence(
+        http, pipeline, tmp_path, dimension, section_case=False, contract_case=False, frame_case=False
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file(), "Build frontend with VITE_FEA_PROFILE=local first"
+        module = Path(os.environ["FEA_BROWSER_MODULE"])
+        executable = Path(os.environ["FEA_BROWSER_EXECUTABLE"])
+        assert module.exists() and executable.is_file(), "Supply actual Playwright and browser paths"
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        if section_case or frame_case:
+                            start.unlink()  # Each job has its own explicit UI submission signal.
+                        http[2].tick()
+                        if not (section_case or frame_case):
+                            return  # The R03 path explicitly runs an EB job and a Timoshenko job.
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        thread.start()
+        worker.start()
+        project = pipeline[3][0].project_id
+        project_name = f"Browser acceptance {dimension}D"
+        assert (
+            http[0]
+            .patch(f"/api/v1/projects/{project}", headers=http[1][0], json={"name": project_name})
+            .status_code
+            == 200
+        )
+        receipt = tmp_path / "browser.json"
+        try:
+            until = time.monotonic() + 10
+            while not server.started and thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            env = {
+                **os.environ,
+                "FEA_BROWSER_ORIGIN": origin,
+                "FEA_BROWSER_DIMENSION": str(dimension),
+                "FEA_BROWSER_PROJECT": str(project),
+                "FEA_BROWSER_PROJECT_NAME": project_name,
+                "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+                "FEA_BROWSER_TOKEN": http[1][0]["Authorization"].removeprefix("Bearer "),
+                "FEA_BROWSER_FIXTURE": str(
+                    BACKEND / f"examples/native-completion/R05/frame{dimension}d-base.json"
+                )
+                if frame_case
+                else str(BACKEND / "examples/native-completion/R04/area-project.json")
+                if contract_case
+                else str(BACKEND / "examples/native-completion/R03/section-project.json")
+                if section_case
+                else str(BACKEND / f"examples/clients/cantilever-fea{dimension}d.json"),
+                "FEA_BROWSER_START_WORKER": str(start),
+                "FEA_BROWSER_RECEIPT": str(receipt),
+                "FEA_BROWSER_SCREENSHOT": str(tmp_path / "browser.png"),
+            }
+            result = subprocess.run(
+                [
+                    "node",
+                    str(
+                        BACKEND
+                        / "scripts"
+                        / (
+                            "browser_frames_acceptance.mjs"
+                            if frame_case
+                            else "browser_sections_acceptance.mjs"
+                            if section_case
+                            else "browser_contracts_acceptance.mjs"
+                            if contract_case
+                            else "browser_acceptance.mjs"
+                        )
+                    ),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+E             + actual - expected
+E             
+E             + 'queued'
+E             - 'cancelled'
+E             
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_frames_acceptance.mjs'], returncode=1, stdout='', stderr="AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ 'queued'\n- 'cancelled'\n\n").returncode
+
+tests\integration\db\test_web_workspace.py:150: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r05_frames_browser" name="test_r05_frame_ui_parameters_refresh_retry_history_and_cancel[3]" time="22.186"><failure message="AssertionError: Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier&#10;  Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_frames_acceptance.mjs'], returncode=1, stdout='', stderr='Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier\nResponse body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x0000027763AF1280&gt;, [{'Authorization': 'Bearer fea_ccYnrxoZ6DkKhOShbEE_8c...orkers.runner.worker.Worker object at 0x0000027763BEFA40&gt;, &lt;fastapi.applications.FastAPI object at 0x00000277643CC740&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000027764718EC0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002776430BBA0&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-374/test_r05_frame_ui_parameters_r1')
+dimension = 3
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_r05_frame_ui_parameters_refresh_retry_history_and_cancel(
+        http, pipeline, tmp_path, dimension
+    ):
+&gt;       workspace.test_actual_workspace_refresh_edit_sdk_api_equivalence(
+            http, pipeline, tmp_path, dimension, frame_case=True
+        )
+
+tests\integration\db\test_r05_frames_browser.py:18: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x0000027763AF1280&gt;, [{'Authorization': 'Bearer fea_ccYnrxoZ6DkKhOShbEE_8c...orkers.runner.worker.Worker object at 0x0000027763BEFA40&gt;, &lt;fastapi.applications.FastAPI object at 0x00000277643CC740&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000027764718EC0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002776430BBA0&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-374/test_r05_frame_ui_parameters_r1')
+dimension = 3, section_case = False, contract_case = False, frame_case = True
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_actual_workspace_refresh_edit_sdk_api_equivalence(
+        http, pipeline, tmp_path, dimension, section_case=False, contract_case=False, frame_case=False
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file(), "Build frontend with VITE_FEA_PROFILE=local first"
+        module = Path(os.environ["FEA_BROWSER_MODULE"])
+        executable = Path(os.environ["FEA_BROWSER_EXECUTABLE"])
+        assert module.exists() and executable.is_file(), "Supply actual Playwright and browser paths"
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        if section_case or frame_case:
+                            start.unlink()  # Each job has its own explicit UI submission signal.
+                        http[2].tick()
+                        if not (section_case or frame_case):
+                            return  # The R03 path explicitly runs an EB job and a Timoshenko job.
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        thread.start()
+        worker.start()
+        project = pipeline[3][0].project_id
+        project_name = f"Browser acceptance {dimension}D"
+        assert (
+            http[0]
+            .patch(f"/api/v1/projects/{project}", headers=http[1][0], json={"name": project_name})
+            .status_code
+            == 200
+        )
+        receipt = tmp_path / "browser.json"
+        try:
+            until = time.monotonic() + 10
+            while not server.started and thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            env = {
+                **os.environ,
+                "FEA_BROWSER_ORIGIN": origin,
+                "FEA_BROWSER_DIMENSION": str(dimension),
+                "FEA_BROWSER_PROJECT": str(project),
+                "FEA_BROWSER_PROJECT_NAME": project_name,
+                "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+                "FEA_BROWSER_TOKEN": http[1][0]["Authorization"].removeprefix("Bearer "),
+                "FEA_BROWSER_FIXTURE": str(
+                    BACKEND / f"examples/native-completion/R05/frame{dimension}d-base.json"
+                )
+                if frame_case
+                else str(BACKEND / "examples/native-completion/R04/area-project.json")
+                if contract_case
+                else str(BACKEND / "examples/native-completion/R03/section-project.json")
+                if section_case
+                else str(BACKEND / f"examples/clients/cantilever-fea{dimension}d.json"),
+                "FEA_BROWSER_START_WORKER": str(start),
+                "FEA_BROWSER_RECEIPT": str(receipt),
+                "FEA_BROWSER_SCREENSHOT": str(tmp_path / "browser.png"),
+            }
+            result = subprocess.run(
+                [
+                    "node",
+                    str(
+                        BACKEND
+                        / "scripts"
+                        / (
+                            "browser_frames_acceptance.mjs"
+                            if frame_case
+                            else "browser_sections_acceptance.mjs"
+                            if section_case
+                            else "browser_contracts_acceptance.mjs"
+                            if contract_case
+                            else "browser_acceptance.mjs"
+                        )
+                    ),
+                ],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier
+E             Response body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_frames_acceptance.mjs'], returncode=1, stdout='', stderr='Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier\nResponse body is not available for a response that was navigated away from. Read response.body() before triggering any navigation.\n').returncode
+
+tests\integration\db\test_web_workspace.py:150: AssertionError</failure></testcase></testsuite></testsuites>

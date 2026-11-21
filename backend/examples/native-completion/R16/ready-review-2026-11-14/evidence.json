@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-14",
+  "assessment": "READY_FOR_REVIEW",
+  "scope": "Bounded Windows/local PostgreSQL native EB initial-force formulation",
+  "backend_source_hash": "sha256:f6f780058b2bb3c24b97bbfb434598a9882487f604e99bdfa6d42fc35b97bc31",
+  "wheel_checksum": "sha256:c45bbe113c869c9793a4a3c2d489711c61b201316e2e1a83461ac742a7928cfd",
+  "contracts_web_types": 472,
+  "schema_head": "0025_pdelta_diagnostics",
+  "source_and_lock_matches_current_native_failure_pg_and_both_browser_profiles": true,
+  "new_checks": [
+    {
+      "profile": "unsupported-browser-2026-11-14-b",
+      "passed": 1,
+      "seconds": 68.23
+    },
+    {
+      "profile": "installed-instability-2026-11-14-a",
+      "passed": 1,
+      "seconds": 207.88
+    }
+  ],
+  "existing_current_source_profiles": [
+    "instability-2026-11-14-a",
+    "instability-pg-2026-11-14-a",
+    "instability-browser-2026-11-14-a"
+  ],
+  "historical_profiles": [
+    "refusal-audit-2026-11-14-a",
+    "limits-2026-11-13-b",
+    "revocation-2026-11-13-a",
+    "browser-2026-11-13-c",
+    "scientific-2026-11-14-b"
+  ],
+  "historical_source_difference": [
+    "src/fea_backend/domain/pdelta_diagnostics.py",
+    "src/fea_backend/solvers/native/advanced3d/pdelta.py",
+    "src/fea_backend/workers/advanced_child.py"
+  ],
+  "historical_evidence_basis": "Separate historical runs, not rerun here. Remaining lifecycle/queue/publisher/authorization code unchanged; affected diagnostic, kernel and child paths qualified on current source.",
+  "failed_run_retained": "unsupported-browser-2026-11-14-a: harness expected absent Submit; UI correctly disables it. Assertion fixed; no product change.",
+  "not_run_this_increment": [
+    "full repository suite",
+    "repeat of unchanged lifecycle/resource/revocation suites",
+    "new numerical or frontend build (product unchanged; previous local build reused)",
+    "cross-platform or maximum-capacity qualification"
+  ],
+  "excluded_scope": [
+    "shell/Timoshenko second order",
+    "large rotations",
+    "plastic/geometric coupling",
+    "continuous section-force/curved shape interpolation"
+  ],
+  "user_database_changed": false,
+  "main_runtime_changed": false,
+  "user_acceptance": false
+}

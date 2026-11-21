@@ -1,0 +1,40 @@
+{
+  "status": "passed",
+  "test": "test_saved_pdelta_multicase_deformation_and_members",
+  "duration_seconds": 81.55,
+  "browser": "157.0.4341.46",
+  "frontend_build_profile": "local",
+  "schema": "0025_pdelta_diagnostics",
+  "persistent_user_database_modified": false,
+  "native_profile": "native-profile.json",
+  "browser_receipt": "browser.json",
+  "screenshots": [
+    "browser-deformation.png",
+    "browser-member.png"
+  ],
+  "visual_inspection": "Both captured viewports inspected: visible frozen geometry/result drawings and readable case/revision/basis captions.",
+  "covered": [
+    "Saved settings Apply/undo/redo/export/import/reload",
+    "Saved multi-case spatial scope and exact reviewed request",
+    "Actual Worker.tick/Windows-isolated native child success; analytical axial tip displacement and both case end actions",
+    "Frozen deformation display scale; member component/local ordinate/display scale leaves raw table unchanged",
+    "Case switching and project edits clear graphical view",
+    "Exactly one P-Delta job and valid backup inventory"
+  ],
+  "earlier_attempts": [
+    {
+      "directory": "browser-2026-11-13-a",
+      "reason": "Pre-existing built cloud profile; rebuilt with explicit local profile, no env-file edits"
+    },
+    {
+      "directory": "browser-2026-11-13-b",
+      "reason": "Harness checked toolbar before lazy workspace mount; added explicit mount wait"
+    }
+  ],
+  "remaining": [
+    "Continuous section-force distributions/curved shape generation",
+    "Detailed instability/process-limit diagnostics",
+    "Larger scientific/scale/resource/active cancellation and revocation races",
+    "Backup/restore, installed runtime and broader platform qualification"
+  ]
+}

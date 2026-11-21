@@ -1,0 +1,18 @@
+{
+  "finding": "Two imported session fixture definitions created separate local artifact namespaces inside one DB. Inventory correctly requires the active namespace for every published reference.",
+  "stores": [
+    {
+      "root": "modal-store0",
+      "store_id": "local:sha256:c912edf5725f9e252ac7f3193ca6218ab2888817ce2eadef5bd2a67432546935",
+      "namespace_method": "LocalArtifactStore path-derived ID; no .store-id override"
+    },
+    {
+      "root": "modal-store1",
+      "store_id": "local:sha256:bc7339a20ac3f0c09998794cf0919be8c29ce84ffc69d1274a8731fb5d5e1a01",
+      "namespace_method": "LocalArtifactStore path-derived ID; no .store-id override"
+    }
+  ],
+  "failed_location": "inventory artifact store_id consistency",
+  "product_policy_unchanged": true,
+  "resolution": "Separate owned DB groups per module; failed combined run retained"
+}

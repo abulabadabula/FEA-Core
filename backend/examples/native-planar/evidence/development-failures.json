@@ -1,0 +1,77 @@
+{
+  "initial_ordinary": {
+    "tests": 1849,
+    "failures": 5,
+    "errors": 167,
+    "skipped": 0,
+    "junit_seconds": 265.799
+  },
+  "initial_ordinary_note": "Diagnostic failed run, not acceptance; complete final suite rerun after actual edge-count fix",
+  "postgres_failures": [
+    {
+      "name": "initial_triangle_edge_assumption",
+      "run": "run-d5a2e67bd741492bb8c76ba147a7798f",
+      "result": {
+        "exit_code": 1,
+        "timed_out": false,
+        "database": "fea_test_0f4be83bdff448d3a33829ffcba08658",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 8,
+          "skipped": 0
+        },
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "retained_log": ".pg-test/run-d5a2e67bd741492bb8c76ba147a7798f/pytest.log",
+      "log_hash": "sha256:edd9de88d4baab5aae17d10dd48a3248d653f49887c809017f267b88298052c5"
+    },
+    {
+      "name": "parallel_previous_behaviors_access_violation",
+      "run": "run-86b6ca98069241eab0087ca71ed9c050",
+      "result": {
+        "exit_code": 3221225477,
+        "timed_out": false,
+        "database": "fea_test_96c57bbc82354fefa3d989919e970fc8",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 0,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "retained_log": ".pg-test/run-86b6ca98069241eab0087ca71ed9c050/pytest.log",
+      "log_hash": "sha256:d9766d8d487c1374c7e0eb45401df31efbc65f2d2966e7b28a90fccf53eb0a2d"
+    },
+    {
+      "name": "parallel_previous_mitc4_access_violation",
+      "run": "run-f4ad679dcb0945098f2c61e2b8189e08",
+      "result": {
+        "exit_code": 3221225477,
+        "timed_out": false,
+        "database": "fea_test_6986020bfecf4a54b0ddb7114e4bb45f",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 0,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "retained_log": ".pg-test/run-f4ad679dcb0945098f2c61e2b8189e08/pytest.log",
+      "log_hash": "sha256:f8e9cf069888834e4875f6dd460b98738265253f3081e04d5e444bbc50fae582"
+    }
+  ],
+  "windows_parallel_root_cause": "unknown; no Worker/monitor/quality/budget changes; the two previous-surface suites were rerun separately and passed",
+  "windows_multi_process_stability_certified": false
+}

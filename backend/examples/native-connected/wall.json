@@ -1,0 +1,225 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "w0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "w1",
+      "coordinates": [
+        2.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "w2",
+      "coordinates": [
+        2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "w3",
+      "coordinates": [
+        0.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "master",
+      "coordinates": [
+        1.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "tip",
+      "coordinates": [
+        4.0,
+        0.0,
+        3.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:1",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": 0.3,
+      "mass_density": 7850.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:1",
+      "kind": "frame3d",
+      "material_id": "mat:1",
+      "A": 0.01,
+      "Iy": 4e-6,
+      "Iz": 8e-6,
+      "J": 0.00001
+    },
+    {
+      "id": "wallsec",
+      "kind": "surface",
+      "material_id": "mat:1",
+      "thickness": 0.2,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "wall",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "w0",
+        "w1",
+        "w2",
+        "w3"
+      ],
+      "section_id": "wallsec"
+    },
+    {
+      "id": "beam",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "master",
+        "tip"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "end_geometry": {
+        "offset_i": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "offset_j": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "rigid_length_i": 1.0,
+        "rigid_length_j": 0.0
+      }
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "w0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "w1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "wall-patch",
+      "kind": "Body",
+      "node_ids": [
+        "master",
+        "w2",
+        "w3"
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX"
+      ],
+      "body": {
+        "reference_node_id": "master",
+        "kinematics": "linearized_rigid_body"
+      }
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "tip",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        -1000.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

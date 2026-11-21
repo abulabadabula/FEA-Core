@@ -1,0 +1,941 @@
+{
+  "$defs": {
+    "AccelerationRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/DynamicFunction"
+        },
+        "scale_m_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Scale M S2",
+          "type": "number"
+        },
+        "extrapolation": {
+          "enum": [
+            "reject",
+            "zero"
+          ],
+          "title": "Extrapolation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "function",
+        "scale_m_s2",
+        "extrapolation"
+      ],
+      "title": "AccelerationRecord",
+      "type": "object"
+    },
+    "BilinearHinge": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "end": {
+          "enum": [
+            "I",
+            "J"
+          ],
+          "title": "End",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "RY",
+            "RZ"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "stiffness_nm_rad": {
+          "exclusiveMinimum": 0,
+          "title": "Stiffness Nm Rad",
+          "type": "number"
+        },
+        "yield_moment_nm": {
+          "exclusiveMinimum": 0,
+          "title": "Yield Moment Nm",
+          "type": "number"
+        },
+        "hardening_ratio": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Hardening Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "element_id",
+        "end",
+        "axis",
+        "stiffness_nm_rad",
+        "yield_moment_nm",
+        "hardening_ratio"
+      ],
+      "title": "BilinearHinge",
+      "type": "object"
+    },
+    "DirectDerivativeExtrema": {
+      "additionalProperties": false,
+      "properties": {
+        "velocities": {
+          "$ref": "#/$defs/DirectExtrema"
+        },
+        "relative_accelerations": {
+          "$ref": "#/$defs/DirectExtrema"
+        },
+        "absolute_accelerations": {
+          "$ref": "#/$defs/DirectExtrema"
+        }
+      },
+      "required": [
+        "velocities",
+        "relative_accelerations",
+        "absolute_accelerations"
+      ],
+      "title": "DirectDerivativeExtrema",
+      "type": "object"
+    },
+    "DirectExtrema": {
+      "additionalProperties": false,
+      "properties": {
+        "minima": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Minima",
+          "type": "array"
+        },
+        "maxima": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Maxima",
+          "type": "array"
+        },
+        "minimum_internal_steps": {
+          "items": {
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 6000,
+          "title": "Minimum Internal Steps",
+          "type": "array"
+        },
+        "maximum_internal_steps": {
+          "items": {
+            "maximum": 50000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "maxItems": 6000,
+          "title": "Maximum Internal Steps",
+          "type": "array"
+        },
+        "minimum_internal_times": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Minimum Internal Times",
+          "type": "array"
+        },
+        "maximum_internal_times": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Maximum Internal Times",
+          "type": "array"
+        }
+      },
+      "required": [
+        "minima",
+        "maxima",
+        "minimum_internal_steps",
+        "maximum_internal_steps",
+        "minimum_internal_times",
+        "maximum_internal_times"
+      ],
+      "title": "DirectExtrema",
+      "type": "object"
+    },
+    "DirectHistoryQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "native-direct-history-quality/1",
+          "default": "native-direct-history-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "status": {
+          "const": "passed",
+          "default": "passed",
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "const": "streaming_committed_state_newmark_dynamic_equilibrium",
+          "default": "streaming_committed_state_newmark_dynamic_equilibrium",
+          "title": "Basis",
+          "type": "string"
+        },
+        "committed_steps": {
+          "maximum": 50001,
+          "minimum": 2,
+          "title": "Committed Steps",
+          "type": "integer"
+        },
+        "maximum_dynamic_residual": {
+          "minimum": 0,
+          "title": "Maximum Dynamic Residual",
+          "type": "number"
+        }
+      },
+      "required": [
+        "committed_steps",
+        "maximum_dynamic_residual"
+      ],
+      "title": "DirectHistoryQuality",
+      "type": "object"
+    },
+    "DirectHistoryRaw": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "analysis": {
+          "const": "nonlinear_direct_time_history",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "integrator": {
+          "const": "newmark_average_acceleration/1",
+          "title": "Integrator",
+          "type": "string"
+        },
+        "kinematics": {
+          "const": "small_strain_fixed_geometry",
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/$defs/DirectHistorySettings"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/DirectHistorySample"
+          },
+          "maxItems": 50001,
+          "minItems": 2,
+          "title": "Samples",
+          "type": "array"
+        },
+        "max_residual": {
+          "minimum": 0,
+          "title": "Max Residual",
+          "type": "number"
+        },
+        "step_iterations": {
+          "items": {
+            "maximum": 100,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "maxItems": 50000,
+          "title": "Step Iterations",
+          "type": "array"
+        },
+        "internal_step_extrema": {
+          "$ref": "#/$defs/DirectDerivativeExtrema"
+        },
+        "displacement_extrema": {
+          "$ref": "#/$defs/DirectExtrema"
+        }
+      },
+      "required": [
+        "id",
+        "analysis",
+        "integrator",
+        "kinematics",
+        "dependency_hash",
+        "settings",
+        "samples",
+        "max_residual",
+        "step_iterations",
+        "internal_step_extrema",
+        "displacement_extrema"
+      ],
+      "title": "DirectHistoryRaw",
+      "type": "object"
+    },
+    "DirectHistorySample": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "maximum": 50000,
+          "minimum": 0,
+          "title": "Step",
+          "type": "integer"
+        },
+        "time": {
+          "minimum": 0,
+          "title": "Time",
+          "type": "number"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Displacements",
+          "type": "array"
+        },
+        "velocities": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Velocities",
+          "type": "array"
+        },
+        "relative_accelerations": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Relative Accelerations",
+          "type": "array"
+        },
+        "absolute_accelerations": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Absolute Accelerations",
+          "type": "array"
+        },
+        "constitutive": {
+          "items": {
+            "$ref": "#/$defs/HingeObservation"
+          },
+          "maxItems": 256,
+          "title": "Constitutive",
+          "type": "array"
+        },
+        "support_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Support Actions",
+          "type": "array"
+        },
+        "constraint_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 6000,
+          "title": "Constraint Actions",
+          "type": "array"
+        },
+        "base_wrench_global_origin": {
+          "maxItems": 6,
+          "minItems": 6,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Base Wrench Global Origin",
+          "type": "array"
+        }
+      },
+      "required": [
+        "step",
+        "time",
+        "displacements",
+        "velocities",
+        "relative_accelerations",
+        "absolute_accelerations",
+        "constitutive",
+        "support_actions",
+        "constraint_actions",
+        "base_wrench_global_origin"
+      ],
+      "title": "DirectHistorySample",
+      "type": "object"
+    },
+    "DirectHistorySettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "constitutive": {
+          "$ref": "#/$defs/InelasticModel"
+        },
+        "mass": {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        "grid": {
+          "$ref": "#/$defs/TimeGrid"
+        },
+        "damping_mass_per_s": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Damping Mass Per S",
+          "type": "number"
+        },
+        "newton": {
+          "$ref": "#/$defs/NewtonSettings",
+          "default": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        }
+      },
+      "required": [
+        "id",
+        "constitutive",
+        "mass",
+        "grid"
+      ],
+      "title": "DirectHistorySettings",
+      "type": "object"
+    },
+    "DynamicFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "response_spectrum",
+            "time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "damping",
+        "points"
+      ],
+      "title": "DynamicFunction",
+      "type": "object"
+    },
+    "HingeObservation": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "hinge",
+          "title": "Kind",
+          "type": "string"
+        },
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "end": {
+          "enum": [
+            "I",
+            "J"
+          ],
+          "title": "End",
+          "type": "string"
+        },
+        "axis": {
+          "enum": [
+            "RY",
+            "RZ"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "constitutive": {
+          "const": "bilinear_kinematic_hardening/1",
+          "title": "Constitutive",
+          "type": "string"
+        },
+        "rotation": {
+          "title": "Rotation",
+          "type": "number"
+        },
+        "moment": {
+          "title": "Moment",
+          "type": "number"
+        },
+        "plastic_rotation": {
+          "title": "Plastic Rotation",
+          "type": "number"
+        },
+        "backstress": {
+          "title": "Backstress",
+          "type": "number"
+        },
+        "accumulated_rotation": {
+          "minimum": 0,
+          "title": "Accumulated Rotation",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "element_id",
+        "end",
+        "axis",
+        "constitutive",
+        "rotation",
+        "moment",
+        "plastic_rotation",
+        "backstress",
+        "accumulated_rotation"
+      ],
+      "title": "HingeObservation",
+      "type": "object"
+    },
+    "InelasticModel": {
+      "additionalProperties": false,
+      "properties": {
+        "hinges": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BilinearHinge"
+          },
+          "maxItems": 256,
+          "title": "Hinges",
+          "type": "array"
+        },
+        "shells": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LayeredShell"
+          },
+          "maxItems": 256,
+          "title": "Shells",
+          "type": "array"
+        },
+        "max_dofs": {
+          "default": 300,
+          "maximum": 600,
+          "minimum": 1,
+          "title": "Max Dofs",
+          "type": "integer"
+        }
+      },
+      "title": "InelasticModel",
+      "type": "object"
+    },
+    "J2Layer": {
+      "additionalProperties": false,
+      "properties": {
+        "thickness": {
+          "exclusiveMinimum": 0,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "E": {
+          "exclusiveMinimum": 0,
+          "title": "E",
+          "type": "number"
+        },
+        "nu": {
+          "exclusiveMaximum": 0.49,
+          "exclusiveMinimum": -1,
+          "title": "Nu",
+          "type": "number"
+        },
+        "yield_stress": {
+          "exclusiveMinimum": 0,
+          "title": "Yield Stress",
+          "type": "number"
+        },
+        "hardening_pa": {
+          "minimum": 0,
+          "title": "Hardening Pa",
+          "type": "number"
+        },
+        "points": {
+          "default": 3,
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Points",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "thickness",
+        "E",
+        "nu",
+        "yield_stress",
+        "hardening_pa"
+      ],
+      "title": "J2Layer",
+      "type": "object"
+    },
+    "LayeredShell": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "layers": {
+          "items": {
+            "$ref": "#/$defs/J2Layer"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Layers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "element_id",
+        "layers"
+      ],
+      "title": "LayeredShell",
+      "type": "object"
+    },
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "NewtonSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "max_iterations": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "force_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Force Tolerance",
+          "type": "number"
+        },
+        "displacement_tolerance": {
+          "default": 1e-09,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Displacement Tolerance",
+          "type": "number"
+        }
+      },
+      "title": "NewtonSettings",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "TimeGrid": {
+      "additionalProperties": false,
+      "properties": {
+        "dt": {
+          "exclusiveMinimum": 0,
+          "title": "Dt",
+          "type": "number"
+        },
+        "steps": {
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Steps",
+          "type": "integer"
+        },
+        "output_stride": {
+          "default": 1,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Output Stride",
+          "type": "integer"
+        },
+        "excitations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AccelerationRecord"
+          },
+          "maxItems": 3,
+          "title": "Excitations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dt",
+        "steps"
+      ],
+      "title": "TimeGrid",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "fea-direct-history-receipt/1",
+      "default": "fea-direct-history-receipt/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "runtime_source_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Runtime Source Hash",
+      "type": "string"
+    },
+    "dof_keys": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 6000,
+      "minItems": 1,
+      "title": "Dof Keys",
+      "type": "array"
+    },
+    "raw": {
+      "$ref": "#/$defs/DirectHistoryRaw"
+    },
+    "quality": {
+      "$ref": "#/$defs/DirectHistoryQuality"
+    }
+  },
+  "required": [
+    "revision_id",
+    "compiled_hash",
+    "runtime_source_hash",
+    "dof_keys",
+    "raw",
+    "quality"
+  ],
+  "title": "DirectHistoryReceipt",
+  "type": "object"
+}

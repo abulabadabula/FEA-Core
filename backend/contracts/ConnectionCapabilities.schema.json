@@ -1,0 +1,146 @@
+{
+  "$defs": {
+    "ConnectionProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "profile_id": {
+          "title": "Profile Id",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "families": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Families",
+          "type": "array"
+        },
+        "shared_dofs": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "UX",
+                  "UY",
+                  "UZ",
+                  "RX",
+                  "RY",
+                  "RZ"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Shared Dofs"
+        },
+        "rotation_relation": {
+          "title": "Rotation Relation",
+          "type": "string"
+        },
+        "candidate_rule_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Candidate Rule Ids",
+          "type": "array"
+        },
+        "production_compiler_policy": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Production Compiler Policy"
+        },
+        "analysis_enabled_by_profile": {
+          "const": false,
+          "default": false,
+          "title": "Analysis Enabled By Profile",
+          "type": "boolean"
+        },
+        "whole_model_rule_required": {
+          "const": true,
+          "default": true,
+          "title": "Whole Model Rule Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "profile_id",
+        "dimension",
+        "families",
+        "shared_dofs",
+        "rotation_relation"
+      ],
+      "title": "ConnectionProfile",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "source-connections/1",
+      "default": "source-connections/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "implementation_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Implementation Hash",
+      "type": "string"
+    },
+    "profiles": {
+      "items": {
+        "$ref": "#/$defs/ConnectionProfile"
+      },
+      "title": "Profiles",
+      "type": "array"
+    },
+    "solver_selection_performed": {
+      "const": false,
+      "default": false,
+      "title": "Solver Selection Performed",
+      "type": "boolean"
+    },
+    "production_enabled_by_report": {
+      "const": false,
+      "default": false,
+      "title": "Production Enabled By Report",
+      "type": "boolean"
+    },
+    "implicit_node_merge": {
+      "const": false,
+      "default": false,
+      "title": "Implicit Node Merge",
+      "type": "boolean"
+    },
+    "implicit_member_split": {
+      "const": false,
+      "default": false,
+      "title": "Implicit Member Split",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "implementation_hash",
+    "profiles"
+  ],
+  "title": "ConnectionCapabilities",
+  "type": "object"
+}

@@ -1,0 +1,54 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "render_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Render Id",
+      "type": "string"
+    },
+    "analysis_element_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Element Id",
+      "type": "string"
+    },
+    "source_entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Entity Id",
+      "type": "string"
+    },
+    "analysis_node_ids": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        }
+      ],
+      "title": "Analysis Node Ids",
+      "type": "array"
+    },
+    "rendering_only": {
+      "const": true,
+      "default": true,
+      "title": "Rendering Only",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "render_id",
+    "analysis_element_id",
+    "source_entity_id",
+    "analysis_node_ids"
+  ],
+  "title": "RenderFacet",
+  "type": "object"
+}

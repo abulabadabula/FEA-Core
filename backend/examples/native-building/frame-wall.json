@@ -1,0 +1,1251 @@
+{
+  "building": {
+    "id": "building",
+    "base_elevation": 0.0,
+    "stories": [
+      {
+        "id": "story1",
+        "elevation": 3.0,
+        "reference_node_id": "c0_1",
+        "diaphragm_id": "floor1",
+        "origin_xy": [
+          0.0,
+          0.0
+        ],
+        "drift_pairs": [
+          {
+            "id": "monitor0",
+            "top_node_id": "c0_1",
+            "bottom_node_id": "c0_0"
+          },
+          {
+            "id": "monitor1",
+            "top_node_id": "c1_1",
+            "bottom_node_id": "c1_0"
+          },
+          {
+            "id": "monitor2",
+            "top_node_id": "c2_1",
+            "bottom_node_id": "c2_0"
+          },
+          {
+            "id": "monitor3",
+            "top_node_id": "c3_1",
+            "bottom_node_id": "c3_0"
+          }
+        ]
+      },
+      {
+        "id": "story2",
+        "elevation": 6.0,
+        "reference_node_id": "c0_2",
+        "diaphragm_id": "floor2",
+        "origin_xy": [
+          0.0,
+          0.0
+        ],
+        "drift_pairs": [
+          {
+            "id": "monitor0",
+            "top_node_id": "c0_2",
+            "bottom_node_id": "c0_1"
+          },
+          {
+            "id": "monitor1",
+            "top_node_id": "c1_2",
+            "bottom_node_id": "c1_1"
+          },
+          {
+            "id": "monitor2",
+            "top_node_id": "c2_2",
+            "bottom_node_id": "c2_1"
+          },
+          {
+            "id": "monitor3",
+            "top_node_id": "c3_2",
+            "bottom_node_id": "c3_1"
+          }
+        ]
+      },
+      {
+        "id": "story3",
+        "elevation": 9.0,
+        "reference_node_id": "c0_3",
+        "diaphragm_id": "floor3",
+        "origin_xy": [
+          0.0,
+          0.0
+        ],
+        "drift_pairs": [
+          {
+            "id": "monitor0",
+            "top_node_id": "c0_3",
+            "bottom_node_id": "c0_2"
+          },
+          {
+            "id": "monitor1",
+            "top_node_id": "c1_3",
+            "bottom_node_id": "c1_2"
+          },
+          {
+            "id": "monitor2",
+            "top_node_id": "c2_3",
+            "bottom_node_id": "c2_2"
+          },
+          {
+            "id": "monitor3",
+            "top_node_id": "c3_3",
+            "bottom_node_id": "c3_2"
+          }
+        ]
+      }
+    ],
+    "piers": [
+      {
+        "id": "pierX_1",
+        "story_id": "story1",
+        "element_ids": [
+          "wallX0_0"
+        ]
+      },
+      {
+        "id": "pierX_2",
+        "story_id": "story2",
+        "element_ids": [
+          "wallX0_1"
+        ]
+      },
+      {
+        "id": "pierX_3",
+        "story_id": "story3",
+        "element_ids": [
+          "wallX0_2"
+        ]
+      },
+      {
+        "id": "pierY_1",
+        "story_id": "story1",
+        "element_ids": [
+          "wallY0_0"
+        ]
+      },
+      {
+        "id": "pierY_2",
+        "story_id": "story2",
+        "element_ids": [
+          "wallY0_1"
+        ]
+      },
+      {
+        "id": "pierY_3",
+        "story_id": "story3",
+        "element_ids": [
+          "wallY0_2"
+        ]
+      }
+    ]
+  },
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "c0_0",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "c1_0",
+      "coordinates": [
+        3.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "c2_0",
+      "coordinates": [
+        3.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "c3_0",
+      "coordinates": [
+        -3.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "c0_1",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "c1_1",
+      "coordinates": [
+        3.0,
+        -3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "c2_1",
+      "coordinates": [
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "c3_1",
+      "coordinates": [
+        -3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "c0_2",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "c1_2",
+      "coordinates": [
+        3.0,
+        -3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "c2_2",
+      "coordinates": [
+        3.0,
+        3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "c3_2",
+      "coordinates": [
+        -3.0,
+        3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "c0_3",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "c1_3",
+      "coordinates": [
+        3.0,
+        -3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "c2_3",
+      "coordinates": [
+        3.0,
+        3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "c3_3",
+      "coordinates": [
+        -3.0,
+        3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "wX0_0",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        0.0
+      ]
+    },
+    {
+      "id": "wX1_0",
+      "coordinates": [
+        1.0,
+        -2.0,
+        0.0
+      ]
+    },
+    {
+      "id": "wX0_1",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        3.0
+      ]
+    },
+    {
+      "id": "wX1_1",
+      "coordinates": [
+        1.0,
+        -2.0,
+        3.0
+      ]
+    },
+    {
+      "id": "wX0_2",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        6.0
+      ]
+    },
+    {
+      "id": "wX1_2",
+      "coordinates": [
+        1.0,
+        -2.0,
+        6.0
+      ]
+    },
+    {
+      "id": "wX0_3",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        9.0
+      ]
+    },
+    {
+      "id": "wX1_3",
+      "coordinates": [
+        1.0,
+        -2.0,
+        9.0
+      ]
+    },
+    {
+      "id": "wY0_0",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "wY1_0",
+      "coordinates": [
+        -2.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "wY0_1",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        3.0
+      ]
+    },
+    {
+      "id": "wY1_1",
+      "coordinates": [
+        -2.0,
+        1.0,
+        3.0
+      ]
+    },
+    {
+      "id": "wY0_2",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        6.0
+      ]
+    },
+    {
+      "id": "wY1_2",
+      "coordinates": [
+        -2.0,
+        1.0,
+        6.0
+      ]
+    },
+    {
+      "id": "wY0_3",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        9.0
+      ]
+    },
+    {
+      "id": "wY1_3",
+      "coordinates": [
+        -2.0,
+        1.0,
+        9.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:1",
+      "kind": "isotropic_elastic",
+      "E": 30000000000.0,
+      "nu": 0.3,
+      "mass_density": 2500.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:1",
+      "kind": "frame3d",
+      "material_id": "mat:1",
+      "A": 0.09,
+      "Iy": 0.000675,
+      "Iz": 0.000675,
+      "J": 0.00114
+    },
+    {
+      "id": "wallsec",
+      "kind": "surface",
+      "material_id": "mat:1",
+      "thickness": 0.2,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "column0_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c0_0",
+        "c0_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column1_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c1_0",
+        "c1_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column2_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c2_0",
+        "c2_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column3_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c3_0",
+        "c3_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column0_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c0_1",
+        "c0_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column1_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c1_1",
+        "c1_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column2_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c2_1",
+        "c2_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column3_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c3_1",
+        "c3_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column0_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c0_2",
+        "c0_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column1_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c1_2",
+        "c1_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column2_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c2_2",
+        "c2_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "column3_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c3_2",
+        "c3_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam0_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c0_1",
+        "c1_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam1_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c1_1",
+        "c2_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam2_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c2_1",
+        "c3_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam3_1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c3_1",
+        "c0_1"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam0_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c0_2",
+        "c1_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam1_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c1_2",
+        "c2_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam2_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c2_2",
+        "c3_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam3_2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c3_2",
+        "c0_2"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam0_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c0_3",
+        "c1_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam1_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c1_3",
+        "c2_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam2_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c2_3",
+        "c3_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam3_3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "c3_3",
+        "c0_3"
+      ],
+      "section_id": "sec:1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "wallX0_0",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "wX0_0",
+        "wX1_0",
+        "wX1_1",
+        "wX0_1"
+      ],
+      "section_id": "wallsec"
+    },
+    {
+      "id": "wallX0_1",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "wX0_1",
+        "wX1_1",
+        "wX1_2",
+        "wX0_2"
+      ],
+      "section_id": "wallsec"
+    },
+    {
+      "id": "wallX0_2",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "wX0_2",
+        "wX1_2",
+        "wX1_3",
+        "wX0_3"
+      ],
+      "section_id": "wallsec"
+    },
+    {
+      "id": "wallY0_0",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "wY0_0",
+        "wY1_0",
+        "wY1_1",
+        "wY0_1"
+      ],
+      "section_id": "wallsec"
+    },
+    {
+      "id": "wallY0_1",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "wY0_1",
+        "wY1_1",
+        "wY1_2",
+        "wY0_2"
+      ],
+      "section_id": "wallsec"
+    },
+    {
+      "id": "wallY0_2",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "wY0_2",
+        "wY1_2",
+        "wY1_3",
+        "wY0_3"
+      ],
+      "section_id": "wallsec"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "c0_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "c1_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "c2_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "c3_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "wX0_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "wX1_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "wY0_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "wY1_0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "floor1",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "c0_1",
+        "c1_1",
+        "c2_1",
+        "c3_1",
+        "wX0_1",
+        "wX1_1",
+        "wY0_1",
+        "wY1_1"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "c0_1"
+      }
+    },
+    {
+      "id": "floor2",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "c0_2",
+        "c1_2",
+        "c2_2",
+        "c3_2",
+        "wX0_2",
+        "wX1_2",
+        "wY0_2",
+        "wY1_2"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "c0_2"
+      }
+    },
+    {
+      "id": "floor3",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "c0_3",
+        "c1_3",
+        "c2_3",
+        "c3_3",
+        "wX0_3",
+        "wX1_3",
+        "wY0_3",
+        "wY1_3"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "c0_3"
+      }
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load0_1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c0_1",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load1_1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c1_1",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load2_1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c2_1",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load3_1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c3_1",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load0_2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c0_2",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load1_2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c1_2",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load2_2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c2_2",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load3_2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c3_2",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load0_3",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c0_3",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        200.0
+      ]
+    },
+    {
+      "id": "load1_3",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c1_3",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load2_3",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c2_3",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load3_3",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "c3_3",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

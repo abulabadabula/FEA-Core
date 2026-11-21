@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="13" time="14.261" timestamp="2026-11-05T08:09:05.203690+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[floor]" time="8.449" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[eccentric]" time="0.201" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[body]" time="0.271" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[modified]" time="0.143" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[rigid-uniform]" time="0.203" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[columns]" time="0.397" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[building]" time="1.633" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[offset]" time="0.004" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[rigid-length]" time="0.003" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[factor]" time="0.004" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[basis]" time="0.004" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[building-level]" time="0.008" /><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[reference]" time="0.007"><failure message="AssertionError: assert CanonicalModel(building=None, schema_version='fea-model/1.0', dimension=3, units=Units(force='N', length='m', mass='kg...on': 'frontend-importer/1', 'section_calculator': 'circular-sections/1', 'library_scope': 'assigned-frame-sections/1'}) is None&#10; +  where CanonicalModel(building=None, schema_version='fea-model/1.0', dimension=3, units=Units(force='N', length='m', mass='kg...on': 'frontend-importer/1', 'section_calculator': 'circular-sections/1', 'library_scope': 'assigned-frame-sections/1'}) = ImporterResult(source_hash='sha256:3afdd552bc269a633c0347a3da84bd2278f6bd9570a18e772ea9fbf112af9fa4', profile_version=...ses/0/patterns/0/patternId', 'pattern:1'), ('/model/loads/0/id', 'load:1'), ('/model/loads/0/patternId', 'pattern:1'))).canonical_model">change = 'reference'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+        value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+        model = value["model"]
+        if change == "offset":
+            model["frames"][0]["endGeometry"]["offset_i"] = [0, 0, True]
+        elif change == "rigid-length":
+            model["frames"][0]["endGeometry"]["rigid_length_i"] = -1
+        elif change == "factor":
+            model["frames"][0]["stiffnessModifiers"]["axial"] = 0
+        elif change == "basis":
+            model["frames"][0]["stiffnessModifiers"]["basis"] = ""
+        elif change == "building-level":
+            model["building"]["stories"][1]["elevation"] = 0
+        else:
+            model["constraints"][0]["referenceNodeId"] = 999
+        result = import_document(json.dumps(value).encode(), "frontend-fea3d-workspace-v1")
+&gt;       assert result.canonical_model is None
+E       AssertionError: assert CanonicalModel(building=None, schema_version='fea-model/1.0', dimension=3, units=Units(force='N', length='m', mass='kg...on': 'frontend-importer/1', 'section_calculator': 'circular-sections/1', 'library_scope': 'assigned-frame-sections/1'}) is None
+E        +  where CanonicalModel(building=None, schema_version='fea-model/1.0', dimension=3, units=Units(force='N', length='m', mass='kg...on': 'frontend-importer/1', 'section_calculator': 'circular-sections/1', 'library_scope': 'assigned-frame-sections/1'}) = ImporterResult(source_hash='sha256:3afdd552bc269a633c0347a3da84bd2278f6bd9570a18e772ea9fbf112af9fa4', profile_version=...ses/0/patterns/0/patternId', 'pattern:1'), ('/model/loads/0/id', 'load:1'), ('/model/loads/0/patternId', 'pattern:1'))).canonical_model
+
+tests\contracts\test_r07_connected.py:147: AssertionError</failure></testcase></testsuite></testsuites>

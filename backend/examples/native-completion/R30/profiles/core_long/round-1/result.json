@@ -1,0 +1,28 @@
+{
+  "exit_code": 0,
+  "timed_out": false,
+  "test_timeout_seconds": 1800,
+  "periodic_traceback_seconds": 30,
+  "periodic_traceback_mode": "python-gil-frames",
+  "database": "fea_test_06f1e8d04ed34a21abb337560bdee24a",
+  "runtime": "postgres (PostgreSQL) 17.11",
+  "stopped_after_tests": true,
+  "test_totals": {
+    "tests": 53,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "selected_test_paths": [
+    "tests/integration/db/test_http_jobs.py",
+    "tests/integration/db/test_workers.py",
+    "tests/integration/db/test_sdk.py",
+    "tests/integration/db/test_deployment.py",
+    "tests/integration/db/test_recovery.py",
+    "tests/integration/db/test_web_workspace.py",
+    "tests/integration/db/test_r22_runtime.py",
+    "tests/integration/db/test_runtime_health.py"
+  ],
+  "database_data_cleanup": "removed_after_success",
+  "database_data_retained": false
+}

@@ -1,0 +1,25 @@
+{
+  "profile": "validation",
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "scripts/run_postgres_tests.py",
+    "--timeout-seconds",
+    "300",
+    "--test-path",
+    "tests/integration/db/test_r06_surface_production.py::test_r06_unverified_surface_request_never_publishes_success",
+    "--test-path",
+    "tests/integration/db/test_r07_production.py::test_r07_invalid_spatial_and_building_plans_are_located_without_job"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 119.42200000002049,
+  "frozen_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f",
+  "source_run": "run-ad43dd18fe0b485f9995b6350028b045",
+  "totals": {
+    "tests": 14,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stopped": true,
+  "data_retained": false
+}

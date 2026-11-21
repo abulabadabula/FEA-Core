@@ -1,0 +1,88 @@
+{
+  "step": "R14",
+  "increment": "S5b",
+  "date": "2026-11-09",
+  "status": "READY_FOR_REVIEW for selected Windows/local installed dependency-failure and restore cases; R14 PARTIAL",
+  "runtime_source_hash": "sha256:ab20f19e6dd769d4768197c9fb2ac2c88492e250dd14432dc709d1d48d3ba006",
+  "source_count": 331,
+  "schema_revision": "0016_spectrum_waiting",
+  "package_audit": "S5a/installed-audit.json",
+  "profiles": {
+    "installed_failures": {
+      "passed": true,
+      "seconds": 105.64,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "manifest": "backend\\.pg-test\\run-b8d2d4c7f39944beb32a119326c3fbef\\native-profile.json",
+      "result": "backend\\.pg-test\\run-b8d2d4c7f39944beb32a119326c3fbef\\result.json",
+      "cleanup": "removed_after_success"
+    },
+    "installed_restore": {
+      "passed": true,
+      "seconds": 152.12,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "manifest": "backend\\.pg-test\\run-3a6a590f12d2427084c6301e739f4293\\native-profile.json",
+      "result": "backend\\.pg-test\\run-3a6a590f12d2427084c6301e739f4293\\result.json",
+      "cleanup": "removed_after_success"
+    }
+  },
+  "failure_receipt": "S5b-failures/installed-failures.json",
+  "restore_receipt": "S5b-restore/installed-restore.json",
+  "qualified": [
+    "actual installed production Worker factory: cancelled parent and corrupted modal raw refuse spectrum output",
+    "both failed consumers refund reserved budgets and publish neither static result nor artifact",
+    "actual installed backup/restore into fresh owned target with full bound/unbound spectrum and CSV reference inventory",
+    "restored spectrum scalar response equals source; CSV frozen metadata and byte checksum equal source",
+    "archive manifest unchanged and credential rotation rejects original authority",
+    "actual installed restored worker cancels old queued dependency before any attempt, refunds reservation, and produces no result",
+    "source credential remains active and original queued source dependency remains queued/reserved"
+  ],
+  "restore_references": {
+    "version": "fea-backup-references/1",
+    "revisions": 1,
+    "plans": 1,
+    "jobs": 4,
+    "results": 1,
+    "indexed_results": 0,
+    "mesh_plans": 0,
+    "export_jobs": 1,
+    "export_outputs": 1,
+    "checksum": "sha256:a4c441a779adbd5b6825a158f634dadddf166579f051e754c4a3476d96018057"
+  },
+  "restored_objects": 5,
+  "files_sha256": {
+    "backend/scripts/qualify_r14_restore.py": "6cf01351cf8ddda859ce9ce8ea1ef00575756302ec806b6ced732ec35b141d73",
+    "backend/tests/integration/db/test_r14_installed_restore.py": "536d40d14257e8388c86e5cd4bc5cc3f45fc7d53dc56561f6f377b31346f9d75",
+    "backend/tests/integration/db/test_r14_installed_failures.py": "e10c294936bc5012b1a5da72ba6987998353b6d776434906d4a0f5a598f030a3",
+    "backend/scripts/qualify_r14_worker.py": "5ed6ea78ecc79ee9babfe77eee30c7651ad842612816062975924042b469e481"
+  },
+  "ruff": "new scripts/tests passed",
+  "application_changes": "none; wheel/source331 match S5a; no dependency/frontend/schema changes",
+  "persistent_databases": "untouched; all operations used explicitly guarded loopback fea_test_* / fea_test_recovery_* databases",
+  "not_run": [
+    "complete release native/frontend suites",
+    "installed spectrum-specific forced wall/memory/output exhaustion and mid-publication races",
+    "cross-version archive upgrade and deliberate corrupt-archive target retention matrix",
+    "large graph/mesh/concurrency/other OS qualification"
+  ],
+  "remaining": [
+    "wider release/failure/resource/concurrency qualification",
+    "broader statistical fields/filled contours/scale",
+    "dependency-age timeout policy"
+  ],
+  "independent_expected": {
+    "support_FY_N": 2000,
+    "derivation": "1000kg times 2m/s\u00b2 pseudo acceleration, applied once",
+    "source_acceptance_relative": 1e-10,
+    "restore_acceptance": "entire protected scalar response equals the source response, plus exact CSV metadata/checksum"
+  }
+}

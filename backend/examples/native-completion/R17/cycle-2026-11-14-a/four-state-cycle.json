@@ -1,0 +1,116 @@
+{
+  "reference": "Independent three-by-three tangent solves, deterministic physical axial network",
+  "cycle_length": 4,
+  "reference_cycle_start": 3,
+  "diagnostic": {
+    "error_code": "UNILATERAL_STATE_CYCLE",
+    "case_id": "case:cycle",
+    "failed_iteration": 7,
+    "completed_iterations": 7,
+    "member_count": 14,
+    "active_member_count": 7,
+    "inactive_member_ids": [
+      "member:3",
+      "member:5",
+      "member:6",
+      "member:7",
+      "member:8",
+      "member:9",
+      "member:12"
+    ],
+    "history": [
+      {
+        "iteration": 0,
+        "residual_n": 0.7829082978738993,
+        "trial_active_count": 14,
+        "active_count": 6,
+        "changed_member_count": 8,
+        "changed_member_ids": [
+          "member:3",
+          "member:5",
+          "member:6",
+          "member:7",
+          "member:8",
+          "member:9",
+          "member:12",
+          "member:13"
+        ]
+      },
+      {
+        "iteration": 1,
+        "residual_n": 37858.06411992157,
+        "trial_active_count": 6,
+        "active_count": 8,
+        "changed_member_count": 4,
+        "changed_member_ids": [
+          "member:5",
+          "member:7",
+          "member:11",
+          "member:13"
+        ]
+      },
+      {
+        "iteration": 2,
+        "residual_n": 1.4237671170566897,
+        "trial_active_count": 8,
+        "active_count": 7,
+        "changed_member_count": 3,
+        "changed_member_ids": [
+          "member:5",
+          "member:7",
+          "member:11"
+        ]
+      },
+      {
+        "iteration": 3,
+        "residual_n": 2198.0091179325977,
+        "trial_active_count": 7,
+        "active_count": 8,
+        "changed_member_count": 3,
+        "changed_member_ids": [
+          "member:5",
+          "member:6",
+          "member:10"
+        ]
+      },
+      {
+        "iteration": 4,
+        "residual_n": 1.1420561032046332,
+        "trial_active_count": 8,
+        "active_count": 7,
+        "changed_member_count": 3,
+        "changed_member_ids": [
+          "member:6",
+          "member:10",
+          "member:13"
+        ]
+      },
+      {
+        "iteration": 5,
+        "residual_n": 1710.300247130265,
+        "trial_active_count": 7,
+        "active_count": 8,
+        "changed_member_count": 3,
+        "changed_member_ids": [
+          "member:4",
+          "member:7",
+          "member:13"
+        ]
+      },
+      {
+        "iteration": 6,
+        "residual_n": 1.4212645858374562,
+        "trial_active_count": 8,
+        "active_count": 7,
+        "changed_member_count": 3,
+        "changed_member_ids": [
+          "member:4",
+          "member:5",
+          "member:7"
+        ]
+      }
+    ],
+    "state_policy": "uncommitted_trial_discarded"
+  },
+  "successful_result": false
+}

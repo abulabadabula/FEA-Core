@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="27.078" timestamp="2026-11-08T22:31:48.892825+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r14_browser" name="test_r14_real_spectrum_ui_and_worker" time="25.300"><failure message="AssertionError: file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_acceptance.mjs:106&#10;    const save = page.waitForEvent('download');&#10;          ^&#10;  &#10;  SyntaxError: Identifier 'save' has already been declared&#10;      at compileSourceTextModule (node:internal/modules/esm/utils:318:16)&#10;      at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)&#10;      at #translate (node:internal/modules/esm/loader:434:20)&#10;      at afterLoad (node:internal/modules/esm/loader:502:29)&#10;      at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:507:12)&#10;      at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:560:36)&#10;      at afterResolve (node:internal/modules/esm/loader:607:52)&#10;      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)&#10;      at node:internal/modules/esm/loader:632:32&#10;      at TracingChannel.tracePromise (node:diagnostics_channel:362:14)&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_spectrum_acceptance.mjs'], returncode=1, stdout='', stderr=&quot;file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_acceptance.mjs:106\n  const save = page.waitForEvent('download');\n        ^\n\nSyntaxError: Identifier 'save' has already been declared\n    at compileSourceTextModule (node:internal/modules/esm/utils:318:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)\n    at #translate (node:internal/modules/esm/loader:434:20)\n    at afterLoad (node:internal/modules/esm/loader:502:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:507:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:560:36)\n    at afterResolve (node:internal/modules/esm/loader:607:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)\n    at node:internal/modules/esm/loader:632:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:362:14)\n\nNode.js v24.19.0\n&quot;).returncode">http = (&lt;starlette.testclient.TestClient object at 0x0000025756A1F0B0&gt;, [{'Authorization': 'Bearer fea_6IkqLY5M8mFi0HTEbKAOMi...orkers.runner.worker.Worker object at 0x0000025752083470&gt;, &lt;fastapi.applications.FastAPI object at 0x0000025756341C70&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000025751FA75C0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000025752092CA0&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-668/test_r14_real_spectrum_ui_and_0')
+app_url = 'postgresql://fea_test_app_20f613db6f7a:gNBh-v0eKffxJOkdOzCQU1vGcS77_h3sqtpvCrvH1IM@127.0.0.1:54720/fea_test_3b58e0038ca74965822e85a07b7577b5'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_46091cd5f8:***@127.0.0.1:54720/fea_test_3b58e0038ca74965822e85a07b7577b5)
+
+    def test_r14_real_spectrum_ui_and_worker(http, pipeline, tmp_path, app_url, queue_engine):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        server_thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+        worker_evidence = {}
+        worker_env = {
+            **{k: v for k, v in os.environ.items() if not k.startswith("FEA_")},
+            "FEA_PROFILE": "local",
+            "FEA_DATABASE_URL": app_url,
+            "FEA_WORKER_DATABASE_URL": queue_engine.url.render_as_string(hide_password=False),
+            "FEA_SOLVER_ALLOWLIST": '["native-modal-3d"]',
+            "FEA_DATA_DIR": str(http[3].state.settings.data_dir),
+            "FEA_ARTIFACT_BACKEND": "local",
+            "FEA_QUEUE_POLICY": http[3].state.settings.queue_policy.model_dump_json(),
+            "FEA_WORKER_PROCESSES": "1",
+            "FEA_BLAS_THREADS": "1",
+        }
+    
+        def work():
+            try:
+                processed = 0
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        result = subprocess.run(
+                            [
+                                sys.executable,
+                                "-I",
+                                "-m",
+                                "fea_backend.workers",
+                                "--once",
+                            ],
+                            env=worker_env,
+                            cwd=tmp_path,
+                            capture_output=True,
+                            text=True,
+                            # The UI freezes a 120s job; allow 60s for installed startup.
+                            # The numerical child still enforces the frozen 120s limit.
+                            timeout=180,
+                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                        )
+                        worker_evidence["exit_code"] = result.returncode
+                        (tmp_path / "worker.json").write_text(
+                            json.dumps(dict(exit_code=result.returncode, stdout=result.stdout)),
+                            encoding="utf-8",
+                        )
+                        if result.returncode:
+                            failures.append("WORKER_CLI_FAILED")
+                        else:
+                            worker_evidence.update(json.loads(result.stdout))
+                        processed += 1
+                        if processed == 2:
+                            return
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = "R14 synthetic spectrum browser"
+        prefix = f"/api/v1/projects/{project}"
+        assert http[0].patch(prefix, headers=http[1][0], json=dict(name=name)).status_code == 200
+        receipt = tmp_path / "browser.json"
+        screenshot = tmp_path / "browser.png"
+        token = http[1][0]["Authorization"].removeprefix("Bearer ")
+        env = {
+            **os.environ,
+            "FEA_BROWSER_ORIGIN": origin,
+            "FEA_BROWSER_PROJECT": str(project),
+            "FEA_BROWSER_PROJECT_NAME": name,
+            "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+            "FEA_BROWSER_TOKEN": token,
+            "FEA_BROWSER_FIXTURE": str(tmp_path / "source.json"),
+            "FEA_BROWSER_START_WORKER": str(start),
+            "FEA_BROWSER_RECEIPT": str(receipt),
+            "FEA_BROWSER_SCREENSHOT": str(screenshot),
+        }
+        (tmp_path / "source.json").write_text(json.dumps(document(3)), encoding="utf-8")
+        server_thread.start()
+        worker.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(
+                ["node", str(BACKEND / "scripts/browser_spectrum_acceptance.mjs")],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=300,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_acceptance.mjs:106
+E               const save = page.waitForEvent('download');
+E                     ^
+E             
+E             SyntaxError: Identifier 'save' has already been declared
+E                 at compileSourceTextModule (node:internal/modules/esm/utils:318:16)
+E                 at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)
+E                 at #translate (node:internal/modules/esm/loader:434:20)
+E                 at afterLoad (node:internal/modules/esm/loader:502:29)
+E                 at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:507:12)
+E                 at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:560:36)
+E                 at afterResolve (node:internal/modules/esm/loader:607:52)
+E                 at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)
+E                 at node:internal/modules/esm/loader:632:32
+E                 at TracingChannel.tracePromise (node:diagnostics_channel:362:14)
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_spectrum_acceptance.mjs'], returncode=1, stdout='', stderr="file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_spectrum_acceptance.mjs:106\n  const save = page.waitForEvent('download');\n        ^\n\nSyntaxError: Identifier 'save' has already been declared\n    at compileSourceTextModule (node:internal/modules/esm/utils:318:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:89:18)\n    at #translate (node:internal/modules/esm/loader:434:20)\n    at afterLoad (node:internal/modules/esm/loader:502:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:507:12)\n    at #getOrCreateModuleJobAfterResolve (node:internal/modules/esm/loader:560:36)\n    at afterResolve (node:internal/modules/esm/loader:607:52)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:613:12)\n    at node:internal/modules/esm/loader:632:32\n    at TracingChannel.tracePromise (node:diagnostics_channel:362:14)\n\nNode.js v24.19.0\n").returncode
+
+tests\integration\db\test_r14_browser.py:145: AssertionError</failure></testcase></testsuite></testsuites>

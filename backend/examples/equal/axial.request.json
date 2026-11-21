@@ -1,0 +1,166 @@
+{
+  "revision_id": "00000000-0000-0000-0000-0000000000dc",
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 2,
+    "coordinate_system": {
+      "plane": "XY",
+      "up_axis": "Y"
+    },
+    "nodes": [
+      {
+        "id": "a0",
+        "coordinates": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "b0",
+        "coordinates": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "a1",
+        "coordinates": [
+          0,
+          1,
+          0
+        ]
+      },
+      {
+        "id": "b1",
+        "coordinates": [
+          1,
+          1,
+          0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "m",
+        "E": 1000
+      }
+    ],
+    "sections": [
+      {
+        "id": "s0",
+        "kind": "truss2d",
+        "material_id": "m",
+        "A": 1
+      },
+      {
+        "id": "s1",
+        "kind": "truss2d",
+        "material_id": "m",
+        "A": 2
+      }
+    ],
+    "elements": [
+      {
+        "id": "e0",
+        "kind": "truss2d",
+        "node_ids": [
+          "a0",
+          "b0"
+        ],
+        "section_id": "s0"
+      },
+      {
+        "id": "e1",
+        "kind": "truss2d",
+        "node_ids": [
+          "a1",
+          "b1"
+        ],
+        "section_id": "s1"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "a0",
+        "fixed_dofs": [
+          "UX",
+          "UY"
+        ]
+      },
+      {
+        "node_id": "b0",
+        "fixed_dofs": [
+          "UY"
+        ]
+      },
+      {
+        "node_id": "a1",
+        "fixed_dofs": [
+          "UX",
+          "UY"
+        ]
+      },
+      {
+        "node_id": "b1",
+        "fixed_dofs": [
+          "UY"
+        ]
+      }
+    ],
+    "constraints": [
+      {
+        "id": "tie1",
+        "kind": "Equal",
+        "node_ids": [
+          "b0",
+          "b1"
+        ],
+        "dofs": [
+          "UX"
+        ]
+      }
+    ],
+    "load_patterns": [
+      {
+        "id": "p",
+        "name": "axial",
+        "self_weight_multiplier": 0
+      }
+    ],
+    "loads": [
+      {
+        "id": "f",
+        "kind": "nodal",
+        "pattern_id": "p",
+        "target_id": "b0",
+        "force": [
+          300,
+          0,
+          0
+        ],
+        "moment": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "c",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "p",
+            "factor": 1
+          }
+        ]
+      }
+    ]
+  },
+  "compiler": {
+    "constraint_policy": "equal_2d_offline"
+  }
+}

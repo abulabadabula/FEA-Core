@@ -1,0 +1,4056 @@
+{
+  "substage": "M20 mixed production normalization and Worker publication",
+  "module_status": "PARTIAL",
+  "substage_status": "READY_FOR_REVIEW",
+  "ordinary": {
+    "tests": 916,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 231.016,
+    "sha256": "sha256:522b93c021b17a9a032e1044527e65771cde5b1300aeddbc2e6d3a862a8b6e5e",
+    "cases": [
+      {
+        "name": "test_registered_capability_is_backed_by_real_analytic_observations",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_freezes_every_effective_setting_and_raw_schema",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_portable_raw_binding_arrays_fields_and_no_certification",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_modified_frozen_inputs_never_execute[payload]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_modified_frozen_inputs_never_execute[model]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_modified_frozen_inputs_never_execute[plan]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_modified_frozen_inputs_never_execute[recovery]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_modified_frozen_inputs_never_execute[schema]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[unknown-1]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[member_stations-True]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[member_stations-1]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[member_stations-102]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[split_at_existing_nodes-1]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[residual_tolerance-1e-05]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_invalid_settings_are_rejected_during_preview[condition_limit-1000000000000000.0]",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_split_is_frozen_visible_and_results_retain_children",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_nodal_only_request_omits_samples_and_low_memory_budget_fails",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_cli_real_spatial_raw_solve_and_explicit_opt_in",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_missing_optional_engine_is_excluded_and_default_import_stays_lightweight",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_no_renderer_or_figure_is_created",
+        "class_name": "tests.adapters.pynite.test_pynite_adapter"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value0]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value1]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value2]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value3]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value4]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value5]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value6]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_result_queries_reject_unbounded_or_ambiguous_inputs[value7]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_single_byte_ranges[None-expected0]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_single_byte_ranges[bytes=2-4-expected1]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_single_byte_ranges[bytes=2--expected2]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_single_byte_ranges[bytes=-3-expected3]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_single_byte_ranges[bytes=-999-expected4]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_single_byte_ranges[bytes=0-999-expected5]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[bytes=10-]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[bytes=4-2]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[bytes=-0]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[bytes=-]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[bytes=1-2,4-5]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[items=1-2]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_invalid_ranges_are_explicit[bytes=a-b]",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_empty_file_is_valid_without_range",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_cursor_is_bound_and_size_limited",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_stream_admission_has_global_and_identity_limits",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_actual_response_send_failure_closes_resource_and_releases_slot",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_request_admission_rejects_overlap_and_recovers",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_json_line_decoder_spans_chunks_and_refuses_unterminated_rows",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_http_error_contracts_do_not_echo_inputs",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_actual_openapi_and_exported_query_schemas",
+        "class_name": "tests.contracts.http.test_api_contracts"
+      },
+      {
+        "name": "test_production_never_advertises_fixtures_even_when_allowlisted",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_uninstalled_or_mismatched_engines_excluded[change0-ENGINE_NOT_INSTALLED]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_uninstalled_or_mismatched_engines_excluded[change1-ENGINE_INSTALLATION_UNVERIFIED]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_uninstalled_or_mismatched_engines_excluded[change2-CAPABILITY_VERIFICATION_FAILED]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_allowlist_does_not_invoke_disabled_factory",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_verification_binds_rules_and_exact_capabilities",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_initialization_failure_is_redacted",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_no_union_of_separate_rules_or_engines",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_mixed_model_requires_one_joint_verified_rule",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_declared_unsupported_features_cannot_be_hidden[mpc]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_declared_unsupported_features_cannot_be_hidden[shell]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_declared_unsupported_features_cannot_be_hidden[mass]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_stable_hash_and_frozen_caps_budgets_and_unknown_estimate",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[output]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[parameter]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[engine_version]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[postprocessor]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[budget]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[compile]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[revision]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_changes_change_hash[model]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_canonical_order_and_output_set_normalization",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_explicit_requires_exact_versions_and_no_fallback",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_auto_exclusions_and_deterministic_reason",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_requested_allowlist_and_invalid_options",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_case_dag_transitive_dependencies_and_envelope_not_linear",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_case_and_request_rejections[analysis0-PLAN_CASE_INVALID]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_case_and_request_rejections[analysis1-PLAN_REQUEST_INVALID]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_case_and_request_rejections[analysis2-PLAN_REQUEST_INVALID]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_case_and_request_rejections[analysis3-PLAN_CASE_INVALID]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_budget_minimum_and_dof_limit_are_limits_only",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_execution_guard_rejects_version_loss_and_tampering",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_legacy_plan_readable_but_not_executable",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_precise_selection_and_options_schema",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_exported_contracts_match_actual_types",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_frozen_fixture_hash_against_independent_stdlib_and_literal",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_requirements_preserve_releases_load_coordinates_mass_and_material",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_existing_adapter_port_is_single_protocol",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_changed_live_descriptor_is_no_longer_advertised",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_successful_plan_preserves_adapter_warnings",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_empty_legacy_or_duplicate_rules_cannot_be_verified[rules0]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_empty_legacy_or_duplicate_rules_cannot_be_verified[rules1]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_empty_legacy_or_duplicate_rules_cannot_be_verified[rules2]",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_pure_planner_executes_without_transport_database_or_solver_imports",
+        "class_name": "tests.contracts.solvers.test_registry_plans"
+      },
+      {
+        "name": "test_artifacts_cannot_claim_complete_or_bypass_numerical_validation[change0]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_artifacts_cannot_claim_complete_or_bypass_numerical_validation[change1]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_artifacts_cannot_claim_complete_or_bypass_numerical_validation[change2]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_artifacts_cannot_claim_complete_or_bypass_numerical_validation[change3]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_s3_configuration_does_not_accept_remote_cleartext_or_embedded_secrets[http://example.test]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_s3_configuration_does_not_accept_remote_cleartext_or_embedded_secrets[https://user:secret@example.test]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_s3_configuration_does_not_accept_remote_cleartext_or_embedded_secrets[https://example.test?token=secret]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_s3_configuration_does_not_accept_remote_cleartext_or_embedded_secrets[file:///private/path]",
+        "class_name": "tests.contracts.test_artifact_boundaries"
+      },
+      {
+        "name": "test_architecture_example_and_exported_schema",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_nonfinite_rejected_at_nested_fields[nan]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_nonfinite_rejected_at_nested_fields[inf]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_nonfinite_rejected_at_nested_fields[-inf]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_unknown_field_rejected",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_missing_reference_is_located",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_hash_order_negative_zero_and_sensitivity",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_independent_units_and_round_trip[stress-kN/m2-200000000.0-200000000000.0]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_independent_units_and_round_trip[stress-MPa-200000-200000000000.0]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_independent_units_and_round_trip[area-mm2-60000-0.06]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_independent_units_and_round_trip[inertia-mm4-450000000.0-0.00045]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_independent_units_and_round_trip[moment-kN*m-2-2000]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_independent_units_and_round_trip[angle-deg-180-3.141592653589793]",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_units_and_version_cannot_be_guessed",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_domain_import_without_transport_or_engines",
+        "class_name": "tests.contracts.test_domain"
+      },
+      {
+        "name": "test_process_resource_limits_are_bounded[change0]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_process_resource_limits_are_bounded[change1]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_process_resource_limits_are_bounded[change2]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_process_resource_limits_are_bounded[change3]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_process_resource_limits_are_bounded[change4]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_process_resource_limits_are_bounded[change5]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_progress_never_fabricates_percent",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_child_outcome_is_unambiguous[value0]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_child_outcome_is_unambiguous[value1]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_child_outcome_is_unambiguous[value2]",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_actual_execution_schemas_match_models",
+        "class_name": "tests.contracts.test_execution"
+      },
+      {
+        "name": "test_valid_fixtures_are_complete_and_source_is_retained[fea2d-frame.json-frontend-fea2d-v1]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_valid_fixtures_are_complete_and_source_is_retained[fea2d-area.json-frontend-fea2d-v1]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_valid_fixtures_are_complete_and_source_is_retained[fea2d-geometry.json-frontend-fea2d-v1]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_valid_fixtures_are_complete_and_source_is_retained[fea3d-frame.json-frontend-fea3d-v2]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_valid_fixtures_are_complete_and_source_is_retained[fea3d-shell.json-frontend-fea3d-v2]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_mixed_material_units",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_missing_j_preserves_draft_and_locates_source",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_explicit_j_with_provenance_non_square_axes_and_rotation",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_explicit_j_requires_source",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_missing_library_does_not_guess_properties",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_body_force_and_surface_traction_and_nodal_moment",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_geometry_does_not_create_loads_selfweight_or_gravity",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_legacy_keeps_geometry_as_incomplete_draft",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_dynamic_mass_cases_and_combination_preserved_without_running_them",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_circular_properties_against_analytical_integrals[2.0-None-3.141592653589793-0.7853981633974483-1.5707963267948966]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_circular_properties_against_analytical_integrals[2.0-0.5-2.356194490192345-0.7363107781851077-1.4726215563702154]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_isotropic_g_consistency",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_invalid_sources_are_diagnosed[{-frontend-fea2d-v1-SOURCE_JSON_INVALID]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_invalid_sources_are_diagnosed[{}-guess-UNIT_PROFILE_REQUIRED]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_invalid_sources_are_diagnosed[{\"version\":NaN}-frontend-fea2d-v1-NONFINITE_VALUE]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_invalid_sources_are_diagnosed[{\"version\":1,\"version\":2}-frontend-fea2d-v1-DUPLICATE_JSON_KEY]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_invalid_sources_are_diagnosed[{\"version\":2}-frontend-fea2d-v1-SOURCE_VERSION_UNSUPPORTED]",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_unknown_physical_field_does_not_silently_disappear",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_bad_reference_and_numeric_bool_and_size_limit",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_section_contract_cannot_omit_j",
+        "class_name": "tests.contracts.test_importers"
+      },
+      {
+        "name": "test_client_attempts_are_strict_and_bounded[0]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_client_attempts_are_strict_and_bounded[4]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_client_attempts_are_strict_and_bounded[True]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_client_attempts_are_strict_and_bounded[1.5]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_client_attempts_are_strict_and_bounded[2]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_server_queue_policy_limits_are_explicit[fields0]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_server_queue_policy_limits_are_explicit[fields1]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_server_queue_policy_limits_are_explicit[fields2]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_server_queue_policy_limits_are_explicit[fields3]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_server_queue_policy_limits_are_explicit[fields4]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_server_queue_policy_limits_are_explicit[fields5]",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_worker_database_secret_is_validated_and_excluded_from_diagnostics",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_ownership_token_cannot_use_zero_or_boolean_fence",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_client_options_cannot_inject_tenant_budget_or_worker_identity",
+        "class_name": "tests.contracts.test_jobs"
+      },
+      {
+        "name": "test_backup_keys_cannot_escape_private_root[../outside.bin]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_backup_keys_cannot_escape_private_root[/tmp/file]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_backup_keys_cannot_escape_private_root[C:\\\\outside.bin]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_backup_keys_cannot_escape_private_root[x/y/z/file.bin]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_maintenance_targets_must_be_explicit_local_postgres[sqlite:///x]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_maintenance_targets_must_be_explicit_local_postgres[postgresql://operator:PRIVATE@remote/fea]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_maintenance_targets_must_be_explicit_local_postgres[postgresql://127.0.0.1]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_maintenance_targets_must_be_explicit_local_postgres[postgresql://127.0.0.1/host=remote]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_maintenance_targets_must_be_explicit_local_postgres[postgresql://127.0.0.1/fea?host=remote]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_existing_destination_and_incomplete_backup_are_preserved",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_restored_namespace_is_stable_and_hardlinks_are_rejected",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_invalid_restore_namespace_fails_closed[private:bogus]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_invalid_restore_namespace_fails_closed[\\xff]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_invalid_restore_namespace_fails_closed[                                                                                                                                                                                                        ]",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_backup_cli_requires_private_operator_environment",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_operator_export_stream_is_actually_bounded",
+        "class_name": "tests.contracts.test_lifecycle"
+      },
+      {
+        "name": "test_two_storey_three_span_template_has_independent_counts_axes_and_units[2-12-14]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_two_storey_three_span_template_has_independent_counts_axes_and_units[3-24-36]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_typed_commands_reject_code_system_fields_and_missing_preconditions[value0]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_typed_commands_reject_code_system_fields_and_missing_preconditions[value1]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_typed_commands_reject_code_system_fields_and_missing_preconditions[value2]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_typed_commands_reject_code_system_fields_and_missing_preconditions[value3]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_typed_commands_reject_code_system_fields_and_missing_preconditions[value4]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_template_update_retains_original_model_loads_properties_and_provenance",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_moving_supported_node_requires_protected_domain_and_precondition",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_template_checks_report_declared_level_and_suggest_reviewable_repair",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_orphan_repair_is_explicit_and_never_deletes_referenced_node",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_templates_do_not_guess_axes_sizes_or_connections[change0]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_templates_do_not_guess_axes_sizes_or_connections[change1]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_templates_do_not_guess_axes_sizes_or_connections[change2]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_templates_do_not_guess_axes_sizes_or_connections[change3]",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_request_cannot_authorize_protected_scope",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_restore_request_cannot_also_edit_a_candidate",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_model_settings_restore_is_a_protected_physical_change",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_self_weight_review_does_not_silently_remove_contributions",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_section_reassignment_cannot_bypass_protected_materials",
+        "class_name": "tests.contracts.test_proposals"
+      },
+      {
+        "name": "test_strong_resource_specific_etag_preconditions[None]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_strong_resource_specific_etag_preconditions[*]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_strong_resource_specific_etag_preconditions[W/\"draft:wrong:1\"]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_strong_resource_specific_etag_preconditions[\"old\", \"new\"]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_strong_resource_specific_etag_preconditions[\"branch:wrong:1\"]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_publication_cannot_claim_analysis_ready_and_schemas_match",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_drafts_use_strict_utf8_object_source[{\"a\":1,\"a\":2}-DUPLICATE_JSON_KEY]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_drafts_use_strict_utf8_object_source[{\"a\":NaN}-NONFINITE_VALUE]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_drafts_use_strict_utf8_object_source[[]-SOURCE_SCHEMA_INVALID]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_drafts_use_strict_utf8_object_source[\\xff-SOURCE_JSON_INVALID]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_drafts_use_strict_utf8_object_source[\\xff\\xfe{\\x00}\\x00-SOURCE_JSON_INVALID]",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_source_size_boundary_and_identity_fields_rejected",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_generated_routes_are_authenticated_and_no_analysis_job_exists",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_chunked_body_limit_rejects_before_json_or_service",
+        "class_name": "tests.contracts.test_publication"
+      },
+      {
+        "name": "test_explicit_mask_preserves_real_zero_and_non_model_dofs[values0-mask0]",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_explicit_mask_preserves_real_zero_and_non_model_dofs[values1-mask1]",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_zero_or_nonfinite_is_not_an_unavailable_value[values0-mask0]",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_zero_or_nonfinite_is_not_an_unavailable_value[values1-mask1]",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_zero_or_nonfinite_is_not_an_unavailable_value[values2-mask2]",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_unknown_dynamic_combination_kind_and_relaxed_policy_are_not_accepted",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_portable_spatial_processing_in_fresh_process_without_pynite_transport_or_database",
+        "class_name": "tests.contracts.test_result_quality"
+      },
+      {
+        "name": "test_init_requires_explicit_empty_loopback_database_without_creating_files[sqlite:///x]",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_init_requires_explicit_empty_loopback_database_without_creating_files[postgresql://a@remote.invalid/x]",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_init_requires_explicit_empty_loopback_database_without_creating_files[postgresql://a@localhost]",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_init_never_overwrites_an_existing_directory",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_cli_initialization_errors_never_echo_operator_url",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_scheduler_polling_rejects_unbounded_values_without_connecting[0]",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_scheduler_polling_rejects_unbounded_values_without_connecting[31]",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_scheduler_polling_rejects_unbounded_values_without_connecting[nan]",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_real_migration_resources_have_current_head",
+        "class_name": "tests.contracts.test_runtime"
+      },
+      {
+        "name": "test_sdk_does_not_accept_credential_or_path_base_urls[file:///tmp/test]",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_sdk_does_not_accept_credential_or_path_base_urls[http://a/?token=x]",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_sdk_does_not_accept_credential_or_path_base_urls[https://user:secret@a]",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_sdk_does_not_accept_credential_or_path_base_urls[https://a/api]",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_sdk_does_not_accept_credential_or_path_base_urls[https://a/#x]",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_errors_do_not_echo_secrets_and_auth_is_not_retried",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_submit_retries_only_exact_key_body_and_refreshes_header",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_non_idempotent_writes_are_not_automatically_repeated",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_wait_cancellation_occurs_before_network_access",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_invalid_error_and_schema_payloads_are_sanitized",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_corrupt_download_never_replaces_destination_or_leaves_partial_file",
+        "class_name": "tests.contracts.test_sdk"
+      },
+      {
+        "name": "test_revision_loader_rejects_cross_reference",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_duplicate_ids_and_invalid_namespace",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_result_cannot_use_wrong_quantity_unit_or_location[N-node]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_result_cannot_use_wrong_quantity_unit_or_location[rad-support]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_model_material_requires_actual_numbers[True]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_model_material_requires_actual_numbers[200000]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_model_material_requires_actual_numbers[None]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_circle_rejects_conflicting_explicit_torsion",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_wrapper_cannot_hide_top_level_physical_fields",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_circular_geometry_rejects_invalid_dimensions[0-None]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_circular_geometry_rejects_invalid_dimensions[2-1]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_circular_geometry_rejects_invalid_dimensions[2--1]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_circular_geometry_rejects_invalid_dimensions[inf-None]",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_shear_service_does_not_guess_poisson_ratio",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_cli_import_success_incomplete_and_missing_file",
+        "class_name": "tests.contracts.test_validation_boundaries"
+      },
+      {
+        "name": "test_workspace_profile_preserves_full_source_without_inventing_unused_j",
+        "class_name": "tests.contracts.test_workspace_profile"
+      },
+      {
+        "name": "test_assigned_missing_torsion_is_still_rejected",
+        "class_name": "tests.contracts.test_workspace_profile"
+      },
+      {
+        "name": "test_actual_export_wrapper_has_explicit_format_and_units[None]",
+        "class_name": "tests.contracts.test_workspace_profile"
+      },
+      {
+        "name": "test_actual_export_wrapper_has_explicit_format_and_units[units]",
+        "class_name": "tests.contracts.test_workspace_profile"
+      },
+      {
+        "name": "test_actual_export_wrapper_has_explicit_format_and_units[format]",
+        "class_name": "tests.contracts.test_workspace_profile"
+      },
+      {
+        "name": "test_workspace_profile_keeps_all_physical_frames_including_invalid_references",
+        "class_name": "tests.contracts.test_workspace_profile"
+      },
+      {
+        "name": "test_real_float_npy_validation[float32]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_real_float_npy_validation[float64]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_real_float_npy_validation[>f8]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_real_npz_roundtrip_server_generated_without_pickle[False]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_real_npz_roundtrip_server_generated_without_pickle[True]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_unsafe_or_unverified_array_types_are_rejected[value0]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_unsafe_or_unverified_array_types_are_rejected[value1]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_unsafe_or_unverified_array_types_are_rejected[value2]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_unsafe_or_unverified_array_types_are_rejected[value3]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_unsafe_or_unverified_array_types_are_rejected[value4]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_unsafe_or_unverified_array_types_are_rejected[value5]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_huge_header_is_rejected_before_allocating_or_decoding_data",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_archive_names_never_extract_paths[../escape.npy]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_archive_names_never_extract_paths[folder/array.npy]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_archive_names_never_extract_paths[file.pkl]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_archive_names_never_extract_paths[/absolute.npy]",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_truncation_extra_data_and_decode_byte_limits_are_checked",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_high_ratio_archive_and_too_many_members_are_rejected",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_actual_container_length_is_not_trusted_from_caller",
+        "class_name": "tests.integration.artifacts.test_array_formats"
+      },
+      {
+        "name": "test_actual_immutable_file_hash_and_ranges",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[../secret]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[/absolute]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[C:\\\\Windows\\\\file]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[a/../../file]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[00000000000000000000000000000000/../a.bin]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[https://example.test/object]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[%2e%2e/file]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_private_key_rejects_traversal_urls_and_platform_aliases[a\\\\b.bin]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_invalid_ranges_are_rejected[-1-None]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_invalid_ranges_are_rejected[True-1]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_invalid_ranges_are_rejected[0--1]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_invalid_ranges_are_rejected[1001-1]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_invalid_ranges_are_rejected[1000-1]",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_damage_is_detected_before_range_bytes_are_exposed",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_interrupted_and_oversized_uploads_have_no_formal_file",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_process_death_before_atomic_link_leaves_no_formal_object",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_same_key_race_has_exactly_one_winner",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_large_stream_uses_bounded_memory_and_bounded_reads",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_symlink_or_windows_junction_cannot_escape_private_root",
+        "class_name": "tests.integration.artifacts.test_local_store"
+      },
+      {
+        "name": "test_absent_s3_sdk_fails_explicitly_without_import_time_storage_io",
+        "class_name": "tests.integration.artifacts.test_optional_boundary"
+      },
+      {
+        "name": "test_sdk_conditional_create_and_server_full_object_checksum",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_conflict_never_overwrites",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_missing_or_composite_server_checksums_fail_closed[change0]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_missing_or_composite_server_checksums_fail_closed[change1]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_missing_or_composite_server_checksums_fail_closed[change2]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_missing_or_composite_server_checksums_fail_closed[change3]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_ranges_are_bound_to_head_identity_and_body_is_closed[None]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_ranges_are_bound_to_head_identity_and_body_is_closed[range]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_ranges_are_bound_to_head_identity_and_body_is_closed[etag]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_ranges_are_bound_to_head_identity_and_body_is_closed[version]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_ranges_are_bound_to_head_identity_and_body_is_closed[truncated]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_signature_parameters_are_bounded_but_expiry_not_cloud_verified",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_storage_details_are_not_in_public_errors[AccessDenied]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_sdk_storage_details_are_not_in_public_errors[NoSuchKey]",
+        "class_name": "tests.integration.artifacts.test_s3_sdk_contract"
+      },
+      {
+        "name": "test_production_allowlist_runs_real_analytical_self_verification",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_preview_materializes_all_effective_defaults_and_is_repeatable",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_valid_override_is_frozen_alongside_defaults_and_changes_hash",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_real_adapter_produces_analytical_raw_arrays_samples_and_source_mapping",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_requested_nodal_fields_use_planar_components_only[nodal_translation-2-m-entities0]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_requested_nodal_fields_use_planar_components_only[nodal_rotation-1-rad-entities1]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_requested_nodal_fields_use_planar_components_only[support_force-2-N-entities2]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_requested_nodal_fields_use_planar_components_only[support_moment-1-N*m-entities3]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_adapter_cannot_normalize_without_frozen_postprocessing_context",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_unknown_or_invalid_options_never_produce_executable_plan[unknown_solver_switch-True]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_unknown_or_invalid_options_never_produce_executable_plan[condition_limit-10000000000000.0]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_unknown_or_invalid_options_never_produce_executable_plan[residual_tolerance-0.001]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_unknown_or_invalid_options_never_produce_executable_plan[member_stations-1]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_unknown_or_invalid_options_never_produce_executable_plan[member_stations-True]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_unknown_or_invalid_options_never_produce_executable_plan[member_stations-2.5]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_prepare_rejects_known_arrays_larger_than_frozen_memory_budget",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_plan_model_and_prepared_payload_tampering_are_rejected[plan]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_plan_model_and_prepared_payload_tampering_are_rejected[compiled_model]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_plan_model_and_prepared_payload_tampering_are_rejected[prepared_payload]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_changed_live_version_cannot_replace_frozen_adapter",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_real_native_selection_rejects_unsupported_whole_model_features[envelope]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_real_native_selection_rejects_unsupported_whole_model_features[plane]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_real_native_selection_rejects_unsupported_whole_model_features[shell]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_real_native_selection_rejects_unsupported_whole_model_features[mpc]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_real_native_selection_rejects_unsupported_whole_model_features[transverse_truss]",
+        "class_name": "tests.numerical.frame2d.test_adapter"
+      },
+      {
+        "name": "test_axial_bar_pl_over_ea_and_reaction[frame2d]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_axial_bar_pl_over_ea_and_reaction[truss2d]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_cantilever_tip_force_displacement_rotation_reactions_and_energy",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_tip_moment_benchmark_has_constant_moment_and_quadratic_deflection",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_simply_supported_reactions_sagging_moment_and_exact_quartic_deflection[local-False]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_simply_supported_reactions_sagging_moment_and_exact_quartic_deflection[local-True]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_simply_supported_reactions_sagging_moment_and_exact_quartic_deflection[global-False]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_simply_supported_reactions_sagging_moment_and_exact_quartic_deflection[global-True]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_cantilever_interior_deflection_contains_distributed_load_contribution",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_axial_load_has_quadratic_axial_displacement[frame2d]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_uniform_axial_load_has_quadratic_axial_displacement[truss2d]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_nonzero_support_translation_and_rotation_enter_free_elimination_rhs",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_all_prescribed_dofs_restore_axial_support_reactions",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_rigid_rotation_preserves_energy_and_transforms_global_displacements",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_rotated_global_and_local_uniform_loads_are_equivalent",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_self_weight_is_physical_uniform_load_without_duplicate_nodal_weight",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_propped_cantilever_single_end_release_condenses_load_and_recovers_rotation",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_mixed_frame_and_truss_share_translations_and_transfer_axial_load",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_multiple_rhs_equal_separate_cases_and_use_case_identifiers",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_changed_inputs_cannot_reuse_a_stale_factorization_or_solution[E-0.5]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_changed_inputs_cannot_reuse_a_stale_factorization_or_solution[length-8.0]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_changed_inputs_cannot_reuse_a_stale_factorization_or_solution[load-2.0]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_changed_inputs_cannot_reuse_a_stale_factorization_or_solution[boundary-0.25]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_triangle_truss_member_equilibrium_and_castigliano_tip_displacement",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_four_bar_truss_mechanism_fails_even_with_rigid_body_modes_restrained",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_rotational_release_without_a_rotation_gauge_fails_instead_of_deleting_dofs",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_invalid_geometry_and_free_model_have_no_compiled_zero_result[zero_length-ZERO_LENGTH_ELEMENT]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_invalid_geometry_and_free_model_have_no_compiled_zero_result[no_support-RIGID_BODY_MODE]",
+        "class_name": "tests.numerical.frame2d.test_analytical"
+      },
+      {
+        "name": "test_default_all_cases_rejects_envelope_instead_of_silently_omitting_it",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_linear_add_must_not_silently_rescale_nonzero_prescribed_displacements",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[empty_nodes]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[negative_node_index]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[large_node_index]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[duplicate_node_index]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[negative_dof_index]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[large_dof_index]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[duplicate_dof_index]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_malformed_compiled_connectivity_has_stable_input_error[wrong_dof_order]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_member_sampling_rejects_noninteger_and_boolean_case_index[False]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_member_sampling_rejects_noninteger_and_boolean_case_index[True]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_member_sampling_rejects_noninteger_and_boolean_case_index[0.0]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_member_sampling_rejects_noninteger_and_boolean_case_index[0.5]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_member_sampling_rejects_noninteger_and_boolean_case_index[0]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_member_sampling_rejects_noninteger_and_boolean_case_index[None]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_small_intentional_transverse_truss_load_is_not_dropped_beside_large_axial_load",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_nonfinite_sparse_solver_output_is_rejected_before_a_solution_can_escape",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_full_original_stiffness_and_load_are_retained_for_reaction_recovery",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_two_rhs_use_one_actual_sparse_factorization",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_factorization_key_changes_with_the_reduced_physical_system[rigidity]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_factorization_key_changes_with_the_reduced_physical_system[length]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_factorization_key_changes_with_the_reduced_physical_system[boundary]",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_load_changes_keep_a_factorization_key_but_never_a_stale_solution",
+        "class_name": "tests.numerical.frame2d.test_boundaries"
+      },
+      {
+        "name": "test_real_offline_cli_generates_traceable_uncertified_results",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_cli_missing_file_is_stable",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_cli_unavailable_version_or_bad_settings_returns_no_result[version]",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_cli_unavailable_version_or_bad_settings_returns_no_result[settings]",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_allowlisted_missing_numeric_library_is_excluded_without_crashing",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_raw_wire_mapping_cannot_silently_lose_data[size]",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_raw_wire_mapping_cannot_silently_lose_data[vector]",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_raw_wire_mapping_cannot_silently_lose_data[case]",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_raw_wire_mapping_cannot_silently_lose_data[member]",
+        "class_name": "tests.numerical.frame2d.test_cli"
+      },
+      {
+        "name": "test_element_symmetry_and_three_planar_rigid_motion_null_modes[False-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_element_symmetry_and_three_planar_rigid_motion_null_modes[False-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_element_symmetry_and_three_planar_rigid_motion_null_modes[False-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_element_symmetry_and_three_planar_rigid_motion_null_modes[True-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_element_symmetry_and_three_planar_rigid_motion_null_modes[True-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_element_symmetry_and_three_planar_rigid_motion_null_modes[True-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_axial_strain_patch_actions_and_continuum_energy[False-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_axial_strain_patch_actions_and_continuum_energy[False-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_axial_strain_patch_actions_and_continuum_energy[False-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_axial_strain_patch_actions_and_continuum_energy[True-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_axial_strain_patch_actions_and_continuum_energy[True-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_axial_strain_patch_actions_and_continuum_energy[True-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_curvature_patch_has_pure_end_moments_and_exact_energy[-0.0031-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_curvature_patch_has_pure_end_moments_and_exact_energy[-0.0031-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_curvature_patch_has_pure_end_moments_and_exact_energy[-0.0031-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_curvature_patch_has_pure_end_moments_and_exact_energy[0.0031-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_curvature_patch_has_pure_end_moments_and_exact_energy[0.0031-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_constant_curvature_patch_has_pure_end_moments_and_exact_energy[0.0031-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_consistent_uniform_load_resultants_and_polynomial_virtual_work[0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_consistent_uniform_load_resultants_and_polynomial_virtual_work[2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_consistent_uniform_load_resultants_and_polynomial_virtual_work[19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_single_rotational_release_matches_closed_form_stiffness_and_loads[released0-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_single_rotational_release_matches_closed_form_stiffness_and_loads[released0-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_single_rotational_release_matches_closed_form_stiffness_and_loads[released0-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_single_rotational_release_matches_closed_form_stiffness_and_loads[released1-0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_single_rotational_release_matches_closed_form_stiffness_and_loads[released1-2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_single_rotational_release_matches_closed_form_stiffness_and_loads[released1-19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_two_rotational_releases_preserve_shear_loads_and_recover_free_end_slopes[0.3]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_two_rotational_releases_preserve_shear_loads_and_recover_free_end_slopes[2.75]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_two_rotational_releases_preserve_shear_loads_and_recover_free_end_slopes[19.0]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_prismatic_cantilever_uniform_load_mesh_invariance_at_nodes_and_member_stations[1]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_prismatic_cantilever_uniform_load_mesh_invariance_at_nodes_and_member_stations[2]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_prismatic_cantilever_uniform_load_mesh_invariance_at_nodes_and_member_stations[4]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_prismatic_cantilever_uniform_load_mesh_invariance_at_nodes_and_member_stations[8]",
+        "class_name": "tests.numerical.frame2d.test_element_patches"
+      },
+      {
+        "name": "test_real_solve_in_process_with_database_web_and_network_access_blocked",
+        "class_name": "tests.numerical.frame2d.test_isolation"
+      },
+      {
+        "name": "test_released_uniform_beam_exact_fields[False-RZ-direction0-8e-06-1-2]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_released_uniform_beam_exact_fields[False-RY-direction1-4e-06-2-1]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_released_uniform_beam_exact_fields[True-RZ-direction0-8e-06-1-2]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_released_uniform_beam_exact_fields[True-RY-direction1-4e-06-2-1]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_torsional_release_changes_load_path_and_retains_free_joint_rotation",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_self_weight_patterns_combinations_and_attempts_do_not_accumulate",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_physical_split_requires_frozen_opt_in_and_matches_explicit_mesh",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_explicit_subdivision_converges_to_closed_form_without_physical_splitting[1]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_explicit_subdivision_converges_to_closed_form_without_physical_splitting[2]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_explicit_subdivision_converges_to_closed_form_without_physical_splitting[4]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_explicit_subdivision_converges_to_closed_form_without_physical_splitting[8]",
+        "class_name": "tests.numerical.frame3d.test_releases_cases"
+      },
+      {
+        "name": "test_six_independent_tip_actions[0]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_six_independent_tip_actions[1]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_six_independent_tip_actions[2]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_six_independent_tip_actions[3]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_six_independent_tip_actions[4]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_six_independent_tip_actions[5]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis0-end0-base_y0-base_z0]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis1-end1-base_y1-base_z1]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis2-end2-base_y2-base_z2]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis3-end3-base_y3-base_z3]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis4-end4-base_y4-base_z4]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis5-end5-base_y5-base_z5]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.0-axis6-end6-base_y6-base_z6]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis0-end0-base_y0-base_z0]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis1-end1-base_y1-base_z1]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis2-end2-base_y2-base_z2]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis3-end3-base_y3-base_z3]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis4-end4-base_y4-base_z4]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis5-end5-base_y5-base_z5]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[0.5235987755982988-axis6-end6-base_y6-base_z6]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis0-end0-base_y0-base_z0]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis1-end1-base_y1-base_z1]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis2-end2-base_y2-base_z2]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis3-end3-base_y3-base_z3]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis4-end4-base_y4-base_z4]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis5-end5-base_y5-base_z5]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_rotated_asymmetric_spatial_cantilever[-1.5707963267948966-axis6-end6-base_y6-base_z6]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_uniform_transverse_cantilever_exact_field[1-8e-06]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_uniform_transverse_cantilever_exact_field[2-4e-06]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_circular_shaft_independent_polar_moment[0.02]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_circular_shaft_independent_polar_moment[0.05]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_circular_shaft_independent_polar_moment[0.1]",
+        "class_name": "tests.numerical.frame3d.test_spatial_analytical"
+      },
+      {
+        "name": "test_release_mechanism_is_rejected_even_with_zero_applied_load[False]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_release_mechanism_is_rejected_even_with_zero_applied_load[True]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_release_does_not_silently_remove_unstable_joint_dof",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_prescribed_displacements_are_explicitly_unverified",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_or_inconsistent_material_and_torsion_properties_are_never_guessed[J_missing]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_or_inconsistent_material_and_torsion_properties_are_never_guessed[J_zero]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_or_inconsistent_material_and_torsion_properties_are_never_guessed[nu_missing]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_or_inconsistent_material_and_torsion_properties_are_never_guessed[G_inconsistent]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_unknown_engine_exception_is_sanitized",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_nonfinite_upstream_displacement_is_rejected",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_duplicate_and_unknown_cases_are_rejected[cases0]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_duplicate_and_unknown_cases_are_rejected[cases1]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_missing_duplicate_and_unknown_cases_are_rejected[cases2]",
+        "class_name": "tests.numerical.frame3d.test_spatial_boundaries"
+      },
+      {
+        "name": "test_affine_patch_rigid_motion_rank_and_energy[plane-stress-xy0]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_affine_patch_rigid_motion_rank_and_energy[plane-stress-xy1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_affine_patch_rigid_motion_rank_and_energy[plane-strain-xy0]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_affine_patch_rigid_motion_rank_and_energy[plane-strain-xy1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_cst_stiffness_against_independent_unit_triangle_matrix[plane-stress]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_cst_stiffness_against_independent_unit_triangle_matrix[plane-strain]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_thickness_modulus_translation_and_consistent_load_scaling[xy0]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_thickness_modulus_translation_and_consistent_load_scaling[xy1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_bad_orientation_degeneracy_concavity_and_distortion_rejected[xy0]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_bad_orientation_degeneracy_concavity_and_distortion_rejected[xy1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_bad_orientation_degeneracy_concavity_and_distortion_rejected[xy2]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_bad_orientation_degeneracy_concavity_and_distortion_rejected[xy3]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_bad_orientation_degeneracy_concavity_and_distortion_rejected[xy4]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_invalid_material_and_thickness[0.0-0.3-0.1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_invalid_material_and_thickness[inf-0.3-0.1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_invalid_material_and_thickness[1.0-0.5-0.1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_invalid_material_and_thickness[1.0--1.0-0.1]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_invalid_material_and_thickness[1.0-0.3-0.0]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_invalid_material_and_thickness[1.0-0.3-nan]",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_near_incompressible_plane_strain_is_not_silently_enabled",
+        "class_name": "tests.numerical.plane2d.test_elements"
+      },
+      {
+        "name": "test_revision_owned_traction_runs_real_kernel_with_independent_tension[plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_owned_traction_runs_real_kernel_with_independent_tension[plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_owned_traction_runs_real_kernel_with_independent_tension[plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_owned_traction_runs_real_kernel_with_independent_tension[plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_and_compiled_hash_bind_every_edge_traction_field[edge]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_and_compiled_hash_bind_every_edge_traction_field[value]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_and_compiled_hash_bind_every_edge_traction_field[target_id]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_revision_and_compiled_hash_bind_every_edge_traction_field[pattern_id]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_bad_edge_reference_and_physics_have_precise_pointers[missing-element-REFERENCE_NOT_FOUND-/loads/0/target_id]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_bad_edge_reference_and_physics_have_precise_pointers[node-target-REFERENCE_NOT_FOUND-/loads/0/target_id]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_bad_edge_reference_and_physics_have_precise_pointers[missing-pattern-REFERENCE_NOT_FOUND-/loads/0/pattern_id]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_bad_edge_reference_and_physics_have_precise_pointers[triangle-edge-INVALID_EDGE_INDEX-/loads/0/edge]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_bad_edge_reference_and_physics_have_precise_pointers[z-force-OUT_OF_PLANE_LOAD-/loads/0/value/2]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_bad_edge_reference_and_physics_have_precise_pointers[duplicate-DUPLICATE_ID-/loads/1/id]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[edge--1]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[edge-4]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[edge-True]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[edge-1.0]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[coordinate_system-local]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[value-value5]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_traction_schema_rejects_ambiguous_indices_coordinates_and_nonfinite_values[value-value6]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_compiled_edge_index_is_required_only_for_explicit_global_xy_traction",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_previous_m20_requests_keep_revision_compiled_hashes_and_numerical_values[cst-plane-stress]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_previous_m20_requests_keep_revision_compiled_hashes_and_numerical_values[cst-plane-strain]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_previous_m20_requests_keep_revision_compiled_hashes_and_numerical_values[cst-body-force]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_previous_m20_requests_keep_revision_compiled_hashes_and_numerical_values[q4-plane-stress]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_previous_m20_requests_keep_revision_compiled_hashes_and_numerical_values[q4-plane-strain]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_previous_m20_requests_keep_revision_compiled_hashes_and_numerical_values[q4-body-force]",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_legacy_extra_and_canonical_traction_have_explicit_additive_or_duplicate_semantics",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_moving_loaded_plane_geometry_preserves_traction_and_protects_load_domain",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_formal_canonical_json_is_usable_by_both_offline_clis",
+        "class_name": "tests.numerical.plane2d.test_frozen_loads"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[frame2d-plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[frame2d-plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[frame2d-plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[frame2d-plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[truss2d-plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[truss2d-plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[truss2d-plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_shared_member_and_point_rows_have_independent_quality_and_true_masks[truss2d-plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_release_polynomial_summary_preserves_internal_slope_without_joint_rotation[cst-False]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_release_polynomial_summary_preserves_internal_slope_without_joint_rotation[cst-True]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_release_polynomial_summary_preserves_internal_slope_without_joint_rotation[q4-False]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_release_polynomial_summary_preserves_internal_slope_without_joint_rotation[q4-True]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[actions]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[sample]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[rotation]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[point]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[request_hash]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[missing_member]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_tampering_cannot_obtain_passed_shared_quality[wrong_member]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_member_rows_count_against_full_frozen_row_budget",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_unverified_features_still_rejected_before_plan[envelope]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_unverified_features_still_rejected_before_plan[linear_add]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_unverified_features_still_rejected_before_plan[pure_rotation]",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_mixed_verification_failure_closes_engine",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_real_model_combination_and_oblique_free_plane_anchor",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_real_mechanism_is_not_repaired_by_the_production_adapter",
+        "class_name": "tests.numerical.plane2d.test_mixed_production"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[frame2d-plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[frame2d-plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[frame2d-plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[frame2d-plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[truss2d-plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[truss2d-plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[truss2d-plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_parallel_affine_tension_shares_translations_and_recovers_independent_member_force[truss2d-plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_free_plane_anchor_and_oblique_cantilever_have_analytic_relative_deflection[0.0-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_free_plane_anchor_and_oblique_cantilever_have_analytic_relative_deflection[0.0-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_free_plane_anchor_and_oblique_cantilever_have_analytic_relative_deflection[0.37-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_free_plane_anchor_and_oblique_cantilever_have_analytic_relative_deflection[0.37-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_free_plane_anchor_and_oblique_cantilever_have_analytic_relative_deflection[-0.43-cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_free_plane_anchor_and_oblique_cantilever_have_analytic_relative_deflection[-0.43-q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_explicitly_supported_released_beam_recovers_hinge_slopes_and_closed_form_midspan[cst-False]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_explicitly_supported_released_beam_recovers_hinge_slopes_and_closed_form_midspan[cst-True]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_explicitly_supported_released_beam_recovers_hinge_slopes_and_closed_form_midspan[q4-False]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_explicitly_supported_released_beam_recovers_hinge_slopes_and_closed_form_midspan[q4-True]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[original_stiffness]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[EA]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[EI]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[translation]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[rotation]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[end_force]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[end_moment]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[consistent]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[effective]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[density]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[sample_force]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[sample_moment]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[sample_displacement]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[sample_grid]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[global_rotation_k]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[global_moment_rhs]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[reaction_moment]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_independent_mixed_checks_reject_member_and_rotational_corruption[plane_stress]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_checker_has_no_solver_calls_or_dense_global_matrix",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_default_request_shape_and_legacy_mixed_readability",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_static_combination_and_nodal_moment_are_independently_balanced",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_mixed_cli_roundtrip_with_explicit_settings",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_mixed_selfweight_density_has_independent_force_and_moment_resultants[cst]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_mixed_selfweight_density_has_independent_force_and_moment_resultants[q4]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_coherent_doubled_system_and_member_fields_cannot_certify_wrong_model",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_later_good_member_cannot_overwrite_an_earlier_stiffness_error[frame2d]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_later_good_member_cannot_overwrite_an_earlier_stiffness_error[truss2d]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_dimensionless_mixed_stiffness_scaling_avoids_intermediate_diagonal_overflow[1e+100]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_dimensionless_mixed_stiffness_scaling_avoids_intermediate_diagonal_overflow[1e+200]",
+        "class_name": "tests.numerical.plane2d.test_mixed_quality"
+      },
+      {
+        "name": "test_shared_rows_preserve_raw_points_physical_masks_and_sigma_zz[plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_shared_rows_preserve_raw_points_physical_masks_and_sigma_zz[plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_shared_rows_preserve_raw_points_physical_masks_and_sigma_zz[plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_shared_rows_preserve_raw_points_physical_masks_and_sigma_zz[plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[plan]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[revision]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[attempt]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[engine]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[recovery]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[mixed_payload]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_cross_plan_attempt_engine_and_payload_rejected[raw_fields]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_independent_failure_reaches_shared_quality_gate",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[point_index]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[natural_coordinates]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[integration_measure]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[basis]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[names]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[mask]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[station]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[local]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_field_requires_full_physical_metadata[topology]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_unsupported_features_rejected_by_whole_rule_before_plan[rotation]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_unsupported_features_rejected_by_whole_rule_before_plan[extra_combination]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_unsupported_features_rejected_by_whole_rule_before_plan[extra_envelope]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_unsupported_features_rejected_by_whole_rule_before_plan[unsupported_output]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_model_linear_combination_is_checked_and_normalized",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_row_budget_fails_before_large_output",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_engine_requires_explicit_allowlist_and_real_analytic_receipt",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_production_prescribed_shear_uses_engineering_gamma_and_checks_free_node[cst]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_production_prescribed_shear_uses_engineering_gamma_and_checks_free_node[q4]",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_plane_verification_failure_prevents_advertisement",
+        "class_name": "tests.numerical.plane2d.test_production"
+      },
+      {
+        "name": "test_portable_json_has_real_csr_and_independent_tension_checks[plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_portable_json_has_real_csr_and_independent_tension_checks[plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_portable_json_has_real_csr_and_independent_tension_checks[plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_portable_json_has_real_csr_and_independent_tension_checks[plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_body_density_and_analytic_polygon_resultants[explicit-cst]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_body_density_and_analytic_polygon_resultants[explicit-q4]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_body_density_and_analytic_polygon_resultants[selfweight-cst]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_body_density_and_analytic_polygon_resultants[selfweight-q4]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_distorted_shear_patch_with_prescribed_boundary_and_free_interior[cst]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_distorted_shear_patch_with_prescribed_boundary_and_free_interior[q4]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[stiffness]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[rhs]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[u]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[r]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[strain]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[stress]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[sigma_zz]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[epsilon_zz]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[coordinates]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[natural]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[measure]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_check_rejects_each_numeric_corruption[energy]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_coherent_forged_k_loads_reactions_and_stress_cannot_self_certify",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_binding_tampering_has_stable_error[request_hash]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_binding_tampering_has_stable_error[revision_hash]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_binding_tampering_has_stable_error[compiled_hash]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_binding_tampering_has_stable_error[nodes]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_binding_tampering_has_stable_error[dof_map]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_missing_or_unknown_point_mapping_is_not_silently_skipped[missing_cell]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_missing_or_unknown_point_mapping_is_not_silently_skipped[unknown_cell]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_missing_or_unknown_point_mapping_is_not_silently_skipped[duplicate_cell]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_missing_or_unknown_point_mapping_is_not_silently_skipped[formulation]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_legacy_request_remains_checkable_but_old_result_needs_portable_data[cst-plane-stress]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_legacy_request_remains_checkable_but_old_result_needs_portable_data[cst-plane-strain]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_legacy_request_remains_checkable_but_old_result_needs_portable_data[cst-body-force]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_legacy_request_remains_checkable_but_old_result_needs_portable_data[q4-plane-stress]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_legacy_request_remains_checkable_but_old_result_needs_portable_data[q4-plane-strain]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_legacy_request_remains_checkable_but_old_result_needs_portable_data[q4-body-force]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_checking_does_not_call_engine_or_use_reported_success",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_case_dag_duplicate_pattern_terms_and_negative_rhs_are_checked",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_mixed_result_is_portable_but_not_partially_certified",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_check_settings_cannot_disable_error_detection[stress_absolute-1.0]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_check_settings_cannot_disable_error_detection[strain_absolute-0.1]",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_real_cli_returns_failed_report_and_nonzero_exit_for_tampering",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_nonfinite_model_copy_bypass_is_revalidated_by_checker",
+        "class_name": "tests.numerical.plane2d.test_quality"
+      },
+      {
+        "name": "test_independent_uniform_shear_boundary_tractions[plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_independent_uniform_shear_boundary_tractions[plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_independent_uniform_shear_boundary_tractions[plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_independent_uniform_shear_boundary_tractions[plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_explicit_body_force_equals_density_times_gravity_and_modulus_scaling[cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_explicit_body_force_equals_density_times_gravity_and_modulus_scaling[q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_plane_production_capability_is_still_rejected",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_uniform_tension_traction_stress_zz_and_quality[plane-stress-cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_uniform_tension_traction_stress_zz_and_quality[plane-stress-q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_uniform_tension_traction_stress_zz_and_quality[plane-strain-cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_uniform_tension_traction_stress_zz_and_quality[plane-strain-q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_affine_shear_patch_free_interior_and_distorted_mesh[cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_affine_shear_patch_free_interior_and_distorted_mesh[q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_body_force_self_weight_balance_and_nonaffine_mesh_convergence[cst]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_body_force_self_weight_balance_and_nonaffine_mesh_convergence[q4]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_multi_rhs_combination_traction_scaling_and_request_hash",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[edge]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[element]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[pattern]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[duplicate]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[MPC]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[clockwise]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[thickness]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_bad_references_physics_and_geometry_fail_closed[nu]",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_mixed_frame_active_rotation_and_real_mechanism",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_real_cli_roundtrip_and_stable_errors",
+        "class_name": "tests.numerical.plane2d.test_solve"
+      },
+      {
+        "name": "test_shared_linear_add_matches_independent_engine_case_and_component_envelope",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_unknown_and_incompatible_result_references_are_rejected[settings0-RESULT_COMBINATION_INVALID]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_unknown_and_incompatible_result_references_are_rejected[settings1-RESULT_ENVELOPE_INVALID]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_corrupted_numerical_data_produces_failed_quality_not_succeeded[reaction]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_corrupted_numerical_data_produces_failed_quality_not_succeeded[displacement]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_corrupted_numerical_data_produces_failed_quality_not_succeeded[load]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_corrupted_numerical_data_produces_failed_quality_not_succeeded[sample_sign]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_corrupted_numerical_data_produces_failed_quality_not_succeeded[member_joint]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_corrupted_numerical_data_produces_failed_quality_not_succeeded[missing_samples]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_consistently_zeroed_global_results_cannot_hide_compiled_external_load",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_moment_errors_are_not_hidden_by_large_axial_force_norm",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_soft_error_yields_warning_and_diagnostic_report",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_unsafe_or_foreign_payloads_cannot_normalize[manifest]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_unsafe_or_foreign_payloads_cannot_normalize[nonfinite]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_unsafe_or_foreign_payloads_cannot_normalize[model]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_unsafe_or_foreign_payloads_cannot_normalize[child_station]",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_general_rotated_spatial_beam_and_true_internal_release_rotation",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_field_row_budget_and_policy_freeze_are_enforced",
+        "class_name": "tests.numerical.postprocessing.test_combinations_quality"
+      },
+      {
+        "name": "test_common_planar_native_and_real_pynite_results[tip]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_common_planar_native_and_real_pynite_results[udl]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_common_planar_native_and_real_pynite_results[released]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_common_planar_native_and_real_pynite_results[self_weight]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_common_planar_native_and_real_pynite_results[oblique]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_coarse_grid_recovers_between_grid_moment_extremum_and_release_slopes",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_prescribed_displacement_support_work_and_balance[0.001]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_prescribed_displacement_support_work_and_balance[-0.0003]",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_masks_for_truss_missing_rotation_out_of_plane_and_free_reactions",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_positive_x_face_signs_have_independent_equilibrium_basis",
+        "class_name": "tests.numerical.postprocessing.test_shared_static"
+      },
+      {
+        "name": "test_cli_bad_units_are_located_without_echoing_input",
+        "class_name": "tests.preprocessing.test_cli_contracts"
+      },
+      {
+        "name": "test_compiler_import_and_execution_without_transport_database_or_engines",
+        "class_name": "tests.preprocessing.test_cli_contracts"
+      },
+      {
+        "name": "test_offline_validation_cli_has_no_solver_claim",
+        "class_name": "tests.preprocessing.test_cli_contracts"
+      },
+      {
+        "name": "test_cli_full_fixture_matches_hand_derived_mapping_and_prescribed_values",
+        "class_name": "tests.preprocessing.test_cli_contracts"
+      },
+      {
+        "name": "test_cli_schema_error_and_file_error_are_explicit",
+        "class_name": "tests.preprocessing.test_cli_contracts"
+      },
+      {
+        "name": "test_exported_preprocessing_schemas_match_real_types",
+        "class_name": "tests.preprocessing.test_cli_contracts"
+      },
+      {
+        "name": "test_generated_self_weight_also_obeys_load_budget",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_inactive_plane_rotation_support_is_explained_without_creating_rz",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_missing_reference_does_not_invent_a_dependency_cycle",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_conflicting_prescribed_values_do_not_overwrite",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_plane_measure_and_jacobian_survive_large_global_offset",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_hand_derived_cantilever_indices_load_axes_and_constraints",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_pure_plane_no_rz_and_hand_jacobian",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_mixed_frame_plane_joint_shares_only_translations",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_nonzero_settlement_and_rotation_are_frozen_settings",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_prescribed_free_or_inactive_dof_rejected",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_determinism_reordered_entities_and_source_bytes_unchanged",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_wrong_revision_hash_never_compiles",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_independent_failure_diagnostics[zero-ZERO_LENGTH_ELEMENT-/elements/0/node_ids]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_independent_failure_diagnostics[reference-REFERENCE_NOT_FOUND-/elements/0/node_ids/1]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_independent_failure_diagnostics[section-REFERENCE_NOT_FOUND-/elements/0/section_id]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_independent_failure_diagnostics[rigid-RIGID_BODY_MODE-/supports]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_independent_failure_diagnostics[inactive_load-LOAD_ON_INACTIVE_DOF-/loads/0]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unused_node_not_a_fake_zero_stiffness_dof",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_duplicate_nodes_are_reported_not_merged",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_crossing_members_have_explicit_split_suggestion",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_quad4_corner_gauss_center_jacobians_are_hand_derived",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_degenerate_clockwise_folded_and_concave_plane_geometry[points0]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_degenerate_clockwise_folded_and_concave_plane_geometry[points1]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_degenerate_clockwise_folded_and_concave_plane_geometry[points2]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_degenerate_clockwise_folded_and_concave_plane_geometry[points3]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_3d_axes_rotation_right_hand_and_global_to_local_load",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_parallel_reference_axis_uses_recorded_deterministic_fallback",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_both_end_release_singular_member_not_hidden",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_single_release_retains_all_dofs_and_uncertainty",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsupported_inputs_fail_without_partial_analysis_model[mpc]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsupported_inputs_fail_without_partial_analysis_model[shell]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsupported_inputs_fail_without_partial_analysis_model[polygon]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsupported_inputs_fail_without_partial_analysis_model[dynamic]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_case_dependency_cycle_is_located",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_nested_case_order_is_deterministic_and_not_recursive",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_self_weight_is_explicit_n_per_m_without_nodal_guess",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_plane_body_force_preserves_density_not_surface_traction",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_invalid_self_weight_blocks_compile[density]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_invalid_self_weight_blocks_compile[gravity]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_invalid_self_weight_blocks_compile[overflow]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_bounded_topology_scan_reports_incomplete_review",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsafe_settings_rejected[settings0]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsafe_settings_rejected[settings1]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_unsafe_settings_rejected[settings2]",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_input_limits_and_reference_axis_fail_with_diagnostics",
+        "class_name": "tests.preprocessing.test_compilation"
+      },
+      {
+        "name": "test_old_canonical_bytes_and_hash_survive_empty_planar_release_extension",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_nonempty_release_is_canonical_data_and_changes_hash",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_release_keeps_every_rotational_dof[releases_i]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_release_keeps_every_rotational_dof[releases_j]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_both_planar_rotational_releases_do_not_silently_delete_joint_rotations",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_duplicate_planar_release_has_located_error",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_translation_or_out_of_plane_release_is_rejected[UX]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_translation_or_out_of_plane_release_is_rejected[UY]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_translation_or_out_of_plane_release_is_rejected[UZ]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_translation_or_out_of_plane_release_is_rejected[RX]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_planar_translation_or_out_of_plane_release_is_rejected[RY]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_discriminators_and_translations_only",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_and_frame_share_translations_without_truss_rotation",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_uniform_and_selfweight_loads_preserve_local_components",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_inclined_truss_global_axial_load_has_exact_zero_transverse_component",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_inclined_truss_parallel_selfweight_has_exact_zero_transverse_component",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_nonzero_settlement_retains_only_real_supported_dofs",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_moment_is_an_inactive_load_error",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_reference_and_geometry_errors_are_not_plane_fallbacks[wrong_section]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_reference_and_geometry_errors_are_not_plane_fallbacks[zero_length]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_truss_reference_and_geometry_errors_are_not_plane_fallbacks[spatial]",
+        "class_name": "tests.preprocessing.test_m09_extensions"
+      },
+      {
+        "name": "test_only_owned_successful_data_removed_receipts_and_other_runs_preserved",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[keep]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[failed]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[timeout]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[not-stopped]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[zero-tests]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[skipped]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_failed_incomplete_and_requested_diagnostics_are_retained[missing-totals]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_live_and_unverified_targets_never_deleted[live]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_live_and_unverified_targets_never_deleted[missing-version]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_live_and_unverified_targets_never_deleted[missing-control]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_live_and_unverified_targets_never_deleted[wrong-run]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_live_and_unverified_targets_never_deleted[wrong-data]",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_nested_junction_or_symlink_cannot_escape_owned_cluster",
+        "class_name": "tests.reliability.test_postgres_retention"
+      },
+      {
+        "name": "test_release_gate_rejects_failed_skipped_or_empty_evidence[failure]",
+        "class_name": "tests.reliability.test_release_gate"
+      },
+      {
+        "name": "test_release_gate_rejects_failed_skipped_or_empty_evidence[error]",
+        "class_name": "tests.reliability.test_release_gate"
+      },
+      {
+        "name": "test_release_gate_rejects_failed_skipped_or_empty_evidence[skipped]",
+        "class_name": "tests.reliability.test_release_gate"
+      },
+      {
+        "name": "test_release_gate_rejects_missing_required_cases_and_inconsistent_totals",
+        "class_name": "tests.reliability.test_release_gate"
+      },
+      {
+        "name": "test_component_success_never_opens_full_g1",
+        "class_name": "tests.reliability.test_release_gate"
+      },
+      {
+        "name": "test_no_evidence_never_passes_release_check",
+        "class_name": "tests.reliability.test_release_gate"
+      },
+      {
+        "name": "test_real_isolated_solve_and_provenance[native-2d]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_solve_and_provenance[pynite-3d]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_plane_checks_complete_frozen_policy_and_points[plane-stress-cst]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_plane_checks_complete_frozen_policy_and_points[plane-stress-q4]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_plane_checks_complete_frozen_policy_and_points[plane-strain-cst]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_plane_checks_complete_frozen_policy_and_points[plane-strain-q4]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_limits_and_context_cannot_carry_credentials",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_frozen_model_tamper_fails_in_real_child",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_mixed_policy_members_points_and_rotations[cst-frame-stress]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_mixed_policy_members_points_and_rotations[q4-frame-strain]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_mixed_policy_members_points_and_rotations[cst-truss-strain]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_mixed_policy_members_points_and_rotations[q4-truss-stress]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_mixed_policy_members_points_and_rotations[single-release]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_real_isolated_mixed_policy_members_points_and_rotations[double-release]",
+        "class_name": "tests.reliability.workers.test_numerical"
+      },
+      {
+        "name": "test_environment_is_allowlisted",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_actual_child_environment_and_accounting",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_real_failure_and_tree_termination[WALL_TIME_LIMIT]",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_real_failure_and_tree_termination[CPU_TIME_LIMIT]",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_real_failure_and_tree_termination[OUTPUT_LIMIT]",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_real_failure_and_tree_termination[PROCESS_CRASH]",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_real_failure_and_tree_termination[CANCELLED]",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_memory_limit_rejects_real_allocation",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_parent_death_closes_job_and_kills_tree",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_callback_failure_still_kills_child",
+        "class_name": "tests.reliability.workers.test_process"
+      },
+      {
+        "name": "test_missing_invalid_and_valid_bearer",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_loopback_origin[headers0]",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_loopback_origin[headers1]",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_loopback_origin[headers2]",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_host_and_url_credentials",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_cookie_csrf_is_opt_in",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_configuration_does_not_allow_wildcards_or_shared_local_tokens",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_generated_openapi_describes_actual_authenticated_routes",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_explicit_team_oidc_configuration_and_allowed_cross_site_origin",
+        "class_name": "tests.security.test_http_boundary"
+      },
+      {
+        "name": "test_real_signature_and_untrusted_identity_claims",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes0]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes1]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes2]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes3]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes4]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes5]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes6]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_claims[changes7]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_required_claims[exp]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_required_claims[iat]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_required_claims[iss]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_required_claims[aud]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_required_claims[sub]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_wrong_signature_and_none_hmac_algorithms",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_real_es256",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_key_rotation[False]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_key_rotation[True]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_token_cannot_select_key_url[header0]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_token_cannot_select_key_url[header1]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_token_cannot_select_key_url[header2]",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_malformed_jwks_and_untrusted_configuration",
+        "class_name": "tests.security.test_jwt"
+      },
+      {
+        "name": "test_log_allowlist_drops_secrets_invalid_context_and_unknown_events",
+        "class_name": "tests.security.test_telemetry"
+      },
+      {
+        "name": "test_concurrent_contexts_do_not_mix",
+        "class_name": "tests.security.test_telemetry"
+      },
+      {
+        "name": "test_api_server_trace_errors_and_metrics_never_contain_user_data",
+        "class_name": "tests.security.test_telemetry"
+      },
+      {
+        "name": "test_metric_series_are_bounded_and_have_no_entity_labels",
+        "class_name": "tests.security.test_telemetry"
+      },
+      {
+        "name": "test_stream_failure_after_headers_closes_once_and_records_abort",
+        "class_name": "tests.security.test_telemetry"
+      },
+      {
+        "name": "test_malformed_opaque_credential_is_rejected_before_database_access",
+        "class_name": "tests.security.test_token_boundary"
+      },
+      {
+        "name": "test_apps_have_independent_config_and_lifecycles",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_database_configuration_does_not_imply_database_readiness",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_invalid_configuration[values0]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_invalid_configuration[values1]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_invalid_configuration[values2]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_invalid_configuration[values3]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_invalid_configuration[values4]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_invalid_configuration[values5]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_doctor_never_prints_secret",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_logs_allow_only_context_fields",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_runtime_commands_require_explicit_configuration[serve]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_runtime_commands_require_explicit_configuration[worker]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_runtime_commands_require_explicit_configuration[scheduler]",
+        "class_name": "tests.unit.test_foundation"
+      },
+      {
+        "name": "test_runtime_commands_require_explicit_configuration[init]",
+        "class_name": "tests.unit.test_foundation"
+      }
+    ]
+  },
+  "postgres": {
+    "tests": 37,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "basis": "37 distinct cases: 36 initial passes plus 8 successful mixed production retests after a test-only station lookup correction",
+    "baseline_run": ".pg-test/run-48b2ec82cb404e1e8a16e1742e4162f0",
+    "baseline_receipt_checksum": "sha256:c6d72e0f63b31cf257ec06f5f99a23b4f954d06b4704e6468a290f0ee2e26e73",
+    "baseline_junit_checksum": "sha256:2b6bd2704f7723efc7852c2dc8c3d8239f7ef82dbd81204abaa24cbc64c4b835",
+    "initial": {
+      "tests": 37,
+      "passed": 36,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "failed_test": "test_real_mixed_worker_publication_member_point_queries_and_masks[double-release]",
+      "data_retained": true
+    },
+    "followup": {
+      "tests": 8,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "seconds": 103.443,
+      "sha256": "sha256:12a4bff004db20f275c343a0625a74499d84be620268a7af9b5682d6c3d779c6",
+      "cases": [
+        {
+          "name": "test_real_mixed_worker_publication_member_point_queries_and_masks[cst-frame-stress]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_real_mixed_worker_publication_member_point_queries_and_masks[q4-frame-strain]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_real_mixed_worker_publication_member_point_queries_and_masks[cst-truss-strain]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_real_mixed_worker_publication_member_point_queries_and_masks[q4-truss-stress]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_real_mixed_worker_publication_member_point_queries_and_masks[single-release]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_real_mixed_worker_publication_member_point_queries_and_masks[double-release]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_mixed_extra_postprocessing_is_rejected_before_job[combination]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        },
+        {
+          "name": "test_mixed_extra_postprocessing_is_rejected_before_job[envelope]",
+          "class_name": "tests.integration.db.test_plane_mixed_production"
+        }
+      ]
+    },
+    "followup_collected": 266,
+    "followup_deselected": 258,
+    "followup_selected": 8,
+    "browser_cases_not_collected": 2,
+    "full_database_suite": false,
+    "browser_run": false,
+    "scope": "mixed/pure-plane production, mixed frozen authorization; all existing Worker and shared postprocessing policy cases"
+  },
+  "postgres_run": ".pg-test/run-59c6a552137c4dc2a8cb791b83ddb8d7",
+  "postgres_receipt_checksum": "sha256:4e5afe631a410d1ee2bc06d6b9be40e50e7b4040416f0efbd245a844092ed85f",
+  "successful_database_data_removed": true,
+  "database_observations": [
+    {
+      "case": "cst-frame-stress",
+      "revision_id": "e13f1bc8-def3-4e4a-8095-53bf8414d12d",
+      "plan_id": "6816c359-0dd7-44e6-b4c2-ba6512bc7290",
+      "attempt_id": "95b814ef-f826-4582-bb67-e233964e152f",
+      "quality": "passed",
+      "provenance": {
+        "revision_hash": "sha256:c105ae1751b202b6fb180f3d714a84e5b9eb0c0d1f3d00efc515f74deac193e3",
+        "plan_hash": "sha256:dfba4f1d7325c8bf0220bbdf0f9a9aa0d14854bf4205d6609ca4c6dc47972e0e",
+        "compiled_hash": "sha256:1c23e589101ce2b9bf815b06aa66b5ecc902108d21c1dcdfcb9d0a610dfc0950",
+        "implementation_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+        "policy_hash": "sha256:f49a62e839f34eb12838fcd7b91cdbd4a57937d8d5e88eb9c21d1ea89f9386e3",
+        "raw_checksum": "sha256:d0f6d48b1c06bfded17e96299b793c9ecb2690aaba208d72d42ff607dfaea33b",
+        "version": "fea-post/1"
+      },
+      "field_rows": 45,
+      "member_rows": 5,
+      "point_rows": 2,
+      "child_exit_code": 0,
+      "active_rotations": [
+        "n:0:0",
+        "n:1:0"
+      ],
+      "unauthorized_rejected": true,
+      "foreign_tenant_rejected": true,
+      "immutable_revision_unchanged": true,
+      "raw_artifact_checksum": "sha256:d0f6d48b1c06bfded17e96299b793c9ecb2690aaba208d72d42ff607dfaea33b",
+      "fields_artifact_checksum": "sha256:b09bc9c726f3fe7e9cdb3b7cc64bbac9b05942d8fe43be358cb5ddfe728d7b3f"
+    },
+    {
+      "case": "q4-frame-strain",
+      "revision_id": "462098fd-6522-47e1-af60-6c555e8bc975",
+      "plan_id": "67410f2b-0811-475a-b3aa-b3b331ad136f",
+      "attempt_id": "90ba2743-b6b0-4c3f-9b0e-d653bda18c79",
+      "quality": "passed",
+      "provenance": {
+        "revision_hash": "sha256:aed9c55d66c64fb32ba4f04e5a0d8010591cc60b98ffbe3bc6e89bf024f0719f",
+        "plan_hash": "sha256:8d6fe4c0d9f95e58c6d4df0b8107c06027b6e75cc97db65c89d62e626b8cdf6f",
+        "compiled_hash": "sha256:116061e0560693dfb817cf4d6195adf83387672e8e366703167c25a6d3b54e16",
+        "implementation_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+        "policy_hash": "sha256:f49a62e839f34eb12838fcd7b91cdbd4a57937d8d5e88eb9c21d1ea89f9386e3",
+        "raw_checksum": "sha256:e1076f83a79aa2d7ea6b181cf03861126d63033df7f6765aff04a2fd17bcc14e",
+        "version": "fea-post/1"
+      },
+      "field_rows": 49,
+      "member_rows": 5,
+      "point_rows": 4,
+      "child_exit_code": 0,
+      "active_rotations": [
+        "n:0:0",
+        "n:1:0"
+      ],
+      "unauthorized_rejected": true,
+      "foreign_tenant_rejected": true,
+      "immutable_revision_unchanged": true,
+      "raw_artifact_checksum": "sha256:e1076f83a79aa2d7ea6b181cf03861126d63033df7f6765aff04a2fd17bcc14e",
+      "fields_artifact_checksum": "sha256:34b282a63e39f66da8d37e7cd628533b12e1e0e38c8ee3095da00b36a7f7f8f5"
+    },
+    {
+      "case": "cst-truss-strain",
+      "revision_id": "ad6ad503-3d11-4555-a4b8-bf0e3d2e7630",
+      "plan_id": "0bc72a64-054b-4db2-8397-dbff602a7b90",
+      "attempt_id": "2c730024-2828-4058-af59-00088d459731",
+      "quality": "passed",
+      "provenance": {
+        "revision_hash": "sha256:1cdd33a8cd3d7e5f10e9a26b5ed137f45fccfa2c8384c742a0db0259e9531d7d",
+        "plan_hash": "sha256:a5f3eb65f79c407f81e664db572c76cf04bce5d7ce11c6e98d0c393d4e4a1702",
+        "compiled_hash": "sha256:1595a4e2e118ccdf9b5b0206fefc40fd7b508da309aa586afc643f699cdcaa3c",
+        "implementation_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+        "policy_hash": "sha256:f49a62e839f34eb12838fcd7b91cdbd4a57937d8d5e88eb9c21d1ea89f9386e3",
+        "raw_checksum": "sha256:f813674e550786ba45dfa85c21d7505347faeb15acb5cbb23b40ba2e59ecbe42",
+        "version": "fea-post/1"
+      },
+      "field_rows": 45,
+      "member_rows": 5,
+      "point_rows": 2,
+      "child_exit_code": 0,
+      "active_rotations": [],
+      "unauthorized_rejected": true,
+      "foreign_tenant_rejected": true,
+      "immutable_revision_unchanged": true,
+      "raw_artifact_checksum": "sha256:f813674e550786ba45dfa85c21d7505347faeb15acb5cbb23b40ba2e59ecbe42",
+      "fields_artifact_checksum": "sha256:cd7857699713e6fca9aac15b4a94921f90e7326230fc45f857e90aafd60dc0ef"
+    },
+    {
+      "case": "q4-truss-stress",
+      "revision_id": "338f0f0e-dd3e-4707-9970-469410ca4542",
+      "plan_id": "a66edb68-4c6d-4628-8922-87bab96d494c",
+      "attempt_id": "cb999bf3-03fc-4678-8603-27fe21155f89",
+      "quality": "passed",
+      "provenance": {
+        "revision_hash": "sha256:ffa8c9dcb0c447d25103afcdba09a810b3231ddbd09d7ec88b1aceded3199229",
+        "plan_hash": "sha256:d90e747b8c8f90fa254ad81da140ae2b83e13dd1972d36c72a3d9d685dc3167e",
+        "compiled_hash": "sha256:70ea57f509c9db38e918bf1264225cc5e40d3e1ac45b23807fa839a6408fd43d",
+        "implementation_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+        "policy_hash": "sha256:f49a62e839f34eb12838fcd7b91cdbd4a57937d8d5e88eb9c21d1ea89f9386e3",
+        "raw_checksum": "sha256:580f6744405a0f5511a4f163c799ab6060adde62124e46918c4fae9c39c22023",
+        "version": "fea-post/1"
+      },
+      "field_rows": 49,
+      "member_rows": 5,
+      "point_rows": 4,
+      "child_exit_code": 0,
+      "active_rotations": [],
+      "unauthorized_rejected": true,
+      "foreign_tenant_rejected": true,
+      "immutable_revision_unchanged": true,
+      "raw_artifact_checksum": "sha256:580f6744405a0f5511a4f163c799ab6060adde62124e46918c4fae9c39c22023",
+      "fields_artifact_checksum": "sha256:33dd3fcd4c8efc811828ce459374b0cc831d961440cff94f41f27dad8819412b"
+    },
+    {
+      "case": "single-release",
+      "revision_id": "e66a6ae4-eff8-4ad7-9d4b-2e629c876033",
+      "plan_id": "42f3e361-eea1-47d8-8aeb-c2e7ba3036f8",
+      "attempt_id": "9a128862-977a-45c6-bfe8-40a012337d09",
+      "quality": "passed",
+      "provenance": {
+        "revision_hash": "sha256:196228cb6e414e5b968c299057fa1e35ab3260125e09b53bfe3b547a764d2d5c",
+        "plan_hash": "sha256:e2f013b9e38236bfdd1c01a1f35c6b215b629fc0eb1ec68643a1f99337f33723",
+        "compiled_hash": "sha256:1cad177da525915c8863650924f655a6e31c63d3f1ac0b8cad1d35f0e8258a12",
+        "implementation_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+        "policy_hash": "sha256:f49a62e839f34eb12838fcd7b91cdbd4a57937d8d5e88eb9c21d1ea89f9386e3",
+        "raw_checksum": "sha256:b80585c2f83008dc4821c2540d06ab1e6127bc7bf66ef9fc48d4f8bcdccb086d",
+        "version": "fea-post/1"
+      },
+      "field_rows": 63,
+      "member_rows": 7,
+      "point_rows": 4,
+      "child_exit_code": 0,
+      "active_rotations": [
+        "n:1:1",
+        "tip"
+      ],
+      "unauthorized_rejected": true,
+      "foreign_tenant_rejected": true,
+      "immutable_revision_unchanged": true,
+      "raw_artifact_checksum": "sha256:b80585c2f83008dc4821c2540d06ab1e6127bc7bf66ef9fc48d4f8bcdccb086d",
+      "fields_artifact_checksum": "sha256:88c438d7537c050bc18bca10c7a2a078fc883dccb57802633c54acf166f52f5f"
+    },
+    {
+      "case": "double-release",
+      "revision_id": "749748e0-9606-46ef-a9b0-d7ce5a02e323",
+      "plan_id": "4cf6793b-291c-4445-b364-a9e6de04467e",
+      "attempt_id": "a679678f-4f21-4fc3-bb35-7aedfbde870f",
+      "quality": "passed",
+      "provenance": {
+        "revision_hash": "sha256:b86c21df1d2781d0c68876041b63ad6aa5f901dc67481b8d02859ecc2ea776eb",
+        "plan_hash": "sha256:232c1f3a33914059e27ca9048b794942567b8f2079256c18275f3a637512e132",
+        "compiled_hash": "sha256:e4f2ac538a9f971102771b883508f8e73a8673bc0a0c38074684a09b050aa253",
+        "implementation_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+        "policy_hash": "sha256:f49a62e839f34eb12838fcd7b91cdbd4a57937d8d5e88eb9c21d1ea89f9386e3",
+        "raw_checksum": "sha256:1e6acaf506a47bd0bcb7a7d77bcc2bf3df8ce91d1264d5107b9d9225e4068b7f",
+        "version": "fea-post/1"
+      },
+      "field_rows": 53,
+      "member_rows": 5,
+      "point_rows": 4,
+      "child_exit_code": 0,
+      "active_rotations": [
+        "n:1:1",
+        "tip"
+      ],
+      "unauthorized_rejected": true,
+      "foreign_tenant_rejected": true,
+      "immutable_revision_unchanged": true,
+      "raw_artifact_checksum": "sha256:1e6acaf506a47bd0bcb7a7d77bcc2bf3df8ce91d1264d5107b9d9225e4068b7f",
+      "fields_artifact_checksum": "sha256:afdb72bf9a40311a4306e8bcffafe4c811305ed65a5d21f3a333f75a16bc409f"
+    }
+  ],
+  "installed": {
+    "base": {
+      "installed_sources_equal": 167,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 40,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 167,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 40,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "frontend": {
+    "tests": 70,
+    "failures": 0,
+    "skipped": 0,
+    "sha256": "sha256:de60d43a57a89aa1c1486f67d0f2241f06cc157e7da8f1cf6aff216205150e01"
+  },
+  "api_examples": {
+    "tests": 5,
+    "failures": 0,
+    "skipped": 0,
+    "sha256": "sha256:8a8a27957791f13a369d8b9f26f79b4ac2850aff2dd01a2ff54e148c167489de"
+  },
+  "local_build_log_checksum": "sha256:e463f7b1ca97fe45f38186c9db3904506d861c5123e89f5bfa5369a5fa9f6b30",
+  "source_files": 167,
+  "source_tree_hash": "sha256:e326860d8def5fbe52f31c28a33ecbe7438947a08c2feb4f4d6ed66e5afb313a",
+  "source_hash_algorithm": "sorted package-relative POSIX path + NUL + bytes + NUL",
+  "solver_implementation_hash": "sha256:99719e5c30bdaf29a7ac0fbaec9674e98958a108bd82152fe33d07183a288005",
+  "checker_implementation_hash": "sha256:bea420272962345b9a0fea60f7e0f838bd0e3bf61d7bdb191a558bb2f7bb8fd1",
+  "shared_postprocessor_hash": "sha256:63d4d891144ac2e162880f95c9bcc28a1bb8567fb6719d40bf899f77a4699e02",
+  "verification_sources": {
+    "tests/numerical/plane2d/test_mixed_production.py": "sha256:00a165f8ddba2aacb13ab3a6d9d8f55c7089346132a95fad91353197099c55a7",
+    "tests/reliability/workers/test_numerical.py": "sha256:553b2b21946ef1f9c3092d708fad1ed4f9b5fbfb455119b339d7942a8a495e1c",
+    "tests/integration/db/test_plane_mixed_production.py": "sha256:eb2bd0d0d84d024140e1e18dea84184ee958694e61b8f276bb99551966db17a5",
+    "tests/integration/db/test_plane_mixed.py": "sha256:fa4448b07f77b2235ec6ad89e652cca5c50af66d2e4d959d00d55eb6a4bd6910",
+    "tests/numerical/plane2d/test_production.py": "sha256:04d254fad8832dcced039d7a336beb0376dca6f52216af74ef62d23ee343f818"
+  },
+  "pynite_engine_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "openapi_checksum": "sha256:a092fc4a8d3ada3f76c795a5fd3d0d9ded7e106e77ebe77155f881ec8904c444",
+  "http_paths": 40,
+  "domain_schemas": 134,
+  "cli_samples": [
+    {
+      "name": "cst-frame-stress",
+      "source_checksum": "sha256:381fd5e6942e0fbd54081dde664f248792c1f68645b39ab04da0759dbff5dd6e",
+      "request_checksum": "sha256:30238283586728c3a96ed1513e7a11acf0094e667cfd68d417dab5327e587824",
+      "bundle_checksum": "sha256:f8de045822aa7b1c9e2b48ce7474211c7b528446c3536a242333ef3f27331fc0",
+      "quality": "passed",
+      "field_rows": 45,
+      "database_published": false,
+      "execution": "actual installed CLI frozen plan/shared normalizer"
+    },
+    {
+      "name": "q4-frame-strain",
+      "source_checksum": "sha256:7851281d408cf3ae948ab4bcfb0f14d8e1ff69be83a1e32beeafa8fbcef1dd3c",
+      "request_checksum": "sha256:30238283586728c3a96ed1513e7a11acf0094e667cfd68d417dab5327e587824",
+      "bundle_checksum": "sha256:d2595c7953b1427ddd59d2005841cf477bf0e1a940ca5627057ba5864da472ac",
+      "quality": "passed",
+      "field_rows": 49,
+      "database_published": false,
+      "execution": "actual installed CLI frozen plan/shared normalizer"
+    },
+    {
+      "name": "cst-truss-strain",
+      "source_checksum": "sha256:38a72f875e6f2906c48e2130a5104911821ddeacd7363f2b22083333f0c4d0ff",
+      "request_checksum": "sha256:30238283586728c3a96ed1513e7a11acf0094e667cfd68d417dab5327e587824",
+      "bundle_checksum": "sha256:c784972e418b2653acd338595c9bfd6a8a6b7433d5b3113380b7c8dbfb4cd5cd",
+      "quality": "passed",
+      "field_rows": 45,
+      "database_published": false,
+      "execution": "actual installed CLI frozen plan/shared normalizer"
+    },
+    {
+      "name": "q4-truss-stress",
+      "source_checksum": "sha256:974497aeff56c23730ff98761ac17a9e2a9ab6706ff599239b33df36bc99e0fc",
+      "request_checksum": "sha256:30238283586728c3a96ed1513e7a11acf0094e667cfd68d417dab5327e587824",
+      "bundle_checksum": "sha256:89aa4b405353141f1432c8587a260c3b47290951e66150489ff983bc18e82fdc",
+      "quality": "passed",
+      "field_rows": 49,
+      "database_published": false,
+      "execution": "actual installed CLI frozen plan/shared normalizer"
+    },
+    {
+      "name": "single-release",
+      "source_checksum": "sha256:abb5a74d5dc2b1bbad61fe03b4b71f71941b5c964d7d6d07b057e8cc7849662f",
+      "request_checksum": "sha256:30238283586728c3a96ed1513e7a11acf0094e667cfd68d417dab5327e587824",
+      "bundle_checksum": "sha256:cac6e9cbef0fa71dddb01a9e3a1612f64aa1c17e31dcf1d33eeb7cf1984b06d4",
+      "quality": "passed",
+      "field_rows": 59,
+      "database_published": false,
+      "execution": "actual installed CLI frozen plan/shared normalizer"
+    },
+    {
+      "name": "double-release",
+      "source_checksum": "sha256:5f063ba034b5c5bb8958e2985c6e9c0d0dd8bf4bd384a23f7e1aa6fc14e0ffa9",
+      "request_checksum": "sha256:30238283586728c3a96ed1513e7a11acf0094e667cfd68d417dab5327e587824",
+      "bundle_checksum": "sha256:1c224d8424bbc7317cd662d5adcb3c5ba8105294bbab353d9adf09766803fa4d",
+      "quality": "passed",
+      "field_rows": 49,
+      "database_published": false,
+      "execution": "actual installed CLI frozen plan/shared normalizer"
+    }
+  ],
+  "verification_checksum": "sha256:4d9d916e9fc48cf67626527f96c1bdb107d3ef29b74df4fd6ce0daec18f09ce6",
+  "mixed_production_enabled_when_explicit_plane_engine_allowed": true,
+  "pending": [
+    "extra plane/mixed postprocessing combinations and envelopes",
+    "M22 moment-transferring frame/plane joints",
+    "Linux actual isolation and target cloud acceptance",
+    "M24 user-owned 3D integration deferred"
+  ],
+  "gate_G1": false,
+  "gate_G2": false
+}

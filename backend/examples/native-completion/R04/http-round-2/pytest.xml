@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="4" time="18.354" timestamp="2026-11-04T11:28:58.485918+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r04_http" name="test_r04_plan_error_preserves_entity_pointer_code_and_trace" time="5.459"><failure message="AssertionError: assert '' == '/solver'&#10;  &#10;  - /solver">http = (&lt;starlette.testclient.TestClient object at 0x000002A25E458950&gt;, [{'Authorization': 'Bearer fea_4Y5_0ztO6kO4u4LjZEhTSm...orkers.runner.worker.Worker object at 0x000002A25E70F440&gt;, &lt;fastapi.applications.FastAPI object at 0x000002A25E43B5C0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002A25D1DB350&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002A2590F3F60&gt;)
+
+    def test_r04_plan_error_preserves_entity_pointer_code_and_trace(http, pipeline):
+        client, headers, _, _ = http
+        prefix, revision = save(
+            http, pipeline, CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json")
+        )
+        request = native_request().model_dump(mode="json")  # Member field on pure Area.
+        response = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+        assert response.status_code == 422
+        payload = response.json()
+        assert payload["code"] == "SOLVER_CAPABILITY_UNSUPPORTED"
+        assert payload["trace_id"] == response.headers["X-Request-ID"]
+        assert any(
+            i["pointer"] == "/elements/0" and i["entity_ids"] == ["e:0"] for i in payload["issues"]
+        )
+        request["analysis"]["output_fields"] = ["nodal_translation", "plane_stress"]
+        request["settings"]["max_dofs"] = 1
+        response = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+        assert response.status_code == 422
+        assert response.json()["issues"][0]["pointer"] == "/settings/max_dofs"
+        request["settings"]["max_dofs"] = 50000
+        request["solver"] = dict(
+            mode="explicit", engine="native-plane-2d", engine_version="absent", adapter_version="absent"
+        )
+        response = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+        assert response.status_code == 503
+        assert response.json()["code"] == "SOLVER_VERSION_UNAVAILABLE"
+&gt;       assert response.json()["issues"][0]["pointer"] == "/solver"
+E       AssertionError: assert '' == '/solver'
+E         
+E         - /solver
+
+tests\integration\db\test_r04_http.py:66: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r04_http" name="test_r04_missing_section_parameter_keeps_source_pointer_and_draft" time="3.642" /><testcase classname="tests.integration.db.test_r04_http" name="test_r04_caps_and_plans_keep_cross_project_and_revocation_boundaries[credential]" time="3.387" /><testcase classname="tests.integration.db.test_r04_http" name="test_r04_caps_and_plans_keep_cross_project_and_revocation_boundaries[membership]" time="3.353" /></testsuite></testsuites>

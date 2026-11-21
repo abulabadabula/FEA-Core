@@ -1,0 +1,37 @@
+# Selected Windows/local S2 and S3 release gates
+
+2026-11-16. **Both selected Windows/local milestones are READY_FOR_REVIEW.** Overall R30 and full G1 remain PARTIAL; this is not user acceptance or deployment approval. Version-2 declarations extend `scripts/check_milestone.py`; the preserved version-1 S1 declaration and its boundary checks remain supported. A scope declaration is not a runtime capability switch. Actual [S2 report](../../examples/native-completion/R30/S2-Windows-local-2026-11-16/milestone.json), [S3 report](../../examples/native-completion/R30/S3-Windows-local-2026-11-16/milestone.json) and [final evidence](../../examples/native-completion/R30/final-refresh-2026-11-16/evidence-bindings.json) bind the completed checks.
+
+| Declaration | Selected scope | Explicit exclusions |
+| --- | --- | --- |
+| [S2](../../examples/native-completion/R30/S2-Windows-local-2026-11-16/profile.json) | Bounded native saved-modal EB and fixed-step linear modal history; typed signed slices, exact peaks and stored-block playback | R14 spectrum readiness, enlarged modal capacity, adaptive dt, multi-support, missing-mass correction |
+| [S3](../../examples/native-completion/R30/S3-Windows-local-2026-11-16/profile.json) | Bounded EB P-Delta, canonical unilateral axial, fixed-geometry bilinear hinge static, original Q4 MITC4 metal J2 static layers and pure-hinge direct history | Dynamic J2, material/geometric coupling, RC, large rotations and unimplemented asynchronous nonlinear reports |
+
+Both exclude Linux/cloud/clean-VM installation, deployment, user-data cutover, full original G1 and engineering-scale/SLA claims. `disabled_features` records features excluded from this release claim; it does not alter the registry or authorize a previously unsupported analysis. Actual requests still pass the existing server capability/resource/quality/authorization gates.
+
+Each declaration freezes the geometry, material, load, output and scale boundary per analysis. The checker requires the common G1-N/D/S/L/U/R evidence plus the selected G3 gate; mandatory domain modules cannot be replaced with an unrelated passing test. S2 requires its history browser; S3 requires P-Delta/axial/hinge/layer/direct browser labels. All declared case IDs are collected from the actual native-only selection, including parameter IDs. Collection is not execution and is not counted as passing evidence.
+
+The existing evidence checks remain in force: an independent complete ordinary native collection must equal one complete passing ordinary execution; every declared PG run must separately pass with matching JUnit/native/runner/source/lock evidence and stopped/cleaned owned databases. Required nodes must actually execute. The current installed noneditable package and wheel must match reviewed application bytes. Frontend checks/build and real browser receipts remain required. Failed, partial, missing or stale evidence fails closed; no synthetic all-green JUnit or old-source receipt relabeling is allowed. Full G1/deployment is never granted, including with `--require-g1`.
+
+Run from `backend`, after completing the declared evidence:
+
+```powershell
+$env:PYTHONPATH='src'
+.venv/Scripts/python.exe -m scripts.check_milestone --evidence examples/native-completion/R30/S2-Windows-local-2026-11-16 --output examples/native-completion/R30/S2-Windows-local-2026-11-16/milestone.json
+.venv/Scripts/python.exe -m scripts.check_milestone --evidence examples/native-completion/R30/S3-Windows-local-2026-11-16 --output examples/native-completion/R30/S3-Windows-local-2026-11-16/milestone.json
+```
+
+Initially both commands returned2 with `MILESTONE_EVIDENCE_INVALID`; those declaration receipts remain. After the completed refresh both commands return0/READY_FOR_REVIEW. Both actual `--require-g1` checks still return2 and keep full release closed. Each directory records required node IDs, frozen input hashes, completed `runs.json` and an empty `pending-runs.json`. One complete ordinary run is shared across both gates; current NOT_READY PG evidence is reused. Historical failures and original frozen snapshots remain separate.
+
+The final source has2814 ordinary native passes,85 distinct real-PG cases in21 passing profiles and225 frontend checks plus an explicit local build. Twelve real browser workflows are included in the85 PG cases, not additional test cases. Native collection exactly matches execution;5 vendor cases and7 historical vendor files are excluded rather than counted as passes. All successful owned PG groups stopped and removed their data. Source/lock/wheel/migration/frontend/build/test inputs match. The new installed wheel has386 application Python sources/416 package and migration/config files, head0027 and34 distributions; offline RECORD-verified dependency seeding does not certify a clean registry/VM install.
+
+The [checksum-verified review delivery](../../examples/native-completion/R30/final-refresh-2026-11-16/delivery/delivery.json) contains the current wheel, exact local frontend ZIP and hash-pinned base+SDK requirements. It contains no database, bearer, private environment or operator configuration. User DB/main runtime were untouched. The frontend build must explicitly set `VITE_FEA_PROFILE=local` and an empty `VITE_FEA_API_URL` for same-origin API; the verified local build matches every browser-tested asset byte. Frontend fixture tests use `FEA_NATIVE_EVIDENCE_STEP=R30` and `FEA_NATIVE_EVIDENCE_RUN=current-native-2026-11-16-b`, after that backend run generates its fixtures.
+
+The failed first full-native run, failed combined-store PG run, first wall-harness failure and frontend launcher/fixture/default-profile attempts remain recorded. Final module runs are separately all-green; no failed rounds are merged into a synthetic passing suite. Dense float64 tables remain cramped in narrow panels; structural playback uses stored nodal chords and does not interpolate curvature or hinge rotation. Review readiness does not imply polished responsive layout or engineering-scale qualification.
+
+The focused API fix maps MATERIAL_STATIC_RESULT_NOT_READY and DIRECT_HISTORY_RESULT_NOT_READY to 409, matching the other typed analyses. Queued and genuinely failed jobs return `retryable: false`, private/no-store errors and fresh request trace IDs, retaining immutable failed diagnostics and no successful output. Existing service/solver behavior, migration graph and numerical/resource tolerances are unchanged. Earlier installed lifecycle receipts retain their original source hashes and their observed 503 replies; they are not rewritten as current-source 409 proof.
+
+Remaining excluded work is tracked in the [R30 audit](../../../plans/native-completion-2026-11-01/implementation-notes/R30-S2-S3-gap-audit.md). These are review gates, not a clean-machine installer or deployment procedure. R14, Linux/cloud, unselected capacity/constitutive extensions and real-user cutover remain unqualified; user review is required before ACCEPTED.
+
+## Subsequent spectrum declaration (2026-11-16)
+The original S2/S3 scopes above are unchanged. A separate modal-spectrum gate is now READY_FOR_REVIEW, with current installed spectrum/CSV backup-restore and the R14 component evidence. See [spectrum scope](spectrum-Windows-local.md). The consolidated selected review covers102 distinct PG cases/30 profiles, including15 browser workflows; full G1 remains closed. Historical references above to pending R14 describe the preceding checkpoint.

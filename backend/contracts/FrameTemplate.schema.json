@@ -1,0 +1,114 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "joint_policy": {
+      "const": "shared-node-rigid",
+      "title": "Joint Policy",
+      "type": "string"
+    },
+    "template_version": {
+      "const": "orthogonal-frame/1",
+      "default": "orthogonal-frame/1",
+      "title": "Template Version",
+      "type": "string"
+    },
+    "dimension": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "prefix": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,23}$",
+      "title": "Prefix",
+      "type": "string"
+    },
+    "length_unit": {
+      "enum": [
+        "m",
+        "mm"
+      ],
+      "title": "Length Unit",
+      "type": "string"
+    },
+    "spans_x": {
+      "items": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Spans X",
+      "type": "array"
+    },
+    "spans_y": {
+      "default": [],
+      "items": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "maxItems": 20,
+      "title": "Spans Y",
+      "type": "array"
+    },
+    "storey_heights": {
+      "items": {
+        "exclusiveMinimum": 0,
+        "type": "number"
+      },
+      "maxItems": 20,
+      "minItems": 1,
+      "title": "Storey Heights",
+      "type": "array"
+    },
+    "origin": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Origin",
+      "type": "array"
+    },
+    "beam_section_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Beam Section Id",
+      "type": "string"
+    },
+    "column_section_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Column Section Id",
+      "type": "string"
+    },
+    "parameter_source": {
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Parameter Source",
+      "type": "string"
+    }
+  },
+  "required": [
+    "joint_policy",
+    "dimension",
+    "prefix",
+    "length_unit",
+    "spans_x",
+    "storey_heights",
+    "origin",
+    "beam_section_id",
+    "column_section_id",
+    "parameter_source"
+  ],
+  "title": "FrameTemplate",
+  "type": "object"
+}

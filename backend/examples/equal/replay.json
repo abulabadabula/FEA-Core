@@ -1,0 +1,129 @@
+{
+  "scope": "installed offline CLI; no Worker isolation, plan, job or result publication",
+  "observations": [
+    {
+      "name": "axial",
+      "expected": {
+        "c": {
+          "uy": null,
+          "ux": 0.1,
+          "multipliers": [
+            200
+          ],
+          "reactions": [
+            -100,
+            -200
+          ]
+        }
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "settlement",
+      "expected": {
+        "c": {
+          "ux": 0.16666666666666666
+        },
+        "reverse": {
+          "ux": 0.016666666666666666
+        }
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "prescribed",
+      "expected": {
+        "c": {
+          "ux": 0.05,
+          "multipliers": [
+            100
+          ],
+          "reduced_dofs": 0
+        }
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "chain",
+      "expected": {
+        "c": {
+          "ux": 0.1,
+          "multipliers": [
+            500,
+            300
+          ]
+        }
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "frame",
+      "expected": {
+        "c": {
+          "uy": -0.1,
+          "rz": -0.15
+        }
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "frame-hinge",
+      "expected": {
+        "c": {
+          "uy": -0.095,
+          "rz": -0.135
+        }
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "body",
+      "expected_code": "UNSUPPORTED_FEATURE",
+      "exit_code": 2
+    },
+    {
+      "name": "duplicate",
+      "expected_code": "MPC_DUPLICATE_EQUATION",
+      "exit_code": 2
+    },
+    {
+      "name": "mechanism",
+      "expected_code": "NUMERICAL_INSTABILITY",
+      "exit_code": 2
+    },
+    {
+      "name": "conflict",
+      "expected_code": "MPC_PRESCRIBED_CONFLICT",
+      "exit_code": 2
+    }
+  ],
+  "files": {
+    "axial.check.json": "sha256:19c3e7dbb6dc8b0918a05f9c930b1d645dbd5c2e6d440c10ea5d2f8023171024",
+    "axial.raw.json": "sha256:1d3a54d4a76d5381e8f9721b2ed0311d446fc0f2db22a8ef80d5b90284b47a67",
+    "axial.request.json": "sha256:156718fcbc92ef2b9dc1c77f5d324d8a62815de5dacd3dfb3e937113ddc620fb",
+    "body.rejected.json": "sha256:ccb7bfff638ee6ae582fb800eb2672ab6a88f6b166908f95665eee44eada6511",
+    "body.request.json": "sha256:9d404005e4d9d7e00b7a215ebb7bb04e7967f03106616a7d90bead2cdcc94c3c",
+    "capabilities.json": "sha256:00967bb2fa42ae7346f9a43b06dc96da166144aa3fe1d571f07360f474bfa2e8",
+    "chain.check.json": "sha256:7e499f33fc6ae5067bd94c37fdc8e50bdd0fda40a679be3574063ce59c8c0a2b",
+    "chain.raw.json": "sha256:aa4f9864254ce18ffbf0a02c6080693ca6860260c7a06e031374c1b5228a0663",
+    "chain.request.json": "sha256:72d732659e7499f60a78cc3a21610d80e6ebc3716cc05bb7c7893fd37273359f",
+    "conflict.rejected.json": "sha256:5ea6df49304894ba6eff0a41f0dc2daf71d21473b0bbd04cc9a776c7ad1069e8",
+    "conflict.request.json": "sha256:1890697fb10f3f95f3a59e1337245ee0f60362b589d90991c31b97029d94aa32",
+    "duplicate.rejected.json": "sha256:380a627c153e8e40d9a93f9e887edf0e2712f4e5f73f4a9ac33e353cec86610a",
+    "duplicate.request.json": "sha256:9d6b609e44ba92db9d0de58ad66d30dcfce1d36c1e9587130daddd384b031baa",
+    "frame-hinge.check.json": "sha256:4695e85574fe62614378580fe03a2bbdf1192ecdc9f93dd768b2d33c02ad14c4",
+    "frame-hinge.raw.json": "sha256:141a509ec6761d4c81e0a539b4994a9cb9e84fa4fd511593d8107aee70c95f86",
+    "frame-hinge.request.json": "sha256:55a26dd67ebb67567be3ae0a5a27efefb4ce69bd0f989d23694d5377fdbbfa38",
+    "frame.check.json": "sha256:92ef10fd3a699e568a07daebc31ff43c2aead7856b177dcbcb92d5ff5618cb2c",
+    "frame.raw.json": "sha256:cdf1b9bceac550be4659c887f21ca5246f6c79f0626e3ed7653d1de3d66b20e7",
+    "frame.request.json": "sha256:6c4be3360beb942433e2a302c27d0e2c15d86cbe80a210b1a3306bc0d48e6087",
+    "mechanism.rejected.json": "sha256:9bd290b6eeba1457a3d5d56848b1d8f698cd1ebdbaf6cbf04eec775e8ecca109",
+    "mechanism.request.json": "sha256:2f9206ed833ae4d77057a41c6de399adec65b23e58d42a6f397293e4e4515a3c",
+    "prescribed.check.json": "sha256:7bc5511df3522ad7bccf550e57aea4e66b23639cb22258dbf12f053db5218a25",
+    "prescribed.raw.json": "sha256:fb7a1ba5ad9190e6f0923607f099ed457760d400b038929595897347119ae2cf",
+    "prescribed.request.json": "sha256:b4b82956ffd86853fe6bfb439dc85f70d9a857dec9ec217214a2f4d6174bd5f9",
+    "settlement.check.json": "sha256:6881ef733f5f8a834a3a21a71fc10c5ec3fb79473f401982af781e6e9e63dcc8",
+    "settlement.raw.json": "sha256:cde3c8fdf69973cdb7573a3390483ad1b7717c440ba86942c180c03b3221530e",
+    "settlement.request.json": "sha256:58dbdfaa6bb4421e3b46dc3b291a4d2ffe24d6b46ad47a7e0630aa23fc550ff9"
+  }
+}

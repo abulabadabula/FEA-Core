@@ -1,0 +1,89 @@
+{
+  "ordinary": {
+    "kind": "ordinary",
+    "junit": "backend/examples/native-completion/R30/current-native-2026-11-16-b/junit.xml",
+    "native": "backend/examples/native-completion/R30/current-native-2026-11-16-b/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/current-native-2026-11-16-b/runner.json"
+  },
+  "qualification-2026-11-16-c": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_qualification.py"
+    ],
+    "junit": "backend/examples/native-completion/R14/qualification-2026-11-16-c/junit.xml",
+    "native": "backend/examples/native-completion/R14/qualification-2026-11-16-c/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/qualification-2026-11-16-c/acceptance.json"
+  },
+  "api-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_api.py"
+    ],
+    "junit": "backend/examples/native-completion/R14/api-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/api-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/api-2026-11-16-a/acceptance.json"
+  },
+  "waiting-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_waiting.py"
+    ],
+    "junit": "backend/examples/native-completion/R14/waiting-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/waiting-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/waiting-2026-11-16-a/acceptance.json"
+  },
+  "csv-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_csv.py"
+    ],
+    "junit": "backend/examples/native-completion/R14/csv-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/csv-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/csv-2026-11-16-a/acceptance.json"
+  },
+  "installed-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_current_installed.py"
+    ],
+    "junit": "backend/examples/native-completion/R14/installed-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/installed-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/installed-2026-11-16-a/acceptance.json"
+  },
+  "browser-map-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[map]"
+    ],
+    "junit": "backend/examples/native-completion/R14/browser-map-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/browser-map-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/browser-map-2026-11-16-a/acceptance.json"
+  },
+  "browser-wait-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[wait]"
+    ],
+    "junit": "backend/examples/native-completion/R14/browser-wait-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/browser-wait-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/browser-wait-2026-11-16-a/acceptance.json"
+  },
+  "browser-csv-2026-11-16-a": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[csv]"
+    ],
+    "junit": "backend/examples/native-completion/R14/browser-csv-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R14/browser-csv-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R14/browser-csv-2026-11-16-a/acceptance.json"
+  },
+  "spectrum-restore": {
+    "kind": "postgres",
+    "targets": [
+      "tests/integration/db/test_spectrum_release_restore.py"
+    ],
+    "junit": "backend/examples/native-completion/R30/spectrum-restore-2026-11-16-a/junit.xml",
+    "native": "backend/examples/native-completion/R30/spectrum-restore-2026-11-16-a/native-profile.json",
+    "runner": "backend/examples/native-completion/R30/spectrum-restore-2026-11-16-a/acceptance.json"
+  }
+}

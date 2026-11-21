@@ -1,0 +1,109 @@
+"""Execution selection and real ASGI boundaries without external credentials."""
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from fea_backend.config import Settings
+from fea_backend.runtime.mode import resolve_mode
+
+
+@pytest.mark.parametrize(
+    ("host", "env", "expected"),
+    [
+        ("nt", {}, "windows_worker"),
+        ("posix", {}, "modeling_only"),
+        ("nt", {"VERCEL": "1", "VERCEL_ENV": "preview"}, "vercel"),
+        ("posix", {"VERCEL": "1", "VERCEL_ENV": "production"}, "vercel"),
+        ("posix", {"VERCEL_ENV": "production"}, "modeling_only"),
+        ("nt", {"VERCEL": "1", "VERCEL_ENV": "development"}, "modeling_only"),
+        ("nt", {"VERCEL": "1"}, "modeling_only"),
+        ("posix", {"VERCEL": "0", "VERCEL_ENV": "preview"}, "modeling_only"),
+    ],
+)
+def test_auto_mode(host, env, expected):
+    assert resolve_mode(environment=env, platform=host) == expected
+
+
+def test_explicit_mode_precedes_detection():
+    env = {"VERCEL": "1", "VERCEL_ENV": "production"}
+    assert resolve_mode("modeling_only", environment=env, platform="nt") == "modeling_only"
+    assert resolve_mode("vercel", environment={}, platform="posix") == "vercel"
+    with pytest.raises(ValueError, match="native Windows"):
+        resolve_mode("windows_worker", environment={}, platform="posix")
+
+
+def cloud_settings(**overrides):
+    values = {
+        "runtime_mode": "vercel",
+        "profile": "cloud",
+        "database_url": "postgresql://restricted:TEST_ONLY@localhost/unused",
+        "identity_issuer": "https://identity.invalid/auth/v1",
+        "identity_audience": "authenticated",
+        "identity_jwks_url": "https://identity.invalid/auth/v1/.well-known/jwks.json",
+        "allowed_hosts": ("backend.invalid",),
+        "allowed_origins": ("https://frontend.invalid",),
+        "max_input_bytes": 1_048_576,
+    }
+    return Settings(**(values | overrides))
+
+
+def test_cloud_requires_identity_profile_and_bounded_input():
+    with pytest.raises(ValueError, match="FEA_PROFILE=cloud"):
+        cloud_settings(profile="local")
+    with pytest.raises(ValueError, match="maximum inline input"):
+        cloud_settings(max_input_bytes=1_048_577)
+    with pytest.raises(ValueError, match="acceptance pending"):
+        cloud_settings(solver_allowlist=("native-2d",))
+    config = cloud_settings()
+    assert config.diagnostic()["execution_mode"] == "vercel"
+    assert "TEST_ONLY" not in str(config.diagnostic())
+
+
+def test_modeling_only_does_not_advertise_configured_solvers():
+    config = Settings(runtime_mode="modeling_only", solver_allowlist=("native-2d",))
+    assert config.effective_solver_allowlist == ()
+
+
+def test_cloud_cannot_store_durable_results_in_temporary_local_files():
+    from fea_backend.errors import BackendError
+    from fea_backend.infrastructure.artifacts.factory import artifact_store
+
+    with pytest.raises(BackendError, match="private remote"):
+        artifact_store(cloud_settings())
+
+
+def test_vercel_entry_liveness_auth_hosts_and_preflight(monkeypatch):
+    config = cloud_settings()
+    # Construct the real application without connecting to the placeholder database.
+    from fea_backend.api.app import create_app
+
+    monkeypatch.setattr("fea_backend.api.app.create_app", lambda: create_app(config))
+    spec = importlib.util.spec_from_file_location(
+        "fea_vercel_entry_test", Path(__file__).resolve().parents[2] / "main.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    with TestClient(module.app, base_url="https://backend.invalid") as client:
+        assert client.get("/api/v1/health/live").json()["status"] == "alive"
+        assert client.get("/api/v1/auth/me").status_code == 401
+        assert (
+            client.get("/api/v1/health/live", headers={"Host": "other.invalid"}).status_code == 400
+        )
+        response = client.options(
+            "/api/v1/auth/me",
+            headers={
+                "Origin": "https://frontend.invalid",
+                "Access-Control-Request-Method": "GET",
+                "Access-Control-Request-Headers": "Authorization",
+            },
+        )
+        assert response.status_code == 200
+        assert response.headers["access-control-allow-origin"] == "https://frontend.invalid"
+        rejected = client.options(
+            "/api/v1/auth/me",
+            headers={"Origin": "https://untrusted.invalid", "Access-Control-Request-Method": "GET"},
+        )
+        assert rejected.status_code == 400

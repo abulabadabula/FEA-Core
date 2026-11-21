@@ -1,0 +1,149 @@
+{
+  "boundary": "publication",
+  "status": {
+    "job": {
+      "kind": "direct_history",
+      "job_id": "1e5b65b9-d846-4e69-90d1-7dda7300ef05",
+      "tenant_id": "b2557cc8-345e-40bd-96fa-6cb57ff93882",
+      "project_id": "2f9540b0-0362-4ef6-9e73-f9961802151d",
+      "created_by": "a5e8f8b5-0ffa-44e8-bc9a-e466a3a437c4",
+      "revision_id": "3ca2c3d8-3268-492b-8076-741357d89ff8",
+      "plan_id": "161aea23-ea6f-4c6b-a962-47a6312e81f5",
+      "plan_hash": "sha256:1a06810782a38a523f3b13ac85385963a3ede6d7b4e547efc13e3d05e7e79e57",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 12186,
+      "created_at": "2026-11-16T11:06:25.754931+13:00",
+      "available_at": "2026-11-16T11:06:25.754931+13:00",
+      "finished_at": "2026-11-16T11:06:38.334721+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinge_dynamics",
+        "settings": {
+          "id": "direct:qualification",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge",
+                "element_id": "e0",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 300
+          },
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "n1",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 240,
+            "output_stride": 1,
+            "excitations": [
+              {
+                "direction": "UY",
+                "function": {
+                  "id": "synthetic:motion",
+                  "kind": "time_history",
+                  "damping": 0.0,
+                  "points": [
+                    [
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.05,
+                      2.0
+                    ],
+                    [
+                      0.2,
+                      2.0
+                    ],
+                    [
+                      0.25,
+                      -2.0
+                    ],
+                    [
+                      0.45,
+                      -2.0
+                    ],
+                    [
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      1.2,
+                      0.0
+                    ]
+                  ]
+                },
+                "scale_m_s2": 1.0,
+                "extrapolation": "reject"
+              }
+            ]
+          },
+          "damping_mass_per_s": 0.4,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment, not section-derived",
+            "hardening_basis": "Explicit bilinear kinematic ratio"
+          }
+        ],
+        "initial_state": "zero_displacement_zero_velocity_unstrained",
+        "line_search": "armijo_20_halvings_fixed_time_step"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-direct-task/1",
+      "source_plan_id": "161aea23-ea6f-4c6b-a962-47a6312e81f5",
+      "source_plan_hash": "sha256:1a06810782a38a523f3b13ac85385963a3ede6d7b4e547efc13e3d05e7e79e57",
+      "revision_id": "3ca2c3d8-3268-492b-8076-741357d89ff8",
+      "compiled_hash": "sha256:4812972eacac3510924c8a057cef1632c6600c13e3f63961356cb2d1d05d5838",
+      "runtime_source_hash": "sha256:5bfdde288633be422cc4fea793ccb97b4707908262b6fae077ccfddd66410e4a"
+    },
+    "output": null
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 10296,
+    "exit_code": 0,
+    "elapsed_ms": 10546,
+    "cpu_ms": 5296,
+    "peak_memory_bytes": 115580928,
+    "log_bytes": 0,
+    "output_bytes": 251058,
+    "error_code": null
+  }
+}

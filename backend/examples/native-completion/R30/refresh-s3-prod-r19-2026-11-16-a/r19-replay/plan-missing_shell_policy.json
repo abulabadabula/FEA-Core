@@ -1,0 +1,222 @@
+{
+  "code": "PLAN_MODEL_INVALID",
+  "message": "No verified plan is available for this revision",
+  "trace_id": "0d8ab98bda74495f9437779ecac68653",
+  "retryable": false,
+  "issues": [
+    {
+      "pointer": "/elements/0/formulation",
+      "code": "UNSUPPORTED_FEATURE",
+      "message": "Shell/plate/membrane compilation requires a later verified plugin",
+      "entity_ids": [
+        "shell"
+      ],
+      "severity": "error"
+    },
+    {
+      "pointer": "/constraints",
+      "code": "SPATIAL_DOF_EMPTY",
+      "message": "Spatial reduction requires at least one active DOF",
+      "entity_ids": [],
+      "severity": "error"
+    },
+    {
+      "pointer": "/loads/0",
+      "code": "LOAD_ON_INACTIVE_DOF",
+      "message": "Nonzero load has no connected stiffness DOF",
+      "entity_ids": [
+        "load1",
+        "n1"
+      ],
+      "severity": "error"
+    },
+    {
+      "pointer": "/loads/1",
+      "code": "LOAD_ON_INACTIVE_DOF",
+      "message": "Nonzero load has no connected stiffness DOF",
+      "entity_ids": [
+        "load2",
+        "n2"
+      ],
+      "severity": "error"
+    },
+    {
+      "pointer": "/nodes/0",
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "entity_ids": [
+        "n0"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/nodes/1",
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "entity_ids": [
+        "n1"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/nodes/2",
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "entity_ids": [
+        "n2"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/nodes/3",
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "entity_ids": [
+        "n3"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "",
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "No stiffness rank, conditioning or solver capability certification in M07",
+      "entity_ids": [],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/0/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n0"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/0/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n0"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/0/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n0"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/0/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n0"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/0/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n0"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/1/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n1"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/1/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n1"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/1/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n1"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/2/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n2"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/2/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n2"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/2/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n2"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/3/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n3"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/3/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n3"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/3/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n3"
+      ],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/supports/3/fixed_dofs",
+      "code": "INACTIVE_SUPPORT_DOF",
+      "message": "Support has no element DOF; no artificial stiffness/index is created",
+      "entity_ids": [
+        "n3"
+      ],
+      "severity": "warning"
+    }
+  ]
+}

@@ -1,0 +1,295 @@
+{
+  "$defs": {
+    "AffineTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minimum": 0,
+          "title": "Column",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "coefficient"
+      ],
+      "title": "AffineTerm",
+      "type": "object"
+    },
+    "BodyEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "slave_index": {
+          "minimum": 0,
+          "title": "Slave Index",
+          "type": "integer"
+        },
+        "reference_terms": {
+          "items": {
+            "$ref": "#/$defs/BodyTerm"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Reference Terms",
+          "type": "array"
+        },
+        "convention": {
+          "const": "u_slave-sum(reference_terms)=0",
+          "default": "u_slave-sum(reference_terms)=0",
+          "title": "Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "dof",
+        "slave_index",
+        "reference_terms"
+      ],
+      "title": "BodyEquation",
+      "type": "object"
+    },
+    "BodyGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        },
+        "reference_coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Reference Coordinates",
+          "type": "array"
+        },
+        "reference_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Reference Indices",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/BodyNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "support_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Support Indices",
+          "type": "array"
+        },
+        "length_scale": {
+          "exclusiveMinimum": 0,
+          "title": "Length Scale",
+          "type": "number"
+        },
+        "kinematics": {
+          "const": "linearized_rigid_body",
+          "default": "linearized_rigid_body",
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "rotations": {
+          "const": "same_as_reference",
+          "default": "same_as_reference",
+          "title": "Rotations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "reference_node_id",
+        "reference_coordinates",
+        "reference_indices",
+        "nodes",
+        "support_indices",
+        "length_scale"
+      ],
+      "title": "BodyGroup",
+      "type": "object"
+    },
+    "BodyNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "delta_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Delta Xyz",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "indices",
+        "delta_xyz"
+      ],
+      "title": "BodyNode",
+      "type": "object"
+    },
+    "BodyTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient"
+      ],
+      "title": "BodyTerm",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "rigid-body-reduction/1",
+      "default": "rigid-body-reduction/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "application": {
+      "default": "offline_transform_once",
+      "enum": [
+        "offline_transform_once",
+        "native_transform_once"
+      ],
+      "title": "Application",
+      "type": "string"
+    },
+    "dimension": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "rows": {
+      "items": {
+        "items": {
+          "$ref": "#/$defs/AffineTerm"
+        },
+        "type": "array"
+      },
+      "maxItems": 50000,
+      "minItems": 1,
+      "title": "Rows",
+      "type": "array"
+    },
+    "offsets": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Offsets",
+      "type": "array"
+    },
+    "representatives": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Representatives",
+      "type": "array"
+    },
+    "equations": {
+      "items": {
+        "$ref": "#/$defs/BodyEquation"
+      },
+      "maxItems": 50000,
+      "minItems": 3,
+      "title": "Equations",
+      "type": "array"
+    },
+    "groups": {
+      "items": {
+        "$ref": "#/$defs/BodyGroup"
+      },
+      "minItems": 1,
+      "title": "Groups",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dimension",
+    "rows",
+    "offsets",
+    "representatives",
+    "equations",
+    "groups"
+  ],
+  "title": "BodyReduction",
+  "type": "object"
+}

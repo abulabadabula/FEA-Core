@@ -1,0 +1,291 @@
+{
+  "$defs": {
+    "MemberSample": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "axial_force": {
+          "title": "Axial Force",
+          "type": "number"
+        },
+        "shear_force": {
+          "title": "Shear Force",
+          "type": "number"
+        },
+        "bending_moment": {
+          "title": "Bending Moment",
+          "type": "number"
+        },
+        "axial_displacement": {
+          "title": "Axial Displacement",
+          "type": "number"
+        },
+        "transverse_displacement": {
+          "title": "Transverse Displacement",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "axial_force",
+        "shear_force",
+        "bending_moment",
+        "axial_displacement",
+        "transverse_displacement"
+      ],
+      "title": "MemberSample",
+      "type": "object"
+    },
+    "NativeMemberCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Local Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "End Actions",
+          "type": "array"
+        },
+        "consistent_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Consistent Loads",
+          "type": "array"
+        },
+        "effective_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Effective Loads",
+          "type": "array"
+        },
+        "distributed": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Distributed",
+          "type": "array"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/MemberSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_displacements",
+        "end_actions",
+        "consistent_loads",
+        "effective_loads",
+        "distributed",
+        "samples"
+      ],
+      "title": "NativeMemberCase",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "analysis_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "frame2d",
+        "truss2d"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "node_ids": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        }
+      ],
+      "title": "Node Ids",
+      "type": "array"
+    },
+    "length": {
+      "exclusiveMinimum": 0,
+      "title": "Length",
+      "type": "number"
+    },
+    "axial_rigidity": {
+      "exclusiveMinimum": 0,
+      "title": "Axial Rigidity",
+      "type": "number"
+    },
+    "bending_rigidity": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Bending Rigidity"
+    },
+    "local_axes": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      ],
+      "title": "Local Axes",
+      "type": "array"
+    },
+    "releases_i": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Releases I",
+      "type": "array"
+    },
+    "releases_j": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Releases J",
+      "type": "array"
+    },
+    "original_stiffness": {
+      "items": {
+        "items": {
+          "type": "number"
+        },
+        "type": "array"
+      },
+      "title": "Original Stiffness",
+      "type": "array"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/NativeMemberCase"
+      },
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entity_id",
+    "analysis_id",
+    "kind",
+    "node_ids",
+    "length",
+    "axial_rigidity",
+    "bending_rigidity",
+    "local_axes",
+    "releases_i",
+    "releases_j",
+    "original_stiffness",
+    "cases"
+  ],
+  "title": "NativeMemberResult",
+  "type": "object"
+}

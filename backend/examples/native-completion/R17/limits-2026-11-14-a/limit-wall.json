@@ -1,0 +1,81 @@
+{
+  "status": {
+    "job": {
+      "kind": "unilateral_axial",
+      "job_id": "f0edf12d-b7a3-4ef3-b2db-7f7c1d19381c",
+      "tenant_id": "4bc63196-3d27-4cdf-967a-8f6e3c2456c5",
+      "project_id": "e11922c1-6591-43ca-a459-923797138955",
+      "created_by": "b0ace2fd-203d-41a7-b62b-755b09a70292",
+      "revision_id": "c3602193-adbf-49e9-a4ac-10461d3d0e59",
+      "plan_id": "d0e575d3-d6b5-4fc6-b3bf-cdf0c3b3af79",
+      "plan_hash": "sha256:61041268ae7916802e1f1c87fa44f63d6e28481c017b0c9c4935db4b364dc8d8",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 3000,
+      "created_at": "2026-11-14T11:54:21.866688+13:00",
+      "available_at": "2026-11-14T11:54:21.866688+13:00",
+      "finished_at": "2026-11-14T11:54:26.323704+13:00",
+      "error_code": "WALL_TIME_LIMIT"
+    },
+    "source": {
+      "settings": {
+        "id": "axial",
+        "idealization": "axial_only_from_eb_geometry/1",
+        "assignments": [
+          {
+            "element_id": "e0",
+            "behavior": "bilateral"
+          }
+        ],
+        "case_ids": [
+          "case:1"
+        ],
+        "max_iterations": 40,
+        "force_tolerance_n": 1e-07,
+        "extension_tolerance_m": 1e-12,
+        "member_load_policy": "reject_member_loads_and_active_self_weight",
+        "mass_policy": "not_used_in_static_axial_analysis",
+        "geometric_policy": "fixed_geometry_no_pdelta"
+      },
+      "wall_time_seconds": 3.0,
+      "memory_mib": 512,
+      "version": "fea-axial-task/1",
+      "source_plan_id": "d0e575d3-d6b5-4fc6-b3bf-cdf0c3b3af79",
+      "source_plan_hash": "sha256:61041268ae7916802e1f1c87fa44f63d6e28481c017b0c9c4935db4b364dc8d8",
+      "revision_id": "c3602193-adbf-49e9-a4ac-10461d3d0e59",
+      "compiled_hash": "sha256:e87b8db6411d579ae060f61c89723aa6e00ad276f00fc6dfaf3b3e0b411df029",
+      "runtime_source_hash": "sha256:64fa453cec17201a6364abb10b2c99251bc07b4a1b48893be251dc08b80fecd1"
+    },
+    "output": null,
+    "diagnostic": null
+  },
+  "reaper_recovery": true,
+  "configured": {
+    "wall_seconds": 2.179341,
+    "cpu_seconds": 2.179341,
+    "memory_mib": 512,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 4872,
+    "exit_code": 4074,
+    "elapsed_ms": 2203,
+    "cpu_ms": 1296,
+    "peak_memory_bytes": 42840064,
+    "log_bytes": 0,
+    "output_bytes": 0,
+    "error_code": "WALL_TIME_LIMIT"
+  }
+}

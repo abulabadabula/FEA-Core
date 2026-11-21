@@ -1,0 +1,53 @@
+{
+  "$defs": {
+    "CaseFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "factor"
+      ],
+      "title": "CaseFactor",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "linear_add",
+      "default": "linear_add",
+      "title": "Kind",
+      "type": "string"
+    },
+    "terms": {
+      "items": {
+        "$ref": "#/$defs/CaseFactor"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Terms",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "terms"
+  ],
+  "title": "DerivedStaticCase",
+  "type": "object"
+}

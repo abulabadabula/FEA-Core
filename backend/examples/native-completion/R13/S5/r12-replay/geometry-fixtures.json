@@ -1,0 +1,202 @@
+{
+  "geometry": {
+    "schema_version": "fea-modal-geometry/1",
+    "coordinate_system": "global",
+    "length_unit": "m",
+    "compiled_hash": "sha256:44b305c2b291399f392e7aa5d9490f74e19f6d411fe97b0f44719a3289eb6265",
+    "mesh_hash": null,
+    "nodes": [
+      {
+        "node_id": "node:1",
+        "analysis_id": "an:node:0",
+        "source_id": "node:1",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "node:2",
+        "analysis_id": "an:node:1",
+        "source_id": "node:2",
+        "coordinates": [
+          2.0,
+          0.0,
+          0.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "node:3",
+        "analysis_id": "an:node:2",
+        "source_id": "node:3",
+        "coordinates": [
+          2.0,
+          0.0,
+          3.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "node:4",
+        "analysis_id": "an:node:3",
+        "source_id": "node:4",
+        "coordinates": [
+          0.0,
+          0.0,
+          3.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "node:5",
+        "analysis_id": "an:node:4",
+        "source_id": "node:5",
+        "coordinates": [
+          1.0,
+          0.0,
+          3.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "node:6",
+        "analysis_id": "an:node:5",
+        "source_id": "node:6",
+        "coordinates": [
+          4.0,
+          0.0,
+          3.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "rigidface:e16f4c568191133556d3a388:i",
+        "analysis_id": "an:node:6",
+        "source_id": "rigidface:e16f4c568191133556d3a388:i",
+        "coordinates": [
+          2.0,
+          0.0,
+          3.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "generated_for_member": "frame:1",
+        "rigid_reference_node_id": "node:5"
+      },
+      {
+        "node_id": "rigidface:e16f4c568191133556d3a388:j",
+        "analysis_id": "an:node:7",
+        "source_id": "rigidface:e16f4c568191133556d3a388:j",
+        "coordinates": [
+          4.0,
+          0.0,
+          3.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "generated_for_member": "frame:1",
+        "rigid_reference_node_id": "node:6"
+      }
+    ],
+    "elements": [
+      {
+        "analysis_id": "an:element:0",
+        "input_id": "frame:1",
+        "source_id": "frame:1",
+        "kind": "frame3d",
+        "node_ids": [
+          "rigidface:e16f4c568191133556d3a388:i",
+          "rigidface:e16f4c568191133556d3a388:j"
+        ]
+      },
+      {
+        "analysis_id": "an:element:1",
+        "input_id": "shell:1",
+        "source_id": "shell:1",
+        "kind": "shell4",
+        "node_ids": [
+          "node:1",
+          "node:2",
+          "node:3",
+          "node:4"
+        ]
+      }
+    ],
+    "rigid_links": [
+      [
+        "node:5",
+        "rigidface:e16f4c568191133556d3a388:i"
+      ],
+      [
+        "node:6",
+        "rigidface:e16f4c568191133556d3a388:j"
+      ]
+    ]
+  },
+  "checksum": "sha256:8e14d06bb98aea8351b44c438a7539315d39d5806034a079b15ee1cfaf1ae586"
+}

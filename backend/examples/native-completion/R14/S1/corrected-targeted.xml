@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="22.626" timestamp="2026-11-08T13:55:10.312146+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_mass_coverage_is_an_exact_business_threshold_not_numerical_slack" time="9.697" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_receipt_hashes_cannot_be_relabelled_after_verification" time="5.437" /><testcase classname="tests.numerical.native3d.test_spectrum_quality" name="test_two_story_drift_formed_before_statistical_combination" time="3.909"><failure message="assert 0.0005550795716384727 &gt; 0.01&#10; +  where 0.0005550795716384727 = abs(((0.01006794184062075 / 0.010073533453254868) - 1))">def test_two_story_drift_formed_before_statistical_combination():
+        doc = benchmark_model()
+        doc["sections"][0].update(Iy=4e-6, Iz=4e-6)
+        doc["nodes"] = [
+            dict(id=f"{side}{i}", coordinates=[x, 0, 1.5 * i])
+            for side, x in (("n", 0), ("s", 2))
+            for i in range(3)
+        ]
+        doc["elements"] = [
+            dict(
+                id=f"{side}:e{i}",
+                kind="frame3d",
+                section_id="sec:1",
+                node_ids=[f"{side}{i}", f"{side}{i + 1}"],
+            )
+            for side in ("n", "s")
+            for i in range(2)
+        ]
+        doc["supports"] = [
+            dict(node_id="n0", fixed_dofs=["UX", "UY", "UZ", "RX", "RY", "RZ"]),
+            dict(node_id="s0", fixed_dofs=["UX", "UY", "UZ", "RX", "RY", "RZ"]),
+            *[dict(node_id=f"n{i}", fixed_dofs=["UY", "UZ", "RX", "RZ"]) for i in (1, 2)],
+            *[dict(node_id=f"s{i}", fixed_dofs=["UZ", "RX", "RZ"]) for i in (1, 2)],
+        ]
+        doc["constraints"] = [
+            dict(
+                id=f"floor{i}",
+                kind="Diaphragm",
+                node_ids=[f"n{i}", f"s{i}"],
+                dofs=["UX", "UY"],
+                diaphragm=dict(reference_node_id=f"n{i}"),
+            )
+            for i in (1, 2)
+        ]
+        doc["loads"][0]["target_id"] = "n2"
+        doc["building"] = dict(
+            id="B",
+            base_elevation=0,
+            stories=[
+                dict(
+                    id=f"story{i}",
+                    elevation=1.5 * i,
+                    reference_node_id=f"n{i}",
+                    diaphragm_id=f"floor{i}",
+                    drift_pairs=[dict(id=f"pair{i}", top_node_id=f"n{i}", bottom_node_id=f"n{i - 1}")],
+                )
+                for i in (1, 2)
+            ],
+        )
+        mass = MassDefinition(
+            nodal=tuple(dict(node_id=f"{side}{i}", mass_kg=500) for side in ("n", "s") for i in (1, 2))
+        )
+        model, frozen, modal_raw, raw = fixture(
+            spectrum("UX"), doc=doc, mass=mass, settings=ModalSettings(modes=2)
+        )
+        verify(model, frozen, modal_raw, raw)
+        # Exact cantilever point flexibility, with independent 2x2 eigenvectors.
+        flexibility = 1.5**3 / (6 * 2 * 200e9 * 4e-6) * np.array([[2.0, 5.0], [5.0, 16.0]])
+        compliance, phi = np.linalg.eigh(flexibility)
+        lam = 1 / (1000 * compliance)
+        signed = phi * (phi.T @ np.ones(2) * 2 / lam)[None, :]
+        rho = covariance_reference(np.sqrt(lam), 0.05)
+        drift = signed[1] - signed[0]
+        expected = math.sqrt(float(drift @ rho @ drift))
+        value = peak(raw.result, "story_monitor_drift", "story2", "pair2:UX")
+        assert value == pytest.approx(expected, rel=1e-9)
+        assert peak(raw.result, "story_monitor_drift_ratio", "story2", "pair2:UX") == pytest.approx(
+            expected / 1.5
+        )
+        wrong = peak(raw.result, "nodal_displacement", "n2", "UX") - peak(
+            raw.result, "nodal_displacement", "n1", "UX"
+        )
+&gt;       assert abs(wrong / value - 1) &gt; 0.01
+E       assert 0.0005550795716384727 &gt; 0.01
+E        +  where 0.0005550795716384727 = abs(((0.01006794184062075 / 0.010073533453254868) - 1))
+
+tests\numerical\native3d\test_spectrum_quality.py:542: AssertionError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,104 @@
+{
+  "step": "R14",
+  "increment": "S3e",
+  "date": "2026-11-09",
+  "status": "PARTIAL",
+  "implemented": "Bounded complete statistical JSON exchange: frozen job/parent metadata plus byte-preserved published verified receipt, private stream reuse, typed SDK/browser atomic integrity-checked download",
+  "format": "fea-spectrum-exchange/1",
+  "maximum_receipt_bytes": 67108864,
+  "maximum_metadata_prefix_bytes": 2097152,
+  "backend_contract_profiles": [
+    {
+      "scope": "SDK/jobs",
+      "passed": 25,
+      "seconds": 4.77
+    },
+    {
+      "scope": "actual typed OpenAPI exchange",
+      "passed": 1,
+      "seconds": 8.71
+    }
+  ],
+  "frontend_tests": {
+    "passed": 13,
+    "seconds": 0.83,
+    "files": [
+      "fea-spectrum-exchange.test.mjs",
+      "fea-spectrum.test.mjs",
+      "fea-exports.test.mjs"
+    ]
+  },
+  "typing_sources": 321,
+  "web_types": 333,
+  "lint": "Ruff and browser node syntax passed",
+  "build": {
+    "profile": "local",
+    "typescript": "passed",
+    "final_vite_seconds": 21.9
+  },
+  "real_profiles": [
+    {
+      "scope": "HTTP/SDK/Worker, complete bytes/no overwrite/corruption/scope/revocation",
+      "passed": 1,
+      "seconds": 106.21,
+      "note": "Precedes declaration-only OpenAPI response-model correction; no stream/SDK behavior changed."
+    },
+    {
+      "scope": "final-source browser/native Worker download",
+      "passed": 1,
+      "seconds": 132.07
+    }
+  ],
+  "browser": {
+    "dispatcher": "Worker.tick fixture with real bounded native subprocesses",
+    "actual_sql_spectrum_job_count": 1,
+    "export_bytes": 19141,
+    "rows": 54,
+    "metadata_preserved": true,
+    "exact_published_receipt_checksum": "sha256:dbc0ad8880b887cd6a89be7a3e4338e86009f177d9ff7416da8079f4fd752969",
+    "expected_base_FY_N": 2000,
+    "actual_base_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "relative_tolerance": 1e-10,
+    "page_errors": [],
+    "external_requests": [],
+    "screenshot_inspected": true
+  },
+  "offline_audit": {
+    "typed_exchange_passed": true,
+    "bytes": 19141,
+    "rows": 54,
+    "rejected_mutations": [
+      "peak",
+      "input_hash",
+      "checksum",
+      "simultaneous"
+    ],
+    "receipt_checksum": "sha256:dbc0ad8880b887cd6a89be7a3e4338e86009f177d9ff7416da8079f4fd752969",
+    "schema_version": "fea-spectrum-exchange/1",
+    "dtype": "float64"
+  },
+  "validation_scope": "Separate recorded source manifests, not one combined all-green profile. Current schema/typing/build/browser and actual downloaded typed-file audit verify final source.",
+  "queue_semantics": "No new solve/export-conversion task: existing spectrum job already produced and verified the receipt; endpoint performs bounded byte framing/private I/O only. CSV/reports not provided.",
+  "schema_head_unchanged": "0014",
+  "persistent_user_database_changed": false,
+  "installed_runtime": "Old S1 runtime not upgraded; current source321 differs",
+  "earlier_failure": {
+    "seconds": 109.86,
+    "reason": "Range rejection test expected400; actual QUERY_INVALID mapping422. Corrected assertion; no application/tolerance/deadline change."
+  },
+  "evidence_profiles": {
+    "api-round1-failed": "run-3c1aca74c4e446518a6a07bbe06c19f2",
+    "api": "run-38c48634dce74fcba7cb5a0731e75c71",
+    "browser-final": "run-f844697d431e4871844de6cfeedffaa7"
+  },
+  "not_run_or_remaining": [
+    "queued CSV/report conversion",
+    "statistical contours",
+    "unfinished-modal waiting",
+    "full midstream revocation/disconnect/cancel/restore/concurrency/large-model matrix",
+    "production CLI/fresh noneditable installation/current migrations",
+    "broad numerical suite (numerical kernel unchanged)",
+    "Linux/cloud qualification"
+  ]
+}

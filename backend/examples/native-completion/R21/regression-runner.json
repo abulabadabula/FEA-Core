@@ -1,0 +1,31 @@
+{
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/contracts",
+    "tests/security",
+    "tests/unit",
+    "tests/integration/artifacts",
+    "tests/preprocessing",
+    "tests/numerical/postprocessing/test_native_shared_static.py",
+    "tests/numerical/postprocessing/test_native_combinations_quality.py",
+    "--tb=short",
+    "--junitxml=examples/native-completion/R21/regression.xml",
+    "--native-report=examples/native-completion/R21/regression-native.json"
+  ],
+  "targets": [
+    "tests/contracts",
+    "tests/security",
+    "tests/unit",
+    "tests/integration/artifacts",
+    "tests/preprocessing",
+    "tests/numerical/postprocessing/test_native_shared_static.py",
+    "tests/numerical/postprocessing/test_native_combinations_quality.py"
+  ],
+  "timeout_seconds": 600,
+  "timed_out": false,
+  "exit_code": 0,
+  "elapsed_seconds": 217.85900000005495
+}

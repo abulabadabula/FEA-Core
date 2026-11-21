@@ -1,0 +1,32 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "story_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Story Id",
+      "type": "string"
+    },
+    "element_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Element Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "story_id",
+    "element_ids"
+  ],
+  "title": "BuildingPier",
+  "type": "object"
+}

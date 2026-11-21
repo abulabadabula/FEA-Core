@@ -1,0 +1,167 @@
+{
+  "schema_version": "fea-release-evidence/1",
+  "status": "LOCAL_CHECKS_PASSED",
+  "scope": "Windows local",
+  "source_tree_hash": "sha256:a3e83e5c59116e78fe9305773d6bac6cf4f9194290cca4f27182ec452031fe17",
+  "checks": {
+    "ordinary": {
+      "tests": 630,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:a6231b87d881999e049b4b6cb081d0bf88008106f68960bba57217fb3488b840",
+      "groups": [
+        "isolation",
+        "log_security",
+        "numerical_native",
+        "numerical_spatial"
+      ]
+    },
+    "database": {
+      "tests": 212,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:468ddf2cc3c6971dc299db2aaa0009ea0989027c8df42ba57b80c9bd87a0ab73",
+      "groups": [
+        "browser",
+        "durability",
+        "publication",
+        "scope",
+        "sdk",
+        "services",
+        "trace_chain"
+      ]
+    }
+  },
+  "benchmark": {
+    "samples": 6,
+    "concurrency": 2,
+    "p95_ms": 6265.374599999632,
+    "sla": null,
+    "evidence_hash": "sha256:61dc0e2c48d05e4cfaba81c68eb1f1723775ac2b4ab138768035d354073e41cd"
+  },
+  "browser_verified_in_this_run": true,
+  "g1_release_allowed": false,
+  "unverified_g1": [
+    "M14 Linux numerical isolation",
+    "M17 clean Windows/Linux VM installation",
+    "M12 target S3 permissions",
+    "M17 real TLS/proxy and cloud/OIDC target",
+    "M15 large asynchronous query/export execution",
+    "M36 backup/restore/GC drill",
+    "project acceptance review"
+  ],
+  "later_capabilities": "remain disabled until their own numerical/security acceptance",
+  "module": "M18",
+  "module_status": "PARTIAL",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "postgres": "postgres (PostgreSQL) 17.11",
+  "database_stopped_after_tests": true,
+  "source_file_count": 140,
+  "installed_wheel_checks": {
+    "base": {
+      "installed_sources_equal": 140,
+      "packaged_migration_head": "0009_runtime_services",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 35,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 140,
+      "packaged_migration_head": "0009_runtime_services",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 35,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "installed_runtime_editable": false,
+  "installed_cli_cases": [
+    {
+      "dimension": 2,
+      "initialized_without_cloud": true,
+      "two_scheduler_processes": true,
+      "first_job": "56771fe8-c239-4032-9261-31cdbdc735e9",
+      "recovered_job": "58f249d1-561f-4b0f-ac83-7293e67bf46f",
+      "independent_tip_uy": -0.005402160864345739,
+      "service_restart_readiness": true,
+      "doctor_services": {
+        "status": "ready",
+        "code": "READY",
+        "mode": "analysis",
+        "checks": {
+          "database": "ok",
+          "schema": "ok",
+          "role": "ok",
+          "storage": "ok",
+          "engines": "ok",
+          "worker": "ok",
+          "scheduler": "ok"
+        }
+      },
+      "runtime_python": "python.exe"
+    },
+    {
+      "dimension": 3,
+      "initialized_without_cloud": true,
+      "two_scheduler_processes": true,
+      "first_job": "c86d214f-948b-4cd5-badd-8826280556dc",
+      "recovered_job": "43de0566-cd78-4b7c-b062-7caf3ec69374",
+      "independent_tip_uy": -0.005625000000000001,
+      "service_restart_readiness": true,
+      "doctor_services": {
+        "status": "ready",
+        "code": "READY",
+        "mode": "analysis",
+        "checks": {
+          "database": "ok",
+          "schema": "ok",
+          "role": "ok",
+          "storage": "ok",
+          "engines": "ok",
+          "worker": "ok",
+          "scheduler": "ok"
+        }
+      },
+      "runtime_python": "python.exe"
+    }
+  ],
+  "pynite_kernel_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "postprocessor_implementation_hash": "sha256:ee5259229f77436ce0d60a5e871b8e165ee2be87fef7a9aa857bb7af7fd863b4",
+  "openapi_hash": "sha256:e25d96df3ff9fdaa86b8f313820edf9ecdb6372067465cc9253d6cab695297a0",
+  "lock_hash": "sha256:962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "test_harness_hash": "sha256:15aa2e67bb49334a51671093bba0b1d43ecae592e2092bebd0b9c3de3b79484a",
+  "benchmark_script_hash": "sha256:da72b00704356a7c7c2a4d46d38b3173d02eef60fd699658505039697c9e4aa1",
+  "frontend_build_hashes": {
+    "assets/index-DmB4StMO.js": "sha256:4fc0b281a3012394ef348e2ca1f6e93d9bda24fa19fd3afb0453118d4c764c72",
+    "assets/index-QlTbMIK6.css": "sha256:16e84bd4b647fbf6d155da99cbb495b4db6e240f9f7ae0696afc2a8b1cea632b",
+    "assets/index-u4ACPwmW.js": "sha256:787f371db766e3750557ebe02091c78aa811679e78aa30a5520037c88220fa9c",
+    "assets/LoadValueLabel-CFWW2S_3.js": "sha256:35c7ce98b7ccb2aa495e20d5265f7dbeb1384664ed2887dd9b205860f3dde350",
+    "assets/pdf.worker.min-yatZIOMy.mjs": "sha256:1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36",
+    "assets/ThreeWorkspace-D0XjhQ6Z.js": "sha256:2c7168829c0971056c6fcf5ecda2938460cbc321594f17284d9f16ba0963d218",
+    "assets/TwoWorkspace-B8y0sboT.js": "sha256:0e83d960ff0ef2a7470a3b73d2afe397df13ae2fbaeacc53a958d81e53bf84db",
+    "index.html": "sha256:1e541c21dbc58f40c894e871909ff574261aca868130b9da726ef3c43b4efb19"
+  },
+  "ci_remote_run": false,
+  "evidence_uploaded": false,
+  "local_database_receipt": ".pg-test/run-49cfb6e13bf5440a9cd9d8c85f14879c/result.json"
+}

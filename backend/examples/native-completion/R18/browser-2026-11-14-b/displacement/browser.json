@@ -1,0 +1,60 @@
+{
+  "status": "failed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.46",
+  "revisionId": "c0e0f7fa-bd5c-442c-810e-7cf7f2cdbeaa",
+  "settings": {
+    "material_policy": "fixed_geometry_bilinear_hinges",
+    "hinge_sources": [
+      {
+        "hinge_id": "hinge:RZ",
+        "stiffness_basis": "Explicit synthetic series spring k",
+        "yield_basis": "Explicit synthetic yield moment My",
+        "hardening_basis": "Explicit bilinear benchmark ratio"
+      }
+    ],
+    "settings": {
+      "id": "hinge:path",
+      "case_id": "case:1",
+      "control": "displacement",
+      "targets": [
+        0,
+        0.00335577490736439,
+        0.00660581439068998,
+        -0.00010573542403879976,
+        -0.00660581439068998,
+        0.00010573542403879976,
+        0.00660581439068998
+      ],
+      "constitutive": {
+        "hinges": [
+          {
+            "id": "hinge:RZ",
+            "element_id": "frame:1",
+            "end": "I",
+            "axis": "RZ",
+            "stiffness_nm_rad": 10000000,
+            "yield_moment_nm": 1000,
+            "hardening_ratio": 0.02
+          }
+        ],
+        "shells": [],
+        "max_dofs": 300
+      },
+      "control_node": "node:2",
+      "control_dof": "UY",
+      "preload_case_id": "case:2",
+      "preload_steps": 2,
+      "newton": {
+        "max_iterations": 30,
+        "force_tolerance": 1e-8,
+        "displacement_tolerance": 1e-9
+      }
+    }
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "jobId": "e9f653f8-3da1-4509-81dd-428416be0fa5",
+  "error": "locator.selectOption: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Material static path jobs', exact: true }).getByLabel('Base force axis', { exact: true })\u001b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_material_acceptance.mjs:85:67"
+}

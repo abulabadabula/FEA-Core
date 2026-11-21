@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="39.427" timestamp="2026-11-14T11:30:28.006157+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[fail]" time="35.694"><failure message="AssertionError: assert '0026_axial_diagnostics' == '0025_pdelta_diagnostics'&#10;  &#10;  - 0025_pdelta_diagnostics&#10;  ?    ^ ^^^ --&#10;  + 0026_axial_diagnostics&#10;  ?    ^ ^^^^">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002C65B335D30&gt;, [{'Authorization': 'Bearer fea_3dQIIjEpYKQ8U-IlwfMBQ_...orkers.runner.worker.Worker object at 0x000002C65B571AC0&gt;, &lt;fastapi.applications.FastAPI object at 0x000002C65B3388C0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002C6571EFB00&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002C656D9ED40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:61256/fea_test_5abef89dfad146599185642446430ba0)
+finish = 'fail'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+        prefix, revision_id = save(direct_http, pipeline, CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json"))
+        revision = UUID(revision_id)
+        project = pipeline[3][0].project_id
+        request = dict(analysis=dict(kind="linear_static", case_ids=["case:1"],
+            output_fields=["nodal_translation", "support_force", "member_force"], wall_time_seconds=60, memory_mib=512),
+            settings=dict(compiler=dict(constraint_policy="spatial_rigid_3d")))
+        response = client.post(prefix + "/analysis-plans", headers=headers[0], json=dict(revision_id=str(revision), request=request))
+        assert response.status_code == 201, response.text
+        plan = response.json()["plan"]
+        url = prefix + f"/analysis-plans/{plan['plan_id']}"
+        response = client.post(url + "/direct-history-review", headers=headers[0],
+            json=dict(definition=definition(finish == "fail"), wall_time_seconds=60, memory_mib=512))
+        assert response.status_code == 200, response.text
+        review = response.json()
+        assert review["task"] is not None and not review["issues"], review
+        body = dict(task=review["task"], expected_review_hash=review["review_hash"])
+        auth = {**headers[0], "Idempotency-Key": "r20-direct-" + uuid4().hex}
+        response = client.post(url + "/direct-history-jobs", headers=auth, json=body)
+        assert response.status_code == 202, response.text
+        job_id = UUID(response.json()["job"]["job_id"])
+        assert client.post(url + "/direct-history-jobs", headers=auth, json=body).json()["job"]["job_id"] == str(job_id)
+        endpoint = prefix + f"/direct-history-jobs/{job_id}"
+        assert client.get(endpoint, headers=headers[2]).status_code == 404
+        if finish == "cancel":
+            response = client.post(prefix + f"/analysis-jobs/{job_id}/cancel", headers=headers[0])
+            assert response.status_code == 200, response.text
+            assert worker.tick() is None
+        else:
+            result = worker.tick()
+            assert result is not None and result.job_id == job_id
+        response = client.get(endpoint, headers=headers[0])
+        assert response.status_code == 200, response.text
+        status = response.json()
+        with admin_engine.connect() as conn:
+&gt;           assert conn.scalar(text("SELECT version_num FROM fea.alembic_version")) == "0025_pdelta_diagnostics"
+E           AssertionError: assert '0026_axial_diagnostics' == '0025_pdelta_diagnostics'
+E             
+E             - 0025_pdelta_diagnostics
+E             ?    ^ ^^^ --
+E             + 0026_axial_diagnostics
+E             ?    ^ ^^^^
+
+tests\integration\db\test_r20_direct.py:114: AssertionError</failure></testcase></testsuite></testsuites>

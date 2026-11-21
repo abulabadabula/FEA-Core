@@ -1,0 +1,132 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 2,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XY",
+    "up_axis": "Y",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:i",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:j",
+      "coordinates": [
+        6.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:1",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": null,
+      "mass_density": 7850.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:1",
+      "kind": "frame2d",
+      "material_id": "mat:1",
+      "A": 0.01,
+      "Iz": 8.33e-6
+    }
+  ],
+  "elements": [
+    {
+      "id": "member:1",
+      "kind": "frame2d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "node:i",
+        "node:j"
+      ],
+      "section_id": "sec:1",
+      "releases_i": [
+        "RZ"
+      ],
+      "releases_j": [
+        "RZ"
+      ]
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:i",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:j",
+      "fixed_dofs": [
+        "UY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "udl:1",
+      "kind": "uniform_frame",
+      "pattern_id": "pattern:1",
+      "target_id": "member:1",
+      "coordinate_system": "local",
+      "value": [
+        0.0,
+        -5000.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "provenance": "M09 synthetic hinge-ended UDL beam; nodal RZ gauges are explicit, member rotations are released"
+  }
+}

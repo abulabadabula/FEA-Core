@@ -1,0 +1,509 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 2,
+    "units": {
+      "force": "N",
+      "length": "m",
+      "mass": "kg",
+      "time": "s",
+      "angle": "rad"
+    },
+    "coordinate_system": {
+      "plane": "XY",
+      "up_axis": "Y",
+      "handedness": "right"
+    },
+    "gravity": null,
+    "nodes": [
+      {
+        "id": "a",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "b",
+        "coordinates": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "c",
+        "coordinates": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "d",
+        "coordinates": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a",
+        "coordinates": [
+          0.33333333333333337,
+          0.33333333333333337,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76",
+        "coordinates": [
+          0.6666666666666667,
+          0.3333333333333333,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:069fc0255e87801cca68cd9803a856e7feb5eb7b38310247a97c41e5e08ecabc",
+        "coordinates": [
+          0.6666666666666667,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:0ed133a87c24760030c49a445b9570b10ec628d9089fcefdf997b4a21be5334f",
+        "coordinates": [
+          1.0,
+          0.3333333333333333,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170",
+        "coordinates": [
+          0.3333333333333333,
+          0.6666666666666667,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:1995fd83a9ba883c83fea81d55926c9935199922cf6f5ab16598019bebeb0553",
+        "coordinates": [
+          0.6666666666666666,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:27b6a1c2bbd6d2cb5012e06229d5906e58fa17861216939e6a1addf983ad817d",
+        "coordinates": [
+          0.0,
+          0.3333333333333333,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6",
+        "coordinates": [
+          0.6666666666666666,
+          0.6666666666666666,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:5313fffc4ab9230477ba23e28a35ca6f9af0f8b0fa64a0531cf32847e1e8e5e9",
+        "coordinates": [
+          0.33333333333333337,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:5ef6d7f0b4e97bd28d37b6bbf31be9ce0c95d59efa5265d243beed3ff5793689",
+        "coordinates": [
+          0.0,
+          0.6666666666666666,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:a600c23801bb4060aa977ad5011543e4455bc08288a13b6f728e3026dcae1c58",
+        "coordinates": [
+          1.0,
+          0.6666666666666666,
+          0.0
+        ]
+      },
+      {
+        "id": "meshgen:n:ef80ae665fd475dd04b0fa520bc174ae7e98b52a01c19a7aa3490a868b92b95f",
+        "coordinates": [
+          0.3333333333333333,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "m",
+        "kind": "isotropic_elastic",
+        "E": 200000000000.0,
+        "nu": 0.3,
+        "mass_density": 1000.0,
+        "G": null
+      }
+    ],
+    "sections": [
+      {
+        "id": "s",
+        "kind": "surface",
+        "material_id": "m",
+        "thickness": 0.1,
+        "behavior": "plane-stress"
+      }
+    ],
+    "elements": [
+      {
+        "id": "meshgen:e:1ec828a18700edfa94719da6507df5711bd4bb610399974753275e6ce435c1e5",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "a",
+          "meshgen:n:ef80ae665fd475dd04b0fa520bc174ae7e98b52a01c19a7aa3490a868b92b95f",
+          "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:02afc807592111802f58576e99a8baa4f3967dbfa5a77daab043209c3bdf304d",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "a",
+          "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a",
+          "meshgen:n:27b6a1c2bbd6d2cb5012e06229d5906e58fa17861216939e6a1addf983ad817d"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:8fcf5d4892fedca6d2834fd1dfe06e1ded97a99e21ff340f289db2b959317f5e",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:ef80ae665fd475dd04b0fa520bc174ae7e98b52a01c19a7aa3490a868b92b95f",
+          "meshgen:n:1995fd83a9ba883c83fea81d55926c9935199922cf6f5ab16598019bebeb0553",
+          "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:c2b16ee8d56b690842ab5b90c0eb54a27c04c08a95473d5cc2762da17f056f6a",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:ef80ae665fd475dd04b0fa520bc174ae7e98b52a01c19a7aa3490a868b92b95f",
+          "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76",
+          "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:e83ae8904d28eef2a3183b747cb958ee15ca00be2164325d54b2a1fe404381b6",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:1995fd83a9ba883c83fea81d55926c9935199922cf6f5ab16598019bebeb0553",
+          "b",
+          "meshgen:n:0ed133a87c24760030c49a445b9570b10ec628d9089fcefdf997b4a21be5334f"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:d09e06b60382f8046d50d902bfc190506eb282af2c1dce1d6ea00d75d38c0c03",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:1995fd83a9ba883c83fea81d55926c9935199922cf6f5ab16598019bebeb0553",
+          "meshgen:n:0ed133a87c24760030c49a445b9570b10ec628d9089fcefdf997b4a21be5334f",
+          "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:775fad051958f6e9c6a3eaf99a255f2c3ceebea705682017b4a21a4da3ed8fbf",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:27b6a1c2bbd6d2cb5012e06229d5906e58fa17861216939e6a1addf983ad817d",
+          "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a",
+          "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:b00036621b7ea5eb7b45a93831f41c3b3bc5e275662fb361cf0488d5a38c18b0",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:27b6a1c2bbd6d2cb5012e06229d5906e58fa17861216939e6a1addf983ad817d",
+          "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170",
+          "meshgen:n:5ef6d7f0b4e97bd28d37b6bbf31be9ce0c95d59efa5265d243beed3ff5793689"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:3b59f5ff2aba1779db417bd4b90f0b19b700a5726aeeed9b82af4dd1dc4f14ab",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a",
+          "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76",
+          "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:216ff806ccf6610c777a042b3a323c394f8ad17a48e26f26f61d717cb8231ce6",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:03f7391ae25a07af05e468844fe64e1f73d60cc6ac17c7e91f9b79eb143c607a",
+          "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6",
+          "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:834367b44cd505d36e4e5b4215bfc5ad7e732c8e34e61f75795efd7f202e6045",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76",
+          "meshgen:n:0ed133a87c24760030c49a445b9570b10ec628d9089fcefdf997b4a21be5334f",
+          "meshgen:n:a600c23801bb4060aa977ad5011543e4455bc08288a13b6f728e3026dcae1c58"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:dfe462fab010d109806adb551744e5d0886ee543f437641e62788267b808c457",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:06942559f724c13ea05aa732cddc6c08f700e5bebefe7756d7544ec9335aaa76",
+          "meshgen:n:a600c23801bb4060aa977ad5011543e4455bc08288a13b6f728e3026dcae1c58",
+          "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:afe316141d5d2033de7eda518d510fc38d64785ba1f039e389c513cba9b60162",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:5ef6d7f0b4e97bd28d37b6bbf31be9ce0c95d59efa5265d243beed3ff5793689",
+          "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170",
+          "meshgen:n:5313fffc4ab9230477ba23e28a35ca6f9af0f8b0fa64a0531cf32847e1e8e5e9"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:9ca34b028d86442ef773702b9f8169423a2ae2c6f6db723a7239a97b0560b519",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:5ef6d7f0b4e97bd28d37b6bbf31be9ce0c95d59efa5265d243beed3ff5793689",
+          "meshgen:n:5313fffc4ab9230477ba23e28a35ca6f9af0f8b0fa64a0531cf32847e1e8e5e9",
+          "d"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:07ed08d00cdc83c3a09cf8645356c01fac89b2ea2e1614edcddb52884c46f1dd",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170",
+          "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6",
+          "meshgen:n:069fc0255e87801cca68cd9803a856e7feb5eb7b38310247a97c41e5e08ecabc"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:698f5e97f937cfc50e3830a9002dd178eb3680f6ba7884fb2626bc560f8c6dd8",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:112e588a36dae36584feb3a6c1b440cf7824d0b50f7f50ee9af6e8d5a1566170",
+          "meshgen:n:069fc0255e87801cca68cd9803a856e7feb5eb7b38310247a97c41e5e08ecabc",
+          "meshgen:n:5313fffc4ab9230477ba23e28a35ca6f9af0f8b0fa64a0531cf32847e1e8e5e9"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:feb01b1e3ed76ad02b35eb9bf01c26d0974ab0ee7d131a017b360b0e36a6a127",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6",
+          "meshgen:n:a600c23801bb4060aa977ad5011543e4455bc08288a13b6f728e3026dcae1c58",
+          "c"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "meshgen:e:a90f312a14998100e692003e4bc73ef4ddc574709d042c6fb9fcf74757307732",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "meshgen:n:45ff6145455446f04030fa7cae902aa146d065c3a61267736afd96c7adc987f6",
+          "c",
+          "meshgen:n:069fc0255e87801cca68cd9803a856e7feb5eb7b38310247a97c41e5e08ecabc"
+        ],
+        "section_id": "s"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "a",
+        "fixed_dofs": [
+          "UX",
+          "UY"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "d",
+        "fixed_dofs": [
+          "UX"
+        ],
+        "coordinate_system": "global"
+      }
+    ],
+    "constraints": [],
+    "load_patterns": [
+      {
+        "id": "p",
+        "name": "Analytical plane",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "id": "meshgen:l:a41d864f308c5083795d8226da33766a279e34c933700ef39125db8962e8dfff",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:02afc807592111802f58576e99a8baa4f3967dbfa5a77daab043209c3bdf304d",
+        "coordinate_system": "global",
+        "value": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 2
+      },
+      {
+        "id": "meshgen:l:b47a68ef7d3b40db4e90ed31cfa9a9fcee13cedad5fb5bacfd6d00160ce48d38",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:b00036621b7ea5eb7b45a93831f41c3b3bc5e275662fb361cf0488d5a38c18b0",
+        "coordinate_system": "global",
+        "value": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 2
+      },
+      {
+        "id": "meshgen:l:7ad0e76285ad14ead9370a50fa9100291e65e121784a0f6dcfdda59074c0f422",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:9ca34b028d86442ef773702b9f8169423a2ae2c6f6db723a7239a97b0560b519",
+        "coordinate_system": "global",
+        "value": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 2
+      },
+      {
+        "id": "meshgen:l:c5abab9457d1a46b38e7631ea8d820123876d225c2745b9fa941934b3d938a58",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:e83ae8904d28eef2a3183b747cb958ee15ca00be2164325d54b2a1fe404381b6",
+        "coordinate_system": "global",
+        "value": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 1
+      },
+      {
+        "id": "meshgen:l:ddec68d81f9b85c97644bd118b788c5abae994a88681e65c421c0751f5bda9a3",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:834367b44cd505d36e4e5b4215bfc5ad7e732c8e34e61f75795efd7f202e6045",
+        "coordinate_system": "global",
+        "value": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 1
+      },
+      {
+        "id": "meshgen:l:b11f50d3832480660bfa7b275bf608b33cd828e370aa888d02230fecc717ffa3",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "meshgen:e:feb01b1e3ed76ad02b35eb9bf01c26d0974ab0ee7d131a017b360b0e36a6a127",
+        "coordinate_system": "global",
+        "value": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 1
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "p",
+            "factor": 1.0
+          }
+        ]
+      }
+    ],
+    "load_combinations": [],
+    "mass_sources": [],
+    "functions": [],
+    "groups": [],
+    "metadata": {}
+  },
+  "revision_id": "00000000-0000-0000-0000-0000000000d5",
+  "compiler": {
+    "length_tolerance": 1e-10,
+    "jacobian_tolerance": 1.1111111111111106e-11,
+    "reference_axis": [
+      0.0,
+      1.0,
+      0.0
+    ],
+    "coordinate_limit": 1000000000000.0,
+    "max_nodes": 5000,
+    "max_elements": 5000,
+    "max_cases": 1000,
+    "max_loads": 50000,
+    "topology_check_budget": 1000000,
+    "prescribed_displacements": []
+  },
+  "case_ids": null,
+  "edge_tractions": []
+}

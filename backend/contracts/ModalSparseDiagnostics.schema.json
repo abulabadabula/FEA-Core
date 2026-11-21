@@ -1,0 +1,247 @@
+{
+  "$defs": {
+    "ModalAdmissionBound": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "exclusiveMinimum": 0,
+          "title": "Lower",
+          "type": "number"
+        },
+        "upper": {
+          "exclusiveMinimum": 0,
+          "title": "Upper",
+          "type": "number"
+        },
+        "reconstruction_error": {
+          "minimum": 0,
+          "title": "Reconstruction Error",
+          "type": "number"
+        },
+        "factor_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Factor Nnz",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "reconstruction_error",
+        "factor_nnz"
+      ],
+      "title": "ModalAdmissionBound",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "native-modal-sparse-diagnostics/1",
+      "default": "native-modal-sparse-diagnostics/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "reduced_dofs": {
+      "maximum": 1200,
+      "minimum": 1,
+      "title": "Reduced Dofs",
+      "type": "integer"
+    },
+    "finite_modes": {
+      "maximum": 1200,
+      "minimum": 1,
+      "title": "Finite Modes",
+      "type": "integer"
+    },
+    "massless_dofs": {
+      "maximum": 1200,
+      "minimum": 0,
+      "title": "Massless Dofs",
+      "type": "integer"
+    },
+    "requested_modes": {
+      "maximum": 256,
+      "minimum": 1,
+      "title": "Requested Modes",
+      "type": "integer"
+    },
+    "matrix_nnz": {
+      "maximum": 200000,
+      "minimum": 1,
+      "title": "Matrix Nnz",
+      "type": "integer"
+    },
+    "pair_factor_nnz": {
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Pair Factor Nnz",
+      "type": "integer"
+    },
+    "mass_factor_columns": {
+      "maximum": 2400,
+      "minimum": 1,
+      "title": "Mass Factor Columns",
+      "type": "integer"
+    },
+    "mass_factor_nnz": {
+      "maximum": 200000,
+      "minimum": 1,
+      "title": "Mass Factor Nnz",
+      "type": "integer"
+    },
+    "arpack_inverse_applications": {
+      "maximum": 2000000,
+      "minimum": 1,
+      "title": "Arpack Inverse Applications",
+      "type": "integer"
+    },
+    "refinement_inverse_applications": {
+      "maximum": 256,
+      "minimum": 0,
+      "title": "Refinement Inverse Applications",
+      "type": "integer"
+    },
+    "inverse_applications": {
+      "maximum": 2000000,
+      "minimum": 1,
+      "title": "Inverse Applications",
+      "type": "integer"
+    },
+    "refinement_steps": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Refinement Steps",
+      "type": "integer"
+    },
+    "projected_modes": {
+      "maximum": 256,
+      "minimum": 0,
+      "title": "Projected Modes",
+      "type": "integer"
+    },
+    "arpack_iteration_limit": {
+      "const": 1000,
+      "default": 1000,
+      "title": "Arpack Iteration Limit",
+      "type": "integer"
+    },
+    "eigenpair_tolerance": {
+      "maximum": 1e-05,
+      "minimum": 1e-12,
+      "title": "Eigenpair Tolerance",
+      "type": "number"
+    },
+    "eigenpair_elapsed_seconds": {
+      "minimum": 0,
+      "title": "Eigenpair Elapsed Seconds",
+      "type": "number"
+    },
+    "stiffness": {
+      "$ref": "#/$defs/ModalAdmissionBound"
+    },
+    "active_mass": {
+      "$ref": "#/$defs/ModalAdmissionBound"
+    },
+    "reciprocal_lower": {
+      "exclusiveMinimum": 0,
+      "title": "Reciprocal Lower",
+      "type": "number"
+    },
+    "reciprocal_upper": {
+      "exclusiveMinimum": 0,
+      "title": "Reciprocal Upper",
+      "type": "number"
+    },
+    "range_iteration_limit": {
+      "const": 1000,
+      "default": 1000,
+      "title": "Range Iteration Limit",
+      "type": "integer"
+    },
+    "range_iterations_xyz": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "maximum": 1000,
+          "minimum": 0,
+          "type": "integer"
+        }
+      ],
+      "title": "Range Iterations Xyz",
+      "type": "array"
+    },
+    "range_residuals_xyz": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Range Residuals Xyz",
+      "type": "array"
+    },
+    "range_condition_estimates_xyz": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Range Condition Estimates Xyz",
+      "type": "array"
+    }
+  },
+  "required": [
+    "reduced_dofs",
+    "finite_modes",
+    "massless_dofs",
+    "requested_modes",
+    "matrix_nnz",
+    "pair_factor_nnz",
+    "mass_factor_columns",
+    "mass_factor_nnz",
+    "arpack_inverse_applications",
+    "refinement_inverse_applications",
+    "inverse_applications",
+    "refinement_steps",
+    "projected_modes",
+    "eigenpair_tolerance",
+    "eigenpair_elapsed_seconds",
+    "stiffness",
+    "active_mass",
+    "reciprocal_lower",
+    "reciprocal_upper",
+    "range_iterations_xyz",
+    "range_residuals_xyz",
+    "range_condition_estimates_xyz"
+  ],
+  "title": "ModalSparseDiagnostics",
+  "type": "object"
+}

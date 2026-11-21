@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="10.926" timestamp="2026-11-06T15:59:03.703483+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r11_modal" name="test_real_modal_worker_publishes_and_queries[tip]" time="8.989"><failure message="AssertionError: {&quot;code&quot;:&quot;PLAN_INTEGRITY_INVALID&quot;,&quot;message&quot;:&quot;Frozen production plan required&quot;,&quot;trace_id&quot;:&quot;b6d50a1707ad4a6a8bc23b17a3b03fae&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 422 == 201&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x000001B7B0B471A0&gt;, [{'Authorization': 'Bearer fea_uAitqBIk7QQbl0Kbje7kg-...orkers.runner.worker.Worker object at 0x000001B7B0B46060&gt;, &lt;fastapi.applications.FastAPI object at 0x000001B7B0B460F0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001B7AA896E40&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001B7A302C9A0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63078/fea_test_9ad1d9d2a4674f038e49d7ce68154829)
+kind = 'tip'
+
+    @pytest.mark.parametrize("kind", ["tip", "floor", "beam-shell", "rigid-ends", "load-mass"])
+    def test_real_modal_worker_publishes_and_queries(http, pipeline, admin_engine, kind):
+        client, headers, worker, app = http
+&gt;       prefix, revision, plan, job = submit(http, pipeline, kind)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r11_modal.py:166: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x000001B7B0B471A0&gt;, [{'Authorization': 'Bearer fea_uAitqBIk7QQbl0Kbje7kg-...orkers.runner.worker.Worker object at 0x000001B7B0B46060&gt;, &lt;fastapi.applications.FastAPI object at 0x000001B7B0B460F0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001B7AA896E40&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001B7A302C9A0&gt;)
+kind = 'tip'
+
+    def submit(http, pipeline, kind="tip"):
+        client, headers, _, _ = http
+        document = benchmark_model()
+        request = modal_request().model_dump(mode="json")
+        if kind == "floor":
+            document = floor_benchmark()
+            request["settings"]["modal"]["mass"] = dict(
+                nodal=[dict(node_id=f"t{i}", mass_kg=100 * (i + 1)) for i in range(3)]
+            )
+            request["settings"]["modal"]["settings"]["modes"] = 6
+        elif kind in {"beam-shell", "rigid-ends"}:
+            document = benchmark("frame-wall") if kind == "beam-shell" else document
+            if kind == "rigid-ends":
+                document["elements"][0]["end_geometry"] = dict(
+                    rigid_length_i=0.4, rigid_length_j=0.3, offset_i=[0, 0.2, 0], offset_j=[0, 0.2, 0]
+                )
+            request["settings"]["modal"]["mass"] = dict(element_self_mass=True)
+            request["settings"]["modal"]["settings"]["modes"] = 12 if kind == "beam-shell" else 5
+        elif kind == "load-mass":
+            document["loads"][0]["force"] = [0, -9810, 0]
+            request["settings"]["modal"]["mass"] = dict(
+                load_patterns=[dict(pattern_id="pattern:1", factor=1)],
+                projection=[0, -1, 0],
+                gravity_m_s2=9.81,
+            )
+        elif kind == "mechanism":
+            document["elements"][0]["releases_i"] = ["RZ"]
+        prefix, revision = save(
+            http, pipeline, CanonicalModel.model_validate(document).model_dump(mode="json")
+        )
+        created = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+&gt;       assert created.status_code == 201, created.text
+E       AssertionError: {"code":"PLAN_INTEGRITY_INVALID","message":"Frozen production plan required","trace_id":"b6d50a1707ad4a6a8bc23b17a3b03fae","retryable":false,"issues":[]}
+E       assert 422 == 201
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+tests\integration\db\test_r11_modal.py:131: AssertionError</failure></testcase></testsuite></testsuites>

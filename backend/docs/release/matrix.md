@@ -1,0 +1,19 @@
+# Implemented-scope release matrix
+
+All paths below are actual tests. JUnit evidence must show execution and zero failures/errors/skips; a static matrix is not proof of a passing environment. M18 consolidates earlier tests instead of recreating their implementations.
+
+The current milestone mapping is the [S1 Windows/local declaration](S1-Windows-local.md). It follows the original G1-N/D/S/L/U/R definitions: local lifecycle/backup belongs to G1-R, and the historical additional G1-B row below is retained as an alias. Telemetry/security remains covered in S/R. Full G1-L still needs actual Linux/clean-environment evidence and full G1-R needs target deployment/migration acceptance. R30 records selected local readiness separately from those overall PARTIAL gates; selected static G2 does not enable full G2/G3 domains.
+
+| Gate | Existing implementation and checks | Scope / remaining gap |
+| --- | --- | --- |
+| G1-N | Native-only `tests/numerical/frame2d`, `native3d`, `shells`, `connected3d`, native shared postprocessing; `scripts/benchmark_runtime.py` | Independent closed forms/patch/axes/releases/units/quality; selected production static subsets and separately labeled local numerical APIs; vendor frame3d/comparison suites excluded |
+| G1-D | DB `test_jobs.py`, `test_workers.py`, `test_publication.py` | Duplicate/concurrent submission, expiry/reaper/fencing, late attempts, cancel races, partial file/DB failure, atomic publication |
+| G1-S | DB `test_storage.py`, `test_security.py`, `test_artifacts.py`, `test_http_jobs.py`, `test_r23_scopes.py`, `test_r08_results.py`, `test_r21_exports.py`; `tests/security` | RLS/API two tenants/four projects, native plan/job/event/indexed query/chunk/export/artifact scope, conditional/Range/cursor paths, warmed-read reauthorization, revocation during streams and I/O |
+| G1-L | `tests/reliability/workers`, DB `test_deployment.py`, `test_runtime_health.py` | Real Windows cancellation/timeout/OOM/parent-death tree cleanup, private initialization/restart, matching service lease expiry; Linux worker/clean VM unverified |
+| G1-U | DB `test_sdk.py`, opt-in `test_web_workspace.py`, `test_r21_browser.py`, `test_r22_browser.py`; frontend native tests | Real SDK and built workspace, refresh/reconnect, frozen revision/export recovery, cancellation/revocation/runtime status and analytic equality where tested; browser markers require explicit opt-in |
+| G1-R | `tests/security/test_telemetry.py`, DB `test_observability.py`, `tests/reliability/test_release_gate.py` | Trace/attempt/result correlation and no secret/model telemetry, negative release-gate tests; real cloud/TLS remain unverified |
+| G1-B | DB `test_lifecycle.py`, Windows `test_recovery.py`, `tests/contracts/test_lifecycle.py` | Scoped tombstones/GC/upload and publication races, maintenance exclusion, actual DB+file recovery and new native analysis, old-token/idempotency/accounting isolation; target cloud/Linux, untracked temp/work retention, large datasets and real-user migration remain open |
+
+HTTP conditional/Range and warmed indexed reads reauthorize before serving. Frontend decoded-result caching is scoped to actor/project/result/manifest and covered by its native tests; actual browser reconnect/revocation supplements these tests. There is no new shared cache authority. Agent/study endpoints are not implemented, so Agent permissions are future gates rather than fictitious tests. Target S3/JWKS offline adapter tests are not target cloud acceptance.
+
+The fault matrix includes real process OOM/timeout/cancellation and parent death, worker lease expiry/stale owner rejection, concurrent reapers charging once, upload interruption, database connection termination with transaction rollback, storage corruption, publication failure, credential/membership revocation, lost submit acknowledgment and idempotent replay. Existing tests remain authoritative; no numerical deadline, isolation limit or tolerance is relaxed for M18.

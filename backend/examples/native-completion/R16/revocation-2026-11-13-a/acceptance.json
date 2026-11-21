@@ -1,0 +1,30 @@
+{
+  "status": "passed",
+  "checks_passed": 6,
+  "duration_seconds": 168.89,
+  "schema": "0025_pdelta_diagnostics",
+  "product_source_modified": false,
+  "persistent_user_database_modified": false,
+  "native_profile": "native-profile.json",
+  "covered": [
+    "Local captured credential and membership revocation during actual native solving; HTTP reads denied and process stops",
+    "Revocation committed before real publication authorization check under the ownership fence; completed result stays private",
+    "Restoring access does not revive terminal attempt; same idempotent submission returns same terminal job",
+    "Forged worker id, attempt id and fence rejected before and after actual publication",
+    "Exact committed owner replay produces no job/output/accounting change and only one published artifact",
+    "Real deadline expires; reaper settles failed job/expired attempt; old worker cannot publish staged result"
+  ],
+  "receipts": [
+    "expired-owner.json",
+    "forged-owner.json",
+    "revocation-credential-publication_authorization.json",
+    "revocation-credential-solving.json",
+    "revocation-membership-publication_authorization.json",
+    "revocation-membership-solving.json"
+  ],
+  "limits": [
+    "Controlled orderings of local credential/membership revocation, not every possible concurrent schedule or OIDC expiry",
+    "Remaining larger scientific/scale, backup/restore, installed runtime and broader platform qualification",
+    "Continuous section-force distributions/curved shapes and richer instability/process-limit diagnostics remain separate code gaps"
+  ]
+}

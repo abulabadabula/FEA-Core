@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "const": "frame",
+      "default": "frame",
+      "title": "Kind",
+      "type": "string"
+    },
+    "basis": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Basis",
+      "type": "string"
+    },
+    "axial": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Axial",
+      "type": "number"
+    },
+    "torsion": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Torsion",
+      "type": "number"
+    },
+    "bending_y": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Bending Y",
+      "type": "number"
+    },
+    "bending_z": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Bending Z",
+      "type": "number"
+    },
+    "shear_y": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Shear Y",
+      "type": "number"
+    },
+    "shear_z": {
+      "default": 1.0,
+      "exclusiveMinimum": 0,
+      "maximum": 1,
+      "title": "Shear Z",
+      "type": "number"
+    }
+  },
+  "required": [
+    "basis"
+  ],
+  "title": "FrameStiffnessModifiers",
+  "type": "object"
+}

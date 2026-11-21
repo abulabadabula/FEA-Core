@@ -1,0 +1,86 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFile,writeFile,access} from 'node:fs/promises';
+const require=createRequire(import.meta.url),{chromium}=require(process.env.FEA_BROWSER_MODULE);
+const origin=process.env.FEA_BROWSER_ORIGIN,project=process.env.FEA_BROWSER_PROJECT;
+const fixture=JSON.parse(await readFile(process.env.FEA_BROWSER_FIXTURE,'utf8'));
+const receipt={status:'running',kind:fixture.kind,external:[],pageErrors:[],requests:[],checks:[]};
+const browser=await chromium.launch({executablePath:process.env.FEA_BROWSER_EXECUTABLE,headless:true});
+const bits=n=>{const bytes=Buffer.alloc(8);bytes.writeDoubleLE(n);return bytes.toString('hex');};
+let page;
+try{
+  const context=await browser.newContext({viewport:{width:1500,height:1050}});
+  context.setDefaultTimeout(30000);
+  await context.route('**/*',route=>{const url=new URL(route.request().url());if(url.origin!==origin&&!['data:','blob:'].includes(url.protocol)){receipt.external.push(url.origin);return route.abort();}return route.continue();});
+  page=await context.newPage();page.on('pageerror',e=>receipt.pageErrors.push(e.message));
+  page.on('request',r=>{const url=new URL(r.url());if(url.pathname.startsWith('/api/'))receipt.requests.push(r.method()+' '+url.pathname);});
+  await page.goto(origin+'/login');await page.getByLabel('Tenant ID',{exact:true}).fill(process.env.FEA_BROWSER_TENANT);
+  await page.getByLabel('Access token',{exact:true}).fill(process.env.FEA_BROWSER_TOKEN);
+  await page.getByRole('button',{name:'Connect',exact:true}).click();await page.waitForURL('**/projects');
+  await page.getByRole('heading',{name:process.env.FEA_BROWSER_PROJECT_NAME,exact:true}).locator('..').getByRole('button',{name:'Open Project',exact:true}).click();
+  await page.waitForURL('**/editor/'+project);await page.getByRole('button',{name:fixture.dimension+'D FEA',exact:true}).click();
+  const toolbar=page.getByLabel(fixture.dimension+'D FEA toolbar',{exact:true});await toolbar.waitFor();assert.equal(await toolbar.getByRole('button').count(),8);
+  const chooser=page.waitForEvent('filechooser');await toolbar.getByRole('button',{name:'Import JSON',exact:true}).click();
+  await(await chooser).setFiles({name:'r10-mesh-source.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture.document))});
+  await page.getByRole('button',{name:'Tools',exact:true}).click();await page.getByRole('menuitem',{name:'Save & Analyze',exact:true}).click();
+  const panel=page.getByRole('region',{name:'Analysis workflow'});
+  await panel.getByLabel('Mesh target size',{exact:true}).waitFor();
+  // A definition edit is one normal history step, including opening bounds and parameters.
+  await panel.getByLabel('Mesh target size',{exact:true}).fill('0.2');
+  await panel.getByLabel('Opening 1 u_max_m',{exact:true}).fill('0.5');
+  await panel.getByRole('button',{name:'Apply mesh definition',exact:true}).click();
+  assert.equal(await panel.getByLabel('Mesh target size',{exact:true}).inputValue(),'0.2');
+  await toolbar.getByRole('button',{name:'Undo',exact:true}).click();
+  assert.equal(await panel.getByLabel('Mesh target size',{exact:true}).inputValue(),'0.25');
+  assert.equal(await panel.getByLabel('Opening 1 u_max_m',{exact:true}).inputValue(),'0.6');
+  await toolbar.getByRole('button',{name:'Redo',exact:true}).click();assert.equal(await panel.getByLabel('Opening 1 u_max_m',{exact:true}).inputValue(),'0.5');
+  await toolbar.getByRole('button',{name:'Undo',exact:true}).click();receipt.checks.push('atomic mesh/opening undo-redo');
+  const publication=page.waitForResponse(r=>r.request().method()==='POST'&&/\/branches\/[^/]+\/revisions$/.test(new URL(r.url()).pathname));
+  await panel.getByRole('button',{name:'Save revision',exact:true}).click();const saved=await publication;assert.equal(saved.status(),201);
+  receipt.revision=(await saved.json()).revision.revision_id;
+  const validated=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/mesh-validation'));
+  await panel.getByRole('button',{name:'Preview FE mesh',exact:true}).click();const response=await validated;assert.equal(response.status(),200);
+  const preview=await response.json();assert.equal(preview.quality.passed,true);assert.ok(Math.abs(preview.quality.cells.reduce((a,c)=>a+c.area_m2,0)-.84)<1e-12);
+  receipt.mesh_hash=preview.mesh.mesh_hash;receipt.nodes=preview.mesh.nodes.length;receipt.elements=preview.mesh.elements.length;
+  const drawing=panel.getByLabel('Generated FE mesh preview',{exact:true});await drawing.waitFor();
+  assert.equal(await drawing.getByRole('button').count(),preview.mesh.edges.length);
+  const edge=drawing.getByRole('button').first();await edge.focus();await edge.press('Enter');
+  assert.ok((await panel.getByLabel('Mesh source trace',{exact:true}).innerText()).includes(fixture.dimension===2?'area:1':'shell:1'));
+  await drawing.scrollIntoViewIfNeeded();await page.screenshot({path:process.env.FEA_BROWSER_SCREENSHOT});
+  await panel.getByRole('button',{name:`Inspect source ${fixture.dimension===2?'area:1':'shell:1'}`,exact:true}).click();
+  await panel.waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Tools',exact:true}).click();await page.getByRole('menuitem',{name:'Save & Analyze',exact:true}).click();
+  await panel.getByLabel('Generated FE mesh preview',{exact:true}).waitFor();receipt.checks.push('FE edge locates original inspector without editing source');
+  const approved=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/meshes'));
+  await panel.getByRole('button',{name:'Approve and freeze mesh',exact:true}).click();const published=await approved;assert.equal(published.status(),201);
+  assert.equal((await published.json()).mesh_hash,receipt.mesh_hash);await panel.getByLabel('Approved mesh',{exact:true}).waitFor();
+  const planning=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/analysis-plans'));
+  await panel.getByRole('button',{name:'Review analysis plan',exact:true}).click();const planned=await planning;assert.equal(planned.status(),201,await planned.text());
+  const plan=(await planned.json()).plan;assert.equal(plan.execution.mesh.mesh_hash,receipt.mesh_hash);receipt.engine=plan.solver.engine;
+  const submission=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/analysis-jobs'));
+  await panel.getByRole('button',{name:'Submit reviewed plan',exact:true}).click();const submitted=await submission;assert.equal(submitted.status(),202);
+  receipt.job_id=(await submitted.json()).job_id;await writeFile(process.env.FEA_BROWSER_JOB,receipt.job_id);
+  await panel.getByRole('heading',{name:'Results · passed',exact:true}).waitFor({timeout:90000});
+  await panel.getByLabel('Result field',{exact:true}).selectOption(fixture.dimension===2?'plane_stress':'shell_surface_stress');
+  await panel.getByLabel('Result entity ID',{exact:true}).fill(fixture.dimension===2?'area:1':'shell:1');
+  await panel.getByRole('button',{name:'Load result slice',exact:true}).click();
+  await panel.getByRole('button',{name:'Probe result row 1',exact:true}).click();
+  const probe=panel.getByRole('region',{name:'Exact result probe'});await probe.waitFor();
+  const deadline=Date.now()+30000;while(true){try{await access(process.env.FEA_BROWSER_SDK);break;}catch{if(Date.now()>deadline)throw new Error('SDK evidence deadline');await new Promise(resolve=>setTimeout(resolve,25));}}
+  const sdk=JSON.parse(await readFile(process.env.FEA_BROWSER_SDK,'utf8')),row=sdk.rows[0];
+  receipt.probe=[];
+  for(const [i,name] of row.component_names.entries()){
+    const text=await probe.locator(`[data-component="${name}"] output`).innerText();
+    if(row.components[i]===null||row.availability?.[i]===false)assert.equal(text,'n/a');
+    else assert.equal(bits(Number(text)),bits(row.components[i]));
+    receipt.probe.push({component:name,bits:row.components[i]===null?null:bits(Number(text))});
+  }
+  assert.equal(sdk.mesh_hash,receipt.mesh_hash);receipt.checks.push('real Worker original-object surface query and float64 SDK probe');
+  const download=page.waitForEvent('download');await toolbar.getByRole('button',{name:'Export JSON',exact:true}).click();
+  const exported=JSON.parse(await readFile(await(await download).path(),'utf8'));
+  const actual=fixture.dimension===2?exported:exported.model;
+  const expected=fixture.dimension===2?fixture.document:fixture.document.model;
+  assert.deepEqual(actual,expected);receipt.checks.push('source export preserved after mesh/solve');
+  assert.deepEqual(receipt.pageErrors,[]);assert.deepEqual(receipt.external,[]);receipt.status='passed';
+}catch(e){receipt.status='failed';receipt.error=String(e);if(page){receipt.text=(await page.locator('body').innerText()).slice(-10000);await page.screenshot({path:process.env.FEA_BROWSER_SCREENSHOT}).catch(()=>{});}throw e;}
+finally{await writeFile(process.env.FEA_BROWSER_RECEIPT,JSON.stringify(receipt,null,2));await browser.close();}

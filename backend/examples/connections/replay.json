@@ -1,0 +1,224 @@
+{
+  "installed_cli": true,
+  "worker_publication_claimed": false,
+  "hand_reference_solves": [
+    {
+      "name": "frame-truss-axial",
+      "engine": "native-2d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UX",
+          "expected": 0.1,
+          "observed": 0.10000000000000002
+        }
+      ]
+    },
+    {
+      "name": "frame-truss-moment",
+      "engine": "native-2d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UY",
+          "expected": 0.05,
+          "observed": 0.05000000000000002
+        },
+        {
+          "node": "b",
+          "dof": "RZ",
+          "expected": 0.1,
+          "observed": 0.10000000000000003
+        }
+      ]
+    },
+    {
+      "name": "frame-plane-axial",
+      "engine": "native-plane-2d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UX",
+          "expected": 0.15,
+          "observed": 0.15
+        }
+      ]
+    },
+    {
+      "name": "truss-plane-axial",
+      "engine": "native-plane-2d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UX",
+          "expected": 0.15,
+          "observed": 0.15
+        }
+      ]
+    },
+    {
+      "name": "spatial-chain-axial",
+      "engine": "pynite-3d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UX",
+          "expected": 0.1,
+          "observed": 0.1
+        },
+        {
+          "node": "end",
+          "dof": "UX",
+          "expected": 0.2,
+          "observed": 0.2
+        }
+      ]
+    },
+    {
+      "name": "spatial-chain-bending",
+      "engine": "pynite-3d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UY",
+          "expected": -0.08333333333333333,
+          "observed": -0.08333333333333333
+        },
+        {
+          "node": "b",
+          "dof": "RZ",
+          "expected": -0.15,
+          "observed": -0.15000000000000002
+        },
+        {
+          "node": "end",
+          "dof": "UY",
+          "expected": -0.26666666666666666,
+          "observed": -0.26666666666666666
+        },
+        {
+          "node": "end",
+          "dof": "RZ",
+          "expected": -0.2,
+          "observed": -0.2
+        }
+      ]
+    },
+    {
+      "name": "distinct-coincident",
+      "engine": "native-2d",
+      "quality": "passed",
+      "displacements": [
+        {
+          "node": "b",
+          "dof": "UY",
+          "expected": -0.03333333333333333,
+          "observed": -0.03333333333333335
+        },
+        {
+          "node": "b2",
+          "dof": "UY",
+          "expected": 0,
+          "observed": 0.0
+        }
+      ]
+    }
+  ],
+  "closed_boundaries": [
+    {
+      "name": "released-mechanism",
+      "code": "NUMERICAL_INSTABILITY"
+    },
+    {
+      "name": "shell-unverified",
+      "code": "PLAN_MODEL_INVALID"
+    },
+    {
+      "name": "spatial-equal",
+      "code": "PLAN_MODEL_INVALID"
+    },
+    {
+      "name": "spatial-diaphragm",
+      "code": "PLAN_MODEL_INVALID"
+    },
+    {
+      "name": "spatial-body",
+      "code": "PLAN_MODEL_INVALID"
+    }
+  ],
+  "files": {
+    "catalog.json": "sha256:1596439a59b6f4581c067f74c2cc69a717617ffc47f63faf9ad4df58dd83c50a",
+    "connections-frame-plane.api.json": "sha256:183a35a3f3d88be43a6717b3f6a93b2599e7896ed547eb2248fff39ce2a1bd58",
+    "connections-frame-truss.api.json": "sha256:52a093c3275e498d439ace1326ccad2689b79bb0db94276324aeb6e8e0d45643",
+    "connections-shell-unknown.api.json": "sha256:0f3695967edfd38a085143612e1365972c30cb7154ad1a9de070e847c0bfe2c4",
+    "connections-spatial.api.json": "sha256:1d54bf8ac6ab6e26a5e4f1c482521fe17701de8d732eded5b0b6aee9edc7584d",
+    "distinct-coincident.bundle.json": "sha256:01427fb7811dc7735c5ff194c8fa3c4329eea0afeac3d3de9303a7af29b6a301",
+    "distinct-coincident.connection-report.json": "sha256:3a278113ca14023bb1cd06119379c868dfdc84b03871ce622b7df208e49244fd",
+    "distinct-coincident.connection-request.json": "sha256:bf2650e1f7aa3f01800e233260d31654a88aaf9f51811995e722019630ce44d5",
+    "distinct-coincident.model.json": "sha256:a5578e014ccd62a34eb1ad9b9adadbd94b02ef71b813528522088cd87c5afc63",
+    "distinct-coincident.plan-input.json": "sha256:0808f19fcdfcbd2ac72215f36b391e1589aa73b6f1d81c83583ec778f33c79de",
+    "focused.junit.xml": "sha256:6189e456e96e54b9b3846aff44095b3ccbad453b9621c0e5c3b682681c7ed392",
+    "frame-plane-axial.bundle.json": "sha256:3e99f8d3dbe856131855996b5a48cfaadf64f70de3375b67b68ce80493eff8a2",
+    "frame-plane-axial.connection-report.json": "sha256:a958dd89b89aec99c60f480fcc84cb4416009c9c0f762c3873cb4e32020aa078",
+    "frame-plane-axial.connection-request.json": "sha256:8475157f6ae0162ec3bc27e7347bed15c26837167b6ffa4c32b60659bc380499",
+    "frame-plane-axial.model.json": "sha256:a01e730dff06dd903db564d29baaec11b8ff42315d4c4dbaee336e3fcc573322",
+    "frame-plane-axial.plan-input.json": "sha256:802d1170c584d3c93f8ef1c2cba67b65e36e64de5da39b77784ea8aefd540fb7",
+    "frame-truss-axial.bundle.json": "sha256:b88fc9d1a8dcd40830262928f3c4101257db668827493692584c6e3bacc85e3b",
+    "frame-truss-axial.connection-report.json": "sha256:f99968b03589b50013ae7f7da78d5f043ae5fcb88f74812fa1888604683fe18a",
+    "frame-truss-axial.connection-request.json": "sha256:14b74a64391fc725bfb75cbf0a1481ec02a5f4f7601a5c2a7171a4c2490bff08",
+    "frame-truss-axial.model.json": "sha256:cd70e33cfaa8fb88fb9cdada7baf36b4c32f8912a6ce9d62c3ec011c5431e2b7",
+    "frame-truss-axial.plan-input.json": "sha256:0808f19fcdfcbd2ac72215f36b391e1589aa73b6f1d81c83583ec778f33c79de",
+    "frame-truss-moment.bundle.json": "sha256:9604e0838fad0633317c7c5a0c7a9e621932e7ef8f6f434398ca25b1fdd8e55c",
+    "frame-truss-moment.connection-report.json": "sha256:ecc23f23b78a671692c5fa2d0b96f5566e05b786b85c2194cf4a0bb43a8bfbfe",
+    "frame-truss-moment.connection-request.json": "sha256:923400a5e3379ae42f180df5464e556bbccc24a7e8afce42b29b28a85ea72ba6",
+    "frame-truss-moment.model.json": "sha256:b35ce1c55ecc9abdb3b8719c7f6e39fd5825431b6cd8699d8c843e131969f3be",
+    "frame-truss-moment.plan-input.json": "sha256:0808f19fcdfcbd2ac72215f36b391e1589aa73b6f1d81c83583ec778f33c79de",
+    "ordinary.junit.xml": "sha256:0accd77eeb2a5885674a244f64aee54ca5897b09da691e82fb6a7c702f92443f",
+    "postgres-partial-result.json": "sha256:07558dfb4879472421f8c49415bd86a29c76a2f628e3d635d061599393ef5743",
+    "postgres-partial.log": "sha256:590941be77b9576e9b08f8825779c0ba60b8d32decfe3655dc90eacf8c4816b4",
+    "postgres-result.json": "sha256:8dcc77f8f7e5549839a7acd1c91b53a8b781fe35a6cb100a8c73399fc9dd7e9a",
+    "postgres.junit.xml": "sha256:7c5327b538996593ea6ea9dfbf8acddb71b99c6a9742ed8eb6e546d99284ebbc",
+    "pynite-source-inventory.json": "sha256:7693868328f754cce474adb26bb441c0eb688fd6460a4a7d0fc84147f25b8b58",
+    "README.md": "sha256:b4809a2a31e200a5e24157414c5477b4e013970a3ba0c9281926cd38cc9abb3c",
+    "released-mechanism.connection-report.json": "sha256:44d6a875685f8e60fec9e94b1d0138eb5afdfa85091d6911ff5e97d29f91e2a9",
+    "released-mechanism.connection-request.json": "sha256:1104889726ab6bc3ae6d79fb2f1b1604aa9db9fd6fc9fb0f03614bc422e66b64",
+    "released-mechanism.model.json": "sha256:b27cd33bc7b9701d53e5681e6fc2556126b509975ecb22d9d8b56d28fa64d73a",
+    "released-mechanism.plan-input.json": "sha256:0808f19fcdfcbd2ac72215f36b391e1589aa73b6f1d81c83583ec778f33c79de",
+    "released-mechanism.rejection.json": "sha256:4c268120434f1ce1240a93904bb4d0dbe719b53abf8c62698fc75ade48bb11eb",
+    "shell-unverified.connection-report.json": "sha256:d90c016537d5882687f5b3c920c9e04726cd7e072c721c6d100ff30b56908e83",
+    "shell-unverified.connection-request.json": "sha256:4c7abeb04ec1d194f8beceba6f567704d5cb931b7b90d0e46110bb9d1a03cd8f",
+    "shell-unverified.model.json": "sha256:530c17f618886dc83a9d83ed3f1ed40d1e7a4c277a9d4b045cb0d88e891ac510",
+    "shell-unverified.plan-input.json": "sha256:f1d40c603d03a9233334ac167104b3d6bf4cafc01f3f660f384582f3337d5f1a",
+    "shell-unverified.rejection.json": "sha256:757fa0e91bd85021f6a53529911ef5b8ecf114dd704b37ac593b52412eb9c962",
+    "spatial-body.model.json": "sha256:9db150d651e87962e6d60f1d0ef973b4c955b93c0812699e2f4e5c7bed0cee31",
+    "spatial-body.plan-input.json": "sha256:f1d40c603d03a9233334ac167104b3d6bf4cafc01f3f660f384582f3337d5f1a",
+    "spatial-body.rejection.json": "sha256:ca1009c26eb9d0fe6e449d16775c1932dd2ef2c86eb1c4e65e54c9fdc6a2ffad",
+    "spatial-chain-axial.bundle.json": "sha256:85815a8d368063a93d37331a086b7020b402302453f256d084412e09b40167c9",
+    "spatial-chain-axial.connection-report.json": "sha256:7ef3bde2616114256e7c4a477cf0068db10a313e7eb7f4b7fef7d238e22c789a",
+    "spatial-chain-axial.connection-request.json": "sha256:ec34d2064c9e559731e91fec7597a1a293a3d124bc73e3064250bc2a1f6beddc",
+    "spatial-chain-axial.model.json": "sha256:0a72ba28b7dbf5e5f8222c428bca058dae30c01d61442694cebec1e1f9bc075b",
+    "spatial-chain-axial.plan-input.json": "sha256:f1d40c603d03a9233334ac167104b3d6bf4cafc01f3f660f384582f3337d5f1a",
+    "spatial-chain-bending.bundle.json": "sha256:f77f1a900ebe911c863e9633992f6e4fc7048b61bf1b91fe52f43affa9bb1579",
+    "spatial-chain-bending.connection-report.json": "sha256:113dea70ba202734b91557b174791beda916e0ca4036c4cad00fcb9bb8f70cb8",
+    "spatial-chain-bending.connection-request.json": "sha256:ba5825ca8b1e30f1905b03141f001c9399a13924d85eae2239d88dfe0cdfb044",
+    "spatial-chain-bending.model.json": "sha256:3b8b7056f12495efd2304fdb0003d332daf2aa82f1a447a331cbb9cededec08e",
+    "spatial-chain-bending.plan-input.json": "sha256:f1d40c603d03a9233334ac167104b3d6bf4cafc01f3f660f384582f3337d5f1a",
+    "spatial-diaphragm.model.json": "sha256:35b70d86d64b1f2a740e616c5f75784656fb4ba759f68f07cd9c3c85d1c3cd26",
+    "spatial-diaphragm.plan-input.json": "sha256:f1d40c603d03a9233334ac167104b3d6bf4cafc01f3f660f384582f3337d5f1a",
+    "spatial-diaphragm.rejection.json": "sha256:820db512070fb2fedd5bf4c43bad81e3fbb3914bafb7dd328bd1c99df5e899cd",
+    "spatial-equal.model.json": "sha256:53206e4103a83a0571b40beef8e8a90666b9388cabf2270f4252080ef59d78a6",
+    "spatial-equal.plan-input.json": "sha256:f1d40c603d03a9233334ac167104b3d6bf4cafc01f3f660f384582f3337d5f1a",
+    "spatial-equal.rejection.json": "sha256:46186ac04dcbc73c6ffea54cda1800806ab4d0cc81576a1e3908ddd7637ed421",
+    "truss-plane-axial.bundle.json": "sha256:cb7c1376ddaf17a8794c6281d315288cb21e2822b939e3d11c068986d656918a",
+    "truss-plane-axial.connection-report.json": "sha256:33e3d54805c709ad4d38130ed95b83120275fb43c6297348b4612d1be2dd2029",
+    "truss-plane-axial.connection-request.json": "sha256:2d399aceb0d5f3d2a1f8a7ec3f61a4b4671aa935bc9c93f9b7514b5bb6dea798",
+    "truss-plane-axial.model.json": "sha256:a5a9df02488e60d397b40d60e1aa7fef2cab79fea77883a85b4e40e417b54956",
+    "truss-plane-axial.plan-input.json": "sha256:802d1170c584d3c93f8ef1c2cba67b65e36e64de5da39b77784ea8aefd540fb7"
+  }
+}

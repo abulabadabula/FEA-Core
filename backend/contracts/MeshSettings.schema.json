@@ -1,0 +1,121 @@
+{
+  "$defs": {
+    "MeshGenerationSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "output_topology": {
+          "default": "plane4",
+          "enum": [
+            "plane3",
+            "plane4"
+          ],
+          "title": "Output Topology",
+          "type": "string"
+        }
+      },
+      "title": "MeshGenerationSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "generator": {
+      "default": "explicit",
+      "enum": [
+        "explicit",
+        "generate"
+      ],
+      "title": "Generator",
+      "type": "string"
+    },
+    "generator_version": {
+      "default": "explicit-planar/1",
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Generator Version",
+      "type": "string"
+    },
+    "seed": {
+      "default": 0,
+      "maximum": 2147483647,
+      "minimum": 0,
+      "title": "Seed",
+      "type": "integer"
+    },
+    "target_size_m": {
+      "anyOf": [
+        {
+          "exclusiveMinimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Target Size M"
+    },
+    "generation": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MeshGenerationSettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "absolute_tolerance_m": {
+      "default": 1e-12,
+      "maximum": 1,
+      "minimum": 1e-15,
+      "title": "Absolute Tolerance M",
+      "type": "number"
+    },
+    "relative_tolerance": {
+      "default": 1e-10,
+      "exclusiveMinimum": 0,
+      "maximum": 0.0001,
+      "title": "Relative Tolerance",
+      "type": "number"
+    },
+    "minimum_scaled_jacobian": {
+      "default": 1e-10,
+      "exclusiveMinimum": 0,
+      "maximum": 0.1,
+      "title": "Minimum Scaled Jacobian",
+      "type": "number"
+    },
+    "maximum_aspect_ratio": {
+      "default": 1000.0,
+      "maximum": 1000000.0,
+      "minimum": 1,
+      "title": "Maximum Aspect Ratio",
+      "type": "number"
+    },
+    "max_nodes": {
+      "default": 5000,
+      "maximum": 5000,
+      "minimum": 1,
+      "title": "Max Nodes",
+      "type": "integer"
+    },
+    "max_elements": {
+      "default": 5000,
+      "maximum": 5000,
+      "minimum": 1,
+      "title": "Max Elements",
+      "type": "integer"
+    },
+    "topology_check_budget": {
+      "default": 1000000,
+      "maximum": 1000000,
+      "minimum": 1,
+      "title": "Topology Check Budget",
+      "type": "integer"
+    }
+  },
+  "title": "MeshSettings",
+  "type": "object"
+}

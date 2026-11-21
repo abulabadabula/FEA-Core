@@ -1,0 +1,131 @@
+{
+  "$defs": {
+    "SpatialSample": {
+      "additionalProperties": false,
+      "properties": {
+        "station": {
+          "title": "Station",
+          "type": "number"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "local_translation": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Translation",
+          "type": "array"
+        },
+        "local_force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Force",
+          "type": "array"
+        },
+        "local_moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Moment",
+          "type": "array"
+        }
+      },
+      "required": [
+        "station",
+        "coordinates",
+        "local_translation",
+        "local_force",
+        "local_moment"
+      ],
+      "title": "SpatialSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "local_joint_displacements": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 12,
+      "minItems": 12,
+      "title": "Local Joint Displacements",
+      "type": "array"
+    },
+    "end_actions": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 12,
+      "minItems": 12,
+      "title": "End Actions",
+      "type": "array"
+    },
+    "samples": {
+      "items": {
+        "$ref": "#/$defs/SpatialSample"
+      },
+      "title": "Samples",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case_id",
+    "local_joint_displacements",
+    "end_actions",
+    "samples"
+  ],
+  "title": "SpatialMemberCase",
+  "type": "object"
+}

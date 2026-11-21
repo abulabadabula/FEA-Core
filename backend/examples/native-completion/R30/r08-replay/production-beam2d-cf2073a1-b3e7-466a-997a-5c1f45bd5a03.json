@@ -1,0 +1,127 @@
+{
+  "kind": "beam2d",
+  "encoding": "fea-indexed-npy/1",
+  "job_id": "cf2073a1-b3e7-466a-997a-5c1f45bd5a03",
+  "result_id": "0b3af812-e8bf-4515-afe8-0ddcc4e72119",
+  "quality": "passed",
+  "field_rows": 63,
+  "blocks": 1,
+  "pack_bytes": 30121,
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 8876,
+    "exit_code": 0,
+    "elapsed_ms": 1937,
+    "cpu_ms": 1578,
+    "peak_memory_bytes": 132726784,
+    "log_bytes": 0,
+    "output_bytes": 48156,
+    "error_code": null
+  },
+  "fields": [
+    {
+      "field": "member_axial_stress",
+      "rows": 11,
+      "pages": 4,
+      "json_bytes": 8466,
+      "binary_bytes": 9693
+    },
+    {
+      "field": "member_displacement",
+      "rows": 11,
+      "pages": 4,
+      "json_bytes": 8840,
+      "binary_bytes": 9792
+    },
+    {
+      "field": "member_force",
+      "rows": 11,
+      "pages": 4,
+      "json_bytes": 8741,
+      "binary_bytes": 9704
+    },
+    {
+      "field": "member_moment",
+      "rows": 11,
+      "pages": 4,
+      "json_bytes": 8758,
+      "binary_bytes": 9748
+    },
+    {
+      "field": "member_rotation",
+      "rows": 11,
+      "pages": 4,
+      "json_bytes": 8860,
+      "binary_bytes": 9781
+    },
+    {
+      "field": "nodal_rotation",
+      "rows": 2,
+      "pages": 1,
+      "json_bytes": 1285,
+      "binary_bytes": 1518
+    },
+    {
+      "field": "nodal_translation",
+      "rows": 2,
+      "pages": 1,
+      "json_bytes": 1282,
+      "binary_bytes": 1518
+    },
+    {
+      "field": "support_force",
+      "rows": 2,
+      "pages": 1,
+      "json_bytes": 1280,
+      "binary_bytes": 1518
+    },
+    {
+      "field": "support_moment",
+      "rows": 2,
+      "pages": 1,
+      "json_bytes": 1289,
+      "binary_bytes": 1525
+    }
+  ],
+  "narrow_query": {
+    "filter": {
+      "field": "nodal_translation",
+      "entity_ids": [
+        "node:1"
+      ],
+      "case_ids": [
+        "case:1"
+      ],
+      "limit": 1000,
+      "analysis_entity_ids": [
+        "an:node:0"
+      ],
+      "coordinate_min": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "coordinate_max": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "rows": 1,
+    "windows": [
+      {
+        "offset": 0,
+        "bytes": 64
+      },
+      {
+        "offset": 28907,
+        "bytes": 1214
+      },
+      {
+        "offset": 64,
+        "bytes": 28843
+      }
+    ],
+    "response_bytes": 979
+  }
+}

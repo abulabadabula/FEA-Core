@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="10" time="240.740" timestamp="2026-11-05T12:30:44.517146+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r08_results" name="test_r08_real_native_fields_equal_json_binary_chunks_and_immutable_versions[beam2d]" time="38.328" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_real_native_fields_equal_json_binary_chunks_and_immutable_versions[shell-thick]" time="34.051" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_real_native_fields_equal_json_binary_chunks_and_immutable_versions[body]" time="34.211" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_real_native_fields_equal_json_binary_chunks_and_immutable_versions[building]" time="62.792" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_corruption_fails_before_any_binary_response[block]" time="12.091" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_corruption_fails_before_any_binary_response[truncate]" time="10.589" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_corruption_fails_before_any_binary_response[directory]" time="10.420" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_revocation_blocks_cached_and_inflight_binary_pages[False]" time="10.935" /><testcase classname="tests.integration.db.test_r08_results" name="test_r08_revocation_blocks_cached_and_inflight_binary_pages[True]" time="12.338"><failure message="AssertionError: {&quot;code&quot;:&quot;RESOURCE_NOT_FOUND&quot;,&quot;message&quot;:&quot;Resource is unavailable&quot;,&quot;trace_id&quot;:&quot;289df96c6f004dca8fd36fe7e882072f&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[]}&#10;assert 404 == 401&#10; +  where 404 = &lt;Response [404 Not Found]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x00000184141B8DA0&gt;, [{'Authorization': 'Bearer fea_c_R5_I-Pkp9cPHTSPX2Sou...orkers.runner.worker.Worker object at 0x00000184149A28D0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000184147FC7A0&gt;)
+completed = ('/api/v1/projects/ebe3f4ce-3f19-4744-a6d2-f3c0795ceffb', &lt;Response [202 Accepted]&gt;, PublishedResult(schema_version='f...one), created_at=datetime.datetime(2026, 11, 5, 12, 34, 32, 579780, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland'))))
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:51002/fea_test_b6962d0803984b9496aa6f9f77d0958d)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x00000184147FFE60&gt;
+during_read = True
+
+    @pytest.mark.parametrize("during_read", [False, True])
+    def test_r08_revocation_blocks_cached_and_inflight_binary_pages(
+        http, completed, admin_engine, monkeypatch, during_read
+    ):
+        prefix, _, result = completed
+        endpoint = prefix + f"/results/{result.result_id}/queries"
+        headers = {**http[1][0], "Accept": BINARY_MEDIA}
+        query = {"field": "nodal_translation"}
+        initial = http[0].post(endpoint, headers=headers, json=query)
+        assert initial.status_code == 200
+    
+        def revoke():
+            with admin_engine.begin() as conn:
+                conn.execute(
+                    update(CredentialRow)
+                    .where(
+                        CredentialRow.token_hash
+                        == token_digest(headers["Authorization"].removeprefix("Bearer "))
+                    )
+                    .values(revoked_at=datetime.now(UTC))
+                )
+    
+        if during_read:
+            store = http[2].artifacts.store
+            original = store.read_verified_range
+    
+            def read_then_revoke(*args, **kwargs):
+                value = original(*args, **kwargs)
+                revoke()
+                return value
+    
+            monkeypatch.setattr(store, "read_verified_range", read_then_revoke)
+            response = http[0].post(endpoint, headers=headers, json=query)
+        else:
+            revoke()
+            response = http[0].post(
+                endpoint, headers={**headers, "If-None-Match": initial.headers["ETag"]}, json=query
+            )
+&gt;       assert response.status_code == 401, response.text
+E       AssertionError: {"code":"RESOURCE_NOT_FOUND","message":"Resource is unavailable","trace_id":"289df96c6f004dca8fd36fe7e882072f","retryable":false,"issues":[]}
+E       assert 404 == 401
+E        +  where 404 = &lt;Response [404 Not Found]&gt;.status_code
+
+tests\integration\db\test_r08_results.py:245: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r08_results" name="test_r08_legacy_actual_native_fields_still_query_json_and_binary" time="11.568" /></testsuite></testsuites>

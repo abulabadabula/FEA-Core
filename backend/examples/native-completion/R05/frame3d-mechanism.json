@@ -1,0 +1,347 @@
+{
+  "format": "Test-PDF 3D Preprocessor",
+  "units": {
+    "force": "kN",
+    "length": "m"
+  },
+  "model": {
+    "version": 2,
+    "nodes": [
+      {
+        "id": 1,
+        "x": 0,
+        "y": 0,
+        "z": 0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      },
+      {
+        "id": 2,
+        "x": 3,
+        "y": 0,
+        "z": 0,
+        "restraints": []
+      }
+    ],
+    "frames": [
+      {
+        "id": 1,
+        "nodes": [
+          1,
+          2
+        ],
+        "sectionId": "sec-sdk-circle",
+        "rotation": 0,
+        "releasesI": [
+          "RZ"
+        ],
+        "releasesJ": []
+      }
+    ],
+    "shells": [],
+    "shellSections": [],
+    "constraints": [],
+    "groups": [],
+    "massSources": [],
+    "functions": [],
+    "combinations": [
+      {
+        "id": 1,
+        "name": "R05 affine static",
+        "method": "Linear Add",
+        "cases": [
+          {
+            "caseId": 2,
+            "factor": 0.4
+          },
+          {
+            "caseId": 4,
+            "factor": 0.6
+          }
+        ]
+      }
+    ],
+    "patterns": [
+      {
+        "id": 1,
+        "name": "AXIAL",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 2,
+        "name": "BEND_Y",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 3,
+        "name": "MOMENT_Z",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 4,
+        "name": "UDL_Y",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 5,
+        "name": "SELF_WEIGHT",
+        "type": "Other",
+        "selfWeight": 1
+      },
+      {
+        "id": 6,
+        "name": "BEND_Z",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 7,
+        "name": "TORSION",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 8,
+        "name": "MOMENT_Y",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "AXIAL",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "BEND_Y",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 2,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "MOMENT_Z",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 3,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "UDL_Y",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 4,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "SELF_WEIGHT",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 5,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "BEND_Z",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 6,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "TORSION",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 7,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "MOMENT_Y",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 8,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "loads": [
+      {
+        "id": 1,
+        "patternId": 1,
+        "target": "node:2",
+        "values": [
+          1,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 2,
+        "patternId": 2,
+        "target": "node:2",
+        "values": [
+          0,
+          -1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 3,
+        "patternId": 3,
+        "target": "node:2",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0.2
+        ]
+      },
+      {
+        "id": 4,
+        "patternId": 4,
+        "target": "frame:1",
+        "values": [
+          0,
+          -0.5,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 6,
+        "patternId": 6,
+        "target": "node:2",
+        "values": [
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 7,
+        "patternId": 7,
+        "target": "node:2",
+        "values": [
+          0,
+          0,
+          0,
+          0.5,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 8,
+        "patternId": 8,
+        "target": "node:2",
+        "values": [
+          0,
+          0,
+          0,
+          0,
+          -0.3,
+          0
+        ]
+      }
+    ],
+    "gravity": [
+      0.0,
+      0.0,
+      -9.80665
+    ]
+  },
+  "library": {
+    "materials": [
+      {
+        "id": "mat-sdk-steel",
+        "name": "Benchmark steel",
+        "type": "Steel",
+        "youngsModulus": 200000.0,
+        "poissonRatio": 0.3,
+        "density": 7850.0,
+        "source": "user",
+        "createdAt": "2026-10-23T00:00:00Z"
+      }
+    ],
+    "sections": [
+      {
+        "id": "sec-sdk-circle",
+        "name": "R05 synthetic uncoupled section",
+        "type": "Custom",
+        "materialId": "mat-sdk-steel",
+        "area": 10000.0,
+        "Ix": 4000000.0,
+        "Iy": 8000000.0,
+        "dimensions": {
+          "area": 10000.0,
+          "Ix": 4000000.0,
+          "Iy": 8000000.0
+        },
+        "source": "user",
+        "createdAt": "2026-10-23T00:00:00Z",
+        "torsion": {
+          "J": 10000000.0,
+          "unit": "mm4",
+          "method": "explicit",
+          "source": "Synthetic explicit Saint-Venant J for software verification"
+        }
+      }
+    ]
+  }
+}

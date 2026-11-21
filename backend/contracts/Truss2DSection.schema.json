@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "truss2d",
+      "default": "truss2d",
+      "title": "Kind",
+      "type": "string"
+    },
+    "material_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Material Id",
+      "type": "string"
+    },
+    "A": {
+      "exclusiveMinimum": 0,
+      "title": "A",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "material_id",
+    "A"
+  ],
+  "title": "Truss2DSection",
+  "type": "object"
+}

@@ -1,0 +1,36 @@
+{
+  "initial_trials": [
+    {
+      "profile": "native-focused-initial.json",
+      "passed": 2,
+      "failed": 3,
+      "seconds": 7.94,
+      "finding": "Sparse inertia cannot resolve16/32 station shifts;64-station admission unresolved. No qualification or threshold increase."
+    },
+    {
+      "profile": "native-regression-initial.json",
+      "passed": 78,
+      "failed": 2,
+      "seconds": 45.5,
+      "finding": "Explicit dense spectral quality failed only reported_residual comparison for16/32: sparse-vs-dense accumulation mismatch,2.92e-12/7.57e-12 against1e-12. Physical residual metrics passed."
+    }
+  ],
+  "fix": "Quality uses independently reassembled sparse residual operators for selected sparse solver while separate dense copies serve explicit dense spectral reference. Dense solver path, all thresholds and all reference algorithms unchanged. False reported-residual test retains strict1e-12 rejection.",
+  "focused_after_fix": {
+    "passed": 92,
+    "seconds": 98.16
+  },
+  "final_regression": {
+    "passed": 946,
+    "deselected": 1,
+    "seconds": 260.73
+  },
+  "installed_profile": {
+    "initial_failed": 4,
+    "initial_seconds": 36.22,
+    "initial_reason": "New harness omitted canonical schema_version; all failures before numerical jobs; corrected through CanonicalModel serialization. Failed DB retained.",
+    "final_passed": 4,
+    "final_seconds": 84.79,
+    "final_data_removed": true
+  }
+}

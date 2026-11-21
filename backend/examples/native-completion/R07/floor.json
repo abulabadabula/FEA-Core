@@ -1,0 +1,201 @@
+{
+  "model": {
+    "version": 2,
+    "nodes": [
+      {
+        "id": 1,
+        "x": -2.0,
+        "y": 0.0,
+        "z": 0.0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      },
+      {
+        "id": 2,
+        "x": -2.0,
+        "y": 0.0,
+        "z": 3.0,
+        "restraints": []
+      },
+      {
+        "id": 3,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      },
+      {
+        "id": 4,
+        "x": 0.0,
+        "y": 0.0,
+        "z": 3.0,
+        "restraints": []
+      },
+      {
+        "id": 5,
+        "x": 2.0,
+        "y": 0.0,
+        "z": 0.0,
+        "restraints": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      },
+      {
+        "id": 6,
+        "x": 2.0,
+        "y": 0.0,
+        "z": 3.0,
+        "restraints": []
+      }
+    ],
+    "frames": [
+      {
+        "id": 1,
+        "nodes": [
+          1,
+          2
+        ],
+        "sectionId": "r07-section-1",
+        "rotation": 0.0,
+        "releasesI": [],
+        "releasesJ": [],
+        "formulation": "euler_bernoulli"
+      },
+      {
+        "id": 2,
+        "nodes": [
+          3,
+          4
+        ],
+        "sectionId": "r07-section-1",
+        "rotation": 0.0,
+        "releasesI": [],
+        "releasesJ": [],
+        "formulation": "euler_bernoulli"
+      },
+      {
+        "id": 3,
+        "nodes": [
+          5,
+          6
+        ],
+        "sectionId": "r07-section-1",
+        "rotation": 0.0,
+        "releasesI": [],
+        "releasesJ": [],
+        "formulation": "euler_bernoulli"
+      }
+    ],
+    "shells": [],
+    "shellSections": [],
+    "constraints": [
+      {
+        "id": 1,
+        "name": "floor",
+        "type": "Diaphragm",
+        "nodes": [
+          2,
+          4,
+          6
+        ],
+        "dofs": [
+          "UX",
+          "UY"
+        ],
+        "referenceNodeId": 4
+      }
+    ],
+    "groups": [],
+    "patterns": [
+      {
+        "id": 1,
+        "name": "benchmark",
+        "type": "Other",
+        "selfWeight": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "id": 1,
+        "patternId": 1,
+        "target": "node:6",
+        "values": [
+          1.0,
+          0.5,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "massSources": [],
+    "functions": [],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "R07 static",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1.0
+          }
+        ]
+      }
+    ],
+    "combinations": []
+  },
+  "library": {
+    "materials": [
+      {
+        "id": "r07-material-1",
+        "name": "R07 synthetic material 1",
+        "type": "Steel",
+        "youngsModulus": 200000.0,
+        "poissonRatio": 0.3,
+        "density": 7850.0
+      }
+    ],
+    "sections": [
+      {
+        "id": "r07-section-1",
+        "name": "R07 explicit synthetic beam",
+        "type": "Custom",
+        "materialId": "r07-material-1",
+        "area": 10000.0,
+        "Ix": 4000000.0,
+        "Iy": 8000000.0,
+        "dimensions": {
+          "area": 10000.0,
+          "Ix": 4000000.0,
+          "Iy": 8000000.0
+        },
+        "torsion": {
+          "J": 10000000.0,
+          "unit": "mm4",
+          "method": "explicit",
+          "source": "R07 explicit synthetic Saint-Venant J"
+        }
+      }
+    ]
+  }
+}

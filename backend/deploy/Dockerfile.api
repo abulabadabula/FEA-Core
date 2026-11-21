@@ -1,0 +1,19 @@
+# API-only optional template. Linux numerical isolation remains unavailable.
+# Build from backend/: docker build --build-arg PYTHON_IMAGE=python:3.12.10-slim-bookworm ...
+# Supply an independently verified image digest for a release; no image was deployed here.
+ARG PYTHON_IMAGE
+FROM ${PYTHON_IMAGE}
+WORKDIR /app
+COPY pyproject.toml uv.lock alembic.ini ./
+COPY src ./src
+COPY migrations ./migrations
+# Install an already built wheel + a hash-pinned, platform-specific wheelhouse offline.
+# This avoids silently resolving a different dependency set inside the image.
+COPY deploy/wheelhouse /wheelhouse
+RUN python -m pip install --require-hashes --no-index --find-links=/wheelhouse -r /wheelhouse/requirements.lock \
+    && useradd --create-home --uid 10001 fea \
+    && mkdir /data && chown fea:fea /data
+USER 10001
+ENV FEA_DATA_DIR=/data
+EXPOSE 8000
+ENTRYPOINT ["fea", "serve"]

@@ -1,0 +1,2823 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.60",
+  "revisionId": "841b2de9-fb53-4720-9131-98af57577180",
+  "settings": {
+    "material_policy": "fixed_geometry_j2_mitc4_layers",
+    "settings": {
+      "id": "metal:path",
+      "case_id": "case:1",
+      "control": "displacement",
+      "targets": [
+        1e-06,
+        0.0001,
+        0.0002,
+        0,
+        -0.0002
+      ],
+      "constitutive": {
+        "hinges": [],
+        "shells": [
+          {
+            "element_id": "shell:1",
+            "layers": [
+              {
+                "thickness": 0.016666666666666666,
+                "E": 10000000,
+                "nu": 0,
+                "yield_stress": 100,
+                "hardening_pa": 100000,
+                "points": 3
+              },
+              {
+                "thickness": 0.016666666666666666,
+                "E": 10000000,
+                "nu": 0,
+                "yield_stress": 100,
+                "hardening_pa": 100000,
+                "points": 3
+              },
+              {
+                "thickness": 0.016666666666666666,
+                "E": 10000000,
+                "nu": 0,
+                "yield_stress": 100,
+                "hardening_pa": 100000,
+                "points": 3
+              },
+              {
+                "thickness": 0.016666666666666666,
+                "E": 10000000,
+                "nu": 0,
+                "yield_stress": 100,
+                "hardening_pa": 100000,
+                "points": 3
+              },
+              {
+                "thickness": 0.016666666666666666,
+                "E": 10000000,
+                "nu": 0,
+                "yield_stress": 100,
+                "hardening_pa": 100000,
+                "points": 3
+              },
+              {
+                "thickness": 0.016666666666666666,
+                "E": 10000000,
+                "nu": 0,
+                "yield_stress": 100,
+                "hardening_pa": 100000,
+                "points": 3
+              }
+            ]
+          }
+        ],
+        "max_dofs": 300
+      },
+      "control_node": "node:2",
+      "control_dof": "UX",
+      "preload_case_id": null,
+      "preload_steps": 5,
+      "newton": {
+        "max_iterations": 30,
+        "force_tolerance": 1e-08,
+        "displacement_tolerance": 1e-09
+      }
+    },
+    "layer_sources": [
+      {
+        "element_id": "shell:1",
+        "layer_index": 0,
+        "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+        "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+        "yield_basis": "Explicit synthetic uniaxial yield",
+        "hardening_basis": "Explicit isotropic H",
+        "integration_basis": "Three-point Gauss thickness quadrature"
+      },
+      {
+        "element_id": "shell:1",
+        "layer_index": 1,
+        "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+        "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+        "yield_basis": "Explicit synthetic uniaxial yield",
+        "hardening_basis": "Explicit isotropic H",
+        "integration_basis": "Three-point Gauss thickness quadrature"
+      },
+      {
+        "element_id": "shell:1",
+        "layer_index": 2,
+        "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+        "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+        "yield_basis": "Explicit synthetic uniaxial yield",
+        "hardening_basis": "Explicit isotropic H",
+        "integration_basis": "Three-point Gauss thickness quadrature"
+      },
+      {
+        "element_id": "shell:1",
+        "layer_index": 3,
+        "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+        "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+        "yield_basis": "Explicit synthetic uniaxial yield",
+        "hardening_basis": "Explicit isotropic H",
+        "integration_basis": "Three-point Gauss thickness quadrature"
+      },
+      {
+        "element_id": "shell:1",
+        "layer_index": 4,
+        "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+        "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+        "yield_basis": "Explicit synthetic uniaxial yield",
+        "hardening_basis": "Explicit isotropic H",
+        "integration_basis": "Three-point Gauss thickness quadrature"
+      },
+      {
+        "element_id": "shell:1",
+        "layer_index": 5,
+        "thickness_basis": "Explicit synthetic 0.1m total thickness split evenly",
+        "elastic_basis": "Explicit synthetic E and nu; not inferred from material name",
+        "yield_basis": "Explicit synthetic uniaxial yield",
+        "hardening_basis": "Explicit isotropic H",
+        "integration_basis": "Three-point Gauss thickness quadrature"
+      }
+    ],
+    "mass_policy": "not_used_in_static_material_path",
+    "transverse_shear": "elastic_layer_integrated_5_over_6"
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "jobId": "b6f91fb6-f614-4617-aee1-c8912ebd8d1b",
+  "layers": [
+    {
+      "id": "shell:1:g0:l0:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 0,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.048121638910345696,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l0:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 0,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.04166666666666667,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l0:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 0,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03521169442298764,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l1:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 1,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03145497224367903,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l1:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 1,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.02500000000000001,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l1:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 1,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.018545027756320977,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l2:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 2,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.014788305577012368,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l2:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 2,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.00833333333333334,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l2:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 2,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.001878361089654312,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l3:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 3,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.001878361089654298,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l3:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 3,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.008333333333333326,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l3:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 3,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.014788305577012354,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l4:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 4,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.018545027756320963,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l4:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 4,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.024999999999999994,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l4:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 4,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03145497224367902,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l5:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 5,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03521169442298763,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l5:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 5,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04166666666666666,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g0:l5:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 0,
+      "layer_index": 5,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04812163891034569,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654047e-05,
+        -5.892514814935571e-19
+      ],
+      "stress": [
+        -156.06313106559173,
+        -3.410605131648481e-13,
+        -1.1932563192428e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689344033,
+        9.219684344654048e-05,
+        9.219684344689988e-05,
+        -5.65386355108701e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689755e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l0:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 0,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.048121638910345696,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l0:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 0,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.04166666666666667,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l0:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 0,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03521169442298764,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l1:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 1,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03145497224367903,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l1:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 1,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.02500000000000001,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l1:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 1,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.018545027756320977,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l2:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 2,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.014788305577012368,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l2:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 2,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.00833333333333334,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l2:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 2,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.001878361089654312,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l3:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 3,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.001878361089654298,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l3:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 3,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.008333333333333326,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l3:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 3,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.014788305577012354,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l4:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 4,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.018545027756320963,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l4:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 4,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.024999999999999994,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l4:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 4,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03145497224367902,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l5:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 5,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03521169442298763,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l5:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 5,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04166666666666666,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g1:l5:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 1,
+      "layer_index": 5,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04812163891034569,
+      "strain": [
+        -0.00019999999999999955,
+        9.219684344654036e-05,
+        6.57581016864773e-19
+      ],
+      "stress": [
+        -156.0631310655915,
+        -3.410605131648481e-13,
+        1.0321648731577301e-13
+      ],
+      "plastic_strain": [
+        -0.0001843936868934404,
+        9.219684344654039e-05,
+        9.219684344690005e-05,
+        6.3693771940161845e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689768e-05,
+      "equivalent_plastic_strain": 0.0005606313106557992
+    },
+    {
+      "id": "shell:1:g2:l0:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 0,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.048121638910345696,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l0:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 0,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.04166666666666667,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l0:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 0,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03521169442298764,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l1:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 1,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03145497224367903,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l1:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 1,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.02500000000000001,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l1:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 1,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.018545027756320977,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l2:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 2,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.014788305577012368,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l2:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 2,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.00833333333333334,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l2:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 2,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.001878361089654312,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l3:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 3,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.001878361089654298,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l3:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 3,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.008333333333333326,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l3:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 3,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.014788305577012354,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l4:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 4,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.018545027756320963,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l4:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 4,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.024999999999999994,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l4:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 4,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03145497224367902,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l5:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 5,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03521169442298763,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l5:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 5,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04166666666666666,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g2:l5:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 2,
+      "layer_index": 5,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04812163891034569,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654036e-05,
+        5.537118529449561e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        2.2737367544323206e-13,
+        1.219790443243803e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654034e-05,
+        9.219684344689884e-05,
+        5.293160440800801e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.219684344689651e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l0:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 0,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.048121638910345696,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l0:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 0,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.04166666666666667,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l0:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 0,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03521169442298764,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l1:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 1,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.03145497224367903,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l1:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 1,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.02500000000000001,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l1:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 1,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.018545027756320977,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l2:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 2,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.014788305577012368,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l2:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 2,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.00833333333333334,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l2:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 2,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": -0.001878361089654312,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l3:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 3,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.001878361089654298,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l3:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 3,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.008333333333333326,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l3:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 3,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.014788305577012354,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l4:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 4,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.018545027756320963,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l4:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 4,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.024999999999999994,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l4:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 4,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03145497224367902,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l5:z0",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 5,
+      "thickness_point": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.03521169442298763,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l5:z1",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 5,
+      "thickness_point": 1,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04166666666666666,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    },
+    {
+      "id": "shell:1:g3:l5:z2",
+      "kind": "layer",
+      "constitutive": "plane_stress_j2_isotropic_hardening/1",
+      "element_id": "shell:1",
+      "in_plane_point": 3,
+      "layer_index": 5,
+      "thickness_point": 2,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "stress_basis": "shell_local_membrane_x_y_xy",
+      "transverse_shear": "elastic",
+      "z": 0.04812163891034569,
+      "strain": [
+        -0.0001999999999999983,
+        9.219684344654047e-05,
+        -6.93120645413374e-19
+      ],
+      "stress": [
+        -156.06313106559128,
+        3.410605131648481e-13,
+        -1.0043534433328013e-13
+      ],
+      "plastic_strain": [
+        -0.00018439368689343916,
+        9.219684344654043e-05,
+        9.219684344689873e-05,
+        -6.730335765467179e-19,
+        0,
+        0
+      ],
+      "plastic_strain_basis": "xx_yy_zz_engineering_xy_yz_xz",
+      "strain_zz": 9.21968434468964e-05,
+      "equivalent_plastic_strain": 0.0005606313106557984
+    }
+  ],
+  "exactLayerPages": true,
+  "stepIsolation": true,
+  "originalModelPreserved": true,
+  "independentExpectedStressPa": -156.0631310655819,
+  "noDuplicateJobs": true,
+  "dispatcher": "Actual Worker.tick and OS-limited native material-static child"
+}

@@ -1,0 +1,29 @@
+{
+  "profile": "access_queue",
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "scripts/run_postgres_tests.py",
+    "--timeout-seconds",
+    "300",
+    "--test-path",
+    "tests/integration/db/test_security.py",
+    "--test-path",
+    "tests/integration/db/test_jobs.py",
+    "--test-path",
+    "tests/integration/db/test_artifacts.py",
+    "--test-path",
+    "tests/integration/db/test_storage.py"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 93.64099999994505,
+  "frozen_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f",
+  "source_run": "run-8bcda903734b4b88a3594d64e1284f14",
+  "totals": {
+    "tests": 93,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stopped": true,
+  "data_retained": false
+}

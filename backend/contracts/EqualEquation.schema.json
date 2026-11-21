@@ -1,0 +1,46 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "dof": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "title": "Dof",
+      "type": "string"
+    },
+    "primary_index": {
+      "minimum": 0,
+      "title": "Primary Index",
+      "type": "integer"
+    },
+    "secondary_index": {
+      "minimum": 0,
+      "title": "Secondary Index",
+      "type": "integer"
+    },
+    "sign_convention": {
+      "const": "u_secondary_minus_u_primary_equals_zero",
+      "default": "u_secondary_minus_u_primary_equals_zero",
+      "title": "Sign Convention",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "dof",
+    "primary_index",
+    "secondary_index"
+  ],
+  "title": "EqualEquation",
+  "type": "object"
+}

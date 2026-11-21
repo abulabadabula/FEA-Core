@@ -1,0 +1,384 @@
+{
+  "$defs": {
+    "AxialAssignment": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "behavior": {
+          "enum": [
+            "bilateral",
+            "tension_only",
+            "compression_only"
+          ],
+          "title": "Behavior",
+          "type": "string"
+        }
+      },
+      "required": [
+        "element_id",
+        "behavior"
+      ],
+      "title": "AxialAssignment",
+      "type": "object"
+    },
+    "AxialIteration": {
+      "additionalProperties": false,
+      "properties": {
+        "iteration": {
+          "maximum": 99,
+          "minimum": 0,
+          "title": "Iteration",
+          "type": "integer"
+        },
+        "active": {
+          "items": {
+            "type": "boolean"
+          },
+          "maxItems": 1000,
+          "title": "Active",
+          "type": "array"
+        },
+        "trial_active": {
+          "items": {
+            "type": "boolean"
+          },
+          "maxItems": 1000,
+          "title": "Trial Active",
+          "type": "array"
+        },
+        "residual_n": {
+          "minimum": 0,
+          "title": "Residual N",
+          "type": "number"
+        }
+      },
+      "required": [
+        "iteration",
+        "active",
+        "trial_active",
+        "residual_n"
+      ],
+      "title": "AxialIteration",
+      "type": "object"
+    },
+    "AxialMemberState": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "behavior": {
+          "enum": [
+            "bilateral",
+            "tension_only",
+            "compression_only"
+          ],
+          "title": "Behavior",
+          "type": "string"
+        },
+        "active": {
+          "title": "Active",
+          "type": "boolean"
+        },
+        "extension_m": {
+          "title": "Extension M",
+          "type": "number"
+        },
+        "axial_force_n": {
+          "title": "Axial Force N",
+          "type": "number"
+        }
+      },
+      "required": [
+        "element_id",
+        "behavior",
+        "active",
+        "extension_m",
+        "axial_force_n"
+      ],
+      "title": "AxialMemberState",
+      "type": "object"
+    },
+    "CanonicalAxialCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 1200,
+          "title": "Displacements",
+          "type": "array"
+        },
+        "support_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 1200,
+          "title": "Support Actions",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/AxialMemberState"
+          },
+          "maxItems": 1000,
+          "title": "Members",
+          "type": "array"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/AxialIteration"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "title": "History",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "support_actions",
+        "members",
+        "history"
+      ],
+      "title": "CanonicalAxialCaseResult",
+      "type": "object"
+    },
+    "CanonicalAxialQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "native-unilateral-quality/1",
+          "default": "native-unilateral-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "status": {
+          "const": "passed",
+          "default": "passed",
+          "title": "Status",
+          "type": "string"
+        },
+        "basis": {
+          "const": "axial_compatibility_nodal_equilibrium_and_active_tangent",
+          "default": "axial_compatibility_nodal_equilibrium_and_active_tangent",
+          "title": "Basis",
+          "type": "string"
+        },
+        "case_residuals_n": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Case Residuals N",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_residuals_n"
+      ],
+      "title": "CanonicalAxialQuality",
+      "type": "object"
+    },
+    "CanonicalAxialSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "idealization": {
+          "const": "axial_only_from_eb_geometry/1",
+          "title": "Idealization",
+          "type": "string"
+        },
+        "assignments": {
+          "items": {
+            "$ref": "#/$defs/AxialAssignment"
+          },
+          "maxItems": 1000,
+          "minItems": 1,
+          "title": "Assignments",
+          "type": "array"
+        },
+        "case_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "max_iterations": {
+          "default": 40,
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "force_tolerance_n": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "title": "Force Tolerance N",
+          "type": "number"
+        },
+        "extension_tolerance_m": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "title": "Extension Tolerance M",
+          "type": "number"
+        },
+        "member_load_policy": {
+          "const": "reject_member_loads_and_active_self_weight",
+          "title": "Member Load Policy",
+          "type": "string"
+        },
+        "mass_policy": {
+          "const": "not_used_in_static_axial_analysis",
+          "title": "Mass Policy",
+          "type": "string"
+        },
+        "geometric_policy": {
+          "const": "fixed_geometry_no_pdelta",
+          "title": "Geometric Policy",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "idealization",
+        "assignments",
+        "case_ids",
+        "member_load_policy",
+        "mass_policy",
+        "geometric_policy"
+      ],
+      "title": "CanonicalAxialSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "fea-canonical-axial-result/1",
+      "default": "fea-canonical-axial-result/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "analysis": {
+      "const": "unilateral_axial",
+      "default": "unilateral_axial",
+      "title": "Analysis",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "dependency_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Dependency Hash",
+      "type": "string"
+    },
+    "axial_input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Axial Input Hash",
+      "type": "string"
+    },
+    "runtime_source_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Runtime Source Hash",
+      "type": "string"
+    },
+    "settings": {
+      "$ref": "#/$defs/CanonicalAxialSettings"
+    },
+    "dof_keys": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "maxItems": 1200,
+      "minItems": 1,
+      "title": "Dof Keys",
+      "type": "array"
+    },
+    "member_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Member Ids",
+      "type": "array"
+    },
+    "results": {
+      "items": {
+        "$ref": "#/$defs/CanonicalAxialCaseResult"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Results",
+      "type": "array"
+    },
+    "quality": {
+      "$ref": "#/$defs/CanonicalAxialQuality"
+    }
+  },
+  "required": [
+    "revision_id",
+    "compiled_hash",
+    "dependency_hash",
+    "axial_input_hash",
+    "runtime_source_hash",
+    "settings",
+    "dof_keys",
+    "member_ids",
+    "results",
+    "quality"
+  ],
+  "title": "CanonicalAxialReceipt",
+  "type": "object"
+}

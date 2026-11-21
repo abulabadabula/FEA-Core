@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="315.232" timestamp="2026-11-16T11:46:19.021612+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[wall]" time="61.690"><failure message="assert 0 == 1&#10; +  where 0 = len([])">http = (&lt;starlette.testclient.TestClient object at 0x0000024E7AEFF230&gt;, [{'Authorization': 'Bearer fea_alxGSykEn9Oj_Y-pfqacFX...orkers.runner.worker.Worker object at 0x0000024E7FD5D1F0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000024E7F2383B0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000024E7AB0D250&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000024E7AF19800&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:55589/fea_test_eab2e1b87c0c454988b0b4311a231c9a)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-792/test_history_real_failures_nev0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x0000024E0118DC40&gt;
+failure = 'wall'
+
+    @pytest.mark.parametrize('failure',['wall','output','file','database','cancel_solving'])
+    def test_history_real_failures_never_publish_incomplete_success(http,pipeline,admin_engine,tmp_path,monkeypatch,failure):
+        request=settings()
+        if failure in {'output','cancel_solving'}:
+            value=request.model_dump(mode='json');value['grid'].update(steps=50000 if failure=='output' else 30000,excitations=[])
+            from fea_backend.domain.inelastic3d import ModalHistorySettings
+            request=ModalHistorySettings.model_validate(value)
+        prefix,base,job,body,auth=admit(http,pipeline,tmp_path,request,wall=3 if failure=='wall' else 60)
+        client,headers,worker,app=http
+        entered=threading.Event();observations,limits=observe_process(monkeypatch,entered if failure=='cancel_solving' else None)
+        if failure=='file':
+            store=app.state.artifacts.store;original=store.put_new
+            def obstructed(key,source):
+                path=store._path(key,create=True);path.mkdir()
+                try:return original(key,source)
+                finally:path.rmdir()
+            monkeypatch.setattr(store,'put_new',obstructed)
+        if failure=='database':
+            with admin_engine.begin() as conn:
+                conn.execute(text("""CREATE FUNCTION fea.r15_reject_success() RETURNS trigger LANGUAGE plpgsql AS $$
+                    BEGIN RAISE EXCEPTION 'R15 publication fault probe' USING ERRCODE='40001'; END $$"""))
+                conn.execute(text("""CREATE TRIGGER r15_reject_history_success BEFORE UPDATE ON fea.analysis_jobs
+                    FOR EACH ROW WHEN(NEW.kind='modal_history' AND NEW.state='succeeded') EXECUTE FUNCTION fea.r15_reject_success()"""))
+        try:
+            if failure=='cancel_solving':
+                thread,values,errors=start_worker(worker)
+                try:
+                    assert entered.wait(40),'History child solving phase not observed'
+                    response=client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+                    assert response.status_code==200 and response.json()['state']=='cancel_requested',response.text
+                finally:join_worker(thread,worker)
+                assert not errors and values,errors
+                result=values[0]
+            else:result=worker.tick()
+        finally:
+            if failure=='database':
+                with admin_engine.begin() as conn:
+                    conn.execute(text('DROP TRIGGER r15_reject_history_success ON fea.analysis_jobs'))
+                    conn.execute(text('DROP FUNCTION fea.r15_reject_success()'))
+        reaped=result is None
+        if reaped:
+            assert failure=='wall'
+            assert [str(v) for v in worker.queue.reap()]==[job]
+        status=terminal(http,admin_engine,prefix,job,'cancelled' if failure=='cancel_solving' else 'failed',attempt_state='expired' if reaped else None)
+        codes=dict(wall={'WALL_TIME_LIMIT'},output={'HISTORY_RESOURCE_LIMIT'},
+            file={'ARTIFACT_ALREADY_EXISTS','ARTIFACT_STORAGE_FAILURE'},database={'DB_RETRY_REQUIRED'},cancel_solving={'CANCELLED'})
+        assert status['job']['error_code'] in codes[failure],status
+&gt;       assert len(observations)==1;wait_dead(observations[0].pid)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+tests\integration\db\test_r15_failures.py:96: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[output]" time="96.553" /><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[file]" time="60.807" /><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[database]" time="63.946" /><testcase classname="tests.integration.db.test_r15_failures" name="test_history_real_failures_never_publish_incomplete_success[cancel_solving]" time="29.079" /></testsuite></testsuites>

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="2.363" timestamp="2026-11-16T10:03:17.039760+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[False-2]" time="0.048"><failure message="AssertionError: assert array([[ 2.33...6222222e+02]]) == approx([[2336...2 ± 6.8e-09]])&#10;  &#10;  comparison failed. Mismatched elements: 10 / 36:&#10;  Max absolute difference: 51799.999999999985&#10;  Max relative difference: 2.0&#10;  Index  | Obtained            | Expected                    &#10;  (0, 3) | -25899.999999999993 | 25899.999999999993 ± 2.6e-07&#10;  (0, 4) | -7099.999999999998  | 7099.999999999997 ± 7.1e-08 ...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">points = 2, reverse = False
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = [dict(node_id='n0', fixed_dofs=['UX','UY','UZ','RX','RY']),
+                           dict(node_id='n1', fixed_dofs=['UY'])]
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+        model = compiled(doc, POLICY)
+        system = InelasticAssembly(model, InelasticModel.model_validate(dict(shells=[dict(element_id='shell', layers=layers)])))
+        modes = np.zeros((system.nphysical, 6))
+        nodes = {n.source_id:n.coordinates for n in model.nodes}
+        for entry in model.dof_map.entries:
+            x,y,_ = nodes[entry.node_id]
+            if entry.dof=='UX': modes[entry.index,[0,2]]=[x,y]
+            if entry.dof=='UY': modes[entry.index,1]=y
+            if entry.dof=='RY': modes[entry.index,[3,5]]=[-x,-y/2]
+            if entry.dof=='RX': modes[entry.index,[4,5]]=[y,x/2]
+        reduced = np.linalg.lstsq(system.T, modes, rcond=None)[0]
+        actual = np.zeros((6,6))
+        for _,layer,B,weight,_ in system.points:
+            _,C,_ = plane_stress_trial(np.zeros(3),layer,J2State())
+            gradient = B@reduced
+            actual += gradient.T@C@gradient*weight
+        # Independent polynomial integrals: A=int Q dz, B=int z Q dz, D=int z² Q dz.
+        A=np.zeros((3,3));B=np.zeros((3,3));D=np.zeros((3,3));bottom=-.05
+        for layer in layers:
+            E,nu=layer['E'],layer['nu'];top=bottom+layer['thickness']
+            Q=E/(1-nu**2)*np.array([[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]])
+            A+=Q*(top-bottom);B+=Q*(top**2-bottom**2)/2;D+=Q*(top**3-bottom**3)/3
+            bottom=top
+&gt;       assert actual == pytest.approx(np.block([[A,B],[B,D]]), rel=1e-11, abs=1e-9)
+E       AssertionError: assert array([[ 2.33...6222222e+02]]) == approx([[2336...2 ± 6.8e-09]])
+E         
+E         comparison failed. Mismatched elements: 10 / 36:
+E         Max absolute difference: 51799.999999999985
+E         Max relative difference: 2.0
+E         Index  | Obtained            | Expected                    
+E         (0, 3) | -25899.999999999993 | 25899.999999999993 ± 2.6e-07
+E         (0, 4) | -7099.999999999998  | 7099.999999999997 ± 7.1e-08 ...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+tests\numerical\native3d\test_layered_qualification.py:138: AssertionError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[False-3]" time="0.029"><failure message="AssertionError: assert array([[ 2.33...6222222e+02]]) == approx([[2336...2 ± 6.8e-09]])&#10;  &#10;  comparison failed. Mismatched elements: 10 / 36:&#10;  Max absolute difference: 51799.999999999985&#10;  Max relative difference: 2.0000000000000004&#10;  Index  | Obtained           | Expected                    &#10;  (0, 3) | -25899.99999999999 | 25899.999999999993 ± 2.6e-07&#10;  (0, 4) | -7099.999999999998 | 7099.999999999997 ± 7.1e-08 ...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">points = 3, reverse = False
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = [dict(node_id='n0', fixed_dofs=['UX','UY','UZ','RX','RY']),
+                           dict(node_id='n1', fixed_dofs=['UY'])]
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+        model = compiled(doc, POLICY)
+        system = InelasticAssembly(model, InelasticModel.model_validate(dict(shells=[dict(element_id='shell', layers=layers)])))
+        modes = np.zeros((system.nphysical, 6))
+        nodes = {n.source_id:n.coordinates for n in model.nodes}
+        for entry in model.dof_map.entries:
+            x,y,_ = nodes[entry.node_id]
+            if entry.dof=='UX': modes[entry.index,[0,2]]=[x,y]
+            if entry.dof=='UY': modes[entry.index,1]=y
+            if entry.dof=='RY': modes[entry.index,[3,5]]=[-x,-y/2]
+            if entry.dof=='RX': modes[entry.index,[4,5]]=[y,x/2]
+        reduced = np.linalg.lstsq(system.T, modes, rcond=None)[0]
+        actual = np.zeros((6,6))
+        for _,layer,B,weight,_ in system.points:
+            _,C,_ = plane_stress_trial(np.zeros(3),layer,J2State())
+            gradient = B@reduced
+            actual += gradient.T@C@gradient*weight
+        # Independent polynomial integrals: A=int Q dz, B=int z Q dz, D=int z² Q dz.
+        A=np.zeros((3,3));B=np.zeros((3,3));D=np.zeros((3,3));bottom=-.05
+        for layer in layers:
+            E,nu=layer['E'],layer['nu'];top=bottom+layer['thickness']
+            Q=E/(1-nu**2)*np.array([[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]])
+            A+=Q*(top-bottom);B+=Q*(top**2-bottom**2)/2;D+=Q*(top**3-bottom**3)/3
+            bottom=top
+&gt;       assert actual == pytest.approx(np.block([[A,B],[B,D]]), rel=1e-11, abs=1e-9)
+E       AssertionError: assert array([[ 2.33...6222222e+02]]) == approx([[2336...2 ± 6.8e-09]])
+E         
+E         comparison failed. Mismatched elements: 10 / 36:
+E         Max absolute difference: 51799.999999999985
+E         Max relative difference: 2.0000000000000004
+E         Index  | Obtained           | Expected                    
+E         (0, 3) | -25899.99999999999 | 25899.999999999993 ± 2.6e-07
+E         (0, 4) | -7099.999999999998 | 7099.999999999997 ± 7.1e-08 ...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+tests\numerical\native3d\test_layered_qualification.py:138: AssertionError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[True-2]" time="0.026"><failure message="AssertionError: assert array([[2.336...6222222e+02]]) == approx([[2336...3 ± 6.8e-09]])&#10;  &#10;  comparison failed. Mismatched elements: 10 / 36:&#10;  Max absolute difference: 51800.000000000015&#10;  Max relative difference: 2.0000000000000004&#10;  Index  | Obtained           | Expected                     &#10;  (0, 3) | 25900.000000000004 | -25900.000000000007 ± 2.6e-07&#10;  (0, 4) | 7100.0             | -7100.000000000002 ± 7.1e-08 ...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">points = 2, reverse = True
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = [dict(node_id='n0', fixed_dofs=['UX','UY','UZ','RX','RY']),
+                           dict(node_id='n1', fixed_dofs=['UY'])]
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+        model = compiled(doc, POLICY)
+        system = InelasticAssembly(model, InelasticModel.model_validate(dict(shells=[dict(element_id='shell', layers=layers)])))
+        modes = np.zeros((system.nphysical, 6))
+        nodes = {n.source_id:n.coordinates for n in model.nodes}
+        for entry in model.dof_map.entries:
+            x,y,_ = nodes[entry.node_id]
+            if entry.dof=='UX': modes[entry.index,[0,2]]=[x,y]
+            if entry.dof=='UY': modes[entry.index,1]=y
+            if entry.dof=='RY': modes[entry.index,[3,5]]=[-x,-y/2]
+            if entry.dof=='RX': modes[entry.index,[4,5]]=[y,x/2]
+        reduced = np.linalg.lstsq(system.T, modes, rcond=None)[0]
+        actual = np.zeros((6,6))
+        for _,layer,B,weight,_ in system.points:
+            _,C,_ = plane_stress_trial(np.zeros(3),layer,J2State())
+            gradient = B@reduced
+            actual += gradient.T@C@gradient*weight
+        # Independent polynomial integrals: A=int Q dz, B=int z Q dz, D=int z² Q dz.
+        A=np.zeros((3,3));B=np.zeros((3,3));D=np.zeros((3,3));bottom=-.05
+        for layer in layers:
+            E,nu=layer['E'],layer['nu'];top=bottom+layer['thickness']
+            Q=E/(1-nu**2)*np.array([[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]])
+            A+=Q*(top-bottom);B+=Q*(top**2-bottom**2)/2;D+=Q*(top**3-bottom**3)/3
+            bottom=top
+&gt;       assert actual == pytest.approx(np.block([[A,B],[B,D]]), rel=1e-11, abs=1e-9)
+E       AssertionError: assert array([[2.336...6222222e+02]]) == approx([[2336...3 ± 6.8e-09]])
+E         
+E         comparison failed. Mismatched elements: 10 / 36:
+E         Max absolute difference: 51800.000000000015
+E         Max relative difference: 2.0000000000000004
+E         Index  | Obtained           | Expected                     
+E         (0, 3) | 25900.000000000004 | -25900.000000000007 ± 2.6e-07
+E         (0, 4) | 7100.0             | -7100.000000000002 ± 7.1e-08 ...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+tests\numerical\native3d\test_layered_qualification.py:138: AssertionError</failure></testcase><testcase classname="tests.numerical.native3d.test_layered_qualification" name="test_asymmetric_abd_full_matrix_matches_closed_thickness_moments[True-3]" time="0.030"><failure message="AssertionError: assert array([[2.336...6222222e+02]]) == approx([[2336...3 ± 6.8e-09]])&#10;  &#10;  comparison failed. Mismatched elements: 10 / 36:&#10;  Max absolute difference: 51800.000000000015&#10;  Max relative difference: 1.9999999999999998&#10;  Index  | Obtained          | Expected                     &#10;  (0, 3) | 25900.00000000001 | -25900.000000000007 ± 2.6e-07&#10;  (0, 4) | 7100.000000000005 | -7100.000000000002 ± 7.1e-08 ...&#10;  &#10;  ...Full output truncated (8 lines hidden), use '-vv' to show">points = 3, reverse = True
+
+    @pytest.mark.parametrize('points', [2, 3])
+    @pytest.mark.parametrize('reverse', [False, True])
+    def test_asymmetric_abd_full_matrix_matches_closed_thickness_moments(points, reverse):
+        doc = surface_benchmark('Shell-Thick')
+        doc['supports'] = [dict(node_id='n0', fixed_dofs=['UX','UY','UZ','RX','RY']),
+                           dict(node_id='n1', fixed_dofs=['UY'])]
+        layers = [dict(thickness=.04, E=1e7, nu=.2, yield_stress=1e20, hardening_pa=0, points=points),
+                  dict(thickness=.06, E=3e7, nu=.25, yield_stress=1e20, hardening_pa=0, points=points)]
+        if reverse: layers.reverse()
+        model = compiled(doc, POLICY)
+        system = InelasticAssembly(model, InelasticModel.model_validate(dict(shells=[dict(element_id='shell', layers=layers)])))
+        modes = np.zeros((system.nphysical, 6))
+        nodes = {n.source_id:n.coordinates for n in model.nodes}
+        for entry in model.dof_map.entries:
+            x,y,_ = nodes[entry.node_id]
+            if entry.dof=='UX': modes[entry.index,[0,2]]=[x,y]
+            if entry.dof=='UY': modes[entry.index,1]=y
+            if entry.dof=='RY': modes[entry.index,[3,5]]=[-x,-y/2]
+            if entry.dof=='RX': modes[entry.index,[4,5]]=[y,x/2]
+        reduced = np.linalg.lstsq(system.T, modes, rcond=None)[0]
+        actual = np.zeros((6,6))
+        for _,layer,B,weight,_ in system.points:
+            _,C,_ = plane_stress_trial(np.zeros(3),layer,J2State())
+            gradient = B@reduced
+            actual += gradient.T@C@gradient*weight
+        # Independent polynomial integrals: A=int Q dz, B=int z Q dz, D=int z² Q dz.
+        A=np.zeros((3,3));B=np.zeros((3,3));D=np.zeros((3,3));bottom=-.05
+        for layer in layers:
+            E,nu=layer['E'],layer['nu'];top=bottom+layer['thickness']
+            Q=E/(1-nu**2)*np.array([[1,nu,0],[nu,1,0],[0,0,(1-nu)/2]])
+            A+=Q*(top-bottom);B+=Q*(top**2-bottom**2)/2;D+=Q*(top**3-bottom**3)/3
+            bottom=top
+&gt;       assert actual == pytest.approx(np.block([[A,B],[B,D]]), rel=1e-11, abs=1e-9)
+E       AssertionError: assert array([[2.336...6222222e+02]]) == approx([[2336...3 ± 6.8e-09]])
+E         
+E         comparison failed. Mismatched elements: 10 / 36:
+E         Max absolute difference: 51800.000000000015
+E         Max relative difference: 1.9999999999999998
+E         Index  | Obtained          | Expected                     
+E         (0, 3) | 25900.00000000001 | -25900.000000000007 ± 2.6e-07
+E         (0, 4) | 7100.000000000005 | -7100.000000000002 ± 7.1e-08 ...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+tests\numerical\native3d\test_layered_qualification.py:138: AssertionError</failure></testcase></testsuite></testsuites>

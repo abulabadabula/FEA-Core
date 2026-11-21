@@ -1,0 +1,44 @@
+"""Historical command, executed from backend/scripts before implementation; do not rerun."""
+
+import hashlib
+import json
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[2]
+out = root / "backend/examples/native-completion/R10"
+out.mkdir(exist_ok=True)
+
+
+def sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+files = sorted(
+    [*root.glob("backend/src/**/*.py"), *root.glob("frontend/src/**/*.*"),
+     *root.glob("backend/schemas/**/*.*"), root / "backend/uv.lock",
+     root / "frontend/package-lock.json"]
+)
+baseline = {
+    "previous_step": "R09", "date": "2026-11-05",
+    "source": {p.relative_to(root).as_posix(): sha(p) for p in files if p.is_file()},
+    "historical_r09": {
+        p.relative_to(root).as_posix(): sha(p)
+        for p in sorted((root / "backend/examples/native-completion/R09").rglob("*"))
+        if p.is_file()
+    },
+}
+target = out / "baseline.json"
+if target.exists():
+    raise SystemExit("R10 baseline already exists; preserve it")
+target.write_text(json.dumps(baseline, indent=2) + "\n", encoding="utf-8")
+log = root / "plans/native-completion-2026-11-01/development-log.md"
+with log.open("a", encoding="utf-8") as stream:
+    stream.write("\n\n## 2026-11-05 — R10 start\n\n"
+                 "- Captured current source, schema, lock and R09 artifact hashes in R10/baseline.json before implementation. Preserve existing edits and historical receipts.\n"
+                 "- A: explicit Cartesian matching plate/wall edges and boundary members. B: bounded rectangular openings with independent area/load/support checks. Reuse frozen mesh artifacts, native compiler/Worker and existing frontend history; unsupported geometry must fail explicitly.\n"
+                 "- Current prerequisites: native Cartesian surface kernels, connected spatial static solver and frozen 2D mesh replay are present. Existing generation rejects 3D/openings; they need fresh numerical and real Worker evidence. R02 remains PARTIAL. No vendor execution, commit, push or deployment.\n")
+status = root / "plans/native-completion-2026-11-01/EXECUTION_STATUS.md"
+text = status.read_text(encoding="utf-8")
+text = text.replace("子集 | NOT_STARTED | R04, R06, R07 | 待核对实际前置和实施；主线 |", "子集 | IN_PROGRESS | R04, R06, R07 | R10 A/B implementation and fresh native/frozen-mesh evidence in progress; R02 limitations retained |")
+status.write_text(text, encoding="utf-8")
+print(f"Recorded {len(baseline['source'])} source/lock files and {len(baseline['historical_r09'])} historical artifacts")

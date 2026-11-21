@@ -1,0 +1,170 @@
+{
+  "$defs": {
+    "CompiledNode": {
+      "additionalProperties": false,
+      "properties": {
+        "generated_for_member": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated For Member"
+        },
+        "rigid_reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rigid Reference Node Id"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "solver_index": {
+          "title": "Solver Index",
+          "type": "integer"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "dof_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Dof Indices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "source_id",
+        "solver_index",
+        "coordinates",
+        "dof_indices"
+      ],
+      "title": "CompiledNode",
+      "type": "object"
+    },
+    "SparseMatrix": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "csr",
+          "default": "csr",
+          "title": "Format",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        },
+        "indptr": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indptr",
+          "type": "array"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "data": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Data",
+          "type": "array"
+        }
+      },
+      "required": [
+        "size",
+        "indptr",
+        "indices",
+        "data"
+      ],
+      "title": "SparseMatrix",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-plane-system/1.0",
+      "default": "fea-plane-system/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "context_kind": {
+      "const": "offline_request",
+      "default": "offline_request",
+      "title": "Context Kind",
+      "type": "string"
+    },
+    "numpy_version": {
+      "const": "2.5.4",
+      "default": "2.5.4",
+      "title": "Numpy Version",
+      "type": "string"
+    },
+    "scipy_version": {
+      "const": "1.18.1",
+      "default": "1.18.1",
+      "title": "Scipy Version",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/CompiledNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "stiffness": {
+      "$ref": "#/$defs/SparseMatrix"
+    }
+  },
+  "required": [
+    "nodes",
+    "stiffness"
+  ],
+  "title": "PlaneSystemData",
+  "type": "object"
+}

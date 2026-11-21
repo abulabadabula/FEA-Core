@@ -1,0 +1,165 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 2,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XY",
+    "up_axis": "Y",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:1",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:2",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:3",
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:4",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "material:area:1",
+      "kind": "isotropic_elastic",
+      "E": 10000000.0,
+      "nu": 0.25,
+      "mass_density": 100.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section:area:1",
+      "kind": "surface",
+      "material_id": "material:area:1",
+      "thickness": 0.1,
+      "behavior": "plane-stress"
+    }
+  ],
+  "elements": [
+    {
+      "id": "area:1",
+      "kind": "surface",
+      "formulation": "plane-stress",
+      "node_ids": [
+        "node:1",
+        "node:2",
+        "node:3",
+        "node:4"
+      ],
+      "section_id": "section:area:1"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:1",
+      "fixed_dofs": [
+        "UX",
+        "UY"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:4",
+      "fixed_dofs": [
+        "UX"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "R06 synthetic applied",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:2",
+      "coordinate_system": "global",
+      "force": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:3",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:3",
+      "coordinate_system": "global",
+      "force": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "importer_version": "frontend-importer/1",
+    "section_calculator": "circular-sections/1"
+  }
+}

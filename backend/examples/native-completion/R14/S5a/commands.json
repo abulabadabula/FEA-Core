@@ -1,0 +1,9 @@
+[
+  ".venv/Scripts/uv.exe build --offline --wheel --out-dir ../.tools/native-completion-r14-s5a (cwd backend)",
+  ".venv/Scripts/uv.exe pip install --offline --python .venv-native/Scripts/python.exe --no-deps ../.tools/native-completion-r14-s5a/fea_backend-0.1.0-py3-none-any.whl (cwd backend)",
+  ".venv-native/Scripts/python.exe -I scripts/audit_r13_installed.py .. ../.tools/native-completion-r14-s5a/fea_backend-0.1.0-py3-none-any.whl examples/native-completion/R14/S5a/installed-audit.json (cwd backend)",
+  ".venv-native/Scripts/python.exe -I scripts/replay_spectrum_quality.py examples/native-completion/R14/S5a/installed-replay (cwd backend)",
+  ".venv-native/Scripts/python.exe -I -m fea_backend.cli spectrum-csv tests/fixtures/native-spectrum-exchange.json --output examples/native-completion/R14/S5a/local-spectrum.csv (cwd backend)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_installed.py --timeout-seconds 240 --no-periodic-traceback (cwd backend; FEA_NATIVE_EVIDENCE_STEP=R14 FEA_NATIVE_EVIDENCE_RUN=S5a-pipeline-fixed FEA_TEST_RUNTIME_PYTHON=absolute .venv-native/Scripts/python.exe)",
+  ".venv/Scripts/python.exe -m ruff check scripts/qualify_r14_worker.py tests/integration/db/test_r14_installed.py (cwd backend)"
+]

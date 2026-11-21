@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "direction": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "title": "Direction",
+      "type": "string"
+    },
+    "accessible_ratio": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Accessible Ratio"
+    },
+    "status": {
+      "enum": [
+        "met",
+        "insufficient",
+        "unavailable"
+      ],
+      "title": "Status",
+      "type": "string"
+    }
+  },
+  "required": [
+    "direction",
+    "accessible_ratio",
+    "status"
+  ],
+  "title": "ModalCoverageDirection",
+  "type": "object"
+}

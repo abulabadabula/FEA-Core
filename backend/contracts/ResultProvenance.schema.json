@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "revision_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Revision Hash",
+      "type": "string"
+    },
+    "plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "implementation_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Implementation Hash",
+      "type": "string"
+    },
+    "policy_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Policy Hash",
+      "type": "string"
+    },
+    "raw_checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Raw Checksum",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision_hash",
+    "plan_hash",
+    "compiled_hash",
+    "implementation_hash",
+    "policy_hash",
+    "raw_checksum",
+    "version"
+  ],
+  "title": "ResultProvenance",
+  "type": "object"
+}

@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="52.242" timestamp="2026-11-10T10:05:25.117701+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[publish]" time="21.225"><failure message="fea_backend.errors.BackendError: Source and model dimensions differ">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000026AA1267EF0&gt;, [{'Authorization': 'Bearer fea_rVRvGIxN3vN6pioSfdQ9BW...orkers.runner.worker.Worker object at 0x0000026AA1267F20&gt;, &lt;fastapi.applications.FastAPI object at 0x0000026AA0174B30&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000026AA00A6090&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000026A9BBAEC00&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63216/fea_test_122f8153eb7f4f35b78fd42a3d0d59e6)
+finish = 'publish'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+&gt;       publication, _ = pipeline[4](CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_preprocessing.py:66: in publish
+    publication = models.publish(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;fea_backend.application.models.service.ModelService object at 0x0000026AA00A6090&gt;
+identity = AuthenticatedIdentity(principal_id=UUID('1a736893-44ec-4379-ac7e-fa875415420d'), kind='local', expires_at=datetime.dat...ect:manage', 'optimization:run', 'results:read', 'model:read', 'results:export', 'analysis:cancel', 'proposal:apply'}))
+project_id = UUID('d3c66b6f-2cca-4cad-a4c7-12be68b62bce')
+branch_id = UUID('ee45042a-c13c-4d6a-8505-3b32bbf0da2d')
+draft_id = UUID('a7549f62-1271-4600-9246-1d0298202fc3')
+source = b'{\n  "schema_version": "fea-model/1.0",\n  "dimension": 3,\n  "units": {\n    "force": "N",\n    "length": "m",\n   ...  }\n  ],\n  "load_combinations": [],\n  "mass_sources": [],\n  "functions": [],\n  "groups": [],\n  "metadata": {}\n}'
+source_profile = 'canonical-si/1', base_revision_id = None
+if_match = '"branch:ee45042a-c13c-4d6a-8505-3b32bbf0da2d:0"'
+draft_etag = '"draft:a7549f62-1271-4600-9246-1d0298202fc3:0"'
+
+    def publish(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        draft_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+        draft_etag: str | None,
+    ) -&gt; Publication:
+        scope = self._scope(identity, project_id, write=True)
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+            raise BackendError(
+                "REVISION_INPUT_INVALID",
+                "Complete structural input required; draft retained",
+                issues=report.issues,
+            )
+        with self.work(scope) as uow:
+            draft = uow.drafts.lock(draft_id)
+            branch = uow.branches.get(branch_id)
+            self._draft_branch(draft, branch)
+            require_etag(draft_etag, "draft", draft_id, draft.version)
+            require_etag(if_match, "branch", branch_id, branch.version)
+            if (
+                branch.head_revision_id != base_revision_id
+                or draft.base_revision_id != base_revision_id
+            ):
+                raise BackendError(
+                    "PRECONDITION_FAILED", "Branch/draft base changed; draft retained"
+                )
+            if (
+                not _source_projection_matches(draft.source_json, document)
+                or draft.source_profile not in (None, source_profile)
+                or draft.source_bytes is not None
+                and draft.source_bytes != source
+            ):
+                raise BackendError(
+                    "PRECONDITION_FAILED", "Payload differs from saved draft; save it first"
+                )
+            if uow.models.get(branch.model_id).dimension != model.dimension:
+&gt;               raise BackendError("DIMENSION_INVALID", "Source and model dimensions differ")
+E               fea_backend.errors.BackendError: Source and model dimensions differ
+
+src\fea_backend\application\models\service.py:352: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[fail]" time="14.218"><failure message="fea_backend.errors.BackendError: Source and model dimensions differ">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000026AA0BCDA60&gt;, [{'Authorization': 'Bearer fea_NJHCG3ce64p77_5QDjrdKy...orkers.runner.worker.Worker object at 0x0000026AA0BCD8B0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000026AA249D790&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000026AA0C2D370&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000026AA079FEC0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63216/fea_test_122f8153eb7f4f35b78fd42a3d0d59e6)
+finish = 'fail'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+&gt;       publication, _ = pipeline[4](CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_preprocessing.py:66: in publish
+    publication = models.publish(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;fea_backend.application.models.service.ModelService object at 0x0000026AA0C2D370&gt;
+identity = AuthenticatedIdentity(principal_id=UUID('0cc63626-70a6-4005-ae9b-150f6ccf2ae4'), kind='local', expires_at=datetime.dat...ect:manage', 'optimization:run', 'results:read', 'model:read', 'results:export', 'analysis:cancel', 'proposal:apply'}))
+project_id = UUID('0a9e527f-6a8e-4f2b-afea-f72cf9c6ed53')
+branch_id = UUID('83bb176d-5269-4c7a-8573-4e8bee4d1e54')
+draft_id = UUID('f472bdac-0c32-43d1-a0de-d666dbe186d3')
+source = b'{\n  "schema_version": "fea-model/1.0",\n  "dimension": 3,\n  "units": {\n    "force": "N",\n    "length": "m",\n   ...  }\n  ],\n  "load_combinations": [],\n  "mass_sources": [],\n  "functions": [],\n  "groups": [],\n  "metadata": {}\n}'
+source_profile = 'canonical-si/1', base_revision_id = None
+if_match = '"branch:83bb176d-5269-4c7a-8573-4e8bee4d1e54:0"'
+draft_etag = '"draft:f472bdac-0c32-43d1-a0de-d666dbe186d3:0"'
+
+    def publish(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        draft_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+        draft_etag: str | None,
+    ) -&gt; Publication:
+        scope = self._scope(identity, project_id, write=True)
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+            raise BackendError(
+                "REVISION_INPUT_INVALID",
+                "Complete structural input required; draft retained",
+                issues=report.issues,
+            )
+        with self.work(scope) as uow:
+            draft = uow.drafts.lock(draft_id)
+            branch = uow.branches.get(branch_id)
+            self._draft_branch(draft, branch)
+            require_etag(draft_etag, "draft", draft_id, draft.version)
+            require_etag(if_match, "branch", branch_id, branch.version)
+            if (
+                branch.head_revision_id != base_revision_id
+                or draft.base_revision_id != base_revision_id
+            ):
+                raise BackendError(
+                    "PRECONDITION_FAILED", "Branch/draft base changed; draft retained"
+                )
+            if (
+                not _source_projection_matches(draft.source_json, document)
+                or draft.source_profile not in (None, source_profile)
+                or draft.source_bytes is not None
+                and draft.source_bytes != source
+            ):
+                raise BackendError(
+                    "PRECONDITION_FAILED", "Payload differs from saved draft; save it first"
+                )
+            if uow.models.get(branch.model_id).dimension != model.dimension:
+&gt;               raise BackendError("DIMENSION_INVALID", "Source and model dimensions differ")
+E               fea_backend.errors.BackendError: Source and model dimensions differ
+
+src\fea_backend\application\models\service.py:352: BackendError</failure></testcase><testcase classname="tests.integration.db.test_r20_direct" name="test_actual_direct_job_publication_failure_or_cancellation[cancel]" time="13.634"><failure message="fea_backend.errors.BackendError: Source and model dimensions differ">direct_http = (&lt;starlette.testclient.TestClient object at 0x0000026AA01A0CE0&gt;, [{'Authorization': 'Bearer fea_lcjLU8G2Hlgcrb3e9aaOlN...orkers.runner.worker.Worker object at 0x0000026AA01A13D0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000026AA0C1D460&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000026AA0C2C230&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000026AA0143740&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63216/fea_test_122f8153eb7f4f35b78fd42a3d0d59e6)
+finish = 'cancel'
+
+    @pytest.mark.parametrize("finish", ["publish", "fail", "cancel"])
+    def test_actual_direct_job_publication_failure_or_cancellation(direct_http, pipeline, admin_engine, finish):
+        client, headers, worker, app = direct_http
+&gt;       publication, _ = pipeline[4](CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r20_direct.py:74: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\integration\db\test_preprocessing.py:66: in publish
+    publication = models.publish(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;fea_backend.application.models.service.ModelService object at 0x0000026AA0C2C230&gt;
+identity = AuthenticatedIdentity(principal_id=UUID('7ee530f1-d377-4d9e-91cf-2860e6becfa9'), kind='local', expires_at=datetime.dat...ect:manage', 'optimization:run', 'results:read', 'model:read', 'results:export', 'analysis:cancel', 'proposal:apply'}))
+project_id = UUID('8e4f2e41-ba47-4376-84b3-a9626a911d00')
+branch_id = UUID('ca075ebd-2e9d-4bb6-9623-b78b3df3fa67')
+draft_id = UUID('a06a35f6-87cc-43cd-88d3-4b3ba38fe5ea')
+source = b'{\n  "schema_version": "fea-model/1.0",\n  "dimension": 3,\n  "units": {\n    "force": "N",\n    "length": "m",\n   ...  }\n  ],\n  "load_combinations": [],\n  "mass_sources": [],\n  "functions": [],\n  "groups": [],\n  "metadata": {}\n}'
+source_profile = 'canonical-si/1', base_revision_id = None
+if_match = '"branch:ca075ebd-2e9d-4bb6-9623-b78b3df3fa67:0"'
+draft_etag = '"draft:a06a35f6-87cc-43cd-88d3-4b3ba38fe5ea:0"'
+
+    def publish(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        draft_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+        draft_etag: str | None,
+    ) -&gt; Publication:
+        scope = self._scope(identity, project_id, write=True)
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+            raise BackendError(
+                "REVISION_INPUT_INVALID",
+                "Complete structural input required; draft retained",
+                issues=report.issues,
+            )
+        with self.work(scope) as uow:
+            draft = uow.drafts.lock(draft_id)
+            branch = uow.branches.get(branch_id)
+            self._draft_branch(draft, branch)
+            require_etag(draft_etag, "draft", draft_id, draft.version)
+            require_etag(if_match, "branch", branch_id, branch.version)
+            if (
+                branch.head_revision_id != base_revision_id
+                or draft.base_revision_id != base_revision_id
+            ):
+                raise BackendError(
+                    "PRECONDITION_FAILED", "Branch/draft base changed; draft retained"
+                )
+            if (
+                not _source_projection_matches(draft.source_json, document)
+                or draft.source_profile not in (None, source_profile)
+                or draft.source_bytes is not None
+                and draft.source_bytes != source
+            ):
+                raise BackendError(
+                    "PRECONDITION_FAILED", "Payload differs from saved draft; save it first"
+                )
+            if uow.models.get(branch.model_id).dimension != model.dimension:
+&gt;               raise BackendError("DIMENSION_INVALID", "Source and model dimensions differ")
+E               fea_backend.errors.BackendError: Source and model dimensions differ
+
+src\fea_backend\application\models\service.py:352: BackendError</failure></testcase></testsuite></testsuites>

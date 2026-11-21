@@ -1,0 +1,19 @@
+{
+  "http_status": 422,
+  "body": {
+    "code": "REQUEST_SCHEMA_INVALID",
+    "message": "Request does not match schema",
+    "trace_id": "a464d11c54b74a8caad992c038ac416b",
+    "retryable": false,
+    "issues": [
+      {
+        "pointer": "/body/definition/settings/grid/steps",
+        "code": "less_than_equal",
+        "message": "",
+        "entity_ids": [],
+        "severity": "error"
+      }
+    ]
+  },
+  "no_job": true
+}

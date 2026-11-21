@@ -1,0 +1,25 @@
+{
+  "case": "PROCESS_CRASH",
+  "expected": "PROCESS_CRASH",
+  "limits": {
+    "wall_seconds": 10.0,
+    "cpu_seconds": 8.0,
+    "memory_mib": 128,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.1
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 23548,
+    "exit_code": 37,
+    "elapsed_ms": 295,
+    "cpu_ms": 156,
+    "peak_memory_bytes": 15814656,
+    "log_bytes": 0,
+    "output_bytes": 5,
+    "error_code": "PROCESS_CRASH"
+  },
+  "script_sha256": "e9b9e49ea3696e42ed97710b49aa3e10885052f3c383662e8f035b59363d7a86"
+}

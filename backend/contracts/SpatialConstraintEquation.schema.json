@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "SpatialConstraintTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient"
+      ],
+      "title": "SpatialConstraintTerm",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "support",
+        "Equal",
+        "Diaphragm",
+        "Body",
+        "rigid_arm"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "dof": {
+      "enum": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "title": "Dof",
+      "type": "string"
+    },
+    "terms": {
+      "items": {
+        "$ref": "#/$defs/SpatialConstraintTerm"
+      },
+      "maxItems": 4,
+      "minItems": 1,
+      "title": "Terms",
+      "type": "array"
+    },
+    "value": {
+      "default": 0.0,
+      "title": "Value",
+      "type": "number"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "kind",
+    "node_id",
+    "dof",
+    "terms"
+  ],
+  "title": "SpatialConstraintEquation",
+  "type": "object"
+}

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="4" time="4.757" timestamp="2026-11-09T21:48:24.812736+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_series_hinge_pushover_analytical_and_cyclic_path[load]" time="0.063" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_series_hinge_pushover_analytical_and_cyclic_path[displacement]" time="0.020"><failure message="fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual">tests\numerical\native3d\test_inelastic3d.py:205: in test_series_hinge_pushover_analytical_and_cyclic_path
+    result = static_path(
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: in static_path
+    raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E   fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual</failure></testcase><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_perfect_hinge_displacement_plateau_and_base_equilibrium" time="0.014"><failure message="fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual">tests\numerical\native3d\test_inelastic3d.py:343: in test_perfect_hinge_displacement_plateau_and_base_equilibrium
+    result = static_path(frame(), settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: in static_path
+    raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E   fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual</failure></testcase><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_shell_uniaxial_yield_curve_and_reaction" time="0.988"><failure message="fea_backend.errors.BackendError: Static trial at step 2 failed to reduce equilibrium/control residual">tests\numerical\native3d\test_inelastic3d.py:382: in test_layered_shell_uniaxial_yield_curve_and_reaction
+    result = static_path(compiled(doc, POLICY), settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: in static_path
+    raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E   fea_backend.errors.BackendError: Static trial at step 2 failed to reduce equilibrium/control residual</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "wall_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Wall Seconds",
+      "type": "number"
+    },
+    "cpu_seconds": {
+      "exclusiveMinimum": 0,
+      "title": "Cpu Seconds",
+      "type": "number"
+    },
+    "memory_mib": {
+      "maximum": 1048576,
+      "minimum": 32,
+      "title": "Memory Mib",
+      "type": "integer"
+    },
+    "output_bytes": {
+      "default": 67108864,
+      "maximum": 1073741824,
+      "minimum": 1024,
+      "title": "Output Bytes",
+      "type": "integer"
+    },
+    "log_bytes": {
+      "default": 65536,
+      "maximum": 1048576,
+      "minimum": 0,
+      "title": "Log Bytes",
+      "type": "integer"
+    },
+    "blas_threads": {
+      "default": 1,
+      "maximum": 32,
+      "minimum": 1,
+      "title": "Blas Threads",
+      "type": "integer"
+    },
+    "grace_seconds": {
+      "default": 0.5,
+      "maximum": 10,
+      "minimum": 0,
+      "title": "Grace Seconds",
+      "type": "number"
+    }
+  },
+  "required": [
+    "wall_seconds",
+    "cpu_seconds",
+    "memory_mib"
+  ],
+  "title": "ProcessLimits",
+  "type": "object"
+}

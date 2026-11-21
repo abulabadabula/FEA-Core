@@ -1,0 +1,240 @@
+{
+  "$defs": {
+    "ShellPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "point_index": {
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Point Index",
+          "type": "integer"
+        },
+        "natural_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Natural Coordinates",
+          "type": "array"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "integration_measure": {
+          "exclusiveMinimum": 0,
+          "title": "Integration Measure",
+          "type": "number"
+        },
+        "membrane_strain": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Membrane Strain",
+          "type": "array"
+        },
+        "curvature": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Curvature",
+          "type": "array"
+        },
+        "shear_strain": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Shear Strain",
+          "type": "array"
+        },
+        "membrane_force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Membrane Force",
+          "type": "array"
+        },
+        "bending_moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bending Moment",
+          "type": "array"
+        },
+        "shear_force": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Shear Force",
+          "type": "array"
+        },
+        "top_stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Top Stress",
+          "type": "array"
+        },
+        "bottom_stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bottom Stress",
+          "type": "array"
+        }
+      },
+      "required": [
+        "point_index",
+        "natural_coordinates",
+        "coordinates",
+        "integration_measure",
+        "membrane_strain",
+        "curvature",
+        "shear_strain",
+        "membrane_force",
+        "bending_moment",
+        "shear_force",
+        "top_stress",
+        "bottom_stress"
+      ],
+      "title": "ShellPoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "case_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Case Id",
+      "type": "string"
+    },
+    "local_displacements": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 24,
+      "minItems": 18,
+      "title": "Local Displacements",
+      "type": "array"
+    },
+    "end_actions": {
+      "items": {
+        "type": "number"
+      },
+      "maxItems": 24,
+      "minItems": 18,
+      "title": "End Actions",
+      "type": "array"
+    },
+    "points": {
+      "items": {
+        "$ref": "#/$defs/ShellPoint"
+      },
+      "maxItems": 9,
+      "minItems": 1,
+      "title": "Points",
+      "type": "array"
+    }
+  },
+  "required": [
+    "case_id",
+    "local_displacements",
+    "end_actions",
+    "points"
+  ],
+  "title": "ShellCaseResult",
+  "type": "object"
+}

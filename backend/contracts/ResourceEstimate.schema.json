@@ -1,0 +1,73 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dofs": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dofs"
+    },
+    "wall_time_seconds": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Wall Time Seconds"
+    },
+    "memory_mib": {
+      "anyOf": [
+        {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Memory Mib"
+    },
+    "basis": {
+      "const": "unknown_no_measured_profile",
+      "default": "unknown_no_measured_profile",
+      "title": "Basis",
+      "type": "string"
+    }
+  },
+  "title": "ResourceEstimate",
+  "type": "object"
+}

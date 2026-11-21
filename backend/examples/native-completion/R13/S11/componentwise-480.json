@@ -1,0 +1,49 @@
+{
+  "scope": "Observational analytic-reference diagnosis; not Worker timing or qualification",
+  "source_receipt": "backend\\examples\\native-completion\\R13\\S10\\initial-pg\\scale-480-capacity.json",
+  "count": 480,
+  "runtime_source_hash": "sha256:b88a791caf7b84b886dc79ea76f9195a7037a75e544a9871bcf9fa15b5f7abd7",
+  "vendor_modules_imported": [],
+  "results": [
+    {
+      "order": "geometric",
+      "status": "refused",
+      "error_code": "MODAL_SPARSE_REFERENCE_UNRESOLVED",
+      "message": "Inertia uncertainty includes zero",
+      "uncertainty": [
+        {
+          "used": 3.0,
+          "gap": -4.401082747359919e-15,
+          "error": 1.4897828150108304e-14,
+          "inverse_bound": 95267624547525.73,
+          "difference": 4.2327252813834093e-16,
+          "extra_error": 1.960314104915936e-15,
+          "row_sum": 9.0,
+          "negative": 0.0,
+          "fill": 3816.0,
+          "shift": 6839.629175225359
+        }
+      ]
+    },
+    {
+      "order": "frozen_dof_order",
+      "status": "refused",
+      "error_code": "MODAL_SPARSE_REFERENCE_UNRESOLVED",
+      "message": "Inertia uncertainty includes zero",
+      "uncertainty": [
+        {
+          "used": 3.0,
+          "gap": -4.397065727301296e-15,
+          "error": 1.4893189064941018e-14,
+          "inverse_bound": 95273270695471.02,
+          "difference": 4.198030811863873e-16,
+          "extra_error": 1.960314104915936e-15,
+          "row_sum": 9.0,
+          "negative": 0.0,
+          "fill": 3818.0,
+          "shift": 6839.629175225359
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "restraints": {
+        "ux": true,
+        "uy": true,
+        "rz": true
+      }
+    },
+    {
+      "id": 2,
+      "x": 3,
+      "y": 0,
+      "restraints": {
+        "ux": false,
+        "uy": false,
+        "rz": false
+      }
+    },
+    {
+      "id": 3,
+      "x": 3,
+      "y": 2,
+      "restraints": {
+        "ux": false,
+        "uy": false,
+        "rz": false
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": 1,
+      "nodes": [
+        1,
+        2
+      ],
+      "E": 200000000.0,
+      "A": 0.01,
+      "I": 8.33e-06
+    }
+  ],
+  "areas": [],
+  "definitions": {
+    "patterns": [
+      {
+        "id": 1,
+        "name": "Tip",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "massSources": [
+      {
+        "id": 1,
+        "name": "Mass",
+        "elementSelfMass": true,
+        "fromLoads": false,
+        "gravity": 9.80665,
+        "patterns": []
+      }
+    ],
+    "functions": [
+      {
+        "id": 1,
+        "name": "Pulse",
+        "type": "Time History",
+        "damping": 0.05,
+        "points": [
+          [
+            0,
+            0
+          ],
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      }
+    ],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "Static",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": [
+      {
+        "id": 1,
+        "name": "Service",
+        "method": "Linear Add",
+        "cases": [
+          {
+            "caseId": 1,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "areaSections": []
+  },
+  "loads": [
+    {
+      "id": 1,
+      "target": "node:2",
+      "patternId": 1,
+      "values": [
+        0,
+        -1,
+        0.5
+      ]
+    }
+  ]
+}

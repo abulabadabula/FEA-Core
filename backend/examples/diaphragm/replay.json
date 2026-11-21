@@ -1,0 +1,353 @@
+{
+  "scope": "Installed offline CLI; no Worker isolation, plan/job or publication claim",
+  "observations": [
+    {
+      "name": "mixed",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.03333333333333333
+          ],
+          [
+            "r",
+            "UX",
+            -0.016666666666666666
+          ],
+          [
+            "s",
+            "UX",
+            -0.08333333333333333
+          ],
+          [
+            "s",
+            "UY",
+            0.03333333333333333
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "eccentric-2",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "UX",
+            0
+          ],
+          [
+            "r",
+            "UY",
+            -0.005555555555555556
+          ],
+          [
+            "r",
+            "RZ",
+            0.005555555555555556
+          ],
+          [
+            "s",
+            "UX",
+            -0.011111111111111112
+          ],
+          [
+            "s",
+            "UY",
+            0.005555555555555556
+          ],
+          [
+            "s",
+            "RZ",
+            0.016666666666666666
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "eccentric-0",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "UX",
+            -0.011111111111111112
+          ],
+          [
+            "r",
+            "UY",
+            -0.027777777777777776
+          ],
+          [
+            "r",
+            "RZ",
+            0.027777777777777776
+          ],
+          [
+            "s",
+            "UX",
+            -0.011111111111111112
+          ],
+          [
+            "s",
+            "UY",
+            0.027777777777777776
+          ],
+          [
+            "s",
+            "RZ",
+            0.016666666666666666
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "rotation",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.01
+          ],
+          [
+            "s",
+            "UX",
+            -0.02
+          ],
+          [
+            "s",
+            "UY",
+            0.01
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "settlement",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.007
+          ],
+          [
+            "s",
+            "UY",
+            0.02
+          ]
+        ],
+        "reverse": [
+          [
+            "r",
+            "RZ",
+            -0.0005
+          ],
+          [
+            "s",
+            "UY",
+            0.02
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "fully-prescribed",
+      "expected": {
+        "c": [
+          [
+            "s",
+            "UX",
+            -0.015
+          ],
+          [
+            "s",
+            "UY",
+            0.04
+          ],
+          [
+            "s",
+            "RZ",
+            0
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "support-couple",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            -0.005
+          ],
+          [
+            "s",
+            "UX",
+            0.01
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "released",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "RZ",
+            0.005555555555555556
+          ],
+          [
+            "s",
+            "RZ",
+            0
+          ],
+          [
+            "s",
+            "UX",
+            -0.011111111111111112
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "rotated",
+      "expected": {
+        "c": [
+          [
+            "r",
+            "UX",
+            0.002008974622027567
+          ],
+          [
+            "r",
+            "UY",
+            -0.005179596364477969
+          ],
+          [
+            "r",
+            "RZ",
+            0.005555555555555556
+          ]
+        ]
+      },
+      "quality": "passed"
+    },
+    {
+      "name": "reference",
+      "expected_codes": [
+        "DIAPHRAGM_REFERENCE_REQUIRED"
+      ],
+      "observed_code": "DIAPHRAGM_REFERENCE_REQUIRED",
+      "exit_code": 2
+    },
+    {
+      "name": "conflict",
+      "expected_codes": [
+        "MPC_PRESCRIBED_CONFLICT"
+      ],
+      "observed_code": "MPC_PRESCRIBED_CONFLICT",
+      "exit_code": 2
+    },
+    {
+      "name": "overlap",
+      "expected_codes": [
+        "MPC_OVERLAPPING_GROUP"
+      ],
+      "observed_code": "MPC_OVERLAPPING_GROUP",
+      "exit_code": 2
+    },
+    {
+      "name": "body",
+      "expected_codes": [
+        "UNSUPPORTED_FEATURE"
+      ],
+      "observed_code": "UNSUPPORTED_FEATURE",
+      "exit_code": 2
+    },
+    {
+      "name": "mechanism",
+      "expected_codes": [
+        "NUMERICAL_INSTABILITY",
+        "NUMERICAL_ILL_CONDITIONED"
+      ],
+      "observed_code": "NUMERICAL_INSTABILITY",
+      "exit_code": 2
+    },
+    {
+      "name": "noncoplanar",
+      "expected_codes": [
+        "DIAPHRAGM_NOT_COPLANAR"
+      ],
+      "observed_code": "DIAPHRAGM_NOT_COPLANAR",
+      "exit_code": 2
+    },
+    {
+      "name": "3d",
+      "expected_codes": [
+        "UNSUPPORTED_FEATURE"
+      ],
+      "observed_code": "UNSUPPORTED_FEATURE",
+      "exit_code": 2
+    }
+  ],
+  "forged_result_rejected": true,
+  "files": {
+    "capabilities.json": "sha256:79789bd8557294be893c7b4668212a91cc3e08aceb34211f7c9d97d0b8aa4cc7",
+    "eccentric-0.check.json": "sha256:ae3377ec3b7c8749ca71ef9c59e490e5d78d4f566fba21cbba5fae4a6dadadf0",
+    "eccentric-0.raw.json": "sha256:7bd1408b9d0f1537bdf5d0be220b5452391799a85e092a0fcc43a67a17b08de5",
+    "eccentric-0.request.json": "sha256:218dbb34257ad605644cc42da5b39d61ae867e39867e0655597414c0af9c8c06",
+    "eccentric-2.check.json": "sha256:7d4d8fc7c391456ee1736cfb514a1e75c07759a8537952c13a1e94027f417424",
+    "eccentric-2.raw.json": "sha256:a11d7294fa2a5fb89816b43e1c905da8f7e83f010286ee58a4e49a3474dee3a2",
+    "eccentric-2.request.json": "sha256:cf71fe7bc832155b59131d449c7bd00af56c14628cb49c13b1a7f6c1f21caa64",
+    "forged.check.json": "sha256:fd7aafcf0c570a1f4e7a028adc66da0d769fba841be3eeee182c0d681a7ae9ec",
+    "forged.raw.json": "sha256:7d7220ddf04cd749f261b5fac67cfe224e1b3d2955923a295081c1a230d4b222",
+    "fully-prescribed.check.json": "sha256:7a3645c9a739541bfd8d42bb19e9bc9b7b647195503dee39776ab4ba61fbbc80",
+    "fully-prescribed.raw.json": "sha256:95faf9dad2e0b508055dc3598dec61d2fed42a0cbd3e03e8deb304e870be82ba",
+    "fully-prescribed.request.json": "sha256:fc5dd3243dc015fe5b01f29cf48afb841e652a9317b2a43a8a78206807a58453",
+    "invalid-3d.rejected.json": "sha256:f0e6b42a884129ca45dab69cd128b51ba122c4c4ef7f1fc230a35ee39a0a8991",
+    "invalid-3d.request.json": "sha256:77e42267fc972067c323258d1f0ff3e355b0d7370068e50e97f5126c8ea7d76b",
+    "invalid-body.rejected.json": "sha256:e7b4341d16d5153f3c893096b152835f69bbc2ae37edb526f3e32cefa007d664",
+    "invalid-body.request.json": "sha256:84178a2a05c00dc28323f1fe210f944fa02bcc4a71c8676a0a74f698d837a8c9",
+    "invalid-conflict.rejected.json": "sha256:eaa4ba4624bbe42d1d8d6ccf6342578bae4715b7d36eb8a0a0d8d3c1bee2cba7",
+    "invalid-conflict.request.json": "sha256:bad527187e694f6c9d133e7d929b3eefc6f8c9aebd4722c4d74e949746ff8b57",
+    "invalid-mechanism.rejected.json": "sha256:6e9a88e25a5f9eb70ca98be4a7597cdc57f5854d6d87a61efbeed5755b44ddfc",
+    "invalid-mechanism.request.json": "sha256:c519cf4286abb66b5ac34ac61b8892276c8b23978d5450c5e95a8f215a341ead",
+    "invalid-noncoplanar.rejected.json": "sha256:9c4a62255dc5c1fb239803f4ef3fc1e7592a68e9c51b971cbfc5ded82cc8162c",
+    "invalid-noncoplanar.request.json": "sha256:84efd1cd7024ceb7864830cd74fab9e58d084412665b84d7c92f037a1950b403",
+    "invalid-overlap.rejected.json": "sha256:8dce986543561fe1252fb0f748e510dfc537e190d5443a9c654b8d4ffe085a50",
+    "invalid-overlap.request.json": "sha256:df05527411deb87dee38e673a4af3874f741202a8f4aca8372bb64aa03927600",
+    "invalid-reference.rejected.json": "sha256:1757303f778d91cafdd00f1fb75427df598f6f3890f1cd719282001117b6f4d4",
+    "invalid-reference.request.json": "sha256:873bc2a5bd351a44bace839444c32a7d1df00dbd40b9ff0263fa5111c2c0d802",
+    "mixed.check.json": "sha256:6ca43897967f6e982053b210740d1c9369daab941d526c950813241022209c0f",
+    "mixed.raw.json": "sha256:b240899b99ddd72221ad7e29700c8fdfeadb19a29d9be9b1bdba20e4e99b921b",
+    "mixed.request.json": "sha256:9f255c22b7b75d4eb0117ff50f5c5549fc31dbd950337eaee308196ef60fa390",
+    "released.check.json": "sha256:6ecd8def17daed255370f7b569cc16207c71d9546f64bc12233d1121a606ce20",
+    "released.raw.json": "sha256:ed717f0a73adc4c6dc99a26fa6479dda2f270b27f92a44f0cff877d6ed1fd3fb",
+    "released.request.json": "sha256:e0b342048a5965c79199c07a7324a80ec466bf89a1212c392592437000b2fc37",
+    "rotated.check.json": "sha256:6c600bac6158e7acb573cdf04b7a6bfe377aaa6d7e0ace27b7a4e9361305ceea",
+    "rotated.raw.json": "sha256:365033a688d2d4cde6861d9a0f512e4c3a012457ac498ce17ea26b4bf764dd7f",
+    "rotated.request.json": "sha256:9f11cfde2ac9409d12660c60e0d7a6d165ee8628e108ce1a108cd2abe8bbd32f",
+    "rotation.check.json": "sha256:d3a90f7fda3d8c49eee7bb1e6cedd3325d6128daf002b84c11374309d77b8e4e",
+    "rotation.raw.json": "sha256:00361515d4fe6dbdb26981ee2a2470ff03261b955732b9da5db12c46eff4f055",
+    "rotation.request.json": "sha256:4b115701c7a3b5fcb790f7429160f8e9ea0011f437d6de62944ffeddb783157d",
+    "settlement.check.json": "sha256:ee439cac07ea1e5fd461223d61832b82c22ad74f349e8fe7cb202cc7a46ceb89",
+    "settlement.raw.json": "sha256:39d443e5d727349b9ea60a6dc439fd2b8dd65979583020965c2a882a28ec713b",
+    "settlement.request.json": "sha256:a3e69dbebd8f9432027155e4e49e6832a7c131ae3716275cc46b839e67bbd821",
+    "support-couple.check.json": "sha256:e2739e5802b11250d8058bbd41158f2abb1c46c40f090aa1e9c397ec59ca92a5",
+    "support-couple.raw.json": "sha256:839ef88979136eaef04b7fc83e180c9d3cb7c6703195e337480e3cb7456625af",
+    "support-couple.request.json": "sha256:b795de29e13600827750a1bd3bd4d99a6260b4f69013395d1dfdac2393f5f2ee"
+  }
+}

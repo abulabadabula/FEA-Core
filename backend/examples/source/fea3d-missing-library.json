@@ -1,0 +1,133 @@
+{
+  "patterns": [
+    {
+      "id": 1,
+      "name": "Tip",
+      "type": "Other",
+      "selfWeight": 0
+    }
+  ],
+  "massSources": [
+    {
+      "id": 1,
+      "name": "Mass",
+      "elementSelfMass": true,
+      "fromLoads": false,
+      "gravity": 9.80665,
+      "patterns": []
+    }
+  ],
+  "functions": [
+    {
+      "id": 1,
+      "name": "Pulse",
+      "type": "Time History",
+      "damping": 0.05,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          0
+        ]
+      ]
+    }
+  ],
+  "loadCases": [
+    {
+      "id": 1,
+      "name": "Static",
+      "type": "Linear Static",
+      "patterns": [
+        {
+          "patternId": 1,
+          "factor": 1
+        }
+      ]
+    }
+  ],
+  "combinations": [
+    {
+      "id": 1,
+      "name": "Service",
+      "method": "Linear Add",
+      "cases": [
+        {
+          "caseId": 1,
+          "factor": 1
+        }
+      ]
+    }
+  ],
+  "version": 2,
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "z": 0,
+      "restraints": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ]
+    },
+    {
+      "id": 2,
+      "x": 3,
+      "y": 0,
+      "z": 0,
+      "restraints": []
+    },
+    {
+      "id": 3,
+      "x": 3,
+      "y": 2,
+      "z": 0,
+      "restraints": []
+    }
+  ],
+  "frames": [
+    {
+      "id": 1,
+      "nodes": [
+        1,
+        2
+      ],
+      "sectionId": "sec-rectangle",
+      "rotation": 90,
+      "releasesI": [],
+      "releasesJ": [
+        "RZ"
+      ]
+    }
+  ],
+  "shells": [],
+  "shellSections": [],
+  "constraints": [],
+  "groups": [],
+  "loads": [
+    {
+      "id": 1,
+      "patternId": 1,
+      "target": "node:2",
+      "values": [
+        0,
+        0,
+        -1,
+        0,
+        0.5,
+        0
+      ]
+    }
+  ]
+}

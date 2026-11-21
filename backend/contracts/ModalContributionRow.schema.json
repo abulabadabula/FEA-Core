@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "source_id": {
+      "title": "Source Id",
+      "type": "string"
+    },
+    "target_id": {
+      "title": "Target Id",
+      "type": "string"
+    },
+    "origin": {
+      "enum": [
+        "density",
+        "nodal",
+        "load"
+      ],
+      "title": "Origin",
+      "type": "string"
+    },
+    "mass_kg": {
+      "title": "Mass Kg",
+      "type": "number"
+    },
+    "distribution": {
+      "enum": [
+        "nodal_translation",
+        "elastic_end_lumps",
+        "surface_shape_lumps",
+        "rigid_line"
+      ],
+      "title": "Distribution",
+      "type": "string"
+    },
+    "index": {
+      "maximum": 99999,
+      "minimum": 0,
+      "title": "Index",
+      "type": "integer"
+    },
+    "original_source_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Original Source Id"
+    }
+  },
+  "required": [
+    "source_id",
+    "target_id",
+    "origin",
+    "mass_kg",
+    "distribution",
+    "index",
+    "original_source_id"
+  ],
+  "title": "ModalContributionRow",
+  "type": "object"
+}

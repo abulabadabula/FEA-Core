@@ -1,0 +1,29 @@
+{
+  "code": "PLAN_MODEL_INVALID",
+  "message": "No verified plan is available for this revision",
+  "trace_id": "c53f99e833574239a8c64a9145fa249c",
+  "retryable": false,
+  "issues": [
+    {
+      "pointer": "/constraints",
+      "code": "MPC_CONFLICT",
+      "message": "Conflicting or dependent support/MPC equations; none are discarded",
+      "entity_ids": [],
+      "severity": "error"
+    },
+    {
+      "pointer": "",
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "No stiffness rank, conditioning or solver capability certification in M07",
+      "entity_ids": [],
+      "severity": "warning"
+    },
+    {
+      "pointer": "/constraints",
+      "code": "MPC_STABILITY_REQUIRES_SOLVE",
+      "message": "MPC models require stiffness/rank checks on the transformed system",
+      "entity_ids": [],
+      "severity": "info"
+    }
+  ]
+}

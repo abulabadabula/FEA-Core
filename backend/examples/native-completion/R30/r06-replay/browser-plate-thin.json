@@ -1,0 +1,991 @@
+{
+  "status": "passed",
+  "kind": "plate-thin",
+  "dimension": 3,
+  "external": [],
+  "pageErrors": [],
+  "requests": [
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/capabilities",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/models",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/branches/a3fe2655-fd21-468c-a7a7-011bc89a9849/drafts",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/branches/a3fe2655-fd21-468c-a7a7-011bc89a9849/revisions",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/revisions/9bb25bd9-2531-465f-90ff-ac859c6201e5",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/capabilities",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-plans",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/revisions/9bb25bd9-2531-465f-90ff-ac859c6201e5",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/result",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/results/9b3c2687-9efa-47e0-8604-58ca171d106b/manifest",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/results/9b3c2687-9efa-47e0-8604-58ca171d106b/queries",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/results/9b3c2687-9efa-47e0-8604-58ca171d106b/queries",
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/revisions/9bb25bd9-2531-465f-90ff-ac859c6201e5",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-plans/2387b24a-9b09-4ede-8827-bfeb5c661c73",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/capabilities",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/revisions/9bb25bd9-2531-465f-90ff-ac859c6201e5",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/events",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/analysis-jobs/fb8d820d-633f-49a4-817a-28333c58a995/result",
+    "GET /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/results/9b3c2687-9efa-47e0-8604-58ca171d106b/manifest",
+    "POST /api/v1/projects/b9fb314f-4173-4579-8940-8b867562a010/results/9b3c2687-9efa-47e0-8604-58ca171d106b/queries"
+  ],
+  "thicknessUndoRedo": true,
+  "surfaceLoadEntered": true,
+  "sourceRoundtrip": true,
+  "planId": "2387b24a-9b09-4ede-8827-bfeb5c661c73",
+  "revisionId": "9bb25bd9-2531-465f-90ff-ac859c6201e5",
+  "requestedFields": [
+    "nodal_rotation",
+    "nodal_translation",
+    "shell_bending_moment",
+    "shell_shear_force",
+    "shell_surface_stress",
+    "support_force",
+    "support_moment"
+  ],
+  "jobId": "fb8d820d-633f-49a4-817a-28333c58a995",
+  "displayValue": -0.00015,
+  "samplingVisible": true,
+  "refreshRecovered": true,
+  "editsKeepFrozenResult": true,
+  "frozenSamplesRetained": true,
+  "worker_cli": {
+    "exit_code": 0,
+    "status": "processed",
+    "job_id": "fb8d820d-633f-49a4-817a-28333c58a995"
+  },
+  "float64_check": {
+    "field": "nodal_translation",
+    "entity": "node:2",
+    "component": "UZ",
+    "unit": "m",
+    "expected": -0.00014999999999999996,
+    "api": -0.00014999999999999993,
+    "sdk": -0.00014999999999999993,
+    "absolute_error": 2.710505431213761e-20,
+    "relative_tolerance": 2e-11
+  },
+  "frozen_samples": [
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        216.18950038622242
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 0,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -216.18950038622242
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 0,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        216.1895003862224
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 1,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -216.1895003862224
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 1,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        216.18950038622242
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 2,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -216.18950038622242
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 2,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        99.99999999999996
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 3,
+      "natural_coordinates": [
+        0.0,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -99.99999999999996
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 3,
+      "natural_coordinates": [
+        0.0,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        99.99999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 4,
+      "natural_coordinates": [
+        0.0,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.19753086419753085,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -99.99999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 4,
+      "natural_coordinates": [
+        0.0,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.19753086419753085,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        99.99999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 5,
+      "natural_coordinates": [
+        0.0,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -99.99999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 5,
+      "natural_coordinates": [
+        0.0,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -16.189500386222527
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 6,
+      "natural_coordinates": [
+        0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        16.189500386222527
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 6,
+      "natural_coordinates": [
+        0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -16.18950038622248
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 7,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        16.18950038622248
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 7,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -16.189500386222424
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 8,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        16.189500386222424
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 8,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    }
+  ]
+}

@@ -1,0 +1,723 @@
+{
+  "attempt_id": "00000000-0000-0000-0000-00000000006e",
+  "fields": [
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "node:i",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "node:i",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "node:i",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        1000.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_moment",
+      "unit": "N*m",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "node:i",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        0.0,
+        3000.0000000000005
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "node:j",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        -0.005625000000000001,
+        -0.0
+      ]
+    },
+    {
+      "field": "nodal_rotation",
+      "unit": "rad",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "node:j",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        0.0,
+        -0.0028125000000000003
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "RAW_RESULT_UNCERTIFIED",
+      "message": "Pynite public output is raw; M11 normalization/quality pending",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "info",
+      "retryable": false
+    }
+  ],
+  "spatial_data": {
+    "schema_version": "fea-pynite-raw/1.0",
+    "result_stage": "raw",
+    "quality_certified": false,
+    "revision_id": "00000000-0000-0000-0000-00000000000a",
+    "revision_hash": "sha256:e4dca8a2eba682ae799cf57ef352449637e8fdb27ec74d97a0b67f204578be9c",
+    "plan_id": "22ba67ae-e5cc-4ea5-b8b1-6f0b8f4f7329",
+    "plan_hash": "sha256:29a82088b62e5c8b32b3d41612860c9fed8b5ed2838aad2b726a28f03bc36713",
+    "compiled_hash": "sha256:9370954eabb3d610847c43ee95c357e0eb5f502ac16f37f273f797dceff86b86",
+    "engine": "pynite-3d",
+    "engine_version": "3.2.0",
+    "adapter_version": "pynite-adapter/1",
+    "recovery_version": "pynite-public-recovery/1",
+    "section_sign_convention": "pynite-3.2.0-public",
+    "dof_map": {
+      "entries": [
+        {
+          "index": 0,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "UX",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 1,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "UY",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 2,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "UZ",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 3,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "RX",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 4,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "RY",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 5,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "RZ",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 6,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "UX",
+          "prescribed_value": null
+        },
+        {
+          "index": 7,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "UY",
+          "prescribed_value": null
+        },
+        {
+          "index": 8,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "UZ",
+          "prescribed_value": null
+        },
+        {
+          "index": 9,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "RX",
+          "prescribed_value": null
+        },
+        {
+          "index": 10,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "RY",
+          "prescribed_value": null
+        },
+        {
+          "index": 11,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "RZ",
+          "prescribed_value": null
+        }
+      ],
+      "free_indices": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "constrained_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "nodes": [
+      {
+        "analysis_id": "an:node:0",
+        "source_id": "node:i",
+        "solver_index": 0,
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dof_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "analysis_id": "an:node:1",
+        "source_id": "node:j",
+        "solver_index": 1,
+        "coordinates": [
+          3.0,
+          0.0,
+          0.0
+        ],
+        "dof_indices": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    ],
+    "stiffness": {
+      "format": "csr",
+      "size": 12,
+      "indptr": [
+        0,
+        2,
+        6,
+        10,
+        12,
+        16,
+        20,
+        22,
+        26,
+        30,
+        32,
+        36,
+        40
+      ],
+      "indices": [
+        0,
+        6,
+        1,
+        5,
+        7,
+        11,
+        2,
+        4,
+        8,
+        10,
+        3,
+        9,
+        2,
+        4,
+        8,
+        10,
+        1,
+        5,
+        7,
+        11,
+        0,
+        6,
+        1,
+        5,
+        7,
+        11,
+        2,
+        4,
+        8,
+        10,
+        3,
+        9,
+        2,
+        4,
+        8,
+        10,
+        1,
+        5,
+        7,
+        11
+      ],
+      "data": [
+        666666666.6666666,
+        -666666666.6666666,
+        711111.1111111111,
+        1066666.6666666667,
+        -711111.1111111111,
+        1066666.6666666667,
+        355555.55555555556,
+        -533333.3333333334,
+        -355555.55555555556,
+        -533333.3333333334,
+        256410.2564102564,
+        -256410.2564102564,
+        -533333.3333333334,
+        1066666.6666666667,
+        533333.3333333334,
+        533333.3333333334,
+        1066666.6666666667,
+        2133333.3333333335,
+        -1066666.6666666667,
+        1066666.6666666667,
+        -666666666.6666666,
+        666666666.6666666,
+        -711111.1111111111,
+        -1066666.6666666667,
+        711111.1111111111,
+        -1066666.6666666667,
+        -355555.55555555556,
+        533333.3333333334,
+        355555.55555555556,
+        533333.3333333334,
+        -256410.2564102564,
+        256410.2564102564,
+        -533333.3333333334,
+        533333.3333333334,
+        533333.3333333334,
+        1066666.6666666667,
+        1066666.6666666667,
+        1066666.6666666667,
+        -1066666.6666666667,
+        2133333.3333333335
+      ]
+    },
+    "cases": [
+      {
+        "case_id": "case:1",
+        "displacements": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -0.005625000000000001,
+          -0.0,
+          0.0,
+          0.0,
+          -0.0028125000000000003
+        ],
+        "applied_loads": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          -1000.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "reactions": [
+          0.0,
+          1000.0,
+          0.0,
+          0.0,
+          0.0,
+          3000.0000000000005,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "free_residual_relative": 0.0
+      }
+    ],
+    "submembers": [
+      {
+        "entity_id": "member:1",
+        "analysis_id": "an:element:0",
+        "engine_member_id": "an:element:0",
+        "engine_submember_id": "an:element:0a",
+        "node_ids": [
+          "node:i",
+          "node:j"
+        ],
+        "station_start": 0.0,
+        "station_end": 3.0,
+        "local_axes": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "releases_i": [],
+        "releases_j": [],
+        "cases": [
+          {
+            "case_id": "case:1",
+            "local_joint_displacements": [
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              0.0,
+              -0.005625000000000001,
+              0.0,
+              0.0,
+              0.0,
+              -0.0028125000000000003
+            ],
+            "end_actions": [
+              0.0,
+              999.9999999999999,
+              0.0,
+              0.0,
+              0.0,
+              3000.0000000000005,
+              0.0,
+              -999.9999999999999,
+              0.0,
+              0.0,
+              0.0,
+              -2.302040040073432e-13
+            ],
+            "samples": [
+              {
+                "station": 0.0,
+                "coordinates": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  0.0,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  3000.0000000000005
+                ]
+              },
+              {
+                "station": 0.3,
+                "coordinates": [
+                  0.3,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.00008156249999999993,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  2700.0000000000005
+                ]
+              },
+              {
+                "station": 0.6,
+                "coordinates": [
+                  0.6,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.0003149999999999999,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  2400.0000000000005
+                ]
+              },
+              {
+                "station": 0.8999999999999999,
+                "coordinates": [
+                  0.8999999999999999,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.0006834374999999997,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  2100.000000000001
+                ]
+              },
+              {
+                "station": 1.2,
+                "coordinates": [
+                  1.2,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.00117,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  1800.0000000000007
+                ]
+              },
+              {
+                "station": 1.5,
+                "coordinates": [
+                  1.5,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.0017578124999999998,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  1500.0000000000007
+                ]
+              },
+              {
+                "station": 1.7999999999999998,
+                "coordinates": [
+                  1.7999999999999998,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.0024299999999999994,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  1200.000000000001
+                ]
+              },
+              {
+                "station": 2.1,
+                "coordinates": [
+                  2.1,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.0031696875,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  900.0000000000005
+                ]
+              },
+              {
+                "station": 2.4,
+                "coordinates": [
+                  2.4,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.003960000000000001,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  600.0000000000009
+                ]
+              },
+              {
+                "station": 2.6999999999999997,
+                "coordinates": [
+                  2.6999999999999997,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.004784062499999998,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  300.0000000000009
+                ]
+              },
+              {
+                "station": 3.0,
+                "coordinates": [
+                  3.0,
+                  0.0,
+                  0.0
+                ],
+                "local_translation": [
+                  0.0,
+                  -0.005625,
+                  0.0
+                ],
+                "local_force": [
+                  0.0,
+                  999.9999999999999,
+                  0.0
+                ],
+                "local_moment": [
+                  0.0,
+                  -0.0,
+                  9.094947017729282e-13
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "fea-backup-references/1",
+      "default": "fea-backup-references/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "revisions": {
+      "minimum": 0,
+      "title": "Revisions",
+      "type": "integer"
+    },
+    "plans": {
+      "minimum": 0,
+      "title": "Plans",
+      "type": "integer"
+    },
+    "jobs": {
+      "minimum": 0,
+      "title": "Jobs",
+      "type": "integer"
+    },
+    "results": {
+      "minimum": 0,
+      "title": "Results",
+      "type": "integer"
+    },
+    "indexed_results": {
+      "minimum": 0,
+      "title": "Indexed Results",
+      "type": "integer"
+    },
+    "mesh_plans": {
+      "minimum": 0,
+      "title": "Mesh Plans",
+      "type": "integer"
+    },
+    "export_jobs": {
+      "minimum": 0,
+      "title": "Export Jobs",
+      "type": "integer"
+    },
+    "export_outputs": {
+      "minimum": 0,
+      "title": "Export Outputs",
+      "type": "integer"
+    },
+    "checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Checksum",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revisions",
+    "plans",
+    "jobs",
+    "results",
+    "indexed_results",
+    "mesh_plans",
+    "export_jobs",
+    "export_outputs",
+    "checksum"
+  ],
+  "title": "BackupReferences",
+  "type": "object"
+}

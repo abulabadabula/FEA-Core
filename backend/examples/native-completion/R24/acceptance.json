@@ -1,0 +1,210 @@
+{
+  "step": "R24",
+  "date": "2026-11-06",
+  "status": "PARTIAL",
+  "windows_local_status": "READY_FOR_REVIEW",
+  "scope": "Windows/local native static lifecycle, indexed packs, mesh and durable CSV/JSON recovery",
+  "next_step": "R30-S1",
+  "full_g1": false,
+  "ordinary": {
+    "passed": 624,
+    "seconds": 130.5779999999795,
+    "selection": "regression-native.json",
+    "complete_root": false,
+    "vendor_files_excluded_before_import": [
+      {
+        "path": "tests/adapters/pynite/test_pynite_adapter.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/frame3d/test_releases_cases.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/frame3d/test_spatial_analytical.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/frame3d/test_spatial_boundaries.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/integration/db/test_pynite_plans.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/postprocessing/test_shared_static.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/postprocessing/test_combinations_quality.py",
+        "reason": "historical vendor suite; excluded before module import"
+      }
+    ]
+  },
+  "frontend": {
+    "passed": 128,
+    "production_build": true,
+    "browser": "restored-browser.json"
+  },
+  "postgres": {
+    "runtime": "PostgreSQL 17.11",
+    "successful_executions": 32,
+    "successful_unique_nodes": 31,
+    "profiles": {
+      "gc_before_setup": {
+        "passed": false,
+        "totals": {
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 19.8,
+        "stopped": true,
+        "data_retained": true,
+        "receipt": "examples/native-completion/R24/profiles/gc_before_setup/result.json"
+      },
+      "gc_before_bug": {
+        "passed": false,
+        "totals": {
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 16.45,
+        "stopped": true,
+        "data_retained": true,
+        "receipt": "examples/native-completion/R24/profiles/gc_before_bug/result.json"
+      },
+      "gc_after": {
+        "passed": true,
+        "totals": {
+          "tests": 20,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 51.476,
+        "stopped": true,
+        "data_retained": false,
+        "receipt": "examples/native-completion/R24/profiles/gc_after/result.json"
+      },
+      "recovery_first_driver": {
+        "passed": false,
+        "totals": {
+          "tests": 6,
+          "failures": 3,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 111.03,
+        "stopped": true,
+        "data_retained": true,
+        "receipt": "examples/native-completion/R24/profiles/recovery_first_driver/result.json"
+      },
+      "recovery_final": {
+        "passed": true,
+        "totals": {
+          "tests": 8,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 251.591,
+        "stopped": true,
+        "data_retained": false,
+        "receipt": "examples/native-completion/R24/profiles/recovery_final/result.json"
+      },
+      "browser_before_fix": {
+        "passed": false,
+        "totals": {
+          "tests": 1,
+          "failures": 1,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 62.26,
+        "stopped": true,
+        "data_retained": true,
+        "receipt": "examples/native-completion/R24/profiles/browser_before_fix/result.json"
+      },
+      "final_retention_legacy_browser": {
+        "passed": true,
+        "totals": {
+          "tests": 4,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 85.042,
+        "stopped": true,
+        "data_retained": false,
+        "receipt": "examples/native-completion/R24/profiles/final_retention_legacy_browser/result.json"
+      }
+    }
+  },
+  "source_files": 283,
+  "contracts": 226,
+  "web_types": 266,
+  "migrations": 13,
+  "migration_head": "0012_result_exports",
+  "installed_distributions": 34,
+  "changed_backend": [
+    "backend/src/fea_backend/domain/lifecycle.py",
+    "backend/src/fea_backend/infrastructure/backup/gc.py",
+    "backend/src/fea_backend/infrastructure/backup/references.py",
+    "backend/src/fea_backend/infrastructure/backup/restore.py",
+    "backend/src/fea_backend/infrastructure/backup/snapshot.py",
+    "backend/src/fea_backend/infrastructure/db/artifacts.py",
+    "backend/src/fea_backend/runtime/lifecycle.py"
+  ],
+  "changed_frontend": [
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts",
+    "frontend/src/lib/backend/contracts.ts"
+  ],
+  "preserved_numerical_files": 124,
+  "preserved_vendor_files": [
+    "backend/src/fea_backend/solvers/pynite_adapter/__init__.py",
+    "backend/src/fea_backend/solvers/pynite_adapter/adapter.py",
+    "backend/src/fea_backend/solvers/pynite_adapter/engine.py",
+    "backend/src/fea_backend/solvers/pynite_adapter/verification.py",
+    "backend/src/fea_backend/solvers/pynite_adapter/version.py"
+  ],
+  "preserved_R23_files": 240,
+  "locks_unchanged": true,
+  "wheel": {
+    "path": ".tools/native-completion-r24/fea_backend-0.1.0-py3-none-any.whl",
+    "sha256": "e478c758ed8e6aeb148307834ded88af1083a07a8271c654b114be3c83e25fb1"
+  },
+  "numerical_checks": {
+    "formula": "-F*L**3/(3*E*I)",
+    "expected_2d_m": -0.005402160864345739,
+    "expected_3d_m": -0.005625,
+    "relative_tolerance": 1e-11,
+    "absolute_tolerance_m": 1e-12,
+    "result_queries_equal": true,
+    "indexed_blocks_equal": true,
+    "export_download_checksums_equal": true,
+    "assertions": "tests/integration/db/test_r24_recovery.py"
+  },
+  "constraints": {
+    "native_only": true,
+    "vendor_modules_imported": [],
+    "numerical_sources_unchanged": true,
+    "resource_limits_changed": false,
+    "new_dependencies": false,
+    "privileged_browser_endpoints": false
+  },
+  "not_run": [
+    "complete ordinary/PG roots for R24",
+    "actual Linux runtime/recovery",
+    "real Supabase/user-data cutover",
+    "cloud/S3/off-site restore",
+    "numeric RPO/RTO SLA and rotation target",
+    "engineering-scale/indefinite soak",
+    "future modal/history/study/cache domains",
+    "full G1 release approval"
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "fault": "output",
+  "installed_python": "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe",
+  "reference_version": "sparse_inertia/1",
+  "quality": null,
+  "reduced_dofs": 64,
+  "elements": 64,
+  "measured": [
+    {
+      "measurements": {
+        "isolation": "windows-job-object/1",
+        "pid": 18664,
+        "exit_code": 4074,
+        "elapsed_ms": 19686,
+        "cpu_ms": 16515,
+        "peak_memory_bytes": 146268160,
+        "log_bytes": 0,
+        "output_bytes": 1258,
+        "error_code": "OUTPUT_LIMIT"
+      },
+      "limits": {
+        "wall_seconds": 59.136451,
+        "cpu_seconds": 59.136451,
+        "memory_mib": 512,
+        "output_bytes": 1024,
+        "log_bytes": 65536,
+        "blas_threads": 1,
+        "grace_seconds": 0.5
+      },
+      "outcome": {
+        "status": "failed",
+        "error_code": "OUTPUT_LIMIT"
+      }
+    }
+  ],
+  "phases": [
+    "loading",
+    "validating",
+    "assembling",
+    "solving",
+    "postprocessing"
+  ],
+  "triggered": [],
+  "state": "failed",
+  "error_code": "OUTPUT_LIMIT",
+  "expected_frequencies": null,
+  "actual_frequencies": null,
+  "engineering_scale_qualified": false
+}

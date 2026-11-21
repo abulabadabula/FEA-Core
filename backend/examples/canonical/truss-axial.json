@@ -1,0 +1,128 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 2,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XY",
+    "up_axis": "Y",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:i",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:j",
+      "coordinates": [
+        3.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:1",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": null,
+      "mass_density": 7850.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:1",
+      "kind": "truss2d",
+      "material_id": "mat:1",
+      "A": 0.01
+    }
+  ],
+  "elements": [
+    {
+      "id": "member:1",
+      "kind": "truss2d",
+      "formulation": "linear_axial",
+      "node_ids": [
+        "node:i",
+        "node:j"
+      ],
+      "section_id": "sec:1"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:i",
+      "fixed_dofs": [
+        "UX",
+        "UY"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:j",
+      "fixed_dofs": [
+        "UY"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:j",
+      "coordinate_system": "global",
+      "force": [
+        1000.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "provenance": "M09 synthetic analytical axial bar; not a customer model"
+  }
+}

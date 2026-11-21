@@ -1,0 +1,74 @@
+{
+  "schema_version": "native-advanced-acceptance/1",
+  "date": "2026-10-31",
+  "module_status": "PARTIAL",
+  "local_numerical_substage": "READY_FOR_REVIEW",
+  "application_source_files": 261,
+  "prior_251_application_files_unchanged": true,
+  "new_application_files": [
+    "domain/advanced3d.py",
+    "solvers/native/advanced3d/__init__.py",
+    "solvers/native/advanced3d/__main__.py",
+    "solvers/native/advanced3d/api.py",
+    "solvers/native/advanced3d/common.py",
+    "solvers/native/advanced3d/mass.py",
+    "solvers/native/advanced3d/modal.py",
+    "solvers/native/advanced3d/pdelta.py",
+    "solvers/native/advanced3d/responses.py",
+    "solvers/native/advanced3d/spectrum.py"
+  ],
+  "application_source_hash": "sha256:9b76e8065dd4fd58c94f82cf00c809c8cdc5458b22b785b9bf73930c101d74ea",
+  "ordinary_full": {
+    "tests": 2042,
+    "failures": 1,
+    "errors": 0,
+    "skipped": 0,
+    "junit_seconds": 722.83
+  },
+  "new_special": {
+    "tests": 47,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_seconds": 31.265
+  },
+  "windows_process_module_rerun": {
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_seconds": 6.731
+  },
+  "ordinary_note": "Full run: 2041 passed, one existing CPU-limit test lacked grandchild.pid; entire 10-test process module passed on separate rerun. Not a single all-green full run.",
+  "static_checks": {
+    "ruff": "All checks passed!",
+    "format": "263 files already formatted",
+    "mypy_windows": "Success: no issues found in 261 source files",
+    "mypy_linux": "Success: no issues found in 261 source files"
+  },
+  "distribution": {
+    "wheel": ".tools/native-advanced-dist/fea_backend-0.1.0-py3-none-any.whl",
+    "wheel_hash": "sha256:650ec7ec92412fc4137dfd45a72bead1f0fbca7e04b3e843a00ffacef59866f9",
+    "application_sources_byte_identical": 261,
+    "non_editable": true,
+    "pynite_installed": false,
+    "runtime": "Prior base dependencies reused; only application package replaced",
+    "installed_cli_and_python_replays": 3,
+    "application_worker_replays": 0
+  },
+  "postgres": "Not run: no production application/DB/Worker changes or advanced capability opening",
+  "closed_or_unverified": [
+    "Production HTTP/plan/Worker/query integration",
+    "large sparse modal solver",
+    "shell/Timoshenko P-Delta",
+    "initial-stress modal/spectrum",
+    "unilateral/material nonlinearity",
+    "missing-mass correction",
+    "static plus spectrum design envelopes",
+    "ETABS equivalence"
+  ],
+  "development_notes": [
+    "Earlier automatic approval review was unavailable due to account usage limit; resumed after user continuation",
+    "All final 47 special tests pass; complete regression uses frozen source bytes"
+  ]
+}

@@ -1,0 +1,662 @@
+{
+  "$defs": {
+    "CompiledNode": {
+      "additionalProperties": false,
+      "properties": {
+        "generated_for_member": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated For Member"
+        },
+        "rigid_reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rigid Reference Node Id"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "solver_index": {
+          "title": "Solver Index",
+          "type": "integer"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "dof_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Dof Indices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "source_id",
+        "solver_index",
+        "coordinates",
+        "dof_indices"
+      ],
+      "title": "CompiledNode",
+      "type": "object"
+    },
+    "DofEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "analysis_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "prescribed_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prescribed Value"
+        }
+      },
+      "required": [
+        "index",
+        "node_id",
+        "analysis_node_id",
+        "dof",
+        "prescribed_value"
+      ],
+      "title": "DofEntry",
+      "type": "object"
+    },
+    "DofMap": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DofEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "free_indices": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Free Indices",
+          "type": "array"
+        },
+        "constrained_indices": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Constrained Indices",
+          "type": "array"
+        }
+      },
+      "title": "DofMap",
+      "type": "object"
+    },
+    "SparseMatrix": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "csr",
+          "default": "csr",
+          "title": "Format",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        },
+        "indptr": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indptr",
+          "type": "array"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "data": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Data",
+          "type": "array"
+        }
+      },
+      "required": [
+        "size",
+        "indptr",
+        "indices",
+        "data"
+      ],
+      "title": "SparseMatrix",
+      "type": "object"
+    },
+    "SpatialCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reactions",
+          "type": "array"
+        },
+        "free_residual_relative": {
+          "title": "Free Residual Relative",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "applied_loads",
+        "reactions",
+        "free_residual_relative"
+      ],
+      "title": "SpatialCaseResult",
+      "type": "object"
+    },
+    "SpatialMemberCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_joint_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "Local Joint Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "End Actions",
+          "type": "array"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/SpatialSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_joint_displacements",
+        "end_actions",
+        "samples"
+      ],
+      "title": "SpatialMemberCase",
+      "type": "object"
+    },
+    "SpatialSample": {
+      "additionalProperties": false,
+      "properties": {
+        "station": {
+          "title": "Station",
+          "type": "number"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "local_translation": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Translation",
+          "type": "array"
+        },
+        "local_force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Force",
+          "type": "array"
+        },
+        "local_moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Moment",
+          "type": "array"
+        }
+      },
+      "required": [
+        "station",
+        "coordinates",
+        "local_translation",
+        "local_force",
+        "local_moment"
+      ],
+      "title": "SpatialSample",
+      "type": "object"
+    },
+    "SpatialSubmember": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "engine_member_id": {
+          "title": "Engine Member Id",
+          "type": "string"
+        },
+        "engine_submember_id": {
+          "title": "Engine Submember Id",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "station_start": {
+          "title": "Station Start",
+          "type": "number"
+        },
+        "station_end": {
+          "exclusiveMinimum": 0,
+          "title": "Station End",
+          "type": "number"
+        },
+        "local_axes": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Local Axes",
+          "type": "array"
+        },
+        "releases_i": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/SpatialMemberCase"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "analysis_id",
+        "engine_member_id",
+        "engine_submember_id",
+        "node_ids",
+        "station_start",
+        "station_end",
+        "local_axes",
+        "releases_i",
+        "releases_j",
+        "cases"
+      ],
+      "title": "SpatialSubmember",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "default": "fea-pynite-raw/1.0",
+      "enum": [
+        "fea-pynite-raw/1.0",
+        "fea-native3d-raw/1.0"
+      ],
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "result_stage": {
+      "const": "raw",
+      "default": "raw",
+      "title": "Result Stage",
+      "type": "string"
+    },
+    "quality_certified": {
+      "const": false,
+      "default": false,
+      "title": "Quality Certified",
+      "type": "boolean"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "revision_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Revision Hash",
+      "type": "string"
+    },
+    "plan_id": {
+      "format": "uuid",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "engine": {
+      "default": "pynite-3d",
+      "enum": [
+        "pynite-3d",
+        "native-3d"
+      ],
+      "title": "Engine",
+      "type": "string"
+    },
+    "engine_version": {
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "adapter_version": {
+      "title": "Adapter Version",
+      "type": "string"
+    },
+    "recovery_version": {
+      "title": "Recovery Version",
+      "type": "string"
+    },
+    "section_sign_convention": {
+      "default": "pynite-3.2.0-public",
+      "enum": [
+        "pynite-3.2.0-public",
+        "native-positive-x-cut/1"
+      ],
+      "title": "Section Sign Convention",
+      "type": "string"
+    },
+    "dof_map": {
+      "$ref": "#/$defs/DofMap"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/CompiledNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "stiffness": {
+      "$ref": "#/$defs/SparseMatrix"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/SpatialCaseResult"
+      },
+      "title": "Cases",
+      "type": "array"
+    },
+    "submembers": {
+      "items": {
+        "$ref": "#/$defs/SpatialSubmember"
+      },
+      "title": "Submembers",
+      "type": "array"
+    }
+  },
+  "required": [
+    "revision_id",
+    "revision_hash",
+    "plan_id",
+    "plan_hash",
+    "compiled_hash",
+    "engine_version",
+    "adapter_version",
+    "recovery_version",
+    "dof_map",
+    "nodes",
+    "stiffness",
+    "cases",
+    "submembers"
+  ],
+  "title": "SpatialRawData",
+  "type": "object"
+}

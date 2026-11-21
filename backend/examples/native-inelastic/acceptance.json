@@ -1,0 +1,57 @@
+{
+  "schema_version": "native-inelastic-acceptance/1",
+  "date": "2026-10-31",
+  "module_status": "PARTIAL",
+  "local_numerical_substage": "READY_FOR_REVIEW",
+  "application_sources": 267,
+  "prior_261_unchanged": true,
+  "new_sources": [
+    "domain/inelastic3d.py",
+    "solvers/native/advanced3d/inelastic_api.py",
+    "solvers/native/advanced3d/inelastic_model.py",
+    "solvers/native/advanced3d/materials.py",
+    "solvers/native/advanced3d/nonlinear.py",
+    "solvers/native/advanced3d/time_history.py"
+  ],
+  "application_source_hash": "sha256:19291704068c6800f98e4e5d60b5509fef9358337776edf7d8fd3134b08fbe4e",
+  "numerical_regression": {
+    "tests": 589,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "junit_seconds": 292.012
+  },
+  "new_special": 22,
+  "test_scope": "tests/numerical/native3d and tests/numerical/shells; not entire ordinary suite",
+  "static_checks": {
+    "ruff": "All checks passed!",
+    "format": "269 files already formatted",
+    "mypy_windows": "267 source files passed",
+    "mypy_linux": "267 source files passed"
+  },
+  "distribution": {
+    "wheel": ".tools/native-inelastic-dist/fea_backend-0.1.0-py3-none-any.whl",
+    "wheel_hash": "sha256:cb1d10e125865fec42e1a51ea36577079b83ec43bdc2bbf210219e094b6b4346",
+    "source_bytes_match": 267,
+    "pynite_installed": false,
+    "non_editable": true,
+    "base_dependencies": "Reused prior environment; only application package replaced",
+    "cli_and_direct_python_documents": 2
+  },
+  "postgres_and_worker": "Not run; production integration unchanged and new analyses remain local",
+  "closed_or_unverified": [
+    "plasticity plus geometric second-order coupling",
+    "corotational/large-deformation mechanics",
+    "RC cracking/crushing/rebar/damage",
+    "arc length and softening collapse paths",
+    "coupled axial/biaxial hinge interaction",
+    "production HTTP/Worker/query integration",
+    "large streamed histories"
+  ],
+  "numerical_notes": [
+    "Newmark discrete phase and analytic error bound tested; no arbitrary tolerance widening",
+    "Direct Newton uses backtracking on trial increments without changing physical loads or dt",
+    "Material state commits only after global convergence; repeated independent calls verified",
+    "Modal restoring-force supports are identified separately from full direct dynamic support actions"
+  ]
+}

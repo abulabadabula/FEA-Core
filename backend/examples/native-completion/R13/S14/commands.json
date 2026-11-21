@@ -1,0 +1,24 @@
+{
+  "environment": {
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S14",
+    "PYTHONUTF8": "1",
+    "FEA_TEST_RUNTIME_PYTHON": "C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/.venv-native/Scripts/python.exe"
+  },
+  "backend_cwd": "C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend",
+  "commands": [
+    ".venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_bending_massless_scale.py -q --native-report=examples/native-completion/R13/S14/native-focused.json --junitxml=examples/native-completion/R13/S14/native-focused.xml (initial2passed/3failed; archived with -initial suffix)",
+    ".venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_bending_massless_scale.py tests/numerical/native3d/test_sparse_admission.py tests/numerical/native3d/test_sparse_mass_range.py tests/numerical/native3d/test_sparse_modal_method.py tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py tests/contracts/test_solver_diagnostics_pipeline.py -q (initial78passed/2failed; native-regression-initial receipts)",
+    ".venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_bending_massless_scale.py tests/numerical/native3d/test_modal_quality.py tests/numerical/native3d/test_sparse_modal_method.py tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py tests/contracts/test_solver_diagnostics_pipeline.py -q --native-report=examples/native-completion/R13/S14/native-focused-final.json --junitxml=examples/native-completion/R13/S14/native-focused-final.xml (92passed after fix)",
+    ".venv/Scripts/python.exe -m pytest tests/numerical/native3d tests/contracts -q --native-report=examples/native-completion/R13/S14/native-regression.json --junitxml=examples/native-completion/R13/S14/native-regression.xml",
+    ".venv/Scripts/python.exe -m mypy --platform win32 src",
+    ".venv/Scripts/python.exe -m ruff check src tests/r13_bending_cases.py tests/numerical/native3d/test_bending_massless_scale.py tests/integration/db/test_r13_bending.py",
+    "root cwd: backend/.venv/Scripts/uv.exe build --offline --wheel --out-dir .tools/native-completion-r13-s14 backend",
+    "root cwd: backend/.venv/Scripts/uv.exe pip install --offline --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r13-s14/fea_backend-0.1.0-py3-none-any.whl",
+    "root cwd: backend/.venv-native/Scripts/python.exe -I backend/scripts/audit_r13_installed.py <workspace> <S14 wheel> <S14 installed-audit.json>",
+    ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_bending.py --timeout-seconds 600"
+  ],
+  "trial_note": "Initial failures are retained. Explicit dense verification successes do not qualify sparse inertia at16/32 stations; refusal cases keep original thresholds. No automatic fallback, fake rotational mass, resource increase or new user-model restraint. Final scope uses one complete independently green affected regression profile.",
+  "not_run": "No new frontend/build/browser run because all frontend/schema bytes remain unchanged from S13; no complete ordinary suite or other platform/domain qualification.",
+  "postgres_trials": "Initial4 failures36.22s before numerical jobs from missing canonical schema_version; harness corrected. Final complete4-case84.79s green profile retained separately. Original stopped failed DB retained."
+}

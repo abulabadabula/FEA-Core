@@ -1,0 +1,31 @@
+{
+  "version": "offline-xy-diaphragm-2d/1",
+  "dimension": 2,
+  "elements": [
+    "frame2d",
+    "truss2d"
+  ],
+  "constrained_dofs": [
+    "UX",
+    "UY"
+  ],
+  "reference_dofs": [
+    "UX",
+    "UY",
+    "RZ"
+  ],
+  "explicit_reference_required": true,
+  "nonzero_supported_displacements": true,
+  "mass_congruence_interface": true,
+  "slave_rotations": "independent_original_dofs",
+  "production_enabled": false,
+  "pynite_enabled": false,
+  "mixed_constraint_kinds_enabled": false,
+  "body_enabled": false,
+  "publication_ready": false,
+  "maximum_dofs": 50000,
+  "maximum_cases": 32,
+  "maximum_member_samples": 100000,
+  "maximum_quality_work": 1000000,
+  "maximum_raw_bytes": 67108864
+}

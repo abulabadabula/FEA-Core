@@ -1,0 +1,39 @@
+{
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/contracts",
+    "tests/security",
+    "tests/unit",
+    "tests/integration/artifacts",
+    "tests/preprocessing",
+    "tests/numerical/postprocessing/test_native_shared_static.py",
+    "tests/numerical/postprocessing/test_native_combinations_quality.py",
+    "tests/reliability/workers/test_process.py",
+    "tests/reliability/workers/test_numerical.py::test_real_isolated_solve_and_provenance",
+    "tests/reliability/workers/test_numerical.py::test_limits_and_context_cannot_carry_credentials",
+    "tests/reliability/workers/test_numerical.py::test_frozen_model_tamper_fails_in_real_child",
+    "--tb=short",
+    "--junitxml=examples/native-completion/R22/regression.xml",
+    "--native-report=examples/native-completion/R22/regression-native.json"
+  ],
+  "targets": [
+    "tests/contracts",
+    "tests/security",
+    "tests/unit",
+    "tests/integration/artifacts",
+    "tests/preprocessing",
+    "tests/numerical/postprocessing/test_native_shared_static.py",
+    "tests/numerical/postprocessing/test_native_combinations_quality.py",
+    "tests/reliability/workers/test_process.py",
+    "tests/reliability/workers/test_numerical.py::test_real_isolated_solve_and_provenance",
+    "tests/reliability/workers/test_numerical.py::test_limits_and_context_cannot_carry_credentials",
+    "tests/reliability/workers/test_numerical.py::test_frozen_model_tamper_fails_in_real_child"
+  ],
+  "timeout_seconds": 600,
+  "timed_out": false,
+  "exit_code": 0,
+  "elapsed_seconds": 231.59399999992456
+}

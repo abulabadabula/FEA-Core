@@ -1,0 +1,49 @@
+{
+  "additionalProperties": false,
+  "description": "Authorized type discovery without requiring submission permission.",
+  "properties": {
+    "result_id": {
+      "format": "uuid",
+      "title": "Result Id",
+      "type": "string"
+    },
+    "job_id": {
+      "format": "uuid",
+      "title": "Job Id",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "plan_id": {
+      "format": "uuid",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "attempt_id": {
+      "format": "uuid",
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "analysis": {
+      "enum": [
+        "linear_static",
+        "modal"
+      ],
+      "title": "Analysis",
+      "type": "string"
+    }
+  },
+  "required": [
+    "result_id",
+    "job_id",
+    "revision_id",
+    "plan_id",
+    "attempt_id",
+    "analysis"
+  ],
+  "title": "ResultDescriptor",
+  "type": "object"
+}

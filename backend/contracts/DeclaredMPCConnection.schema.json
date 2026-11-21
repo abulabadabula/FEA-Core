@@ -1,0 +1,125 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "Equal",
+        "Diaphragm",
+        "Body"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "profile_id": {
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "node_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Node Ids",
+      "type": "array"
+    },
+    "declared_dofs": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Declared Dofs",
+      "type": "array"
+    },
+    "reference_node_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Reference Node Id"
+    },
+    "required_reference_dofs": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Required Reference Dofs"
+    },
+    "active_reference_dofs": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Active Reference Dofs"
+    },
+    "source_policy": {
+      "title": "Source Policy",
+      "type": "string"
+    },
+    "reference_inferred": {
+      "const": false,
+      "default": false,
+      "title": "Reference Inferred",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "kind",
+    "profile_id",
+    "node_ids",
+    "declared_dofs",
+    "reference_node_id",
+    "required_reference_dofs",
+    "active_reference_dofs",
+    "source_policy"
+  ],
+  "title": "DeclaredMPCConnection",
+  "type": "object"
+}

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="59.717" timestamp="2026-11-16T11:42:30.150908+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r15_browser" name="test_saved_modal_history_actual_parent_curve_and_block_playback[history]" time="57.955"><failure message="AssertionError: AssertionError [ERR_ASSERTION]: {&quot;job&quot;:{&quot;kind&quot;:&quot;modal_history&quot;,&quot;job_id&quot;:&quot;d9d7cac1-ab74-47e1-b69b-e77735abe746&quot;,&quot;tenant_id&quot;:&quot;5bda5762-0dac-42c6-bd68-bf2d900c07cc&quot;,&quot;project_id&quot;:&quot;157964a1-c2da-4a61-9570-bf951b2e3df9&quot;,&quot;created_by&quot;:&quot;d7072b50-1bd9-4d81-86c8-e858d8108b4c&quot;,&quot;revision_id&quot;:&quot;0c39ed26-1598-4278-bca5-aeb9a7917916&quot;,&quot;plan_id&quot;:&quot;7f17771b-9d44-4f79-9b23-165dfb0c10a5&quot;,&quot;plan_hash&quot;:&quot;sha256:c869c335fd3f47f884740baaacdc0a0ab85bf38b58fb45f817d29b8e0e812a11&quot;,&quot;state&quot;:&quot;failed&quot;,&quot;phase&quot;:&quot;loading&quot;,&quot;progress&quot;:null,&quot;resource_class&quot;:&quot;interactive&quot;,&quot;max_attempts&quot;:1,&quot;attempt_count&quot;:1,&quot;fencing_token&quot;:1,&quot;active_attempt_id&quot;:null,&quot;event_sequence&quot;:3,&quot;reserved_ms&quot;:0,&quot;spent_ms&quot;:6487,&quot;created_at&quot;:&quot;2026-11-16T11:43:20.965376+13:00&quot;,&quot;available_at&quot;:&quot;2026-11-16T11:43:20.965376+13:00&quot;,&quot;finished_at&quot;:&quot;2026-11-16T11:43:28.015790+13:00&quot;,&quot;error_code&quot;:&quot;HISTORY_QUALITY_FAILED&quot;},&quot;source&quot;:{&quot;version&quot;:&quot;fea-history-task/1&quot;,&quot;source_result_id&quot;:&quot;5aa82fd3-ca4e-49bf-9341-46a0193dcb51&quot;,&quot;source_manifest_checksum&quot;:&quot;sha256:5c9c3a3e8e29bb6e10c7ec47a30f27ffcf0cd8fcd5f0afdf26dccbfaad0baf44&quot;,&quot;source_raw_checksum&quot;:&quot;sha256:0d86995b2e8db7e9c9155410a043cceed1587178e05b39751ff32f646b5636de&quot;,&quot;query&quot;:{&quot;modal&quot;:{&quot;revision_id&quot;:&quot;0c39ed26-1598-4278-bca5-aeb9a7917916&quot;,&quot;input&quot;:{&quot;case_id&quot;:&quot;modal:1&quot;,&quot;mass&quot;:{&quot;model&quot;:&quot;lumped_translation_with_rigid_line_inertia/1&quot;,&quot;element_self_mass&quot;:false,&quot;nodal&quot;:[{&quot;node_id&quot;:&quot;node:2&quot;,&quot;mass_kg&quot;:1000}],&quot;load_patterns&quot;:[],&quot;projection&quot;:null,&quot;gravity_m_s2&quot;:null},&quot;settings&quot;:{&quot;modes&quot;:3,&quot;max_reduced_dofs&quot;:600,&quot;residual_tolerance&quot;:1e-8,&quot;orthogonality_tolerance&quot;:1e-8}},&quot;input_hash&quot;:&quot;sha256:3a2424f1b552828c6d937bd6bea173f3d1141418be557e60f13ce5f50adb7b71&quot;,&quot;mass_hash&quot;:&quot;sha256:c1e0ba81071bb0633b3fc5c6e7222d267c919e35c74adde98f7a79ad7ca02af5&quot;,&quot;dependency_hash&quot;:&quot;sha256:bc2dda5fedc938bf4340f2881811e0cc6729865dcba13ead83b6e1cc51d1d915&quot;,&quot;compiled_hash&quot;:&quot;sha256:1391adb474132ad2ed9418badb1ff0229bf0c79a4297e783799fb227abe99faf&quot;,&quot;mesh_hash&quot;:null,&quot;implementation_hash&quot;:&quot;sha256:6f72a8732e4efed84256459944b12efc6d9ea90f44cc097269bed09957734a79&quot;},&quot;settings&quot;:{&quot;id&quot;:&quot;history:qualification&quot;,&quot;mass&quot;:{&quot;model&quot;:&quot;lumped_translation_with_rigid_line_inertia/1&quot;,&quot;element_self_mass&quot;:false,&quot;nodal&quot;:[{&quot;node_id&quot;:&quot;node:2&quot;,&quot;mass_kg&quot;:1000}],&quot;load_patterns&quot;:[],&quot;projection&quot;:null,&quot;gravity_m_s2&quot;:null},&quot;modal&quot;:{&quot;modes&quot;:3,&quot;max_reduced_dofs&quot;:600,&quot;residual_tolerance&quot;:1e-8,&quot;orthogonality_tolerance&quot;:1e-8},&quot;grid&quot;:{&quot;dt&quot;:0.005,&quot;steps&quot;:780,&quot;output_stride&quot;:3,&quot;excitations&quot;:[{&quot;direction&quot;:&quot;UY&quot;,&quot;function&quot;:{&quot;id&quot;:&quot;nonuniform&quot;,&quot;kind&quot;:&quot;time_history&quot;,&quot;damping&quot;:0,&quot;points&quot;:[[0.03,1],[0.071,-0.4],[0.19,0.5],[0.333,-0.6],[0.83,0.2]]},&quot;scale_m_s2&quot;:2,&quot;extrapolation&quot;:&quot;zero&quot;}]},&quot;damping&quot;:0.05,&quot;initial_coordinates&quot;:[],&quot;initial_velocities&quot;:[],&quot;minimum_mass_ratio&quot;:0.9,&quot;insufficient_mass&quot;:&quot;reject&quot;}},&quot;wall_time_seconds&quot;:30,&quot;memory_mib&quot;:256},&quot;output&quot;:null}&#10;  + actual - expected&#10;  &#10;  + 'failed'&#10;  - 'succeeded'&#10;  &#10;      at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_history_acceptance.mjs:78:10['AssertionError']&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_history_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002B49CD0B3E0&gt;, [{'Authorization': 'Bearer fea_JGWnjiIgekBydu-LV2UqUk...orkers.runner.worker.Worker object at 0x000002B49CD0ABD0&gt;, &lt;fastapi.applications.FastAPI object at 0x000002B486E4ADE0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002B496B1C7A0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002B496EEE5C0&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000002B496F63230&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000002B496F63C80&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:55507/fea_test_a5a90b85c78e41749de7c6314433f1de)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-790/test_saved_modal_history_actua0')
+workflow = 'history'
+
+    @pytest.mark.parametrize('workflow', ['history'])
+    def test_saved_modal_history_actual_parent_curve_and_block_playback(direct_http, pipeline, jobs, admin_engine, tmp_path, workflow):
+        client, headers, worker, original = direct_http
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0)); listener.listen(32)
+        origin = f'http://127.0.0.1:{listener.getsockname()[1]}'
+        app = create_app(original.state.settings.model_copy(update={'allowed_origins': (origin,)}))
+        app.mount('/', TestOnlySPA(directory=BACKEND.parent / 'frontend/dist', html=True))
+        server = uvicorn.Server(uvicorn.Config(app, http='h11', ws='none', log_config=None,
+            access_log=False, timeout_graceful_shutdown=1))
+        server_thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / 'start-worker'
+        errors = []
+        processed = []
+        worker.history_runner = HistoryRunner(jobs[1], app.state.jobs, app.state.artifacts,
+            ModalQueries(app.state.results,app.state.artifacts), PostgresHistoryPublisher(jobs[1]), tmp_path / 'history-work', worker.shutdown)
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        value = worker.tick()
+                        assert value is not None
+                        if hasattr(value,'state'): assert value.state=='succeeded'
+                        processed.append(str(value.job_id))
+                        if len(processed)==2:return
+            except BaseException as error:
+                errors.append(getattr(error, 'code', type(error).__name__))
+    
+        worker_thread = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = 'R15 synthetic modal history browser'
+        prefix = f'/api/v1/projects/{project}'
+        assert client.patch(prefix, headers=headers[0], json={'name': name}).status_code == 200
+        document = json.loads((BACKEND / 'examples/clients/cantilever-fea3d.json').read_text(encoding='utf-8'))
+        from tests.numerical.native3d.test_history_qualification import settings,scalar_reference
+        definition=settings(3).model_dump(mode='json');definition['mass']['nodal'][0]['node_id']='node:2'
+        definition['grid']['steps']=780
+        definition_file=tmp_path/'definition.json';definition_file.write_text(json.dumps(definition),encoding='utf-8')
+        fixture = tmp_path / 'source.json'; fixture.write_text(json.dumps(document), encoding='utf-8')
+        receipt, screenshot = tmp_path / 'browser.json', tmp_path / 'browser.png'
+        token = headers[0]['Authorization'].removeprefix('Bearer ')
+        env = {**os.environ, 'FEA_BROWSER_ORIGIN': origin, 'FEA_BROWSER_PROJECT': str(project),
+            'FEA_BROWSER_PROJECT_NAME': name, 'FEA_BROWSER_TENANT': str(pipeline[3][0].tenant_id),
+            'FEA_BROWSER_TOKEN': token, 'FEA_BROWSER_FIXTURE': str(fixture),
+            'FEA_BROWSER_DEFINITION': str(definition_file), 'FEA_BROWSER_START_WORKER': str(start), 'FEA_BROWSER_RECEIPT': str(receipt),
+            'FEA_BROWSER_SCREENSHOT': str(screenshot), 'FEA_BROWSER_WORKFLOW': workflow}
+        server_thread.start(); worker_thread.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(['node', str(BACKEND / 'scripts/browser_history_acceptance.mjs')],
+                env=env, capture_output=True, text=True, encoding='utf-8', timeout=240,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+            evidence = json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
+&gt;           assert result.returncode == 0, (result.stdout + result.stderr + str(evidence.get('error')) + str(errors)).replace(token, '[REDACTED]')
+E           AssertionError: AssertionError [ERR_ASSERTION]: {"job":{"kind":"modal_history","job_id":"d9d7cac1-ab74-47e1-b69b-e77735abe746","tenant_id":"5bda5762-0dac-42c6-bd68-bf2d900c07cc","project_id":"157964a1-c2da-4a61-9570-bf951b2e3df9","created_by":"d7072b50-1bd9-4d81-86c8-e858d8108b4c","revision_id":"0c39ed26-1598-4278-bca5-aeb9a7917916","plan_id":"7f17771b-9d44-4f79-9b23-165dfb0c10a5","plan_hash":"sha256:c869c335fd3f47f884740baaacdc0a0ab85bf38b58fb45f817d29b8e0e812a11","state":"failed","phase":"loading","progress":null,"resource_class":"interactive","max_attempts":1,"attempt_count":1,"fencing_token":1,"active_attempt_id":null,"event_sequence":3,"reserved_ms":0,"spent_ms":6487,"created_at":"2026-11-16T11:43:20.965376+13:00","available_at":"2026-11-16T11:43:20.965376+13:00","finished_at":"2026-11-16T11:43:28.015790+13:00","error_code":"HISTORY_QUALITY_FAILED"},"source":{"version":"fea-history-task/1","source_result_id":"5aa82fd3-ca4e-49bf-9341-46a0193dcb51","source_manifest_checksum":"sha256:5c9c3a3e8e29bb6e10c7ec47a30f27ffcf0cd8fcd5f0afdf26dccbfaad0baf44","source_raw_checksum":"sha256:0d86995b2e8db7e9c9155410a043cceed1587178e05b39751ff32f646b5636de","query":{"modal":{"revision_id":"0c39ed26-1598-4278-bca5-aeb9a7917916","input":{"case_id":"modal:1","mass":{"model":"lumped_translation_with_rigid_line_inertia/1","element_self_mass":false,"nodal":[{"node_id":"node:2","mass_kg":1000}],"load_patterns":[],"projection":null,"gravity_m_s2":null},"settings":{"modes":3,"max_reduced_dofs":600,"residual_tolerance":1e-8,"orthogonality_tolerance":1e-8}},"input_hash":"sha256:3a2424f1b552828c6d937bd6bea173f3d1141418be557e60f13ce5f50adb7b71","mass_hash":"sha256:c1e0ba81071bb0633b3fc5c6e7222d267c919e35c74adde98f7a79ad7ca02af5","dependency_hash":"sha256:bc2dda5fedc938bf4340f2881811e0cc6729865dcba13ead83b6e1cc51d1d915","compiled_hash":"sha256:1391adb474132ad2ed9418badb1ff0229bf0c79a4297e783799fb227abe99faf","mesh_hash":null,"implementation_hash":"sha256:6f72a8732e4efed84256459944b12efc6d9ea90f44cc097269bed09957734a79"},"settings":{"id":"history:qualification","mass":{"model":"lumped_translation_with_rigid_line_inertia/1","element_self_mass":false,"nodal":[{"node_id":"node:2","mass_kg":1000}],"load_patterns":[],"projection":null,"gravity_m_s2":null},"modal":{"modes":3,"max_reduced_dofs":600,"residual_tolerance":1e-8,"orthogonality_tolerance":1e-8},"grid":{"dt":0.005,"steps":780,"output_stride":3,"excitations":[{"direction":"UY","function":{"id":"nonuniform","kind":"time_history","damping":0,"points":[[0.03,1],[0.071,-0.4],[0.19,0.5],[0.333,-0.6],[0.83,0.2]]},"scale_m_s2":2,"extrapolation":"zero"}]},"damping":0.05,"initial_coordinates":[],"initial_velocities":[],"minimum_mass_ratio":0.9,"insufficient_mass":"reject"}},"wall_time_seconds":30,"memory_mib":256},"output":null}
+E             + actual - expected
+E             
+E             + 'failed'
+E             - 'succeeded'
+E             
+E                 at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_history_acceptance.mjs:78:10['AssertionError']
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_history_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode
+
+tests\integration\db\test_r15_browser.py:90: AssertionError</failure></testcase></testsuite></testsuites>

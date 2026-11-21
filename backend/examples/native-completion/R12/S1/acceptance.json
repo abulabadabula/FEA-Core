@@ -1,0 +1,174 @@
+{
+  "step": "R12",
+  "status": "PARTIAL",
+  "subphase": "R12-S1",
+  "subphase_status": "READY_FOR_REVIEW",
+  "verified_at": "2026-11-06T09:44:57.211349+00:00",
+  "platform": "win32",
+  "scope": "Source-mesh normalized modal nodal wireframe/playback and reauthorized float64 probes",
+  "native": {
+    "passed": 45,
+    "full_suite_rerun": false,
+    "unchanged_backend_full_suite_reference": "R11/S3/ordinary-native.json",
+    "matched_previous_full_count": 2304
+  },
+  "frontend": {
+    "tests": 147,
+    "pass": 147,
+    "fail": 0,
+    "skipped": 0,
+    "local_build": true
+  },
+  "postgres": {
+    "distinct_nodes": 5,
+    "independently_green_profiles": {
+      "pg-tip": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_ae291d87750c420085b827f5ecdef03a",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[tip]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[tip]"
+        ]
+      },
+      "pg-floor": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_d897ef005ebd45b4a528484d6176f9bc",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[floor]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[floor]"
+        ]
+      },
+      "pg-shell": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_c199764eec4d4c96bd5063944c99d24b",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[shell]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[shell]"
+        ]
+      },
+      "pg-rigid-closed": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_2a990a5a082b46aba83c5fd539f1c0f9",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[wall]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_modal_view_browser.py::test_r12_modal_view_playback_probe_and_lifecycle[wall]"
+        ]
+      },
+      "pg-static": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_74337bae99264bb49c4565f963665c3f",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r09_browser.py::test_r09_real_static_viewer_probes_cancel_history_and_revocation[building]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r09_browser.py::test_r09_real_static_viewer_probes_cancel_history_and_revocation[building]"
+        ]
+      }
+    }
+  },
+  "backend_sources_unchanged": 293,
+  "contracts_unchanged": 242,
+  "migrations_unchanged": 13,
+  "predecessor_files_preserved": 2691,
+  "gui_plan_unchanged": true,
+  "locks_unchanged": true,
+  "runtime_wheel": ".tools/native-completion-r11-s3/fea_backend-0.1.0-py3-none-any.whl",
+  "runtime_wheel_sha256": "314089682ea66daeda2fdc430c1f31c1f82f326be9c634e383c063dbde03b16f",
+  "not_qualified": [
+    "generated/compiled rigid-face geometry mapping",
+    "missing XYZ/formulation channels",
+    "full mass-source/contribution/coverage/dependency UI",
+    "R02 reliability",
+    "Linux/cloud/clean-machine/engineering scale/full R30/G1"
+  ],
+  "initial_wall_trial_retained": true,
+  "late_refinement": "Tip/floor healthy flows preceded only an explicit unmapped-compiled-node refusal code/message; final shell/rigid/static profiles and all frontend tests use the refined build."
+}

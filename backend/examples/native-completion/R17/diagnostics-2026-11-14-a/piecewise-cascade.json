@@ -1,0 +1,149 @@
+{
+  "expected_displacements_m": [
+    -1e-06,
+    -1e-05,
+    0
+  ],
+  "expected_forces_n": [
+    -1,
+    -10,
+    0,
+    0
+  ],
+  "result": {
+    "schema_version": "fea-unilateral-result/1",
+    "execution": "local_numerical_api",
+    "kinematics": "small_strain_axial_only",
+    "input_hash": "sha256:e0246f7b3fd3427acfe2e553a620e7df5682067a87fd0792d5a9e891700a1355",
+    "runtime_source_hash": "sha256:64fa453cec17201a6364abb10b2c99251bc07b4a1b48893be251dc08b80fecd1",
+    "node_ids": [
+      "x",
+      "y",
+      "diagonal",
+      "tip"
+    ],
+    "member_ids": [
+      "bx",
+      "by",
+      "tx",
+      "td"
+    ],
+    "results": [
+      {
+        "case_id": "case:1",
+        "displacements_m": [
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            -1e-06,
+            -1e-05,
+            0.0
+          ]
+        ],
+        "support_reactions_n": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            10.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "member_forces_n": [
+          -1.0,
+          -10.0,
+          -0.0,
+          -0.0
+        ],
+        "member_active": [
+          true,
+          true,
+          false,
+          false
+        ],
+        "history": [
+          {
+            "iteration": 0,
+            "trial_active": [
+              true,
+              true,
+              true,
+              true
+            ],
+            "active": [
+              true,
+              true,
+              true,
+              false
+            ],
+            "residual_n": 3.0
+          },
+          {
+            "iteration": 1,
+            "trial_active": [
+              true,
+              true,
+              true,
+              false
+            ],
+            "active": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "residual_n": 0.5
+          },
+          {
+            "iteration": 2,
+            "trial_active": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "active": [
+              true,
+              true,
+              false,
+              false
+            ],
+            "residual_n": 0.0
+          }
+        ],
+        "member_extensions_m": [
+          -1e-06,
+          -1e-05,
+          -1e-06,
+          -7.778174593052024e-06
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,454 @@
+{
+  "$defs": {
+    "ArtifactDescriptor": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "tenant_id": {
+          "format": "uuid",
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "created_by": {
+          "format": "uuid",
+          "title": "Created By",
+          "type": "string"
+        },
+        "model_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Id"
+        },
+        "revision_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision Id"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job Id"
+        },
+        "attempt_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Attempt Id"
+        },
+        "kind": {
+          "enum": [
+            "input",
+            "diagnostic",
+            "result_field",
+            "result_manifest",
+            "result_export"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "format": {
+          "enum": [
+            "json",
+            "npy",
+            "npz",
+            "bin",
+            "csv"
+          ],
+          "title": "Format",
+          "type": "string"
+        },
+        "media_type": {
+          "enum": [
+            "application/json",
+            "application/octet-stream",
+            "application/x-npy",
+            "application/x-npz",
+            "text/plain",
+            "text/csv"
+          ],
+          "title": "Media Type",
+          "type": "string"
+        },
+        "state": {
+          "enum": [
+            "uploading",
+            "staged",
+            "published",
+            "failed",
+            "corrupt",
+            "deleting",
+            "deleted"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "byte_length": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Byte Length"
+        },
+        "checksum": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Checksum"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "tenant_id",
+        "project_id",
+        "created_by",
+        "kind",
+        "format",
+        "media_type",
+        "state",
+        "created_at"
+      ],
+      "title": "ArtifactDescriptor",
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "pointer": {
+          "default": "",
+          "title": "Pointer",
+          "type": "string"
+        },
+        "entity_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "stage": {
+          "enum": [
+            "input",
+            "reference",
+            "geometry",
+            "physical",
+            "capability",
+            "numerical"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "severity": {
+          "default": "error",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "stage"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "MeshCellQuality": {
+      "additionalProperties": false,
+      "properties": {
+        "source_entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Entity Id",
+          "type": "string"
+        },
+        "analysis_entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Entity Id",
+          "type": "string"
+        },
+        "area_m2": {
+          "exclusiveMinimum": 0,
+          "title": "Area M2",
+          "type": "number"
+        },
+        "minimum_edge_m": {
+          "exclusiveMinimum": 0,
+          "title": "Minimum Edge M",
+          "type": "number"
+        },
+        "maximum_edge_m": {
+          "exclusiveMinimum": 0,
+          "title": "Maximum Edge M",
+          "type": "number"
+        },
+        "aspect_ratio": {
+          "exclusiveMinimum": 0,
+          "title": "Aspect Ratio",
+          "type": "number"
+        },
+        "minimum_scaled_jacobian": {
+          "title": "Minimum Scaled Jacobian",
+          "type": "number"
+        },
+        "jacobian_basis": {
+          "const": "min_detJ_over_Lmax_squared",
+          "default": "min_detJ_over_Lmax_squared",
+          "title": "Jacobian Basis",
+          "type": "string"
+        },
+        "aspect_basis": {
+          "const": "max_Lmax_over_Lmin_and_Lmax_squared_over_area",
+          "default": "max_Lmax_over_Lmin_and_Lmax_squared_over_area",
+          "title": "Aspect Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_entity_id",
+        "analysis_entity_id",
+        "area_m2",
+        "minimum_edge_m",
+        "maximum_edge_m",
+        "aspect_ratio",
+        "minimum_scaled_jacobian"
+      ],
+      "title": "MeshCellQuality",
+      "type": "object"
+    },
+    "MeshQualityReport": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "mesh-quality/1",
+          "default": "mesh-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "cache_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Cache Key",
+          "type": "string"
+        },
+        "generator_version": {
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "effective_tolerance_m": {
+          "exclusiveMinimum": 0,
+          "title": "Effective Tolerance M",
+          "type": "number"
+        },
+        "issues": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Issue"
+          },
+          "maxItems": 1000,
+          "title": "Issues",
+          "type": "array"
+        },
+        "cells": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MeshCellQuality"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "connected_components": {
+          "default": [],
+          "items": {
+            "items": {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Connected Components",
+          "type": "array"
+        },
+        "topology_complete": {
+          "title": "Topology Complete",
+          "type": "boolean"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "analysis_ready": {
+          "const": false,
+          "default": false,
+          "title": "Analysis Ready",
+          "type": "boolean"
+        },
+        "stability_checked": {
+          "const": false,
+          "default": false,
+          "title": "Stability Checked",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "revision_id",
+        "revision_hash",
+        "cache_key",
+        "generator_version",
+        "implementation_hash",
+        "effective_tolerance_m",
+        "topology_complete",
+        "passed"
+      ],
+      "title": "MeshQualityReport",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "revision_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Revision Hash",
+      "type": "string"
+    },
+    "mesh_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Mesh Hash",
+      "type": "string"
+    },
+    "cache_key": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Cache Key",
+      "type": "string"
+    },
+    "nodes": {
+      "title": "Nodes",
+      "type": "integer"
+    },
+    "elements": {
+      "title": "Elements",
+      "type": "integer"
+    },
+    "render_facets": {
+      "title": "Render Facets",
+      "type": "integer"
+    },
+    "render_members": {
+      "title": "Render Members",
+      "type": "integer"
+    },
+    "artifact": {
+      "$ref": "#/$defs/ArtifactDescriptor"
+    },
+    "quality": {
+      "$ref": "#/$defs/MeshQualityReport"
+    }
+  },
+  "required": [
+    "revision_id",
+    "revision_hash",
+    "mesh_hash",
+    "cache_key",
+    "nodes",
+    "elements",
+    "render_facets",
+    "render_members",
+    "artifact",
+    "quality"
+  ],
+  "title": "PublishedMesh",
+  "type": "object"
+}

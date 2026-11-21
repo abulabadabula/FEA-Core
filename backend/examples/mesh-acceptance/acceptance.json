@@ -1,0 +1,1559 @@
+{
+  "module": "M21",
+  "status": "READY_FOR_REVIEW",
+  "scope": "bounded_2d_planar_meshes",
+  "date": "2026-10-27",
+  "sources": 179,
+  "source_tree_hash": "sha256:7b7a44df8c23f34ac2e53451976190b1f9b246460e58ee7a32d13b1dddedd99d",
+  "installed_source_hash": "sha256:7b7a44df8c23f34ac2e53451976190b1f9b246460e58ee7a32d13b1dddedd99d",
+  "ordinary": {
+    "tests": 1150,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 254.284,
+    "checksum": "sha256:db748a28c871cacbf79c77fa4d2a256b25b83f914fe3ac5c7b904b994f8ee1c1"
+  },
+  "postgres": {
+    "tests": 68,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "seconds": 269.044,
+    "checksum": "sha256:5b0b8cb3cf3f414167178b4cc26c1242b4665e202304c8c2f6a44650fe49e9bc"
+  },
+  "postgres_run": "run-02ef85d5b8e747d29672e73e1dff74cc",
+  "matrix": [
+    {
+      "requirement": "S1-simple-domains",
+      "status": "verified",
+      "tests": [
+        {
+          "name": "test_discovered_profiles_execute_their_advertised_topologies[plane3-explicit-planar/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_discovered_profiles_execute_their_advertised_topologies[plane3-structured-rectangle/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_discovered_profiles_execute_their_advertised_topologies[plane3-structured-boundary/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_discovered_profiles_execute_their_advertised_topologies[plane4-explicit-planar/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_discovered_profiles_execute_their_advertised_topologies[plane4-structured-rectangle/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_discovered_profiles_execute_their_advertised_topologies[plane4-structured-boundary/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_generated_concave_union_of_rectangles_is_supported_without_filling_the_void",
+          "class": "tests.numerical.meshing.test_generation"
+        }
+      ]
+    },
+    {
+      "requirement": "S2-quality-and-rejection",
+      "status": "verified",
+      "tests": [
+        {
+          "name": "test_finite_coordinates_that_overflow_geometry_return_source_diagnostics[1e+160-False-explicit-planar/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_finite_coordinates_that_overflow_geometry_return_source_diagnostics[1e+160-False-structured-rectangle/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_finite_coordinates_that_overflow_geometry_return_source_diagnostics[1e+160-False-structured-boundary/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_finite_coordinates_that_overflow_geometry_return_source_diagnostics[1e+308-True-explicit-planar/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_finite_coordinates_that_overflow_geometry_return_source_diagnostics[1e+308-True-structured-rectangle/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_finite_coordinates_that_overflow_geometry_return_source_diagnostics[1e+308-True-structured-boundary/1]",
+          "class": "tests.numerical.meshing.test_acceptance"
+        },
+        {
+          "name": "test_scale_aware_area_and_shape_metrics[1e-05]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_scale_aware_area_and_shape_metrics[1.0]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_scale_aware_area_and_shape_metrics[100000.0]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[clockwise]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[concave]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[zero_length]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[duplicate_cell]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[coincident]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[unused]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_invalid_geometry_and_ambiguous_ids_never_produce_mesh[aspect]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_explicit_concave_union_valid_but_hole_not_enabled",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_nonplanar_source_is_rejected_at_canonical_request_boundary",
+          "class": "tests.numerical.meshing.test_explicit"
+        }
+      ]
+    },
+    {
+      "requirement": "S3-compatible-boundaries",
+      "status": "verified",
+      "tests": [
+        {
+          "name": "test_releases_only_original_outer_ends_and_distributed_intensity[i-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_releases_only_original_outer_ends_and_distributed_intensity[i-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_releases_only_original_outer_ends_and_distributed_intensity[j-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_releases_only_original_outer_ends_and_distributed_intensity[j-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_releases_only_original_outer_ends_and_distributed_intensity[both-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_releases_only_original_outer_ends_and_distributed_intensity[both-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_source_member_breakpoints_and_point_moment_are_retained",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_member_on_shared_interface_and_across_multiple_region_edges[0]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_member_on_shared_interface_and_across_multiple_region_edges[1]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_member_on_shared_interface_and_across_multiple_region_edges[2]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_member_on_shared_interface_and_across_multiple_region_edges[3]",
+          "class": "tests.numerical.meshing.test_boundary"
+        }
+      ]
+    },
+    {
+      "requirement": "S4-source-FE-render-and-results",
+      "status": "verified",
+      "tests": [
+        {
+          "name": "test_frozen_plan_maps_original_member_stations_and_retains_both_sides",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_original_member_signed_envelopes_keep_child_and_left_right_identity",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_explicit_element_metrics_render_namespace_and_bidirectional_maps[plane-stress-cst]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_explicit_element_metrics_render_namespace_and_bidirectional_maps[plane-stress-q4]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_explicit_element_metrics_render_namespace_and_bidirectional_maps[plane-strain-cst]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_explicit_element_metrics_render_namespace_and_bidirectional_maps[plane-strain-q4]",
+          "class": "tests.numerical.meshing.test_explicit"
+        }
+      ]
+    },
+    {
+      "requirement": "S5-determinism-artifacts-and-frozen-plans",
+      "status": "verified",
+      "tests": [
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored0-incoming0-True]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored1-incoming1-True]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored2-incoming2-True]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored3-incoming3-False]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored4-incoming4-False]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored5-incoming5-False]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored6-incoming6-False]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_source_jsonb_projection_preserves_numeric_values_and_json_types[stored7-incoming7-False]",
+          "class": "tests.contracts.test_publication"
+        },
+        {
+          "name": "test_resolver_checks_external_source_and_replays_self_hashed_mesh[revision]",
+          "class": "tests.numerical.meshing.test_binding"
+        },
+        {
+          "name": "test_resolver_checks_external_source_and_replays_self_hashed_mesh[source]",
+          "class": "tests.numerical.meshing.test_binding"
+        },
+        {
+          "name": "test_resolver_checks_external_source_and_replays_self_hashed_mesh[pin]",
+          "class": "tests.numerical.meshing.test_binding"
+        },
+        {
+          "name": "test_resolver_checks_external_source_and_replays_self_hashed_mesh[rehash]",
+          "class": "tests.numerical.meshing.test_binding"
+        },
+        {
+          "name": "test_determinism_cache_controls_negative_zero_and_source_immutability",
+          "class": "tests.numerical.meshing.test_generation"
+        },
+        {
+          "name": "test_real_profile_discovery_and_range_rejection_without_artifact[1e+160-False-explicit-planar/1]",
+          "class": "tests.integration.db.test_mesh_acceptance"
+        },
+        {
+          "name": "test_real_profile_discovery_and_range_rejection_without_artifact[1e+160-False-structured-rectangle/1]",
+          "class": "tests.integration.db.test_mesh_acceptance"
+        },
+        {
+          "name": "test_real_profile_discovery_and_range_rejection_without_artifact[1e+160-False-structured-boundary/1]",
+          "class": "tests.integration.db.test_mesh_acceptance"
+        },
+        {
+          "name": "test_real_profile_discovery_and_range_rejection_without_artifact[1e+308-True-explicit-planar/1]",
+          "class": "tests.integration.db.test_mesh_acceptance"
+        },
+        {
+          "name": "test_real_profile_discovery_and_range_rejection_without_artifact[1e+308-True-structured-rectangle/1]",
+          "class": "tests.integration.db.test_mesh_acceptance"
+        },
+        {
+          "name": "test_real_profile_discovery_and_range_rejection_without_artifact[1e+308-True-structured-boundary/1]",
+          "class": "tests.integration.db.test_mesh_acceptance"
+        },
+        {
+          "name": "test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input[plane3-plane-stress-]",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input[plane4-plane-stress-]",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input[plane3-plane-strain-]",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input[plane4-plane-strain-]",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input[plane4-plane-stress-frame2d]",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input[plane3-plane-strain-truss2d]",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_mesh_read_revocation_at_publication_fence_cannot_publish_result",
+          "class": "tests.integration.db.test_mesh_plans"
+        },
+        {
+          "name": "test_concurrent_publish_single_head_no_orphan_and_recoverable_draft",
+          "class": "tests.integration.db.test_publication"
+        },
+        {
+          "name": "test_stale_draft_etag_rejects_publish_and_preserves_new_edit",
+          "class": "tests.integration.db.test_publication"
+        },
+        {
+          "name": "test_publish_preconditions[branch]",
+          "class": "tests.integration.db.test_publication"
+        },
+        {
+          "name": "test_publish_preconditions[payload]",
+          "class": "tests.integration.db.test_publication"
+        },
+        {
+          "name": "test_publish_preconditions[base]",
+          "class": "tests.integration.db.test_publication"
+        },
+        {
+          "name": "test_publish_preconditions[required]",
+          "class": "tests.integration.db.test_publication"
+        }
+      ]
+    },
+    {
+      "requirement": "A4-independent-refinement-and-mechanics",
+      "status": "verified",
+      "tests": [
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[cantilever-0.5-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[cantilever-0.5-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[cantilever-0.25-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[cantilever-0.25-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[cantilever-0.125-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[cantilever-0.125-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[released-tip-0.5-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[released-tip-0.5-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[released-tip-0.25-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[released-tip-0.25-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[released-tip-0.125-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[released-tip-0.125-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[simple-0.5-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[simple-0.5-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[simple-0.25-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[simple-0.25-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[simple-0.125-False]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_split_member_subsystem_against_independent_euler_bernoulli[simple-0.125-True]",
+          "class": "tests.numerical.meshing.test_boundary"
+        },
+        {
+          "name": "test_explicit_mesh_mapping_preserves_m20_body_force_convergence[cst]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_explicit_mesh_mapping_preserves_m20_body_force_convergence[q4]",
+          "class": "tests.numerical.meshing.test_explicit"
+        },
+        {
+          "name": "test_generated_body_force_refinement_converges_to_independent_quadratic_solution[plane3]",
+          "class": "tests.numerical.meshing.test_generation"
+        },
+        {
+          "name": "test_generated_body_force_refinement_converges_to_independent_quadratic_solution[plane4]",
+          "class": "tests.numerical.meshing.test_generation"
+        }
+      ]
+    },
+    {
+      "requirement": "S6-external-mesher",
+      "status": "not_applicable",
+      "reason": "Only in-process stdlib meshing; no external mesher dependency"
+    }
+  ],
+  "capabilities": {
+    "profiles": [
+      {
+        "generator": "explicit",
+        "generator_version": "explicit-planar/1",
+        "source_domain": "explicit_planar_mesh",
+        "topologies": [
+          "plane3",
+          "plane4"
+        ],
+        "member_kinds": [
+          "frame2d",
+          "truss2d"
+        ],
+        "member_placement": "explicit_compatible",
+        "subdivides_members": false,
+        "requires_compilable_source_mesh": true,
+        "target_size_required": false
+      },
+      {
+        "generator": "generate",
+        "generator_version": "structured-rectangle/1",
+        "source_domain": "axis_aligned_rectangles",
+        "topologies": [
+          "plane3",
+          "plane4"
+        ],
+        "member_kinds": [],
+        "member_placement": "unsupported",
+        "subdivides_members": false,
+        "requires_compilable_source_mesh": true,
+        "target_size_required": true
+      },
+      {
+        "generator": "generate",
+        "generator_version": "structured-boundary/1",
+        "source_domain": "axis_aligned_rectangles",
+        "topologies": [
+          "plane3",
+          "plane4"
+        ],
+        "member_kinds": [
+          "frame2d",
+          "truss2d"
+        ],
+        "member_placement": "region_boundary",
+        "subdivides_members": true,
+        "requires_compilable_source_mesh": false,
+        "target_size_required": true
+      }
+    ],
+    "maximum_geometry_span_m": 8.379879956214122e+152,
+    "boundary_generation_version": "structured-boundary/1",
+    "boundary_generation_members": true,
+    "boundary_generation_requires_compilable_source_mesh": false,
+    "frozen_plan_references": true,
+    "frozen_plan_engines": [
+      "native-plane-2d"
+    ],
+    "generator": "explicit",
+    "generator_version": "explicit-planar/1",
+    "implementation_hash": "sha256:256d802d4d356543bf277006e974e0b0a7c9bd14cfe053a6a6193bd7a3a6cc12",
+    "topologies": [
+      "plane3",
+      "plane4"
+    ],
+    "automatic_generation": true,
+    "generation_version": "structured-rectangle/1",
+    "generation_domain": "axis_aligned_rectangles",
+    "generation_boundary_members": false,
+    "generated_support_policy": "original_nodes_only",
+    "holes": false,
+    "concave_single_cells": false,
+    "concave_explicit_unions": true,
+    "embedded_members": false,
+    "boundary_members": true,
+    "automatic_node_merging": false,
+    "requires_compilable_revision": true,
+    "maximum_artifact_bytes": 8388608
+  },
+  "offline_replays": [
+    {
+      "label": "explicit-planar-plane3-plane-stress-pure",
+      "profile": "explicit-planar/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": null,
+      "source_hash": "sha256:984c781a841764cc865984f80a757c95950fe149e9b8f9572f9887bdbec09fea",
+      "analysis_hash": "sha256:984c781a841764cc865984f80a757c95950fe149e9b8f9572f9887bdbec09fea",
+      "compiled_hash": "sha256:b9c37b43e158ff800da195da7eb053d2971008405c3eeed311d77ef2c3ddb471",
+      "mesh_hash": "sha256:8890a4030dd9d154dee625279f8c9e69aa69ecf7552c63543c403bacf913bb45",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 2.2737367544323206e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane3-plane-stress-frame2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:9db109ed2e769864178f78020361a17b47fccd1f6436c16448011f02e77acd13",
+      "analysis_hash": "sha256:9db109ed2e769864178f78020361a17b47fccd1f6436c16448011f02e77acd13",
+      "compiled_hash": "sha256:99f591101b44309572e563dc5dc1b13abf223c2ffc4a208a85b3e057ae3c39ca",
+      "mesh_hash": "sha256:4e65578c67b7173e91e68b16aebb2ae64bd3e1c58a7eb40d7396ba053bcb5493",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane3-plane-stress-truss2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:c54a825ba823f1b7c9b5cd1d970ae01261c419276eca547f5631bc1b5422a73a",
+      "analysis_hash": "sha256:c54a825ba823f1b7c9b5cd1d970ae01261c419276eca547f5631bc1b5422a73a",
+      "compiled_hash": "sha256:fe2456a82ec3721b35fbee3193bcb3c43981ad66e4246b4fb52eb38008006d0f",
+      "mesh_hash": "sha256:66fe0c9441d76cada6fd93c57579e676aaf067d7a70d32a9bd2dd9c5044c0f51",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 2.2737367544323206e-13,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane4-plane-stress-pure",
+      "profile": "explicit-planar/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": null,
+      "source_hash": "sha256:6f3fe8fde34eae3bc89d9883bf7931ba90e6c36e731a914aa04d359847c98557",
+      "analysis_hash": "sha256:6f3fe8fde34eae3bc89d9883bf7931ba90e6c36e731a914aa04d359847c98557",
+      "compiled_hash": "sha256:9328891ee2e757ccb9abb414ec9c7092192b799c170a69d558def18375c968b8",
+      "mesh_hash": "sha256:cf65445f94ae3a13e196e7cee6f23eb35f67866345cdc08a52c706f331ce9029",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 6.821210263296962e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane4-plane-stress-frame2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:698520989c676a8a195e04b72bf2dbe60449ced0cbbddea41f803dfbbb59a2ea",
+      "analysis_hash": "sha256:698520989c676a8a195e04b72bf2dbe60449ced0cbbddea41f803dfbbb59a2ea",
+      "compiled_hash": "sha256:d9ccf8a3650535cd370c0853b8b66ff7a56c229f42858ee9f920950c774f161a",
+      "mesh_hash": "sha256:ab5b8cb82679365208e601c19bde9701c062362b784e8c9f2aff0a2577fd5b7b",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 5.329070518200751e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane4-plane-stress-truss2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:ab1a085c89d15c61b1a8c04f39ce1a6c92a0fbf90fd07d2ea647e0bec01ca9a0",
+      "analysis_hash": "sha256:ab1a085c89d15c61b1a8c04f39ce1a6c92a0fbf90fd07d2ea647e0bec01ca9a0",
+      "compiled_hash": "sha256:d3cf1c31c79ea1327a0b8fc1d39eec11c13f19fc32a2aadb481df89445641de1",
+      "mesh_hash": "sha256:830d05517053a3337806ca28d045340186bad3a4fb2cd47bf1b77de55b8358cf",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 5.329070518200751e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane3-plane-strain-pure",
+      "profile": "explicit-planar/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": null,
+      "source_hash": "sha256:dace0fa9991c2cdf98443ae08179e4dfa29028ccdbcfff6e381f9705860152f4",
+      "analysis_hash": "sha256:dace0fa9991c2cdf98443ae08179e4dfa29028ccdbcfff6e381f9705860152f4",
+      "compiled_hash": "sha256:de1c417f8be0d78e56d6a953bae61bf8fdc322ec56753386f56d49f0ef9f005b",
+      "mesh_hash": "sha256:c53a21604ff8fe1de733c8d08153725a88142a7b0c6f9635c6121a31efdaecc9",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 2.9733561404534824e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane3-plane-strain-frame2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:ba0d98f1ed9a9e94eb3d734dd281de837693070dc7458c90774c00688e6d0b86",
+      "analysis_hash": "sha256:ba0d98f1ed9a9e94eb3d734dd281de837693070dc7458c90774c00688e6d0b86",
+      "compiled_hash": "sha256:96a17320dac4845125b3e2e1509ebbd10be4731ff1d5192043f6ab0db6bccff6",
+      "mesh_hash": "sha256:1629ad7f036bde1b5592d887eb196d9730ea6cbd6f2d1f6cf1a4a8515aed47d0",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 2.9733561404534824e-13,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 1.7763568394002505e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane3-plane-strain-truss2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:2f22d12a76c5c15f6eeda8384ebfbc1cf3af5e5abc4bd36c1725981d9c55205e",
+      "analysis_hash": "sha256:2f22d12a76c5c15f6eeda8384ebfbc1cf3af5e5abc4bd36c1725981d9c55205e",
+      "compiled_hash": "sha256:60130a9e600cb1d71d6165280dbd7ec6960539453979f2aad337b2f3aa19ce92",
+      "mesh_hash": "sha256:e83fab36ccd5730c4ebe2261da074e1473819d5e0ddff20339511b1c6010d6a8",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 1.7763568394002505e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane4-plane-strain-pure",
+      "profile": "explicit-planar/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": null,
+      "source_hash": "sha256:3de02800155c974b1e3bd067d4f198b0eef4c53a561d6e301b27601a116fe65d",
+      "analysis_hash": "sha256:3de02800155c974b1e3bd067d4f198b0eef4c53a561d6e301b27601a116fe65d",
+      "compiled_hash": "sha256:391c1da8e9f16b1265b4d40c3b4b84a17be63201e452e86df5f6a801929f7fc8",
+      "mesh_hash": "sha256:67d59b2a44260c057ee32a518c81043811e47ee0645a3f58b54fec5f1c40502d",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane4-plane-strain-frame2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:78f77d2fe04016a450cd442ecc53f0cca4d046bb1da87163d0ee88cdd10ff331",
+      "analysis_hash": "sha256:78f77d2fe04016a450cd442ecc53f0cca4d046bb1da87163d0ee88cdd10ff331",
+      "compiled_hash": "sha256:7e5587ead1d77dda720d1b675309bc5d9b9c4239e21ff9db811f9afb23bc709f",
+      "mesh_hash": "sha256:3e8a12119be6a0f79b8c1e8ac2cb43f413fc695be3d098560916dd5ff83e6d27",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "explicit-planar-plane4-plane-strain-truss2d",
+      "profile": "explicit-planar/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:f7708f74b20559b6c06eb65887528feaa8e74039c80ec9311a5d2428cf7ef555",
+      "analysis_hash": "sha256:f7708f74b20559b6c06eb65887528feaa8e74039c80ec9311a5d2428cf7ef555",
+      "compiled_hash": "sha256:53cc1ad58c660b6d666b8d5c481f69d6cd13b64f9faf0ee430c02a7a69e0c3ce",
+      "mesh_hash": "sha256:e613e257917126186d9cead7b7df2d521b4f6ec3b796d7cfdf21e70e84cb0053",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.547473508864641e-13,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 1.7763568394002505e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-rectangle-plane3-plane-stress-pure",
+      "profile": "structured-rectangle/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": null,
+      "source_hash": "sha256:6f3fe8fde34eae3bc89d9883bf7931ba90e6c36e731a914aa04d359847c98557",
+      "analysis_hash": "sha256:58dccf55c12b099221e8a924108174fe745b5ae3f5f9ecc8ea304ebe7fa063c0",
+      "compiled_hash": "sha256:9d38ec8dbb37dd9d93709c929d662f30b040b45ddaebfc225db0b722748cb551",
+      "mesh_hash": "sha256:9934e1b5d4dc1055be7f7b337cb9ce37fd566f386982348e08026a9068bacda9",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 2.5011104298755527e-12,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-rectangle-plane4-plane-stress-pure",
+      "profile": "structured-rectangle/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": null,
+      "source_hash": "sha256:6f3fe8fde34eae3bc89d9883bf7931ba90e6c36e731a914aa04d359847c98557",
+      "analysis_hash": "sha256:7105e6f22fe7ee07653b0621c6c8e6a6677f77ef73d878bcf60f88e36d79dbdf",
+      "compiled_hash": "sha256:d883b16b219c57bd49562f13f2112a872718b8320bbbb873096bf9915dcf4b30",
+      "mesh_hash": "sha256:c7fb23e40a2de5eb54606805df0943621685f527c2a304c12f784aff0ace9346",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 5.940157394826908e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-rectangle-plane3-plane-strain-pure",
+      "profile": "structured-rectangle/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": null,
+      "source_hash": "sha256:3de02800155c974b1e3bd067d4f198b0eef4c53a561d6e301b27601a116fe65d",
+      "analysis_hash": "sha256:3305f2329ac42164870a4058ba71cfef88352a0dee23430c8f3f63cc9ab434a7",
+      "compiled_hash": "sha256:a549e24ee69b37b4894065dd63036fd0d1580ae1643cd04395927eb10fb3a314",
+      "mesh_hash": "sha256:ccf69bb684417d003c96f55c50b57e4d031562badc89c1b7acd689ac6de847f8",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 3.410605131648481e-12,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-rectangle-plane4-plane-strain-pure",
+      "profile": "structured-rectangle/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": null,
+      "source_hash": "sha256:3de02800155c974b1e3bd067d4f198b0eef4c53a561d6e301b27601a116fe65d",
+      "analysis_hash": "sha256:e2272e81b227a1ea7f0ccddf79af338fb2e589ca669eaf15f6a018036554d42f",
+      "compiled_hash": "sha256:2f9f94d6910736a343f7b424f7d793e93c34ccebe513d462376daf34f399c967",
+      "mesh_hash": "sha256:417f4ab0654b2ac3921e4bad13e4129dfce022205be1a840b6f419cef45a2a06",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 9.094947017729282e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane3-plane-stress-pure",
+      "profile": "structured-boundary/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": null,
+      "source_hash": "sha256:6f3fe8fde34eae3bc89d9883bf7931ba90e6c36e731a914aa04d359847c98557",
+      "analysis_hash": "sha256:f8962613fd2193971801492bd6adfb195bd7c7b0b6679f5c646073254ce48171",
+      "compiled_hash": "sha256:d38274362800deca8e03344ecfd2fcdeb9140a7a1c82f85c55b174c3bba2f06d",
+      "mesh_hash": "sha256:8abf200063f8dfb5cbdd19ca3cc374c9022594f53f8e7ff01d707612a6c17791",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.320099833421409e-12,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane3-plane-stress-frame2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:dae5be10db4c6c8f65c33a1c9c24aecd1c9728350589f618c99017afc3063c8f",
+      "analysis_hash": "sha256:03a30f996e0f5c6a7966118de020ddf3ea2be37a50917b0719d73a547c1f68da",
+      "compiled_hash": "sha256:258f27d182ea9bacfc22b922d187372649ea8a8310fe47b89130464b410fa6bb",
+      "mesh_hash": "sha256:375c23352144d5ec55923ee1254b8ef7e9b5b377cf897cf99c3281a18e2bb4e5",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.774847184307873e-12,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 2.842170943040401e-14,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane3-plane-stress-truss2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane3",
+      "mode": "plane-stress",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:296b05f608369b408c19df4a83aedb46dac0213d4712459b6f23f82642720a81",
+      "analysis_hash": "sha256:e174e6cb14b5f055154ee4b395e2fb31994ace2e33a2199197cbf445bb7b42a3",
+      "compiled_hash": "sha256:b64a38253d6d2998f4668f83539d6568f02d4392be8c78cc3989811bf76bf68f",
+      "mesh_hash": "sha256:d89da08f25c5b840ac1ca65bee0c5532a5550cfaaaf6aea6c1aa4df7289a9c29",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 5.229594535194337e-12,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 1.7763568394002505e-14,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane4-plane-stress-pure",
+      "profile": "structured-boundary/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": null,
+      "source_hash": "sha256:6f3fe8fde34eae3bc89d9883bf7931ba90e6c36e731a914aa04d359847c98557",
+      "analysis_hash": "sha256:b85fdf12b3a5483dcaefabdf527c08d3b52b16e387b6157126d7e9e0b92afd24",
+      "compiled_hash": "sha256:87a632cc5ee360d34b4be7739acf35c029552fedf24830f4fcdf665c7bf776ca",
+      "mesh_hash": "sha256:5735e09331febb09b7354619c5d3c805a09b86950cb692ad09b5d41964789c2d",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 6.821210263296962e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane4-plane-stress-frame2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:dae5be10db4c6c8f65c33a1c9c24aecd1c9728350589f618c99017afc3063c8f",
+      "analysis_hash": "sha256:8189f3983155105b9ddea56a30b4e7a220dac268148af0fdafa4966c17b547e4",
+      "compiled_hash": "sha256:cc8ff960f6ff940887eac43153321d79393ae215a0ee38a687bb778b9cc83e99",
+      "mesh_hash": "sha256:bda7c8090e0dc3981a51730fdfa97077ab1a0f5585967d579cb3513a2ee83ec5",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 1.3642420526593924e-12,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 1.4210854715202004e-14,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane4-plane-stress-truss2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane4",
+      "mode": "plane-stress",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:296b05f608369b408c19df4a83aedb46dac0213d4712459b6f23f82642720a81",
+      "analysis_hash": "sha256:2313c66548df65cc3f51ce4bacd45e8d0586c4a6162ebdf28f0dc37dc046e1e2",
+      "compiled_hash": "sha256:fe45e9a38423172cd3ad8498d62ce76bdcd68d7ccf2546d7ff5597f5d29fbe2d",
+      "mesh_hash": "sha256:7227f0134bd4df3d74f7ced045ab7cfdd1578d711e813f9657c9d899afd2596f",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        0
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 1.3642420526593924e-12,
+      "expected_axial_force_n": 12,
+      "maximum_axial_error_n": 7.105427357601002e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane3-plane-strain-pure",
+      "profile": "structured-boundary/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": null,
+      "source_hash": "sha256:3de02800155c974b1e3bd067d4f198b0eef4c53a561d6e301b27601a116fe65d",
+      "analysis_hash": "sha256:ab52540be645d5a32a241f34a1eb8817823b188515a3bc7c2311d7687180a273",
+      "compiled_hash": "sha256:2e2a1206521d1c556445e85141d875d6d78a0647a8d1df3d5991df489cf3d1b1",
+      "mesh_hash": "sha256:2a68ed62f3a40c91d87cd9ffe06f757466ec6149b495bd46d436b264209ee5ec",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 4.092726157978177e-12,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane3-plane-strain-frame2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:e15a7d9953a349e3714b89ea7a8d2aef2078c124554427b050768c44c2d485c2",
+      "analysis_hash": "sha256:e105e1816924e216ae9c681bf78fdfe0b7a0de4dac94199e5ff451615c5daea4",
+      "compiled_hash": "sha256:8b2e74fa7c9e43ea51eacd977d97c1ae9acc50492852636227d0a397539d9b10",
+      "mesh_hash": "sha256:7d9d3d6941103c28369db6671882d67d635e2ff37adba9c4ce0f55759b676d33",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 9.322320693172514e-12,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 4.618527782440651e-14,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane3-plane-strain-truss2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane3",
+      "mode": "plane-strain",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:216e80582b19cc2f58cad61ab634c1426183c9340496ba44dd31d9fe70a34a99",
+      "analysis_hash": "sha256:0868d37712376a03d4c2bc3d2fcc589a784683602fe59b1f6259570acf065d43",
+      "compiled_hash": "sha256:00ea14bc90d753d616f6febf52b010a38f6b0b8948140a310980d8f1639bd0f3",
+      "mesh_hash": "sha256:d4e12a4026540ce95f393e8c7288bbdc60a4bab223b8dcaeb52d62389f00b589",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 3.410605131648481e-12,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 1.5987211554602254e-14,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane4-plane-strain-pure",
+      "profile": "structured-boundary/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": null,
+      "source_hash": "sha256:3de02800155c974b1e3bd067d4f198b0eef4c53a561d6e301b27601a116fe65d",
+      "analysis_hash": "sha256:00cfb3525427bb69c3b3d1a4c59cb08839405b9ba1c8556fc5524b24c1803a20",
+      "compiled_hash": "sha256:7fb238f60498aa8787d28d289113c281bbe37edb7ce6b09de9fdaec8f7a03fec",
+      "mesh_hash": "sha256:4b9c184d5d7ab541ea8e078d3c25cdce89551c6317f2739b18d0dd31c8ab5040",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 9.094947017729282e-13,
+      "expected_axial_force_n": null,
+      "maximum_axial_error_n": 0.0,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane4-plane-strain-frame2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": "frame2d",
+      "source_hash": "sha256:e15a7d9953a349e3714b89ea7a8d2aef2078c124554427b050768c44c2d485c2",
+      "analysis_hash": "sha256:418a66d4ee345103309e09506a4f31866b93813ac27ea8d726b5423492754f26",
+      "compiled_hash": "sha256:f6bb1bc1964afdd6cd944e2dbd16017d073fe3db02186fc294fcfd2e41def707",
+      "mesh_hash": "sha256:1175f301532b77e5955acf200349d1404d7f8b89192cb003d74bb21c8d3320d2",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 1.3642420526593924e-12,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 8.881784197001252e-15,
+      "quality": "passed",
+      "execution": "direct_offline"
+    },
+    {
+      "label": "structured-boundary-plane4-plane-strain-truss2d",
+      "profile": "structured-boundary/1",
+      "topology": "plane4",
+      "mode": "plane-strain",
+      "member_kind": "truss2d",
+      "source_hash": "sha256:216e80582b19cc2f58cad61ab634c1426183c9340496ba44dd31d9fe70a34a99",
+      "analysis_hash": "sha256:2bfa5f9840db03f982670ae76fe874841b5d704149cc364de790c088cf5108c8",
+      "compiled_hash": "sha256:535141ea1ad43b97d8179254513f0de677a271285cfe7268f9faaa2672f3b65b",
+      "mesh_hash": "sha256:3bcefb514aa50994abef35f9976e212cf0cb08eefbb1c37e5ae5746ea1c2e212",
+      "expected_stress_pa": [
+        1200,
+        0,
+        0,
+        360
+      ],
+      "stress_component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "plane_coordinate_system": "global_XY",
+      "maximum_stress_error_pa": 1.1368683772161603e-12,
+      "expected_axial_force_n": 10.92,
+      "maximum_axial_error_n": 1.2434497875801753e-14,
+      "quality": "passed",
+      "execution": "direct_offline"
+    }
+  ],
+  "database_observations": [
+    "mesh-plan-plane3-plane-stress-pure.context.json",
+    "mesh-plan-plane4-plane-stress-pure.context.json",
+    "mesh-plan-plane3-plane-strain-pure.context.json",
+    "mesh-plan-plane4-plane-strain-pure.context.json",
+    "mesh-plan-plane4-plane-stress-frame2d.context.json",
+    "mesh-plan-plane3-plane-strain-truss2d.context.json",
+    "mesh-plan-plane3-plane-stress-pure.observation.json",
+    "mesh-plan-plane4-plane-stress-pure.observation.json",
+    "mesh-plan-plane3-plane-strain-pure.observation.json",
+    "mesh-plan-plane4-plane-strain-pure.observation.json",
+    "mesh-plan-plane4-plane-stress-frame2d.observation.json",
+    "mesh-plan-plane3-plane-strain-truss2d.observation.json",
+    "boundary-observed-frame2d-plane3.json",
+    "boundary-observed-truss2d-plane3.json",
+    "boundary-observed-frame2d-plane4.json",
+    "boundary-observed-truss2d-plane4.json",
+    "acceptance-range-explicit-planar-1e+160.json",
+    "acceptance-range-structured-rectangle-1e+160.json",
+    "acceptance-range-structured-boundary-1e+160.json",
+    "acceptance-range-explicit-planar-1e+308.json",
+    "acceptance-range-structured-rectangle-1e+308.json",
+    "acceptance-range-structured-boundary-1e+308.json"
+  ],
+  "installed_smoke": {
+    "base": {
+      "installed_sources_equal": 179,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 44,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 179,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 44,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "verification": {
+    "m21-acceptance-mypy-win.log": "sha256:b8af8ca9240c85de5385e71ecdf6d5fc3afac4b2e531a13bd474250f8a21b009",
+    "m21-acceptance-mypy-linux.log": "sha256:b8af8ca9240c85de5385e71ecdf6d5fc3afac4b2e531a13bd474250f8a21b009",
+    "frontend": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "skipped": 0
+    },
+    "api": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "test_tree_hash": "sha256:31d2086cd79e0c91ee3e9837e482a6df555f46a3cf5cbbaacb3c34b9b0b75f0d",
+  "lock_hash": "sha256:962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "pynite_engine_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "schemas": 158,
+  "openapi_hash": "sha256:0faad69d50c5c3beef6002f6365b68c4d4bcc924a7846db809849819995c6e22",
+  "frontend_contract_hash": "sha256:7ef56f28684c2227c2cb37246ff5913a8a01055ae80ba57bc7339d2ccfb8ac7a",
+  "limitations": [
+    "No holes, arbitrary CAD, embedded members or 3D shell mesh generation",
+    "M22 MPC not started; M24 own 3D deferred",
+    "Actual Linux isolation/cloud not tested",
+    "Full database/TCP/browser suite not rerun",
+    "Historical Windows native crash root cause unconfirmed"
+  ],
+  "process_history": {
+    "first_pg_run": "run-3e5102e0c5824b7bbb5e29199e4181d3",
+    "first_pg_result": "Six failures at existing publication JSONB numeric comparison; data/logs retained",
+    "fixed_targeted_pg_run": "run-e819395d42434fd0b0dea3dc8f5bcfea",
+    "fixed_targeted_pg_tests": 6,
+    "first_combined_pg_run": "run-2b6b4c1cedfc439496e6b97e44a9b3d2",
+    "first_combined_pg_result": "67 passed, one existing Worker case returned None after 2128.315 seconds; another took 679.745 seconds; data retained",
+    "first_combined_timing_evidence": "Kernel-Power Connected Standby events align with the long interval; see standby-events.json; exact worker lease-return path not traced",
+    "publication_safeguards": "Original bytes, source profile, ETag, branch/base and authorization retained"
+  },
+  "files": {
+    "acceptance-range-explicit-planar-1e+160.json": "sha256:69a1329fda44433e396f7985edd99b5e3b3f7ac51571c113956deeb2246904d4",
+    "acceptance-range-explicit-planar-1e+308.json": "sha256:5b0da05efa4849067dd4404b65be40bf5a4d5e89a0628af2624427a456a7b6a5",
+    "acceptance-range-structured-boundary-1e+160.json": "sha256:db5f171748c00db08ded7ee236138343378105aa32de84578120df43e17f7607",
+    "acceptance-range-structured-boundary-1e+308.json": "sha256:e92d517699c22c63a05f6f2574a99fb00ccf7029f318f501052783bc59fed6a8",
+    "acceptance-range-structured-rectangle-1e+160.json": "sha256:1e1742a10a5421b4d92e2a6db0e9e87eb8e3007032b622060cb66c747c43b0c2",
+    "acceptance-range-structured-rectangle-1e+308.json": "sha256:30d47d60717d535e1c550f9b4567d7e938b09e618ae5d2987ad4537d8d728bd1",
+    "boundary-observed-frame2d-plane3.json": "sha256:57265f1d9ccd5a4d703eb2ac13c6bdf9b8cfe3b00412c3eb7c9e883d9c8b63d0",
+    "boundary-observed-frame2d-plane4.json": "sha256:a5936b82708eb8c343f17682250b905741d874bdd68540786d29c0f42bfde73a",
+    "boundary-observed-truss2d-plane3.json": "sha256:4a19c03e7ee97cf3804e1dc26478897cf742a1ac41f04b4d83bca7acfd569307",
+    "boundary-observed-truss2d-plane4.json": "sha256:69a076a61a47080569305f0d2e3950952af69cfa57ec75eb79dc51d9a22dd94f",
+    "capabilities.json": "sha256:a1f2792852b41a1606f4700df4e42ae7397ca5c07991ca818bf609f63895934c",
+    "explicit-planar-plane3-plane-strain-frame2d.mesh.json": "sha256:3d7394b794292c61d7e71f799f7e97acf9b753f99a26f6dffec29ff90fd33a15",
+    "explicit-planar-plane3-plane-strain-frame2d.raw.json": "sha256:1c39b0cde13ff865872be4c6423d4142b276f2ac74c42e1860b4a4cfe34d9d45",
+    "explicit-planar-plane3-plane-strain-frame2d.request.json": "sha256:3e9d2105c77c01573a52b0438657ec24ffc158ecbe6d4f12b4c1908e72d70a8c",
+    "explicit-planar-plane3-plane-strain-pure.mesh.json": "sha256:37619efc2eacfffb3ee371444040ff7c08bb45a49d9e60a01f5713f6ce45d97d",
+    "explicit-planar-plane3-plane-strain-pure.raw.json": "sha256:a72c035660666e8079e8fcb73ca991cf086b30001a99cf9e07c16aba1e83203b",
+    "explicit-planar-plane3-plane-strain-pure.request.json": "sha256:b2ac8f07c7a8d822e5a87dad18a8abba3409806c07d97409df209b8c1506a954",
+    "explicit-planar-plane3-plane-strain-truss2d.mesh.json": "sha256:709ebfcc3b1292e9d8481742a506822680ea5daad1a44a4a5ab9f7fc5e90e680",
+    "explicit-planar-plane3-plane-strain-truss2d.raw.json": "sha256:140e8a7a0d37d8f4f5c78512e02cb84878655529d0abad33ab1d8333592c1bf7",
+    "explicit-planar-plane3-plane-strain-truss2d.request.json": "sha256:6f277bde248a9457cfc572d89035ba54af9e37351faa533d33fe6e2e7a72054d",
+    "explicit-planar-plane3-plane-stress-frame2d.mesh.json": "sha256:1150fc33c696eaddbe68c648c93be579972b6b7f2243e9f4835fd9a9174281db",
+    "explicit-planar-plane3-plane-stress-frame2d.raw.json": "sha256:828c9956fa3f9c9939f0a29344d73c77d9b3998b43f78a5280da1ffb1eae5957",
+    "explicit-planar-plane3-plane-stress-frame2d.request.json": "sha256:1a378db22c82b4d6683645064471cb56a32b8fcf4dd2bc1508af7b462fcd32d6",
+    "explicit-planar-plane3-plane-stress-pure.mesh.json": "sha256:50985af2584fa7a442ad33bade940895987277a2d94886af3a31e8211465b993",
+    "explicit-planar-plane3-plane-stress-pure.raw.json": "sha256:9404646564d1c03d2f4236deaa23fb17503d3458654dc017e1b8f19282e700a7",
+    "explicit-planar-plane3-plane-stress-pure.request.json": "sha256:2bc7f7ab912dacfd9324c05e5a38c7eaa75019a0e3f579a4f4d8d6296299c94e",
+    "explicit-planar-plane3-plane-stress-truss2d.mesh.json": "sha256:46501125ee23e5c6ae1da575d5cef155903a5aef64ca3767e8266c223c2e84da",
+    "explicit-planar-plane3-plane-stress-truss2d.raw.json": "sha256:05e5ed9abf71a368d868bc20b40a8424232c0959b27edc6309a926f48f73e024",
+    "explicit-planar-plane3-plane-stress-truss2d.request.json": "sha256:44e5cea714ef7a55f8b3bbf8caa45d9126e7cb48dce8cf115c9de017fabc3ab0",
+    "explicit-planar-plane4-plane-strain-frame2d.mesh.json": "sha256:8c13c73b0f30283d94657df9ed2f0155117b38cc664630479f2be7c9c199a1ba",
+    "explicit-planar-plane4-plane-strain-frame2d.raw.json": "sha256:311bd7d3ff328ad432295d8751897239597b5bd5e0037bf1e364ad325c208930",
+    "explicit-planar-plane4-plane-strain-frame2d.request.json": "sha256:28707ae15914d18cb067182a60d68b6f2e2f13c1e1e62375418d207b2ec3d6fa",
+    "explicit-planar-plane4-plane-strain-pure.mesh.json": "sha256:e96d9c4436054e890dd9d67d4025814f767d937c8f84452cd6041b707d7cda3d",
+    "explicit-planar-plane4-plane-strain-pure.raw.json": "sha256:fa712b57a706043bd72eb1bae73550ba1eb7a2cf00eef58c968befef261a6adc",
+    "explicit-planar-plane4-plane-strain-pure.request.json": "sha256:b3e0493b6615f7bd7aff42b3eb38de46ccda99223f0dd44603daa844feb0a0e0",
+    "explicit-planar-plane4-plane-strain-truss2d.mesh.json": "sha256:8ba1b5c82bd462cb9d54cfe915053f30f9f703bd29aba60d36f82ad069923e6f",
+    "explicit-planar-plane4-plane-strain-truss2d.raw.json": "sha256:a244f89f5735ae65ac0c91e08cc04902e01433dffaa77903dd56bbb285968cfd",
+    "explicit-planar-plane4-plane-strain-truss2d.request.json": "sha256:7cd63fd88e39f74c13e0b8566a6a1aca220e0ca2d6b0c29b00f57624304984bb",
+    "explicit-planar-plane4-plane-stress-frame2d.mesh.json": "sha256:ace9110c6b806abcb3a9d8faee7264511753a52af174392432a7b379c6fd4c47",
+    "explicit-planar-plane4-plane-stress-frame2d.raw.json": "sha256:22fdd4c37145513492fc1a8dfefe676ca0e4a1b64e48e5dce24590b7aea6b42b",
+    "explicit-planar-plane4-plane-stress-frame2d.request.json": "sha256:5fccaa1b37dd1b6cbbcfd05b110f26a6d32b6910694598da477037cd98878a48",
+    "explicit-planar-plane4-plane-stress-pure.mesh.json": "sha256:a4e5a674836a08db00e6416e54882efe98433d11c7347c281855bb1b484a0868",
+    "explicit-planar-plane4-plane-stress-pure.raw.json": "sha256:3e7f2f7fb59ceafed4eb7cf0e22cf923d841663e1c416d356dac62fcc28c7961",
+    "explicit-planar-plane4-plane-stress-pure.request.json": "sha256:382b38408cb4a5af383d8ae164a23c1167654837b25a14cae633114fcb622bdd",
+    "explicit-planar-plane4-plane-stress-truss2d.mesh.json": "sha256:37190ad30aee811fc04386cc7481c19d85dac70c9598ac7c679abccc6047d2ef",
+    "explicit-planar-plane4-plane-stress-truss2d.raw.json": "sha256:ac6cb6858ea3db04514a414901493c2a90726aa45cded55287e73cfa79c8acce",
+    "explicit-planar-plane4-plane-stress-truss2d.request.json": "sha256:68f405490547bf9a3d6ec41f3fa2d924874ed75db7c87cf0dd16f4a415ca0ac7",
+    "generate_evidence.py": "sha256:4bbbf03dead6745f960e99e6dd0dbeddb5fa745a6a9fbf943d9a0556b5a5b263",
+    "mesh-plan-plane3-plane-strain-pure.context.json": "sha256:7514bd6a25a7cd1492e3eae8b09946126f13ac4ee6eaf246711f6acf8796d3f5",
+    "mesh-plan-plane3-plane-strain-pure.observation.json": "sha256:efe4509bda1d493224e29b9076bfde1e27c8ffb27fd0efda1f97cc3e9ace916b",
+    "mesh-plan-plane3-plane-strain-truss2d.context.json": "sha256:ee2159e708c487043d528b6f2235db20d497bd000b0af6219d31d5f931986937",
+    "mesh-plan-plane3-plane-strain-truss2d.observation.json": "sha256:2b946a6103d5dc7951418132b2ecd83eb24df57507291134692561d3d61e4da0",
+    "mesh-plan-plane3-plane-stress-pure.context.json": "sha256:8e2a91123c36368bea331adda7936c460836031bb53e4f5d507e97c816f83769",
+    "mesh-plan-plane3-plane-stress-pure.observation.json": "sha256:dfd536ab04720272559fb0da3e6fd2f6568c552fdcdb8ce12bf6d30ca49db60d",
+    "mesh-plan-plane4-plane-strain-pure.context.json": "sha256:a9df71f951b1aa3a43de5df67e80806abc765270b0d9a85a82261e3438f83990",
+    "mesh-plan-plane4-plane-strain-pure.observation.json": "sha256:51ec7057d7ff2846a3d62dcb09c7daf44277a5e3467ef0f08cb46829aaa10b97",
+    "mesh-plan-plane4-plane-stress-frame2d.context.json": "sha256:936074fe2ecc3b7612cf65d708a2162d030391fa2f66a308322a55be6be014ab",
+    "mesh-plan-plane4-plane-stress-frame2d.observation.json": "sha256:87e165bd8aaa51c7e4a2333df8706a94425bda6241a11c1def2bd39a4f8b4345",
+    "mesh-plan-plane4-plane-stress-pure.context.json": "sha256:5e6b1f1a4749ba9d81f05dc5851a73477903ddc28932eb608f18b76ed91628c8",
+    "mesh-plan-plane4-plane-stress-pure.observation.json": "sha256:530639667886f83f9ab98233fac09b0225c17d4c33920ede7f0c6770b68cb9a1",
+    "ordinary.xml": "sha256:db748a28c871cacbf79c77fa4d2a256b25b83f914fe3ac5c7b904b994f8ee1c1",
+    "postgres-result.json": "sha256:cea2851325c72c4cfc08cb104641c80a2e7ede30a5f15c9cf2026bd05e3978b1",
+    "postgres.xml": "sha256:5b0b8cb3cf3f414167178b4cc26c1242b4665e202304c8c2f6a44650fe49e9bc",
+    "README.md": "sha256:894d8409c39f2801b85e0c615eef78ba5d75e225e537b608a6030fff60ffc0ab",
+    "standby-events.json": "sha256:65b300e5652c2a9926600137d8e3d18672c5cef8eec07a07faf1d5593993ebdb",
+    "structured-boundary-plane3-plane-strain-frame2d.mesh.json": "sha256:6b26231a4263823940c154a474ff9d35804846eddd786fff86776da791221475",
+    "structured-boundary-plane3-plane-strain-frame2d.raw.json": "sha256:781e66572bd90cb5ddef4830ca6258666629de7e0e2032a5dd88fee441a2a64c",
+    "structured-boundary-plane3-plane-strain-frame2d.request.json": "sha256:afdf0a07f59a21148e96590b8c799e4eef06d75ee9f46e0e2540a023412d1d54",
+    "structured-boundary-plane3-plane-strain-pure.mesh.json": "sha256:7c5b71c7399cf4a35f7a3c94b23f4d6fe8d0ae73c312b43490179c46f7b8ce3e",
+    "structured-boundary-plane3-plane-strain-pure.raw.json": "sha256:4fece938b25dec36a79eba6d5582ba5bd7369d3e6d593dd3a66fb6ab110643a3",
+    "structured-boundary-plane3-plane-strain-pure.request.json": "sha256:c930b3506ec632de8e785d4e2b092e70d279e16c4185abed37a272d781ed322f",
+    "structured-boundary-plane3-plane-strain-truss2d.mesh.json": "sha256:85c6890c3b28138d579d96e02519a6ff0cf18cfae2e7c80abf06002631159ab2",
+    "structured-boundary-plane3-plane-strain-truss2d.raw.json": "sha256:730c5a9843badb86effec1d9f7b02180cd78170c3c9ab5f39f0e7a62ae040bb1",
+    "structured-boundary-plane3-plane-strain-truss2d.request.json": "sha256:b431f1e22c5cb75c10191000cb3c957c3d7d123e83956051e0ba4bfe1dc5ef69",
+    "structured-boundary-plane3-plane-stress-frame2d.mesh.json": "sha256:cfb33d5a91bc40dcd06f70c1f1013a312f6fa371cb49ceb04f38e56330e2d77d",
+    "structured-boundary-plane3-plane-stress-frame2d.raw.json": "sha256:7b1fbe5650720be5319e817e4f0f71d498eddf9b79c3ac3cf8f4412f1bc13167",
+    "structured-boundary-plane3-plane-stress-frame2d.request.json": "sha256:64fae5066926ea9a791c3d59897937ff0d48863aa41b33199436e54988fb868f",
+    "structured-boundary-plane3-plane-stress-pure.mesh.json": "sha256:4e34df35ba0af4e581266128afcf5cfdb0b3e422ae5800722ac31bbb61dbe6e2",
+    "structured-boundary-plane3-plane-stress-pure.raw.json": "sha256:889377f06bdc0680183a3d36d3281d1494b665fa697cd2dacc1864d5501ec666",
+    "structured-boundary-plane3-plane-stress-pure.request.json": "sha256:fd737d84b03ac637425dfa0f5cf7e8153e8b0c3f6ab5b20d362435e17873ad9e",
+    "structured-boundary-plane3-plane-stress-truss2d.mesh.json": "sha256:0d94688b5b234bbb43ba483222a4512527d26ea537751e5cafa4d8aedc43f768",
+    "structured-boundary-plane3-plane-stress-truss2d.raw.json": "sha256:19c8ee4b80ee960d5f18bbfc4237a43fdf07bf506ea5f6ea9002c2bdbbc6e5af",
+    "structured-boundary-plane3-plane-stress-truss2d.request.json": "sha256:8d9480d05442a5d31a441c5de73bba38bfa1c7694dbff4acafc7a36ae3ff13d4",
+    "structured-boundary-plane4-plane-strain-frame2d.mesh.json": "sha256:35cb0464acba9ca3d45449b41bbd4b8749b78110216ca54ad068dc725f5b047f",
+    "structured-boundary-plane4-plane-strain-frame2d.raw.json": "sha256:e2ce7e23a5e46828e0bf83b6f2a316780ddf1d09f880ff4973f856111a6c696a",
+    "structured-boundary-plane4-plane-strain-frame2d.request.json": "sha256:3adb50df9263ed4f10e8e290478d305560ab0a6b20bc9e05f47c3581f98c6086",
+    "structured-boundary-plane4-plane-strain-pure.mesh.json": "sha256:0a9f759b862222f620027482288af666ba76a43c2f73476f9d4cb56135eabc9f",
+    "structured-boundary-plane4-plane-strain-pure.raw.json": "sha256:b867a48ad5a47cbfa5f7250a55fbfa6a01bcb6fdbe956e286dc00423d121b2d0",
+    "structured-boundary-plane4-plane-strain-pure.request.json": "sha256:fb0c48972a9404fa5f2e2c2efb3ec3938ba3aad211049721510bf282f047ffb7",
+    "structured-boundary-plane4-plane-strain-truss2d.mesh.json": "sha256:01169de54b0c94ac4086c279324c0073b4be07e250b066df064afa971922f9b3",
+    "structured-boundary-plane4-plane-strain-truss2d.raw.json": "sha256:2a1111866bf493bd58803029ba83293cef073236cb17e3a08775a24bba4b51af",
+    "structured-boundary-plane4-plane-strain-truss2d.request.json": "sha256:7a0946f2f8cf2b9a33b4d9bbd0ff8eb2648a004b2df33c1df132f9251d4e0f0b",
+    "structured-boundary-plane4-plane-stress-frame2d.mesh.json": "sha256:7c6039dadddfc1fb5e2682107e4888e1d3c7b5afd9c7c94dcf98ca8642c4ce3c",
+    "structured-boundary-plane4-plane-stress-frame2d.raw.json": "sha256:225f44425ed6ea88bea834898019f1ffbe0e8e616851f760b011669d2ff8c82f",
+    "structured-boundary-plane4-plane-stress-frame2d.request.json": "sha256:448b51d9ddca8acb1196c1081b314e7bc8a11ce3cd8a324fa056ccb6fc60ead2",
+    "structured-boundary-plane4-plane-stress-pure.mesh.json": "sha256:c605620dc21c9508cfdf913c284d6097a8a49245c0291013409f66ac542b8926",
+    "structured-boundary-plane4-plane-stress-pure.raw.json": "sha256:c8958e9b9daccac94529c6e7ecebd954d8a5bfb0434b17ebc6a45e8cbde51eb4",
+    "structured-boundary-plane4-plane-stress-pure.request.json": "sha256:c6332bebed70eeb29422d856b7370f9b4526717f1ae38099535f4d729b640def",
+    "structured-boundary-plane4-plane-stress-truss2d.mesh.json": "sha256:82951c5f4082e4c269861b69f0ed250b4fc47cadbdb6ed8c39114be9367bd8c6",
+    "structured-boundary-plane4-plane-stress-truss2d.raw.json": "sha256:664abac0e7dfcc6850725ff367e985a5bebe9b8c1affbca41b3e20462d4adf2b",
+    "structured-boundary-plane4-plane-stress-truss2d.request.json": "sha256:9034cc274ec2a5675a3553eaa1553fbee87475d869917f95552795d1bba63751",
+    "structured-rectangle-plane3-plane-strain-pure.mesh.json": "sha256:d53113085730137c4cb7532ff07c5082dad9241427c8c58479bce164257e175b",
+    "structured-rectangle-plane3-plane-strain-pure.raw.json": "sha256:2f84b24db63d78bcaba51729217f112d898614e11a2625323642d07ae24a9cc6",
+    "structured-rectangle-plane3-plane-strain-pure.request.json": "sha256:1e0a67b6eaeafb6171a3e1b94c0b272eea5d18034e68439117712d5f0caaf0a4",
+    "structured-rectangle-plane3-plane-stress-pure.mesh.json": "sha256:d9d67230af9ec4a912e7725e5b6dc5f730644c99851946de9f9779787cf351ab",
+    "structured-rectangle-plane3-plane-stress-pure.raw.json": "sha256:46bc710c6e51af497d6d3a317d1188182f0ce17ae01272a7d76ef631bda499fe",
+    "structured-rectangle-plane3-plane-stress-pure.request.json": "sha256:962f4117ab1877872a509b6b27d1f9172f239e0d3f6892062207058d87d5e614",
+    "structured-rectangle-plane4-plane-strain-pure.mesh.json": "sha256:f673372476cfc7372e03e8c3c3fd3f52d426b28bd553763855cbd03e4d8aa948",
+    "structured-rectangle-plane4-plane-strain-pure.raw.json": "sha256:84a6968fc6bdffe2b0f35e75a3045338ddb57052d4b5c0db6b2ded51f0f6395c",
+    "structured-rectangle-plane4-plane-strain-pure.request.json": "sha256:bccba92b664fc288d1a75a6ac3bcaf5a3a0bae2a2e24c2d8b6241bd37db89839",
+    "structured-rectangle-plane4-plane-stress-pure.mesh.json": "sha256:43ddf67b2f984eba5050bc4c0f2d9085c38294463b72568856f5c312864f5e35",
+    "structured-rectangle-plane4-plane-stress-pure.raw.json": "sha256:e56ee610288856228f89e0fd8900f3f86abeefd43f4afe5ffd89320553e4c504",
+    "structured-rectangle-plane4-plane-stress-pure.request.json": "sha256:31f891d017791ca61e3540bde9788e57d26fd5bbfd66e529b679eadc87c66610"
+  }
+}

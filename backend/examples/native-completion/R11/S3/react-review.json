@@ -1,0 +1,29 @@
+{
+  "status": "passed",
+  "kind": "manual React skill checklist",
+  "files": [
+    "frontend/src/features/fea/shared/AnalysisPanel.tsx",
+    "frontend/src/features/fea/shared/ModalRequestFields.tsx",
+    "frontend/src/features/fea/shared/ModalResultTable.tsx",
+    "frontend/src/features/fea3d/ThreeWorkspace.tsx",
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts"
+  ],
+  "checks": [
+    "Existing shared left workflow and eight-action toolbar preserved",
+    "Controlled labeled inputs; explicit units and no inferred physical values",
+    "Request changes commit through project history; stale review/submission guarded",
+    "Published type and frozen lineage determine result routing",
+    "Independent summary/manifest reads run in parallel",
+    "Shape requests are bounded, abortable and protected by identity/job epochs",
+    "Modal shapes retain float64 values and never enter the static viewer",
+    "Static components remain separate; no dependency added"
+  ],
+  "late_text_clarification": "Review is not a stability certificate; Worker publication checks still reject mechanisms. Frontend build/test repeats cover this text-only correction after the browser flow.",
+  "source_sha256": {
+    "frontend/src/features/fea/shared/AnalysisPanel.tsx": "78adc539e0981a5844c6ae6cd91223604aac45de4238c9982866d6bcec9e44e2",
+    "frontend/src/features/fea/shared/ModalRequestFields.tsx": "4a1228ca0792f1b903773ec01f4727737b5405af3d82f0bb2c62626a936d47f2",
+    "frontend/src/features/fea/shared/ModalResultTable.tsx": "67f0b5eb41b9ced3b47914a91fa338efdb3bf233c2f72ab3fed81254a7148176",
+    "frontend/src/features/fea3d/ThreeWorkspace.tsx": "4e831960ff3044910e1f49ae4ee3e54dd0be8e8d3199dfeb94bb279f49cc1658",
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts": "552be6e5ae4321289767da4d486165a06fe2d75b4cf767b501435ee47bf700f0"
+  }
+}

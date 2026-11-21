@@ -1,0 +1,81 @@
+{
+  "status": {
+    "job": {
+      "kind": "unilateral_axial",
+      "job_id": "088d3d53-4958-43fc-8e22-d8b3455a55cc",
+      "tenant_id": "bcffc47e-e9cd-4de4-a740-46c4bf16bc7f",
+      "project_id": "7a6fb111-25c3-410d-8996-f3bf7c4d94fa",
+      "created_by": "e923255e-93fc-43d3-ac19-6fd9bc110a6d",
+      "revision_id": "87bae6c6-df0a-4d0e-92cc-0ec3fedabbf9",
+      "plan_id": "6ca8cfbd-fa32-4b5b-b3dc-90fea8febf7b",
+      "plan_hash": "sha256:f05a14d5d990e0afb1838d89ef86124d0d780bcc5537a3ed9cf982238205ddda",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 1579,
+      "created_at": "2026-11-16T16:40:30.662304+13:00",
+      "available_at": "2026-11-16T16:40:30.662304+13:00",
+      "finished_at": "2026-11-16T16:40:32.556443+13:00",
+      "error_code": "OUT_OF_MEMORY"
+    },
+    "source": {
+      "settings": {
+        "id": "axial",
+        "idealization": "axial_only_from_eb_geometry/1",
+        "assignments": [
+          {
+            "element_id": "e0",
+            "behavior": "bilateral"
+          }
+        ],
+        "case_ids": [
+          "case:1"
+        ],
+        "max_iterations": 40,
+        "force_tolerance_n": 1e-07,
+        "extension_tolerance_m": 1e-12,
+        "member_load_policy": "reject_member_loads_and_active_self_weight",
+        "mass_policy": "not_used_in_static_axial_analysis",
+        "geometric_policy": "fixed_geometry_no_pdelta"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 32,
+      "version": "fea-axial-task/1",
+      "source_plan_id": "6ca8cfbd-fa32-4b5b-b3dc-90fea8febf7b",
+      "source_plan_hash": "sha256:f05a14d5d990e0afb1838d89ef86124d0d780bcc5537a3ed9cf982238205ddda",
+      "revision_id": "87bae6c6-df0a-4d0e-92cc-0ec3fedabbf9",
+      "compiled_hash": "sha256:139d4268b38b10f0418c53387748df7644e072568f47cb100f114253c5c9dec6",
+      "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+    },
+    "output": null,
+    "diagnostic": null
+  },
+  "reaper_recovery": false,
+  "configured": {
+    "wall_seconds": 59.815282,
+    "cpu_seconds": 59.815282,
+    "memory_mib": 32,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 12160,
+    "exit_code": 3221226505,
+    "elapsed_ms": 1344,
+    "cpu_ms": 500,
+    "peak_memory_bytes": 34603008,
+    "log_bytes": 117,
+    "output_bytes": 0,
+    "error_code": "OUT_OF_MEMORY"
+  }
+}

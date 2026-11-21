@@ -1,0 +1,69 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "projectUndoRedo": true,
+  "projectJsonRoundtrip": true,
+  "projectReload": true,
+  "projectDefinition": {
+    "id": "spectrum:browser",
+    "excitations": [
+      {
+        "direction": "UY",
+        "function": {
+          "id": "curve:1",
+          "kind": "response_spectrum",
+          "damping": 0.05,
+          "points": [
+            [
+              0,
+              1
+            ],
+            [
+              1000,
+              1
+            ]
+          ]
+        },
+        "scale_m_s2": 2,
+        "extrapolation": "reject",
+        "ordinate": "dimensionless_pseudo_acceleration",
+        "interpolation": "linear_period"
+      }
+    ],
+    "modal_combination": "CQC",
+    "direction_combination": "SRSS",
+    "minimum_mass_ratio": 0.9,
+    "insufficient_mass": "reject"
+  },
+  "planId": "02b536c3-0176-4b37-ae22-38bdabebb217",
+  "revisionId": "469fb921-8741-4d3c-9d99-14181d62770f",
+  "jobId": "bd49ba2f-99e8-4a25-90db-310034fd849a",
+  "resultId": "48759477-c3c9-4811-aae0-8ba7876ff14d",
+  "frequencies": [
+    1.5005271935951767,
+    2.1220659078919373,
+    129.94946687227934
+  ],
+  "projectLoadedIntoRequest": true,
+  "spectrumEditInvalidates": true,
+  "spectrumJobId": "0641d0a6-65af-4bf9-bb94-6d53871779a0",
+  "peakPages": 2,
+  "boundedPanel": true,
+  "baseFY": 1999.9999999999982,
+  "spectrumSettingsRoundtrip": true,
+  "massEditClearsSpectrum": true,
+  "worker_dispatch": {
+    "exit_code": 0,
+    "status": "processed",
+    "job_id": "0641d0a6-65af-4bf9-bb94-6d53871779a0"
+  },
+  "dispatcher": "Worker.tick fixture with real bounded native subprocesses",
+  "analytical_frequencies": [
+    1.500527193595177,
+    2.122065907891938,
+    129.94946687227934
+  ],
+  "projectRevisionMetadata": true,
+  "noDuplicateSpectrumJobs": true
+}

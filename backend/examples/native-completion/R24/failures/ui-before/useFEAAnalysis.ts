@@ -1,0 +1,225 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useRoute } from 'wouter';
+import { useAuth } from '@/contexts/AuthContext';
+import { APIError } from '@/lib/backend/api';
+import { watchJob } from '@/lib/backend/events';
+import { buildStaticPlan, issueEntity, type LocatedIssue } from '@/lib/backend/staticPlan';
+import { staticPlanChoice } from '@/lib/backend/planParameters';
+import { useResultViewer } from './useResultViewer';
+import type { PrescribedDisplacement } from '@/lib/backend/contracts';
+import type { MeshBuildResult, MeshSettings, PublishedMesh, MeshCapabilities } from '@/lib/backend/contracts';
+import type { CreatedModel, FrozenPlan, JobPage, JobResponse, ResultManifest, ResultOverview, ResultQuery, ResultSlice, RevisionDetail, SolverCapabilities } from '@/lib/backend/contracts';
+
+interface Session {
+  version: 1;
+  binding: CreatedModel | null;
+  draft: { id: string; etag: string } | null;
+  revisionId: string | null;
+  planId: string | null;
+  submissionKey: string | null;
+  jobId: string | null;
+  sequence: number;
+}
+const empty = (): Session => ({ version: 1, binding: null, draft: null, revisionId: null, planId: null, submissionKey: null, jobId: null, sequence: 0 });
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+function read(key: string): Session {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw || raw.length > 32768) return empty();
+    const value = JSON.parse(raw) as Session;
+    if (value.version !== 1 || !Number.isSafeInteger(value.sequence) || value.sequence < 0 ||
+        [value.revisionId, value.planId, value.jobId].some(id => id !== null && !uuid.test(id))) return empty();
+    if (value.binding && (!uuid.test(value.binding.model.model_id) || !uuid.test(value.binding.branch.branch_id) || typeof value.binding.etag !== 'string')) return empty();
+    if (value.draft && (!uuid.test(value.draft.id) || typeof value.draft.etag !== 'string')) return empty();
+    if (value.submissionKey !== null && (typeof value.submissionKey !== 'string' || value.submissionKey.length > 128)) return empty();
+    return value;
+  } catch { return empty(); }
+}
+export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: string) {
+  const { api, user } = useAuth();
+  const [, params] = useRoute('/editor/:projectId');
+  const project = params?.projectId ?? '';
+  const key = `fea-analysis/1:${user?.id}:${project}:${dimension}`;
+  const [session, setSession] = useState(() => read(key));
+  const current = useRef(session);
+  const [revision, setRevision] = useState<RevisionDetail | null>(null);
+  const [meshReview,setMeshReview]=useState<{scope:string;source:string;revision:string;settings:MeshSettings;preview:MeshBuildResult;published:PublishedMesh|null}|null>(null);
+  const meshPreview=meshReview?.scope===key&&meshReview.source===source&&meshReview.revision===revision?.metadata.revision_id?meshReview.preview:null;
+  const publishedMesh=meshPreview?meshReview?.published??null:null;
+  const [plan, setPlan] = useState<FrozenPlan | null>(null);
+  const [job, setJob] = useState<JobResponse | null>(null);
+  const [signal, setSignal] = useState<{ state: string; phase: string | null } | null>(null);
+  const [jobRevision, setJobRevision] = useState<RevisionDetail | null>(null);
+  const [overview, setOverview] = useState<ResultOverview | null>(null);
+  const [manifest, setManifest] = useState<ResultManifest | null>(null);
+  const [slice, setSlice] = useState<ResultSlice | null>(null);
+  const [history, setHistory] = useState<JobPage | null>(null);
+  const [error, setError] = useState('');
+  const [issues, setIssues] = useState<LocatedIssue[]>([]);
+  const [capabilities, setCapabilities] = useState<SolverCapabilities[]>([]);
+  const [reviewChoice, setReviewChoice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const operating = useRef(false);
+  const [watchEpoch, setWatchEpoch] = useState(0);
+  const [open, setOpen] = useState(false);
+  const clearReadFailure=useCallback(()=>setSlice(null),[]);
+  const viewer=useResultViewer(api,project,key,session.jobId,overview,jobRevision,clearReadFailure);
+  const lifetime = useRef(new AbortController());
+  const resultRequest = useRef<AbortController|null>(null);
+  const resultEpoch = useRef(0);
+  const clearSlice=useCallback(()=>{resultEpoch.current++;resultRequest.current?.abort();setSlice(null);viewer.hide();},[viewer.hide]);
+  useEffect(()=>{clearSlice();return ()=>{resultRequest.current?.abort();};},[overview?.result_id,api,project,clearSlice]);
+  useEffect(() => {
+    lifetime.current = new AbortController();
+    return () => lifetime.current.abort();
+  }, []);
+  const sourceRef = useRef(source); sourceRef.current = source;
+  const commit = useCallback((patch: Partial<Session>) => {
+    lifetime.current.signal.throwIfAborted();
+    const next = { ...current.current, ...patch };
+    try { localStorage.setItem(key, JSON.stringify(next)); }
+    catch { throw new APIError('LOCAL_ANALYSIS_STORAGE_UNAVAILABLE'); }
+    current.current = next; setSession(next);
+  }, [key]);
+  const report = (failure: unknown) => {
+    setError(failure instanceof APIError ? `${failure.code}${failure.traceId ? ` · ${failure.traceId}` : ''}` : failure instanceof Error && /^[A-Z_]+$/.test(failure.message) ? failure.message : 'Analysis request failed; local edits are preserved.');
+    setIssues(failure instanceof APIError ? failure.issues : []);
+  };
+  async function run(work: (signal: AbortSignal) => Promise<void>) {
+    if (operating.current) return;
+    operating.current = true; setBusy(true); setError(''); setIssues([]);
+    const signal = lifetime.current.signal;
+    try { await work(signal); } catch (failure) { if (!signal.aborted) report(failure); }
+    finally { operating.current = false; if (!signal.aborted) setBusy(false); }
+  }
+  useEffect(() => {
+    const controller = new AbortController();
+    const restored = read(key); current.current = restored; setSession(restored);
+    setRevision(null); setPlan(null); setJob(null); setJobRevision(null); setOverview(null); setManifest(null); setSlice(null);
+    void (async () => {
+      const [saved, reviewed, deployed] = await Promise.all([
+        restored.revisionId ? api.revision(project, restored.revisionId, controller.signal) : null,
+        restored.planId ? api.json<FrozenPlan>(api.root(project) + `/analysis-plans/${restored.planId}`, { signal: controller.signal }) : null,
+        api.capabilities(project, controller.signal),
+      ]);
+      if (!controller.signal.aborted) { setRevision(saved); setPlan(reviewed); setCapabilities(deployed); setReviewChoice(reviewed && !(restored.submissionKey && restored.jobId) ? 'RESTORED_REVIEW_REQUIRED' : ''); }
+    })().catch(failure => { if (!controller.signal.aborted) report(failure); });
+    return () => controller.abort();
+  }, [api, key, project]);
+
+  useEffect(() => {
+    if (!session.jobId) return;
+    const id = session.jobId;
+    const controller = new AbortController();
+    setOverview(null); setManifest(null); setSlice(null); setJobRevision(null); setSignal(null);
+    void (async () => {
+      const initial = await api.job(project, id, controller.signal);
+      if (initial.project_id !== project || initial.job_id !== id) throw new APIError('API_JOB_BINDING_INVALID');
+      const frozen = await api.revision(project, initial.revision_id, controller.signal);
+      if (frozen.canonical_model.dimension !== dimension) throw new APIError('RESULT_DIMENSION_MISMATCH');
+      if (controller.signal.aborted) return;
+      setJob(initial); setJobRevision(frozen);
+      const terminal = await watchJob(api, project, id, {
+        after: current.current.sequence, signal: controller.signal,
+        onEvent: event => { if (!controller.signal.aborted) setSignal({ state: event.state, phase: event.phase ?? null }); },
+        onSequence: sequence => { if (!controller.signal.aborted) commit({ sequence }); },
+        onStatus: value => { if (!controller.signal.aborted) setJob(value); },
+      });
+      if (terminal.state === 'succeeded') {
+        const summary = await api.summary(project, id, controller.signal);
+        const manifest = await api.manifest(project, summary.result_id, controller.signal);
+        if (summary.revision_id !== initial.revision_id || summary.plan_id !== initial.plan_id ||
+            summary.provenance.plan_hash !== initial.plan_hash || summary.provenance.revision_hash !== frozen.metadata.content_hash ||
+            manifest.revision_id !== initial.revision_id || manifest.plan_id !== initial.plan_id || manifest.result_id !== summary.result_id) throw new APIError('RESULT_BINDING_INVALID');
+        if (!controller.signal.aborted) { setOverview(summary); setManifest(manifest); }
+      }
+    })().catch(failure => { if (!controller.signal.aborted) report(failure); });
+    return () => controller.abort();
+  }, [api, project, session.jobId, dimension, commit, watchEpoch]);
+
+  const save = () => run(async signal => {
+    const text = sourceRef.current;
+    let binding = current.current.binding;
+    if (!binding) { binding = await api.createModel(project, dimension, signal); commit({ binding }); }
+    const publication = await api.saveRevision(project, binding, text, sourceProfile, signal, current.current.draft, draft => commit({ draft }));
+    commit({ binding: { ...binding, branch: publication.branch, etag: publication.etag }, revisionId: publication.revision.revision_id, planId: null, submissionKey: null });
+    const frozen = await api.revision(project, publication.revision.revision_id, signal);
+    if (!signal.aborted) { setPlan(null); setRevision(frozen); setMeshReview(null); }
+  });
+  const previewMesh=(settings:MeshSettings)=>run(async signal=>{
+    if(current.current.submissionKey&&!current.current.jobId)throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
+    setMeshReview(null);setPlan(null);commit({planId:null,submissionKey:null});
+    if(!revision||revision.source_document!==sourceRef.current)throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+    const text=sourceRef.current,id=revision.metadata.revision_id;
+    const deployed=await api.json<MeshCapabilities>(api.root(project)+`/revisions/${id}/mesh-capabilities`,{signal});
+    if(!deployed.profiles?.some(p=>p.generator_version===settings.generator_version&&p.dimensions?.includes(dimension)))throw new APIError('MESH_PROFILE_UNAVAILABLE');
+    const preview=await api.post<MeshBuildResult>(api.root(project)+`/revisions/${id}/mesh-validation`,settings,{signal});
+    if(sourceRef.current!==text)throw new APIError('MESH_SOURCE_CHANGED');
+    setMeshReview({scope:key,source:text,revision:id,settings,preview,published:null});
+  });
+  const approveMesh=()=>run(async signal=>{
+    if(current.current.submissionKey&&!current.current.jobId)throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
+    if(!meshReview||!meshPreview?.mesh||!revision||meshReview.source!==sourceRef.current)throw new APIError('PREVIEW_CURRENT_MESH_FIRST');
+    const reviewed=meshReview;
+    const published=await api.post<PublishedMesh>(api.root(project)+`/revisions/${reviewed.revision}/meshes`,reviewed.settings,{signal});
+    if(sourceRef.current!==reviewed.source||published.mesh_hash!==reviewed.preview.mesh?.mesh_hash)throw new APIError('MESH_SOURCE_CHANGED');
+    setPlan(null);commit({planId:null,submissionKey:null});setMeshReview({...reviewed,published});
+  });
+  const review = (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => run(async signal => {
+    if (!revision || revision.source_document !== sourceRef.current) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+    if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
+    commit({ planId: null }); setPlan(null);
+    const deployed = await api.capabilities(project, signal);
+    if (!signal.aborted) setCapabilities(deployed);
+    const meshSettings=revision.canonical_model.metadata?.mesh_settings;
+    const hasOpenings=revision.canonical_model.elements.some(e=>e.kind==='surface'&&e.openings?.length);
+    if((meshSettings||hasOpenings)&&!publishedMesh)throw new APIError('APPROVE_CURRENT_MESH_FIRST');
+    const mesh=meshPreview?.mesh;
+    const request = buildStaticPlan(mesh?.generation?.generated_model??revision.canonical_model, deployed, caseId, engine, prescribed);
+    if(publishedMesh&&mesh)request.settings={...request.settings,mesh:{artifact_id:publishedMesh.artifact.artifact_id,mesh_hash:publishedMesh.mesh_hash},compiler:{...mesh.compiler_settings,prescribed_displacements:prescribed}};
+    const value = await api.plan(project, revision.metadata.revision_id, request, signal);
+    commit({ planId: value.plan.plan_id, submissionKey: null }); setPlan(value); setReviewChoice(staticPlanChoice(caseId, engine, prescribed));
+  });
+  const submit = (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => run(async signal => {
+    if (!plan || !revision || plan.plan.revision_id !== revision.metadata.revision_id || (!current.current.submissionKey && (revision.source_document !== sourceRef.current || (reviewChoice && reviewChoice !== staticPlanChoice(caseId, engine, prescribed)) || !plan.plan.request.case_ids.includes(caseId)))) throw new APIError('REVIEW_CURRENT_REVISION_FIRST');
+    const submissionKey = current.current.submissionKey ?? crypto.randomUUID();
+    commit({ submissionKey, jobId: null, sequence: 0 }); // Persist before the potentially ambiguous POST.
+    const submitted = await api.submit(project, plan, submissionKey, signal);
+    commit({ jobId: submitted.job_id }); setJob(submitted);
+  });
+  const loadHistory = (more = false) => run(async signal => {
+    const page = await api.jobs(project, more ? history?.next_cursor ?? undefined : undefined, signal);
+    if (signal.aborted) return;
+    setHistory(more && history ? { ...page, items: [...history.items, ...page.items].slice(0, 200) } : page);
+  });
+  const selectJob = (id: string) => run(async signal => {
+    viewer.hide();setSlice(null);setOverview(null);
+    if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
+    const value = await api.job(project, id, signal);
+    const frozen = await api.revision(project, value.revision_id, signal);
+    if (frozen.canonical_model.dimension !== dimension) throw new APIError('RESULT_DIMENSION_MISMATCH');
+    commit({ jobId: id, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setWatchEpoch(epoch => epoch + 1);
+  });
+  const cancel = () => run(async signal => { if (current.current.jobId) { const value = await api.cancel(project, current.current.jobId, signal); if (!signal.aborted) setJob(value); } });
+  const query = (filter: ResultQuery, more = false) => run(async signal => {
+    if (!overview) return;
+    setSlice(null);
+    resultRequest.current?.abort();
+    const controller=new AbortController(),epoch=++resultEpoch.current;
+    resultRequest.current=controller;
+    const abort=()=>controller.abort(signal.reason);
+    signal.addEventListener('abort',abort,{once:true});
+    if(signal.aborted)abort();
+    try{
+      const value = await api.query(project, overview.result_id, { ...filter, cursor: more ? slice?.next_cursor ?? null : null }, controller.signal);
+      if (value.result_id !== overview.result_id || value.provenance.plan_hash !== overview.provenance.plan_hash) throw new APIError('RESULT_BINDING_INVALID');
+      if (!controller.signal.aborted&&epoch===resultEpoch.current) setSlice(value);
+    }catch(error){if(!controller.signal.aborted)throw error;}
+    finally{signal.removeEventListener('abort',abort);if(resultRequest.current===controller)resultRequest.current=null;}
+  });
+  return { open, setOpen, session, revision, plan, job, signal, jobRevision, overview, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, meshPreview, publishedMesh, previewMesh, approveMesh,
+    issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
+    dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
+    save, review, submit, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => setWatchEpoch(epoch => epoch + 1) };
+}
+export type FEAAnalysis = ReturnType<typeof useFEAAnalysis>;

@@ -1,0 +1,279 @@
+{
+  "suite_version": "pynite-spatial-analytic/1",
+  "engine_version": "3.2.0",
+  "capabilities_hash": "sha256:534a003031eb09325266369e004ba053d4dff2be14cc34e98c6e4b20a4837ec8",
+  "source_hashes": {
+    "adapter.py": "sha256:248aada09ac810aad321631b69644a9e83fdf25d1bb3ea0da0d07a6bb63f046c",
+    "engine.py": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+    "verification.py": "sha256:ca1f02d0c9ce0dd88f0ba8f08af325de493977bdb8ff0174a15128eaf2c4197e",
+    "version.py": "sha256:d7f72283cf8610a1e3485e0364f858fbe10c700fb588c3149ba0ca25e5c2709c"
+  },
+  "upstream_source_hashes": {
+    "__init__.py": "sha256:5129c2e306ee1793def46354c1886e11609c019e6755515ddfb74605b1090f1d",
+    "FEModel3D.py": "sha256:dcb52277f2fc9d9959782b6fc09c98025dd9316426deb51de103c258062c5441",
+    "Member3D.py": "sha256:943836e11d56531af9b901225181441dc45ae95f6b4ac171b4dc57cd6ecfe630",
+    "PhysMember.py": "sha256:80313bcf8287bf6a1b4a991b86b10cea68e092602bdf5c5e2c242f5a742980ef",
+    "Analysis.py": "sha256:d1c4c4afc4d27b85847827aab0d3d1c2a340124f593d11a7f820b081a45783f9",
+    "FixedEndReactions.py": "sha256:0978c4438381ab038b63cf2f60c448f85f7691cdc6b8db8fc62c19c4c0a4b816"
+  },
+  "observations": [
+    {
+      "name": "axial_extension",
+      "observed": 1.5e-06,
+      "expected": 1.5e-06,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "bend_about_z",
+      "observed": -0.005625000000000001,
+      "expected": -0.005625,
+      "absolute_error": 8.673617379884035e-19,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "bend_about_y",
+      "observed": 0.007875000000000002,
+      "expected": 0.007875,
+      "absolute_error": 1.734723475976807e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "torsion",
+      "observed": 0.0019500000000000001,
+      "expected": 0.00195,
+      "absolute_error": 2.168404344971009e-19,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "rotation_y",
+      "observed": -0.003937500000000002,
+      "expected": -0.0039375,
+      "absolute_error": 1.734723475976807e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "rotation_z",
+      "observed": -0.0028125000000000003,
+      "expected": -0.0028125,
+      "absolute_error": 4.336808689942018e-19,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "root_reaction_0",
+      "observed": -1000.0,
+      "expected": -1000,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "root_reaction_1",
+      "observed": 1000.0,
+      "expected": 1000,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "root_reaction_2",
+      "observed": -700.0,
+      "expected": -700,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "root_reaction_3",
+      "observed": -500.0,
+      "expected": -500,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "root_reaction_4",
+      "observed": 2100.0,
+      "expected": 2100,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "root_reaction_5",
+      "observed": 3000.0000000000005,
+      "expected": 3000,
+      "absolute_error": 4.547473508864641e-13,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "axial_section_tension_sign",
+      "observed": -1000.0,
+      "expected": -1000,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "circular_shaft",
+      "observed": 0.0019862536897868534,
+      "expected": 0.0019862536897868534,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "rotated_asymmetric_y",
+      "observed": -0.0075683897033204574,
+      "expected": -0.007568389703320461,
+      "absolute_error": 3.469446951953614e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "rotated_asymmetric_z",
+      "observed": 0.0026748464520801145,
+      "expected": 0.0026748464520801197,
+      "absolute_error": 5.204170427930421e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "RZ_released_mid_deflection",
+      "observed": -0.0032958984375,
+      "expected": -0.0032958984375,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "RZ_released_end_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "RZ_released_reaction",
+      "observed": 7500.0,
+      "expected": 7500,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "RY_released_mid_deflection",
+      "observed": -0.006591796875,
+      "expected": -0.006591796875,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "RY_released_end_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "RY_released_reaction",
+      "observed": 7500.0,
+      "expected": 7500,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    },
+    {
+      "name": "released_torsion_end_action",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "released_torsion_joint_rotation",
+      "observed": 0.0019500000000000001,
+      "expected": 0.00195,
+      "absolute_error": 2.168404344971009e-19,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "self_weight_case_0",
+      "observed": -0.019870312500000004,
+      "expected": -0.0198703125,
+      "absolute_error": 3.469446951953614e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "self_weight_case_1",
+      "observed": -0.05961093750000001,
+      "expected": -0.0596109375,
+      "absolute_error": 6.938893903907228e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "self_weight_case_2",
+      "observed": 0.019870312500000004,
+      "expected": 0.0198703125,
+      "absolute_error": 3.469446951953614e-18,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "sequential_model_isolation",
+      "observed": -0.005625000000000001,
+      "expected": -0.005625,
+      "absolute_error": 8.673617379884035e-19,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "physical_child_count",
+      "observed": 2.0,
+      "expected": 2,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "physical_child_station",
+      "observed": 1.5,
+      "expected": 1.5,
+      "absolute_error": 0.0,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "physical_split_udl_deflection",
+      "observed": -0.003065185546874983,
+      "expected": -0.003065185546875,
+      "absolute_error": 1.691355389077387e-17,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-12
+    },
+    {
+      "name": "physical_split_udl_reaction",
+      "observed": 1499.9999999999964,
+      "expected": 1500,
+      "absolute_error": 3.637978807091713e-12,
+      "relative_tolerance": 2e-10,
+      "absolute_tolerance": 1e-07
+    }
+  ],
+  "result_stage": "raw",
+  "quality_certified": false
+}

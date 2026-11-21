@@ -1,0 +1,402 @@
+Back to Start
+3D FEA
+File
+Edit
+View
+Draw
+Define
+Assign
+Tools
+Select
+Undo
+Redo
+Check model
+Hide left panel
+Hide right panel
+Import JSON
+Export JSON
+Save & Analyze
+Close
+
+API connection: http://127.0.0.1:55619
+
+Check backend runtime
+
+Runtime not checked
+
+Observed project engines: native-modal-3d 0.1.0
+
+Model gravity (m/s²)
+
+Explicit global acceleration for self-weight. Clear all to leave it undefined. Saving a changed vector creates a new revision.
+
+X
+Y
+Z
+Apply model gravity
+Save revision
+Cartesian FE mesh & openings
+
+Saved revision cd22cb26-7bef-4907-8c17-d8cc94090cb8
+
+Saving geometry does not verify stability or analysis support. Review checks the entire frozen model against deployed native rules.
+
+Full property library saved. Analysis uses assigned sections.
+
+Analysis type
+Linear static
+Modal / normalized shapes
+Project P-Delta settings
+
+EB initial-force iteration. Selected static cases and linear-add combinations solve independently.
+
+ case:1
+Load steps
+Maximum iterations per step
+Relative displacement tolerance
+Relative residual tolerance
+Maximum reduced DOFs
+
+PDELTA_SETTINGS_OR_CASES_INVALID
+
+Apply project P-Delta settingsRemove project P-Delta settings
+
+Apply stores settings in project JSON and undo history. Save the revision before creating its input scope.
+
+Project direct nonlinear history
+
+Fixed-geometry EB hinge dynamics, separate from linear modal history. Define explicit mass, grid dt/steps/output_stride/excitations, mass-proportional damping (1/s), Newton settings, hinges and their engineering sources. Zero displacement/velocity and unstrained initial state; no gravity preload or automatic time-step adjustment.
+
+Required policies: material_policy = fixed_geometry_bilinear_hinge_dynamics; initial_state = zero_displacement_zero_velocity_unstrained; line_search = armijo_20_halvings_fixed_time_step. Excitations use global UX/UY/UZ, time_history functions and explicit scale_m_s2; record damping is not structural damping. Dynamic J2 layers await qualification.
+
+Direct history definition JSON
+Apply direct history to projectRemove direct history definition
+Project material static path definition
+
+Explicit series hinges: source frame, end I/J, local RY/RZ; stiffness in NÂ·m/rad, yield moment in NÂ·m, hardening ratio. Include stiffness_basis, yield_basis and hardening_basis for every hinge. Values must come from engineering sources. Fixed geometry; no P-Delta coupling.
+
+Definition JSON: material_policy = fixed_geometry_bilinear_hinges; settings contains id, constitutive.hinges, case_id, control (load/displacement), targets, optional preload_case_id, and control_node/control_dof for displacement control. hinge_sources binds each hinge_id to its three sources.
+
+For metal layers use material_policy = fixed_geometry_j2_mitc4_layers, mass_policy = not_used_in_static_material_path, transverse_shear = elastic_layer_integrated_5_over_6. settings.constitutive.shells contains element_id and ordered layers: thickness (m), E/yield_stress/hardening_pa (Pa), nu, points (2 or 3). Layer order runs from negative to positive shell-local z. layer_sources binds element_id/layer_index to thickness_basis, elastic_basis, yield_basis, hardening_basis and integration_basis. No concrete damage or transverse shear yielding.
+
+Apply material path to projectRemove material path definition
+Project axial-only one-way analysis
+
+This definition explicitly uses source EB geometry and E×A for axial response only. Flexural/torsional properties stay in the source model. Explicit zero RX/RY/RZ restraints are required at every source node; free translations remain in the analysis.
+
+Global fixed supports and selected nodal-force patterns only. MPCs, releases/end regions/modifiers, member loads, active self-weight and P-Delta coupling are outside this subset. Apply stores parameters and uses one undo step; it does not run analysis.
+
+Create complete axial assignment template
+Axial-only analysis JSON
+Apply axial-only definition
+Remove axial-only definition
+Project linear modal-history definitions
+
+Apply and Remove each use one undo step. Definitions travel with project save/import/export and revision metadata. They store parameters, without job/result IDs. After changing a definition, save a revision and review a modal result for that revision.
+
+Saved project history
+New definition
+history:qualification
+Project history JSON
+Apply project history
+Remove project history
+Project spectrum definitions
+
+Save spectrum parameters in project JSON and revision metadata. Apply and Remove each use one undo step. They do not submit analysis or store result IDs. Saving changes the revision; an updated modal result must be reviewed before submitting its spectrum.
+
+Saved project spectrum
+New definition
+
+Enter SpectrumSettings JSON with explicit damping, directions, scale_m_s2, combinations, coverage and extrapolation. The same parameter format is used in the spectrum request editor.
+
+Project spectrum JSON
+Apply project spectrum
+Remove project spectrum
+Explicit modal request
+Modal method and version
+Dense legacy default (method omitted)
+Dense reciprocal / version 1
+Sparse coordinate-mass reciprocal / version 1
+Independent verification
+Dense spectral (legacy default)
+Dense spectral / version 1
+Sparse inertia / version 1 (experimental)
+
+Normalization: maximum global translation equals +1 (translations 1, rotations 1/m). This is the supported fixed normalization.
+
+Modal case ID
+Mode count
+Reduced DOF budget
+ Element self mass from explicit material density
+Concentrated modal masses (one node ID, kg per line)
+
+Node IDs: node:1, node:2
+
+Load-derived mass
+Modal mass coverage criterion
+
+Default 600, maximum 1200 reduced DOFs; at most 6000 physical DOFs, 2000 elements, 32 compiled static cases and 256 modes. Repeated eigenvalue groups must be requested completely.
+
+Homogeneous supports only. Unsupported formulations, dynamic cases and spectrum/time history are rejected during review. Mechanisms and invalid numerical results cannot be published. An approved mesh retains its frozen compiler policy.
+
+Apply modal request
+Remove modal request
+Native engine
+Automatic verified native selection
+native-modal-3d@0.1.0/native-modal-adapter/1
+Review analysis plan
+EB initial-force second-order analysis
+
+Small-displacement Ke + Kg iteration with explicit load steps and dual convergence. Each selected case/combination starts independently. This task publishes distinct second-order results. Nonconvergence or instability never falls back to linear analysis.
+
+Create an EB second-order input scope above, then review these parameters. Shells, Timoshenko members, nonzero prescribed movements, material plasticity and large rotations are outside this profile.
+
+Create input scope for saved P-Delta casesLoad saved P-Delta settingsLoad input-scope cases and default iteration controls
+P-Delta request JSON
+
+Defaults shown above match the numerical settings contract and require review. Apply project settings above to include them in project import/export and undo history. This per-job request draft also holds resource limits and requires its own review.
+
+Review EB second-order parametersSubmit reviewed EB second-order taskRecover original P-Delta submission
+P-Delta job ID
+Refresh P-Delta jobCancel P-Delta job
+Direct nonlinear history jobs
+
+Fixed internal time step; output stride changes stored samples. Dynamic actions include inertia and mass-proportional damping. Current generation is unqualified pending deferred checks.
+
+Create EB source input scopeLoad saved direct definition
+Direct history request JSON
+Review direct historySubmit reviewed direct historyRecover original direct submission
+Direct history job ID
+Refresh direct jobCancel direct job
+Material static path jobs
+
+Small-strain fixed-geometry EB frames with bilinear series hinges, or original Q4 MITC4 metal J2 layers. Layer transverse shear remains elastic. Every task starts with fresh material state. Result quality replays committed states and equilibrium using shared native constitutive helpers; qualification remains pending.
+
+Create main and preload input scopeLoad saved hinge path
+Material static request JSON
+Review material static taskSubmit reviewed material pathRecover original material submission
+Material job ID
+Refresh material jobCancel material job
+Axial-only one-way analysis jobs
+
+Save the project definition and revision, then create an input scope for its saved cases below. This analysis uses axial E×A only and preserves all original source DOFs; source rotations must already be explicitly restrained at zero.
+
+Create input scope for saved axial casesLoad saved axial-only definition
+Axial-only request JSON
+Review axial-only scope and behaviorsSubmit reviewed axial-only taskRecover original axial submission
+Axial job ID
+Refresh axial jobCancel axial job
+
+native-modal-3d 0.1.0
+
+Frozen revision cd22cb26-7bef-4907-8c17-d8cc94090cb8 Â· sha256:af4e51eee2384209025b9bafc8c05debd5a6b1e3249b44561d38b6a9e78b36e2
+
+Frozen mass contributions 1 / Reduced DOFs 6 / Requested modes 3
+
+Frozen modal method: reciprocal_symmetric_dense/1 (legacy default) Â· Reduced DOF budget 600. Method changes require a new plan.
+
+Frozen modal verification: dense_spectral/1 (legacy default). Verification changes require a new plan.
+
+Review frozen mass contributions (1)
+
+Cases: modal:1
+
+Outputs: modal_shape, modal_summary
+
+Requested: 120s Â· 512 MiB
+
+Effective: 120s Â· 512 MiB Â· 50000 DOFs
+
+Frozen compiler and solver parameters
+
+Plan hash sha256:357ef1c844e3be02cb8b94bf3372aceffb15fde9580cea58e9743d509659edd4
+
+Valid until 12:02:13
+
+Submit reviewed plan
+Restore server jobs
+Reconnect events
+
+Job fa08ee0c-4eef-4a3e-a26b-05fa624705db
+
+succeeded Â· publishing
+
+Revision cd22cb26-7bef-4907-8c17-d8cc94090cb8 Â· Attempts 1
+
+Spectrum · wait for selected modal job
+
+Parent fa08ee0c-4eef-4a3e-a26b-05fa624705db · revision cd22cb26-7bef-4907-8c17-d8cc94090cb8 · plan sha256:357ef1c844e3be02cb8b94bf3372aceffb15fde9580cea58e9743d509659edd4
+
+Freeze this modal plan and explicit spectrum settings now. Coverage and period compatibility are checked after modal publication; failures stop the spectrum job. Cancelling this request leaves the modal job running.
+
+Waiting project spectrum
+Load saved parameters
+Waiting spectrum JSON
+Waiting spectrum wall budget
+Waiting spectrum memory budget
+Review waiting spectrum request
+Queue spectrum after modal
+Cancel waiting spectrum
+Refresh waiting spectrum status
+Open completed spectrum
+
+Review required before a new submission.
+
+No waiting spectrum task
+
+Modal results · passed
+
+Frozen result modal method: reciprocal_symmetric_dense/1 (legacy default) · Reduced DOF budget 600
+
+Frozen result modal verification: dense_spectral/1 (legacy default)
+
+Normalized shapes are not physical displacements. Global translations have unit 1; rotations have unit 1/m. The maximum translation is normalized to +1.
+
+Frozen revision cd22cb26-7bef-4907-8c17-d8cc94090cb8 · Plan 31a006a5-8355-4439-9d9f-6998078a44da
+
+native-modal-3d 0.1.0 · modal:1
+
+Physical DOFs 12 · Reduced DOFs 6 · Resolved finite modes 3
+
+Mass sources: self off, concentrated 1, patterns 0
+
+Independent residual and orthogonality checks
+Mode	Hz / period s	Γ X/Y/Z	Effective mass X/Y/Z (kg)	Relative residual
+mode:1	1.66225950167
+0.601590785911	0.00000000000 / 1.00000000000 / 0.00000000000	0.00000000000 / 1000.00000000 / 0.00000000000	1.25851319840e-15
+mode:2	1.66225950167
+0.601590785911	0.00000000000 / 0.00000000000 / 1.00000000000	0.00000000000 / 0.00000000000 / 1000.00000000	1.25851319840e-15
+mode:3	115.164716490
+0.00868321505470	1.00000000000 / 0.00000000000 / 0.00000000000	1000.00000000 / 0.00000000000 / 0.00000000000	0.00000000000
+Direction	Represented kg	Accessible kg	Captured kg	Accessible ratio
+UX	1000.00000000	1000.00000000	1000.00000000	1.00000000000
+UY	1000.00000000	1000.00000000	1000.00000000	1.00000000000
+UZ	1000.00000000	1000.00000000	1000.00000000	1.00000000000
+Frozen mass trace and modal reference
+
+Read the selected result's frozen mass sources and parameters. An older result remains available for inspection; verification for the current revision requires matching parameters.
+
+Read frozen modal context
+
+Modal mass read: idle
+
+Normalized modal shape view
+
+Nodal wireframe only: compiled FE edges and rigid links, without element interpolation. Frozen mesh/compiled mappings are read from the result. Missing XYZ translation channels remain unavailable.
+
+Mode
+mode:1 / 1.6622595 Hz
+mode:2 / 1.6622595 Hz
+mode:3 / 115.16472 Hz
+Load normalized mode view
+
+Modal view: idle
+
+Response spectrum · selected modal result
+
+Parent 6c3fca00-996f-4f8e-915f-25b547700cba. Select a saved modal job in analysis history to change the parent. Submission requires the current saved revision, mass, mesh and implementation.
+
+Edit or import SpectrumSettings JSON: id, excitations (direction UX/UY/UZ, function with id, kind response_spectrum, damping ratio and points [period seconds, dimensionless pseudo acceleration], scale_m_s2 and extrapolation reject/constant), modal_combination SRSS/CQC, direction_combination SRSS/ABS, minimum_mass_ratio and insufficient_mass reject/warn. Enter project parameters explicitly.
+
+Draft inputs are saved in this browser for this account, project and modal parent. Reviews must be checked again after reload. Pending requests retain their original parameters until recovered.
+
+Acceleration = ordinate × scale_m_s2, applied once. Linear interpolation in period. Constant extrapolation must be explicitly selected.
+
+Spectrum settings JSON
+Import spectrum JSON
+Save spectrum settings JSONReview spectrum dependency
+Spectrum wall budget (seconds, 1–120)
+Spectrum memory budget (MiB, 32–2048)
+Submit reviewed spectrum
+Saved spectrum job ID
+Refresh spectrum status
+
+Review a spectrum or reopen a saved spectrum job.
+
+Linear modal time history
+
+Base acceleration only. Enter SI time-record settings with explicit scale, damping, time step, output stride and initial modal coordinates. Mass and modes must match the selected frozen modal result.
+
+Project history definition
+Choose a saved definition
+history:qualification
+Load project history into request
+History settings JSON
+
+Request edits stay local until explicitly applied in Project linear modal-history definitions above. Saved project definitions participate in project save/import/export and undo/redo.
+
+Integration dt 0.005 s · 780 steps · end 3.9 s · output stride 3. Structural modal damping 0.05; linear record interpolation; each direction has explicit zero/reject extrapolation.
+
+UY: 5 record points; 0.03–0.83 s; dimensionless ordinate × 2 m/s²; extrapolation zero
+Time (s)
+Review history and modal dependency
+
+Frozen mass and modes reviewed. Integration dt 0.005 s; steps 780; output stride 3.
+
+Wall limit (s)
+Memory limit (MiB)
+Submit reviewed historyRecover original submission
+History job ID
+Refresh history job
+
+e51fdb9f-d304-4dfb-ac73-5202ceab7c8f · running ·
+
+Cancel history job
+A1 · FY = -1 kN
+Click to select · Ctrl-click for multiple
+Drag to orbit · Right-drag to pan · Scroll to zoom
+Z up · Green supports · Purple constraints · Red loads
+Structure
+Properties
+Structural Model
+Expand All
+Collapse All
+Nodes
+2
+N1
+(0, 0, 0) m
+N2
+(3, 0, 0) m
+Frame Members
+1
+F1 Â· N1 â†’ N2
+100 mm solid circle
+Shells
+0
+
+None
+
+Restraints
+1
+Restraint Â· N1
+UX, UY, UZ, RX, RY, RZ
+Constraints
+0
+
+None
+
+Groups
+0
+
+None
+
+Load Patterns
+1
+TIP
+Other Â· SW 0
+Load Assignments
+1
+A1 Â· node:2
+TIP
+
+Ctrl / Cmd-click to select multiple objects. Double-click to inspect.
+
+Inspect Selection
+Assign...
+select Â· 0 selected Â· kN, m Â· Saved locally
+ISO
+XY
+XZ
+YZ
+Fit View
+Fullscreen

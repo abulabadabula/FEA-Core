@@ -1,0 +1,65 @@
+{
+  "additionalProperties": false,
+  "description": "Signed global surface traction Pa on an explicit plane-element edge.",
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "edge_traction",
+      "default": "edge_traction",
+      "title": "Kind",
+      "type": "string"
+    },
+    "pattern_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Pattern Id",
+      "type": "string"
+    },
+    "target_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Target Id",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "const": "global",
+      "default": "global",
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "value": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Value",
+      "type": "array"
+    },
+    "edge": {
+      "maximum": 3,
+      "minimum": 0,
+      "title": "Edge",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "id",
+    "pattern_id",
+    "target_id",
+    "value",
+    "edge"
+  ],
+  "title": "EdgeTractionLoad",
+  "type": "object"
+}

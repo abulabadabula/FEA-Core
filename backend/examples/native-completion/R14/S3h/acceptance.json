@@ -1,0 +1,103 @@
+{
+  "step": "R14",
+  "increment": "S3h",
+  "date": "2026-11-09",
+  "status": "READY_FOR_REVIEW for bounded Windows/local nodal statistical peak map; R14 PARTIAL",
+  "scope": {
+    "field": "nodal_displacement",
+    "components": [
+      "UX",
+      "UY",
+      "UZ"
+    ],
+    "unit": "m",
+    "geometry": "authorized frozen compiled parent mesh, undeformed",
+    "display": "scalar nodal color samples; no interpolation, recovered vectors or deformation",
+    "probe": "fresh authorized scalar page plus source reauthorization",
+    "limits": {
+      "geometry_nodes": 1000,
+      "elements": 2000,
+      "rigid_links": 6000,
+      "all_scalar_rows": 6000,
+      "pages": 60,
+      "page_rows": 100,
+      "geometry_bytes": 1048576,
+      "cumulative_page_bytes": 6291456,
+      "request_seconds": 20
+    }
+  },
+  "checks": {
+    "frontend": {
+      "focused": 16,
+      "milliseconds": 376.6121,
+      "log": "S3h-web-verified.log"
+    },
+    "modal_regression": {
+      "passed": 11,
+      "milliseconds": 311.8411,
+      "log": "S3h-modal-regression.log"
+    },
+    "typescript_and_local_vite": {
+      "passed": true,
+      "vite_seconds": 12.05,
+      "log": "S3h-build.log"
+    },
+    "real_browser_postgres_native_worker": {
+      "passed": true,
+      "tests": 1,
+      "seconds": 72.7,
+      "profile": "backend\\.pg-test\\run-8f5e36db5b9740e68e8ee5020c7993b3",
+      "receipt": "S3h-browser/browser-spectrum.json",
+      "screenshot": "S3h-browser/browser-spectrum.png",
+      "data_cleanup": "removed_after_success"
+    },
+    "visual_review": "map/legend/probe fit existing eight-action/left-workflow/right-tree layout"
+  },
+  "independent_expected": {
+    "derivation": "SDOF constant pseudo acceleration: m*Sa/(3*E*Iz/L^3), m=1000kg, Sa=2m/s\u00b2, E=200e9Pa, Iz=8e-6m^4, L=3m",
+    "tip_UY_m": 0.01125,
+    "actual_m": 0.011250000000000007,
+    "absolute_error_m": 6.938893903907228e-18,
+    "acceptance_relative": 1e-10,
+    "base_FY_N": 1999.9999999999982,
+    "expected_base_FY_N": 2000
+  },
+  "backend_sources": {
+    "count": 328,
+    "unchanged_from": "R14/S3g/source.json",
+    "schema_revision": "0015_spectrum_exports",
+    "lock_sha256": "962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+    "vendor_modules_imported": []
+  },
+  "files_sha256": {
+    "frontend/src/lib/backend/spectrumMap.ts": "f943c4995040f2d234a1fb7e58847a0ea12e0f682906be901f71ccdb8607706c",
+    "frontend/src/features/fea/shared/useSpectrum.ts": "9048bfd23e24960cb76caed52a90cf0b6190202a63477fd849523969fb2b0d1a",
+    "frontend/src/features/fea/shared/SpectrumControls.tsx": "ebbf3681566ca842482ffea83f26558086b96044186d6805dfed8a1f8160c4ae",
+    "frontend/src/features/fea/shared/SpectrumPeakLayer.tsx": "f2ef32dac3d88d77238e18bd54f69465e7ebc34d6bd700545966393e92b2d269",
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts": "91f1db653aa90c1374a9b76fa92da9fd84b699506aa0c3bc6ab3b2c7ec3e1e4d",
+    "frontend/src/features/fea3d/ThreeWorkspace.tsx": "204bab57c7685285eb03917dd2a2741611956eb7cc567a4189c5bee5d13989da",
+    "frontend/src/features/fea3d/ThreeViewport.tsx": "aa1fb786e417dc983af8f6bd5e0791e186be9742053ac09343c084773aa5e1a9",
+    "frontend/src/features/fea3d/spectrumObjects.ts": "f723391262fd97069522f60cd69c7b7dd7ff37d28d6ce682774561a901153094",
+    "frontend/tests/fea-spectrum-map.test.mjs": "36ccef11f2d64017f4973a10e3ea0427f7bddcdbe9e0ef9277ab603a2aaade8c",
+    "backend/tests/integration/db/test_r14_browser.py": "d9425adbbdc6dbcde1400765bebfb4356e7dfe188db469b6a8d407d6a684e741",
+    "backend/scripts/browser_spectrum_map_acceptance.mjs": "4feaa52a3c796f17f31636c5b5a3fff109f0a03e02c3ccbfad352ee0b283f393"
+  },
+  "not_run": [
+    "full native suite (backend source unchanged)",
+    "fresh installed-wheel audit",
+    "persistent database migration",
+    "full 1000-node/6000-row display scale qualification",
+    "filled/smoothed surface and member peak contours",
+    "other platforms/concurrency qualification"
+  ],
+  "remaining": [
+    "unfinished-modal dependency waiting",
+    "wider statistical-field/scale display qualification",
+    "full release/lifecycle/install qualification"
+  ],
+  "earlier_failures_retained": [
+    "S3h-types.log: optional rigid links and target-library Array.at compatibility",
+    "S3h-web-tests.log: shared fixture mutation plus wrong bending-axis expected",
+    "S3h-web-tests-final.log: wrong bending-axis expected (4e-6 vs actual Iz8e-6); corrected expected, unchanged tolerance/scientific code"
+  ]
+}

@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="44.356" timestamp="2026-11-05T08:21:08.167045+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r07_connected_browser" name="test_r07_real_connected_building_ui_and_frozen_result[floor]" time="39.668"><failure message="AssertionError: node:internal/modules/run_main:107&#10;      triggerUncaughtException(&#10;      ^&#10;  &#10;  locator.click: Error: strict mode violation: getByRole('dialog').getByRole('button', { name: 'Close', exact: true }) resolved to 2 elements:&#10;      1) &lt;button class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2&quot;&gt;Close&lt;/button&gt; aka getByRole('button', { name: 'Close' }).first()&#10;      2) &lt;button type=&quot;button&quot; class=&quot;absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground&quot;&gt;…&lt;/button&gt; aka getByRole('button', { name: 'Close' }).nth(1)&#10;  &#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('dialog').getByRole('button', { name: 'Close', exact: true })#x1B[22m&#10;  &#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_connected_acceptance.mjs:52:64 {&#10;    log: [&#10;      &quot;  - waiting for getByRole('dialog').getByRole('button', { name: 'Close', exact: true })&quot;&#10;    ]&#10;  }&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs'], returncode=1, stdout='', stderr='node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.click: Error: strict mode violation: getByRole(\'dialog\').getByRole(\'button\', { name: \'Close\', exact: true }) resolved to 2 elements:\n    1) &lt;button class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2&quot;&gt;Close&lt;/button&gt; aka getByRole(\'button\', { name: \'Close\' }).first()\n    2) &lt;button type=&quot;button&quot; class=&quot;absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground&quot;&gt;…&lt;/button&gt; aka getByRole(\'button\', { name: \'Close\' }).nth(1)\n\nCall log:\n\x1b[2m  - waiting for getByRole(\'dialog\').getByRole(\'button\', { name: \'Close\', exact: true })\x1b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs:52:64 {\n  log: [\n    &quot;  - waiting for getByRole(\'dialog\').getByRole(\'button\', { name: \'Close\', exact: true })&quot;\n  ]\n}\n\nNode.js v24.19.0\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x0000024621403F50&gt;, [{'Authorization': 'Bearer fea_YywYbRfZUwWLQWeIN5yIXD...orkers.runner.worker.Worker object at 0x0000024621403FB0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000024620F782F0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000024621941640&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002461B887560&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-408/test_r07_real_connected_buildi0')
+app_url = 'postgresql://fea_test_app_78996e7ecd5c:VPEYBBCg7m-Oer6SL-nxCW4kSYG0khdXQuc43eehPvA@127.0.0.1:61593/fea_test_5bb4df431dd54e408d4cc8e5557c7920'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_13d4106d83:***@127.0.0.1:61593/fea_test_5bb4df431dd54e408d4cc8e5557c7920)
+kind = 'floor'
+
+    @pytest.mark.parametrize("kind", ("floor", "body", "building"))
+    def test_r07_real_connected_building_ui_and_frozen_result(
+        http, pipeline, tmp_path, app_url, queue_engine, kind
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        server_thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+        worker_evidence = {}
+        worker_env = {
+            **os.environ,
+            "FEA_DATABASE_URL": app_url,
+            "FEA_WORKER_DATABASE_URL": queue_engine.url.render_as_string(hide_password=False),
+            "FEA_SOLVER_ALLOWLIST": '["native-connected-3d"]',
+            "FEA_DATA_DIR": str(http[3].state.settings.data_dir),
+            "FEA_ARTIFACT_BACKEND": "local",
+            "FEA_QUEUE_POLICY": http[3].state.settings.queue_policy.model_dump_json(),
+            "FEA_WORKER_PROCESSES": "1",
+            "FEA_BLAS_THREADS": "1",
+        }
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        result = subprocess.run(
+                            [sys.executable, "-I", "-m", "fea_backend.workers", "--once"],
+                            env=worker_env,
+                            capture_output=True,
+                            text=True,
+                            timeout=45,
+                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                        )
+                        worker_evidence["exit_code"] = result.returncode
+                        if result.returncode:
+                            failures.append("WORKER_CLI_FAILED")
+                        else:
+                            worker_evidence.update(json.loads(result.stdout))
+                        return
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = "R07 synthetic browser " + kind
+        prefix = f"/api/v1/projects/{project}"
+        assert http[0].patch(prefix, headers=http[1][0], json=dict(name=name)).status_code == 200
+        receipt = tmp_path / "browser.json"
+        screenshot = tmp_path / "browser.png"
+        if kind == "floor":
+            field, entity, component, expected = (
+                "nodal_rotation",
+                f"node:{document(kind)['model']['constraints'][0]['referenceNodeId']}",
+                "RZ",
+                float(floor_expected()[2]),
+            )
+        elif kind == "body":
+            # Equilibrium on the 2m wall top: F3+F4=-1000N, F3-F4=-3000N.
+            field, entity, component, expected = "constraint_force", "node:3", "FZ", -2000.0
+        else:
+            field, entity, component, expected = "story_force", "story2", "FX", 5000.0
+        token = http[1][0]["Authorization"].removeprefix("Bearer ")
+        env = {
+            **os.environ,
+            "FEA_BROWSER_ORIGIN": origin,
+            "FEA_BROWSER_CONNECTED_KIND": kind,
+            "FEA_BROWSER_FIELD": field,
+            "FEA_BROWSER_ENTITY": entity,
+            "FEA_BROWSER_COMPONENT": component,
+            "FEA_BROWSER_EXPECTED": str(expected),
+            "FEA_BROWSER_PROJECT": str(project),
+            "FEA_BROWSER_PROJECT_NAME": name,
+            "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+            "FEA_BROWSER_TOKEN": token,
+            "FEA_BROWSER_FIXTURE": str(BACKEND / f"examples/native-completion/R07/{kind}.json"),
+            "FEA_BROWSER_START_WORKER": str(start),
+            "FEA_BROWSER_RECEIPT": str(receipt),
+            "FEA_BROWSER_SCREENSHOT": str(screenshot),
+        }
+        server_thread.start()
+        worker.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(
+                ["node", str(BACKEND / "scripts/browser_connected_acceptance.mjs")],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: node:internal/modules/run_main:107
+E                 triggerUncaughtException(
+E                 ^
+E             
+E             locator.click: Error: strict mode violation: getByRole('dialog').getByRole('button', { name: 'Close', exact: true }) resolved to 2 elements:
+E                 1) &lt;button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"&gt;Close&lt;/button&gt; aka getByRole('button', { name: 'Close' }).first()
+E                 2) &lt;button type="button" class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"&gt;…&lt;/button&gt; aka getByRole('button', { name: 'Close' }).nth(1)
+E             
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('dialog').getByRole('button', { name: 'Close', exact: true })#x1B[22m
+E             
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_connected_acceptance.mjs:52:64 {
+E               log: [
+E                 "  - waiting for getByRole('dialog').getByRole('button', { name: 'Close', exact: true })"
+E               ]
+E             }
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs'], returncode=1, stdout='', stderr='node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.click: Error: strict mode violation: getByRole(\'dialog\').getByRole(\'button\', { name: \'Close\', exact: true }) resolved to 2 elements:\n    1) &lt;button class="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-10 px-4 py-2"&gt;Close&lt;/button&gt; aka getByRole(\'button\', { name: \'Close\' }).first()\n    2) &lt;button type="button" class="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-accent data-[state=open]:text-muted-foreground"&gt;…&lt;/button&gt; aka getByRole(\'button\', { name: \'Close\' }).nth(1)\n\nCall log:\n\x1b[2m  - waiting for getByRole(\'dialog\').getByRole(\'button\', { name: \'Close\', exact: true })\x1b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs:52:64 {\n  log: [\n    "  - waiting for getByRole(\'dialog\').getByRole(\'button\', { name: \'Close\', exact: true })"\n  ]\n}\n\nNode.js v24.19.0\n').returncode
+
+tests\integration\db\test_r07_connected_browser.py:147: AssertionError</failure></testcase></testsuite></testsuites>

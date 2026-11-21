@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="24.182" timestamp="2026-11-06T16:01:11.179109+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r11_modal" name="test_real_modal_worker_publishes_and_queries[tip]" time="22.335"><failure message="AssertionError: assert 200 == 404&#10; +  where 200 = &lt;Response [200 OK]&gt;.status_code&#10; +    where &lt;Response [200 OK]&gt; = get(('/api/v1/projects/906e2cc5-d4bf-46de-911d-c04207a70477' + '/results/ce5a8e4c-fc6b-46a4-abc0-f4c061e16b06/modal-summary'), headers={'Authorization': 'Bearer fea_C_PRUeMWeJESrdRvHJoGUmvyj_hE5l0rxtXNsMk_JuE'})&#10; +      where get = &lt;starlette.testclient.TestClient object at 0x000001A14D177890&gt;.get">http = (&lt;starlette.testclient.TestClient object at 0x000001A14D177890&gt;, [{'Authorization': 'Bearer fea_axUuZ199xTBNbZWinchKTb...orkers.runner.worker.Worker object at 0x000001A14D175CA0&gt;, &lt;fastapi.applications.FastAPI object at 0x000001A14CD5B710&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001A1479F02F0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001A14764BB00&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:63127/fea_test_478b4a792723430688d2c8825e10577e)
+kind = 'tip'
+
+    @pytest.mark.parametrize("kind", ["tip", "floor", "beam-shell", "rigid-ends", "load-mass"])
+    def test_real_modal_worker_publishes_and_queries(http, pipeline, admin_engine, kind):
+        client, headers, worker, app = http
+        prefix, revision, plan, job = submit(http, pipeline, kind)
+        value = worker.tick()
+        assert isinstance(value, PublishedModalResult), value
+        assert str(value.revision_id) == revision and value.plan_id == UUID(plan["plan_id"])
+        assert value.measurements.isolation == "windows-job-object/1" and value.measurements.pid &gt; 0
+        assert value.quality == "passed" and value.header.normalization.quality.status == "passed"
+        response = client.get(
+            prefix + f"/analysis-jobs/{job['job_id']}/modal-result", headers=headers[0]
+        )
+        assert response.status_code == 200, response.text
+        assert response.headers["Cache-Control"] == "private, no-store"
+        assert response.json()["analysis"] == "modal"
+        assert response.json()["provenance"]["summary"]["shape_is_physical_displacement"] is False
+        for mode in value.header.normalization.summary.modes:
+            offset, rows = 0, []
+            while True:
+                page = client.post(
+                    prefix + f"/results/{value.result_id}/modal-shapes",
+                    headers=headers[0],
+                    json=dict(mode_id=mode.mode_id, offset=offset, limit=2 if kind == "tip" else 200),
+                )
+                assert page.status_code == 200, page.text
+                assert page.json()["shape_is_physical_displacement"] is False
+                rows.extend(page.json()["rows"])
+                offset = page.json()["next_offset"]
+                if offset is None:
+                    break
+            assert len(rows) == len(value.header.dofs)
+            assert max(abs(r["amplitude"]) for r in rows if r["dof"].startswith("U")) == pytest.approx(
+                1
+            )
+            assert all(r["unit"] == ("1" if r["dof"].startswith("U") else "1/m") for r in rows)
+        assert (
+            client.get(prefix + f"/results/{value.result_id}/manifest", headers=headers[0]).status_code
+            == 200
+        )
+        assert (
+            client.get(prefix + f"/results/{value.result_id}/summary", headers=headers[0]).status_code
+            == 422
+        )
+        static_query = dict(case_id="case:1", field="nodal_translation")
+        assert (
+            client.post(
+                prefix + f"/results/{value.result_id}/queries", headers=headers[0], json=static_query
+            ).status_code
+            == 422
+        )
+&gt;       assert (
+            client.get(
+                prefix + f"/results/{value.result_id}/modal-summary", headers=headers[1]
+            ).status_code
+            == 404
+        )
+E       AssertionError: assert 200 == 404
+E        +  where 200 = &lt;Response [200 OK]&gt;.status_code
+E        +    where &lt;Response [200 OK]&gt; = get(('/api/v1/projects/906e2cc5-d4bf-46de-911d-c04207a70477' + '/results/ce5a8e4c-fc6b-46a4-abc0-f4c061e16b06/modal-summary'), headers={'Authorization': 'Bearer fea_C_PRUeMWeJESrdRvHJoGUmvyj_hE5l0rxtXNsMk_JuE'})
+E        +      where get = &lt;starlette.testclient.TestClient object at 0x000001A14D177890&gt;.get
+
+tests\integration\db\test_r11_modal.py:213: AssertionError</failure></testcase></testsuite></testsuites>

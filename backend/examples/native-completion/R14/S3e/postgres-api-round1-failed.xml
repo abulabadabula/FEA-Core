@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="109.710" timestamp="2026-11-09T07:49:58.645631+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r14_api" name="test_public_spectrum_http_worker_and_sdk" time="105.601"><failure message="AssertionError: assert 422 == 400&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code&#10; +    where &lt;Response [422 Unprocessable Entity]&gt; = get(('/api/v1/projects/24b6e347-4943-421d-93e9-d622e703f2b2/spectrum-jobs/c3602489-a34a-47e1-b54b-75e2393b6d21' + '/exchange'), headers={'Authorization': 'Bearer fea_-FMrICa27L93Kl7NCjLTOyBzu0VyzPPGvmCjVaAc-Pw', 'Range': 'bytes=0-10'})&#10; +      where get = &lt;starlette.testclient.TestClient object at 0x0000027DDF654410&gt;.get">http = (&lt;starlette.testclient.TestClient object at 0x0000027DDF654410&gt;, [{'Authorization': 'Bearer fea_-FMrICa27L93Kl7NCjLTOy...orkers.runner.worker.Worker object at 0x0000027DE5602A20&gt;, &lt;fastapi.applications.FastAPI object at 0x0000027DE500AE10&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000027DDECB0560&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000027DE0D61BC0&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x0000027DE0D4A960&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x0000027DE0D49E50&gt;)
+network = (&lt;httpx.Client object at 0x0000027DE621FBC0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000027DE5F4B5C0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58482/fea_test_69c342945e7f4ead8cb4aebe469d3224)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-678/test_public_spectrum_http_work0')
+
+    def test_public_spectrum_http_worker_and_sdk(http, pipeline, jobs, network, admin_engine, tmp_path):
+        client, headers, worker, app = http
+        prefix, _, payload, _ = submit(http, pipeline)
+        parent = worker.tick()
+        assert isinstance(parent, PublishedModalResult)
+        plan = AnalysisPlan.model_validate(payload)
+        frozen = plan.execution.modal
+        query = SpectrumDependencyQuery(
+            settings=spectrum(),
+            modal=ModalReferenceQuery(
+                revision_id=parent.revision_id,
+                input=frozen.analysis,
+                input_hash=contract_hash(frozen),
+                mass_hash=frozen.mass_hash,
+                dependency_hash=frozen.modal_dependency_hash,
+                compiled_hash=frozen.compiled_hash,
+                mesh_hash=None,
+                implementation_hash=frozen.runtime_source_hash,
+            ),
+        )
+        base = prefix + f"/results/{parent.result_id}"
+        review = client.post(
+            base + "/spectrum-dependency", headers=headers[0], json=query.model_dump(mode="json")
+        )
+        assert review.status_code == 200, review.text
+        body = SpectrumSubmission(
+            query=query,
+            expected_review_hash=review.json()["review_hash"],
+            wall_time_seconds=30,
+            memory_mib=512,
+        )
+        bad = body.model_dump(mode="json")
+        bad["expected_review_hash"] = "sha256:" + "0" * 64
+        denied = client.post(
+            base + "/spectrum-jobs",
+            headers={**headers[0], "Idempotency-Key": "spectrum-bad-review"},
+            json=bad,
+        )
+        assert denied.status_code == 409, denied.text
+        project = pipeline[3][0].project_id
+        worker.spectrum_runner = SpectrumRunner(
+            jobs[1],
+            app.state.jobs,
+            app.state.artifacts,
+            ModalQueries(app.state.results, app.state.artifacts),
+            PostgresSpectrumPublisher(jobs[1]),
+            tmp_path / "worker",
+            Event(),
+        )
+        with FEAClient(
+            str(network[0].base_url).rstrip("/"), headers[0]["Authorization"].removeprefix("Bearer ")
+        ) as sdk:
+            value = sdk.submit_spectrum(project, parent.result_id, body, "spectrum-api-0001")
+            assert value.job.state == "queued" and value.output is None
+            assert (
+                sdk.submit_spectrum(project, parent.result_id, body, "spectrum-api-0001").job.job_id
+                == value.job.job_id
+            )
+            url = prefix + f"/spectrum-jobs/{value.job.job_id}"
+            assert client.post(url + "/peaks", headers=headers[0], json={}).status_code == 409
+            assert client.get(url + "/exchange", headers=headers[0]).status_code == 409
+            assert worker.tick().state == "succeeded"
+            result = sdk.spectrum_status(project, value.job.job_id)
+            assert result.output is not None
+            exported = client.get(url + "/exchange", headers=headers[0])
+            assert exported.status_code == 200, exported.text
+            assert exported.headers["Cache-Control"] == "private, no-store"
+            assert int(exported.headers["Content-Length"]) == len(exported.content)
+            assert exported.headers["Accept-Ranges"] == "none"
+            exchange = SpectrumExchange.model_validate_json(exported.content)
+            assert exchange.metadata.source == result
+            assert exchange.receipt.raw.result.settings == query.settings
+            assert not exchange.metadata.simultaneous_signed_vector
+            metadata = sdk.spectrum_export_metadata(project, value.job.job_id)
+            assert metadata == exchange.metadata
+            destination = tmp_path / "statistical-spectrum.json"
+            assert sdk.download_spectrum(project, value.job.job_id, destination) == destination
+            assert destination.read_bytes() == exported.content
+            with pytest.raises(SDKError, match="SDK_DESTINATION_EXISTS"):
+                sdk.download_spectrum(project, value.job.job_id, destination)
+            assert destination.read_bytes() == exported.content
+            assert client.get(url + "/exchange", headers=headers[2]).status_code == 404
+            assert client.get(url + "/export-metadata", headers=headers[2]).status_code == 404
+&gt;           assert (
+                client.get(url + "/exchange", headers={**headers[0], "Range": "bytes=0-10"}).status_code
+                == 400
+            )
+E           AssertionError: assert 422 == 400
+E            +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+E            +    where &lt;Response [422 Unprocessable Entity]&gt; = get(('/api/v1/projects/24b6e347-4943-421d-93e9-d622e703f2b2/spectrum-jobs/c3602489-a34a-47e1-b54b-75e2393b6d21' + '/exchange'), headers={'Authorization': 'Bearer fea_-FMrICa27L93Kl7NCjLTOyBzu0VyzPPGvmCjVaAc-Pw', 'Range': 'bytes=0-10'})
+E            +      where get = &lt;starlette.testclient.TestClient object at 0x0000027DDF654410&gt;.get
+
+tests\integration\db\test_r14_api.py:115: AssertionError</failure></testcase></testsuite></testsuites>

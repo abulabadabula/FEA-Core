@@ -1,0 +1,145 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "n0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n1",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n2",
+      "coordinates": [
+        1.0,
+        1.3,
+        0.0
+      ]
+    },
+    {
+      "id": "n3",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat",
+      "kind": "isotropic_elastic",
+      "E": 10000000.0,
+      "nu": 0.0,
+      "mass_density": 100.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section",
+      "kind": "surface",
+      "material_id": "mat",
+      "thickness": 0.1,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "shell",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "n0",
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "section_id": "section"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "n0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "n3",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern",
+      "name": "moment",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "p",
+      "kind": "normal_pressure",
+      "pattern_id": "pattern",
+      "target_id": "shell",
+      "coordinate_system": "local",
+      "pressure": 1.0
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

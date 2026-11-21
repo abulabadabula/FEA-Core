@@ -1,0 +1,28 @@
+{
+  "profile": "surface_bending_ui",
+  "command": [
+    "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv\\Scripts\\python.exe",
+    "scripts/run_postgres_tests.py",
+    "--timeout-seconds",
+    "300",
+    "--run-browser",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[shell-thin]",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[shell-thick]",
+    "--test-path",
+    "tests/integration/db/test_r06_surfaces_browser.py::test_r06_real_surface_ui_loads_sampling_refresh_and_frozen_result[mixed]"
+  ],
+  "exit_code": 0,
+  "elapsed_seconds": 143.40700000000652,
+  "frozen_inputs_sha256": "9c4128c69ac7af521e717d929c74e58760a63215b0c35a9e08d275b3aa38799f",
+  "source_run": "run-67aaa2a01b084db8a8950a63428d1d6c",
+  "totals": {
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "stopped": true,
+  "data_retained": false
+}

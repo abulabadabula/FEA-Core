@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "restraints": {
+        "ux": true,
+        "uy": true,
+        "rz": true
+      }
+    },
+    {
+      "id": 2,
+      "x": 3,
+      "y": 0,
+      "restraints": {
+        "ux": false,
+        "uy": false,
+        "rz": false
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": 1,
+      "nodes": [
+        1,
+        2
+      ],
+      "E": 200000000.0,
+      "A": 0.01,
+      "I": 8.33e-06
+    }
+  ],
+  "areas": [],
+  "definitions": {
+    "patterns": [
+      {
+        "id": 1,
+        "name": "TIP",
+        "type": "Other",
+        "selfWeight": 0
+      }
+    ],
+    "areaSections": [],
+    "massSources": [],
+    "functions": [],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "Tip",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": []
+  },
+  "loads": [
+    {
+      "id": 1,
+      "patternId": 1,
+      "target": "node:2",
+      "values": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ]
+}

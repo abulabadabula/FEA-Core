@@ -1,0 +1,1256 @@
+{
+  "manifest": {
+    "schema_version": "fea-result/1.0",
+    "result_id": "69f668e3-a20d-4d7f-b085-2a3ea9c29259",
+    "revision_id": "00000000-0000-0000-0000-000000000014",
+    "plan_id": "6505305d-e265-434a-8040-c18d169517ee",
+    "attempt_id": "00000000-0000-0000-0000-000000000078",
+    "engine": "native-plane-2d",
+    "engine_version": "0.1.0",
+    "adapter_version": "native-plane-2d/1+np2.5.4.sp1.18.1",
+    "artifacts": [],
+    "postprocessor_version": "fea-post/1",
+    "raw_checksum": "sha256:3ac0405bfa1d07804c5eaf0dceb60d86c98d95d6c2f4e7a241f02570ede40622"
+  },
+  "quality": "passed",
+  "fields": [
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "a",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        0.0,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "a",
+      "case_id": "case:1",
+      "components": [
+        -60.00000000000003,
+        1.7763568394002505e-15,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "b",
+      "case_id": "case:1",
+      "components": [
+        6.000000000000004e-09,
+        2.429027945323303e-24,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "b",
+      "case_id": "case:1",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:1",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "c",
+      "case_id": "case:1",
+      "components": [
+        6e-09,
+        -1.799999999999999e-09,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "c",
+      "case_id": "case:1",
+      "components": [
+        null,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        false,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:2",
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "nodal_translation",
+      "unit": "m",
+      "coordinate_system": "global",
+      "location": "node",
+      "entity_id": "d",
+      "case_id": "case:1",
+      "components": [
+        0.0,
+        -1.800000000000001e-09,
+        null
+      ],
+      "component_names": [
+        "UX",
+        "UY",
+        "UZ"
+      ],
+      "availability": [
+        true,
+        true,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "support_force",
+      "unit": "N",
+      "coordinate_system": "global",
+      "location": "support",
+      "entity_id": "d",
+      "case_id": "case:1",
+      "components": [
+        -60.0,
+        null,
+        null
+      ],
+      "component_names": [
+        "FX",
+        "FY",
+        "FZ"
+      ],
+      "availability": [
+        true,
+        false,
+        false
+      ],
+      "analysis_entity_id": "an:node:3",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "field": "plane_stress",
+      "unit": "Pa",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        1200.0000000000007,
+        -3.2493664314677605e-14,
+        1.1532806617325865e-13,
+        0.0
+      ],
+      "component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.21132486540518708,
+        0.21132486540518708,
+        0.0
+      ],
+      "point_index": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_strain",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        6.000000000000003e-09,
+        -1.800000000000001e-09,
+        1.4992648602523627e-24,
+        -1.8000000000000008e-09
+      ],
+      "component_names": [
+        "EXX",
+        "EYY",
+        "GXY",
+        "EZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.21132486540518708,
+        0.21132486540518708,
+        0.0
+      ],
+      "point_index": 0,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_stress",
+      "unit": "Pa",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        1200.0000000000007,
+        -3.2493664314677605e-14,
+        -7.555976749282464e-14,
+        0.0
+      ],
+      "component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.7886751345948129,
+        0.21132486540518708,
+        0.0
+      ],
+      "point_index": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_strain",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        6.000000000000003e-09,
+        -1.800000000000001e-09,
+        -9.822769774067204e-25,
+        -1.8000000000000008e-09
+      ],
+      "component_names": [
+        "EXX",
+        "EYY",
+        "GXY",
+        "EZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.7886751345948129,
+        0.21132486540518708,
+        0.0
+      ],
+      "point_index": 1,
+      "natural_coordinates": [
+        0.5773502691896258,
+        -0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_stress",
+      "unit": "Pa",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        1200.0000000000002,
+        -1.9611180745703473e-13,
+        -9.544391683304166e-14,
+        0.0
+      ],
+      "component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.7886751345948129,
+        0.7886751345948129,
+        0.0
+      ],
+      "point_index": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_strain",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        6.000000000000001e-09,
+        -1.800000000000001e-09,
+        -1.2407709188295415e-24,
+        -1.7999999999999998e-09
+      ],
+      "component_names": [
+        "EXX",
+        "EYY",
+        "GXY",
+        "EZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.7886751345948129,
+        0.7886751345948129,
+        0.0
+      ],
+      "point_index": 2,
+      "natural_coordinates": [
+        0.5773502691896258,
+        0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_stress",
+      "unit": "Pa",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        1200.0000000000002,
+        -1.9611180745703473e-13,
+        9.544391683304166e-14,
+        0.0
+      ],
+      "component_names": [
+        "SXX",
+        "SYY",
+        "TXY",
+        "SZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.21132486540518708,
+        0.7886751345948129,
+        0.0
+      ],
+      "point_index": 3,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    },
+    {
+      "field": "plane_strain",
+      "unit": "1",
+      "coordinate_system": "global",
+      "location": "integration_point",
+      "entity_id": "e:0",
+      "case_id": "case:1",
+      "components": [
+        6.000000000000001e-09,
+        -1.800000000000001e-09,
+        1.2407709188295415e-24,
+        -1.7999999999999998e-09
+      ],
+      "component_names": [
+        "EXX",
+        "EYY",
+        "GXY",
+        "EZZ"
+      ],
+      "availability": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.21132486540518708,
+        0.7886751345948129,
+        0.0
+      ],
+      "point_index": 3,
+      "natural_coordinates": [
+        -0.5773502691896258,
+        0.5773502691896258
+      ],
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "integration_measure": 0.025,
+      "basis": "raw_integration_points_global_XY"
+    }
+  ],
+  "issues": [
+    {
+      "code": "RAW_RESULT_UNCERTIFIED",
+      "message": "Plane raw requires frozen shared postprocessing",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "info",
+      "retryable": false
+    },
+    {
+      "code": "DISPLACEMENT_ELEMENTS_REQUIRE_MESH_CONVERGENCE_CHECK",
+      "message": "DISPLACEMENT_ELEMENTS_REQUIRE_MESH_CONVERGENCE_CHECK",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "warning",
+      "retryable": false
+    },
+    {
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "warning",
+      "retryable": false
+    }
+  ],
+  "normalization": {
+    "version": "fea-post/1",
+    "implementation_hash": "sha256:65f5b9b4dba254f7cce9864ac40b1c0514da32d2fca1c0b210507bd9429b10ff",
+    "policy_hash": "sha256:8512bf0ac31e5c449f45b5603facdb0c33f30a160f1db46c36ff4e14791c9b12",
+    "raw_checksum": "sha256:3ac0405bfa1d07804c5eaf0dceb60d86c98d95d6c2f4e7a241f02570ede40622",
+    "revision_hash": "sha256:a52f474972baf924f07068511b44526c60784e843aa9ccdcef2b759192fd0228",
+    "plan_hash": "sha256:908d9a19aa0f9132516a5bf954e493c12d9bc43d083e594fa20548257bc392c7",
+    "compiled_hash": "sha256:d8330ab8ede160283ef7fde54c0dbccbec16e5706132feb3c742e856e649711e",
+    "axes": [
+      "static_case",
+      "entity",
+      "integration_point",
+      "component"
+    ],
+    "dtype": "float64",
+    "member_signs": "not_applicable_plane_tensor",
+    "quality": {
+      "policy": {
+        "version": "static-quality/1",
+        "warning_relative": 1e-10,
+        "failure_relative": 1e-08,
+        "force_absolute": 1e-07,
+        "moment_absolute": 1e-07,
+        "translation_absolute": 1e-12,
+        "rotation_absolute": 1e-12,
+        "energy_absolute": 1e-09
+      },
+      "status": "passed",
+      "metrics": [
+        {
+          "name": "plane_stiffness",
+          "case_id": null,
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-08,
+          "status": "passed",
+          "basis": "independent CST/Q4 integrated stiffness; pure translation DOFs only"
+        },
+        {
+          "name": "plane_consistent_rhs",
+          "case_id": "case:1",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 60.00000000000003,
+          "warning_limit": 1.06e-07,
+          "failure_limit": 7.000000000000003e-07,
+          "status": "passed",
+          "basis": "independent physical load density integration"
+        },
+        {
+          "name": "plane_free_residual",
+          "case_id": "case:1",
+          "unit": "N",
+          "error": 1.4210854715202004e-14,
+          "scale": 60.00000000000003,
+          "warning_limit": 1.06e-07,
+          "failure_limit": 7.000000000000003e-07,
+          "status": "passed",
+          "basis": "independent K*u-f on free DOFs"
+        },
+        {
+          "name": "plane_reactions",
+          "case_id": "case:1",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 60.00000000000003,
+          "warning_limit": 1.06e-07,
+          "failure_limit": 7.000000000000003e-07,
+          "status": "passed",
+          "basis": "independent K*u-f on all DOFs"
+        },
+        {
+          "name": "plane_prescribed",
+          "case_id": "case:1",
+          "unit": "m",
+          "error": 0.0,
+          "scale": 6.000000000000004e-09,
+          "warning_limit": 1.0000006e-12,
+          "failure_limit": 1.0000599999999999e-12,
+          "status": "passed",
+          "basis": "explicit frozen boundary values"
+        },
+        {
+          "name": "plane_balance_force",
+          "case_id": "case:1",
+          "unit": "N",
+          "error": 2.842170943040401e-14,
+          "scale": 60.00000000000003,
+          "warning_limit": 1.06e-07,
+          "failure_limit": 7.000000000000003e-07,
+          "status": "passed",
+          "basis": "polygon body-force and edge-centroid analytic resultants"
+        },
+        {
+          "name": "plane_balance_moment",
+          "case_id": "case:1",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 84.85281374238575,
+          "warning_limit": 1.0848528137423857e-07,
+          "failure_limit": 9.485281374238575e-07,
+          "status": "passed",
+          "basis": "moments about first frozen node"
+        },
+        {
+          "name": "plane_load_resultant_force",
+          "case_id": "case:1",
+          "unit": "N",
+          "error": 0.0,
+          "scale": 60.00000000000003,
+          "warning_limit": 1.06e-07,
+          "failure_limit": 7.000000000000003e-07,
+          "status": "passed",
+          "basis": "polygon body-force and edge-centroid analytic resultants"
+        },
+        {
+          "name": "plane_load_resultant_moment",
+          "case_id": "case:1",
+          "unit": "N*m",
+          "error": 0.0,
+          "scale": 84.85281374238575,
+          "warning_limit": 1.0848528137423857e-07,
+          "failure_limit": 9.485281374238575e-07,
+          "status": "passed",
+          "basis": "moments about first frozen node"
+        },
+        {
+          "name": "plane_energy",
+          "case_id": "case:1",
+          "unit": "J",
+          "error": 1.0587911840678754e-22,
+          "scale": 7.200000000000004e-07,
+          "warning_limit": 1.000000072e-09,
+          "failure_limit": 1.0000072e-09,
+          "status": "passed",
+          "basis": "independent uKu=u*f+u_c*r_c"
+        },
+        {
+          "name": "plane_reported_energy",
+          "case_id": "case:1",
+          "unit": "J",
+          "error": 0.0,
+          "scale": 3.600000000000002e-07,
+          "warning_limit": 1.000000036e-09,
+          "failure_limit": 1.0000036e-09,
+          "status": "passed",
+          "basis": "reported discrete energy versus independent K"
+        },
+        {
+          "name": "plane_nonnegative_energy",
+          "case_id": "case:1",
+          "unit": "J",
+          "error": 0.0,
+          "scale": 3.600000000000002e-07,
+          "warning_limit": 1.000000036e-09,
+          "failure_limit": 1.0000036e-09,
+          "status": "passed",
+          "basis": "not a stability or mesh-convergence certificate"
+        },
+        {
+          "name": "plane_integrated_energy",
+          "case_id": "case:1",
+          "unit": "J",
+          "error": 2.117582368135751e-22,
+          "scale": 7.200000000000006e-07,
+          "warning_limit": 1.000000072e-09,
+          "failure_limit": 1.0000072e-09,
+          "status": "passed",
+          "basis": "independently integrated epsilon^T D epsilon over thickness"
+        },
+        {
+          "name": "plane_point_strain",
+          "case_id": "case:1",
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-08,
+          "status": "passed",
+          "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+        },
+        {
+          "name": "plane_point_stress",
+          "case_id": "case:1",
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-08,
+          "status": "passed",
+          "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+        },
+        {
+          "name": "plane_point_coordinates",
+          "case_id": "case:1",
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-08,
+          "status": "passed",
+          "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+        },
+        {
+          "name": "plane_point_measure",
+          "case_id": "case:1",
+          "unit": "relative",
+          "error": 0.0,
+          "scale": 1.0,
+          "warning_limit": 1e-10,
+          "failure_limit": 1e-08,
+          "status": "passed",
+          "basis": "worst point-local relative excess after declared absolute floor; no smoothing"
+        }
+      ],
+      "equilibrium_origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "scope": "linear_static_numerical_checks",
+      "design_code_checked": false
+    },
+    "summary": {
+      "field_rows": 16,
+      "case_ids": [
+        "case:1"
+      ],
+      "extrema": [
+        {
+          "field": "nodal_translation",
+          "component": "UX",
+          "unit": "m",
+          "minimum": {
+            "value": 0.0,
+            "case_id": "case:1",
+            "entity_id": "a",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 6.000000000000004e-09,
+            "case_id": "case:1",
+            "entity_id": "b",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "nodal_translation",
+          "component": "UY",
+          "unit": "m",
+          "minimum": {
+            "value": -1.800000000000001e-09,
+            "case_id": "case:1",
+            "entity_id": "d",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 2.429027945323303e-24,
+            "case_id": "case:1",
+            "entity_id": "b",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "plane_strain",
+          "component": "EXX",
+          "unit": "1",
+          "minimum": {
+            "value": 6.000000000000001e-09,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 2,
+            "coordinates": [
+              0.7886751345948129,
+              0.7886751345948129,
+              0.0
+            ],
+            "natural_coordinates": [
+              0.5773502691896258,
+              0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": 6.000000000000003e-09,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_strain",
+          "component": "EYY",
+          "unit": "1",
+          "minimum": {
+            "value": -1.800000000000001e-09,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": -1.800000000000001e-09,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_strain",
+          "component": "EZZ",
+          "unit": "1",
+          "minimum": {
+            "value": -1.8000000000000008e-09,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": -1.7999999999999998e-09,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 2,
+            "coordinates": [
+              0.7886751345948129,
+              0.7886751345948129,
+              0.0
+            ],
+            "natural_coordinates": [
+              0.5773502691896258,
+              0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_strain",
+          "component": "GXY",
+          "unit": "1",
+          "minimum": {
+            "value": -1.2407709188295415e-24,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 2,
+            "coordinates": [
+              0.7886751345948129,
+              0.7886751345948129,
+              0.0
+            ],
+            "natural_coordinates": [
+              0.5773502691896258,
+              0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": 1.4992648602523627e-24,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_stress",
+          "component": "SXX",
+          "unit": "Pa",
+          "minimum": {
+            "value": 1200.0000000000002,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 2,
+            "coordinates": [
+              0.7886751345948129,
+              0.7886751345948129,
+              0.0
+            ],
+            "natural_coordinates": [
+              0.5773502691896258,
+              0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": 1200.0000000000007,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_stress",
+          "component": "SYY",
+          "unit": "Pa",
+          "minimum": {
+            "value": -1.9611180745703473e-13,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 2,
+            "coordinates": [
+              0.7886751345948129,
+              0.7886751345948129,
+              0.0
+            ],
+            "natural_coordinates": [
+              0.5773502691896258,
+              0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": -3.2493664314677605e-14,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_stress",
+          "component": "SZZ",
+          "unit": "Pa",
+          "minimum": {
+            "value": 0.0,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": 0.0,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "plane_stress",
+          "component": "TXY",
+          "unit": "Pa",
+          "minimum": {
+            "value": -9.544391683304166e-14,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 2,
+            "coordinates": [
+              0.7886751345948129,
+              0.7886751345948129,
+              0.0
+            ],
+            "natural_coordinates": [
+              0.5773502691896258,
+              0.5773502691896258
+            ]
+          },
+          "maximum": {
+            "value": 1.1532806617325865e-13,
+            "case_id": "case:1",
+            "entity_id": "e:0",
+            "station": null,
+            "subelement_id": null,
+            "side": null,
+            "point_index": 0,
+            "coordinates": [
+              0.21132486540518708,
+              0.21132486540518708,
+              0.0
+            ],
+            "natural_coordinates": [
+              -0.5773502691896258,
+              -0.5773502691896258
+            ]
+          }
+        },
+        {
+          "field": "support_force",
+          "component": "FX",
+          "unit": "N",
+          "minimum": {
+            "value": -60.00000000000003,
+            "case_id": "case:1",
+            "entity_id": "a",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": -60.0,
+            "case_id": "case:1",
+            "entity_id": "d",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        },
+        {
+          "field": "support_force",
+          "component": "FY",
+          "unit": "N",
+          "minimum": {
+            "value": 1.7763568394002505e-15,
+            "case_id": "case:1",
+            "entity_id": "a",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          },
+          "maximum": {
+            "value": 1.7763568394002505e-15,
+            "case_id": "case:1",
+            "entity_id": "a",
+            "station": null,
+            "subelement_id": null,
+            "side": null
+          }
+        }
+      ],
+      "extrema_basis": "raw_integration_points",
+      "stress_scope": "plane_tensor_including_sigma_zz"
+    },
+    "envelopes": []
+  }
+}

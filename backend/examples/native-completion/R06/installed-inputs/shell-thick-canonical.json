@@ -1,0 +1,149 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:1",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:2",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:3",
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:4",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "material:mat-sdk-steel",
+      "kind": "isotropic_elastic",
+      "E": 10000000.0,
+      "nu": 0.0,
+      "mass_density": 100.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section:shell:1",
+      "kind": "surface",
+      "material_id": "material:mat-sdk-steel",
+      "thickness": 0.1,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "shell:1",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:1",
+        "node:2",
+        "node:3",
+        "node:4"
+      ],
+      "section_id": "section:shell:1"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:4",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "R06 synthetic applied",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "normal_pressure",
+      "pattern_id": "pattern:1",
+      "target_id": "shell:1",
+      "coordinate_system": "local",
+      "pressure": 1.0
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "importer_version": "frontend-importer/1",
+    "section_calculator": "circular-sections/1",
+    "library_scope": "assigned-frame-sections/1"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "index": {
+      "minimum": 0,
+      "title": "Index",
+      "type": "integer"
+    },
+    "coefficient": {
+      "title": "Coefficient",
+      "type": "number"
+    }
+  },
+  "required": [
+    "index",
+    "coefficient"
+  ],
+  "title": "SpatialConstraintTerm",
+  "type": "object"
+}

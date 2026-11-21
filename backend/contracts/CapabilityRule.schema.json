@@ -1,0 +1,129 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dimension": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "formulation": {
+      "title": "Formulation",
+      "type": "string"
+    },
+    "analysis": {
+      "title": "Analysis",
+      "type": "string"
+    },
+    "constraints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "loads": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Loads",
+      "type": "array"
+    },
+    "outputs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Outputs",
+      "type": "array"
+    },
+    "rule_id": {
+      "default": "",
+      "title": "Rule Id",
+      "type": "string"
+    },
+    "elements": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Elements",
+      "type": "array"
+    },
+    "materials": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+    },
+    "analyses": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Analyses",
+      "type": "array"
+    },
+    "mass": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Mass",
+      "type": "array"
+    },
+    "postprocessing": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Postprocessing",
+      "type": "array"
+    },
+    "requires_any_elements": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Requires Any Elements",
+      "type": "array"
+    },
+    "requires_materials": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Requires Materials",
+      "type": "array"
+    },
+    "shell_policies": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Shell Policies",
+      "type": "array"
+    },
+    "constraint_policies": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraint Policies",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dimension",
+    "formulation",
+    "analysis",
+    "constraints",
+    "loads",
+    "outputs"
+  ],
+  "title": "CapabilityRule",
+  "type": "object"
+}

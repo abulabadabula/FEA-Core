@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "description": "Signed Pa, positive compressive along minus the ordered surface normal.",
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "normal_pressure",
+      "default": "normal_pressure",
+      "title": "Kind",
+      "type": "string"
+    },
+    "pattern_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Pattern Id",
+      "type": "string"
+    },
+    "target_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Target Id",
+      "type": "string"
+    },
+    "coordinate_system": {
+      "const": "local",
+      "default": "local",
+      "title": "Coordinate System",
+      "type": "string"
+    },
+    "pressure": {
+      "title": "Pressure",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "pattern_id",
+    "target_id",
+    "pressure"
+  ],
+  "title": "NormalPressureLoad",
+  "type": "object"
+}

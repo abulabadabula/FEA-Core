@@ -1,0 +1,71 @@
+{
+  "analysis": {
+    "kind": "linear_static",
+    "case_ids": [
+      "case:1"
+    ],
+    "output_fields": [
+      "nodal_translation",
+      "nodal_rotation",
+      "support_force",
+      "support_moment",
+      "constraint_force",
+      "constraint_moment",
+      "member_force",
+      "member_displacement",
+      "shell_surface_stress",
+      "shell_membrane_force",
+      "shell_bending_moment",
+      "shell_shear_force"
+    ],
+    "wall_time_seconds": 60.0,
+    "memory_mib": 512.0
+  },
+  "solver": {
+    "mode": "auto",
+    "engine": null,
+    "engine_version": null,
+    "adapter_version": null,
+    "allowed_engines": [
+      "native-connected-3d"
+    ]
+  },
+  "settings": {
+    "compiler": {
+      "shell_policy": "planar_surface_cartesian",
+      "constraint_policy": "spatial_rigid_3d",
+      "length_tolerance": 1e-9,
+      "jacobian_tolerance": 1e-14,
+      "reference_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "coordinate_limit": 1000000000000.0,
+      "max_nodes": 10000,
+      "max_elements": 10000,
+      "max_cases": 1000,
+      "max_loads": 50000,
+      "topology_check_budget": 100000,
+      "prescribed_displacements": []
+    },
+    "solver_options": [],
+    "max_dofs": 50000,
+    "postprocessing": {
+      "version": "fea-post/1",
+      "policy": {
+        "version": "static-quality/1",
+        "warning_relative": 1e-10,
+        "failure_relative": 1e-8,
+        "force_absolute": 1e-7,
+        "moment_absolute": 1e-7,
+        "translation_absolute": 1e-12,
+        "rotation_absolute": 1e-12,
+        "energy_absolute": 1e-9
+      },
+      "combinations": [],
+      "envelopes": [],
+      "max_field_rows": 200000
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "$defs": {
+    "StoryDriftPair": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "top_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Top Node Id",
+          "type": "string"
+        },
+        "bottom_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Bottom Node Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "top_node_id",
+        "bottom_node_id"
+      ],
+      "title": "StoryDriftPair",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "elevation": {
+      "title": "Elevation",
+      "type": "number"
+    },
+    "reference_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Reference Node Id",
+      "type": "string"
+    },
+    "diaphragm_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Diaphragm Id",
+      "type": "string"
+    },
+    "origin_xy": {
+      "default": [
+        0.0,
+        0.0
+      ],
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Origin Xy",
+      "type": "array"
+    },
+    "drift_pairs": {
+      "items": {
+        "$ref": "#/$defs/StoryDriftPair"
+      },
+      "maxItems": 256,
+      "minItems": 1,
+      "title": "Drift Pairs",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "elevation",
+    "reference_node_id",
+    "diaphragm_id",
+    "drift_pairs"
+  ],
+  "title": "BuildingStory",
+  "type": "object"
+}

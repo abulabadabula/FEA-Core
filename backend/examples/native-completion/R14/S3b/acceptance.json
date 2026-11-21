@@ -1,0 +1,66 @@
+{
+  "step": "R14",
+  "increment": "S3b",
+  "status": "PARTIAL",
+  "implemented": "Account/project/modal-parent scoped browser drafts and durable pre-HTTP submission journal, exact-key/body recovery after lost commit response, definitive rejection handling and Web Lock coordination",
+  "frontend_tests": {
+    "passed": 19,
+    "failed": 0,
+    "seconds": 0.57,
+    "files": [
+      "fea-spectrum-session.test.mjs",
+      "fea-spectrum.test.mjs",
+      "fea-modal-context.test.mjs"
+    ]
+  },
+  "build": {
+    "profile": "local",
+    "typescript": "passed",
+    "vite_seconds": 22.3
+  },
+  "browser": {
+    "distinct_scenarios": 1,
+    "seconds": 182.55,
+    "lost_response": "Dropped after real HTTP202 commit",
+    "reloaded_draft": true,
+    "trusted_review_restored": false,
+    "same_idempotency_key": true,
+    "same_job_id": true,
+    "spectrum_jobs_in_real_database": 1,
+    "native_worker_cli": true,
+    "peak_pages": 2,
+    "expected_base_FY_N": 2000,
+    "actual_base_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "relative_tolerance": 1e-10,
+    "page_errors": [],
+    "external_requests": [],
+    "panel_width_checked": true
+  },
+  "lint": "Ruff browser harness and node syntax passed; React state/cleanup/accessibility review applied",
+  "backend_source_changed": false,
+  "backend_source_count_unchanged": 320,
+  "schema_head_unchanged": "0014",
+  "native_policy_gate_passed": true,
+  "frozen_backend_source": true,
+  "earlier_profile": {
+    "seconds": 118.6,
+    "result": "failed",
+    "reason": "Lost-response/reload recovery succeeded, later auxiliary API-context jobs GET hit loopback ECONNRESET. Final harness uses real scoped SQL duplicate count and fresh verification HTTP context; original deadline/tolerances unchanged."
+  },
+  "not_run_or_remaining": [
+    "canonical project save/import-export/undo for spectrum definitions",
+    "generic server job history routing for spectrum jobs",
+    "spectrum result export/contours",
+    "unfinished-modal waiting",
+    "multi-tab stress and full cancellation/revocation/restore browser matrix",
+    "fresh noneditable installation/current migrations",
+    "broad numerical suite/backend typing (no backend source change)",
+    "Linux/cloud/large-model qualification"
+  ],
+  "evidence_profiles": {
+    "round1-failed": "run-5ae5e2f232e743508b7b37fc057ed1ca",
+    "final": "run-4b914b51334f42a69d915882f942b378"
+  },
+  "persistent_user_database_changed": false
+}

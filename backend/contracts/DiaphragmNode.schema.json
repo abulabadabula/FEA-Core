@@ -1,0 +1,42 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "ux_index": {
+      "minimum": 0,
+      "title": "Ux Index",
+      "type": "integer"
+    },
+    "uy_index": {
+      "minimum": 0,
+      "title": "Uy Index",
+      "type": "integer"
+    },
+    "delta_xy": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Delta Xy",
+      "type": "array"
+    }
+  },
+  "required": [
+    "node_id",
+    "ux_index",
+    "uy_index",
+    "delta_xy"
+  ],
+  "title": "DiaphragmNode",
+  "type": "object"
+}

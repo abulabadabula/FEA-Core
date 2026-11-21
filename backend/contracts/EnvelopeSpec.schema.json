@@ -1,0 +1,26 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "case_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 128,
+      "minItems": 1,
+      "title": "Case Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "case_ids"
+  ],
+  "title": "EnvelopeSpec",
+  "type": "object"
+}

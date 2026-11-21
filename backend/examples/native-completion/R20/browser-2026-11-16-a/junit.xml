@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="2" time="117.179" timestamp="2026-11-16T11:04:58.938628+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r20_browser" name="test_saved_direct_history_multiblock_playback_and_failure[success]" time="61.301"><failure message="AssertionError: locator.click: Timeout 20000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Create EB source input scope', exact: true })#x1B[22m&#10;  #x1B[2m    - locator resolved to &lt;button disabled class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3&quot;&gt;Create EB source input scope&lt;/button&gt;#x1B[22m&#10;  #x1B[2m  - attempting click action#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m    - waiting 20ms#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m      - waiting 100ms#x1B[22m&#10;  #x1B[2m    36 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m       - element is not enabled#x1B[22m&#10;  #x1B[2m     - retrying click action#x1B[22m&#10;  #x1B[2m       - waiting 500ms#x1B[22m&#10;  &#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_direct_acceptance.mjs:53:90[]&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_direct_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002CA307A98B0&gt;, [{'Authorization': 'Bearer fea_6Ss0_uop7Z_s8IC_dbhV18...orkers.runner.worker.Worker object at 0x000002CA30876A50&gt;, &lt;fastapi.applications.FastAPI object at 0x000002CA30B82C30&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002CA31FEA4E0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002CA3052AD40&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000002CA31FEB8C0&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000002CA304EDA00&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54638/fea_test_a3e6e3f4fa154767a3f00bd0120b808f)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-777/test_saved_direct_history_mult0')
+workflow = 'success'
+
+    @pytest.mark.parametrize('workflow', ['success', 'failure'])
+    def test_saved_direct_history_multiblock_playback_and_failure(direct_http, pipeline, jobs, admin_engine, tmp_path, workflow):
+        client, headers, worker, original = direct_http
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0)); listener.listen(32)
+        origin = f'http://127.0.0.1:{listener.getsockname()[1]}'
+        app = create_app(original.state.settings.model_copy(update={'allowed_origins': (origin,)}))
+        app.mount('/', TestOnlySPA(directory=BACKEND.parent / 'frontend/dist', html=True))
+        server = uvicorn.Server(uvicorn.Config(app, http='h11', ws='none', log_config=None,
+            access_log=False, timeout_graceful_shutdown=1))
+        server_thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / 'start-worker'
+        errors = []
+        processed = []
+        worker.direct_runner = DirectRunner(jobs[1], app.state.jobs, app.state.artifacts,
+            PostgresDirectPublisher(jobs[1]), tmp_path / 'material-work', worker.shutdown)
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        value = worker.tick()
+                        assert value is not None and value.state == ('failed' if workflow == 'failure' else 'succeeded')
+                        processed.append(str(value.job_id))
+                        return
+            except BaseException as error:
+                errors.append(getattr(error, 'code', type(error).__name__))
+    
+        worker_thread = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = 'R20 synthetic direct history browser'
+        prefix = f'/api/v1/projects/{project}'
+        assert client.patch(prefix, headers=headers[0], json={'name': name}).status_code == 200
+        document = json.loads((BACKEND / 'examples/clients/cantilever-fea3d.json').read_text(encoding='utf-8'))
+        from tests.integration.db.test_r20_direct import definition as template
+        definition=template(workflow=='failure')
+        definition['settings']['constitutive']['hinges'][0]['element_id']='frame:1'
+        definition['settings']['mass']['nodal'][0]['node_id']='node:2'
+        from fea_backend.domain.direct_history import DirectHistoryDefinition
+        definition=DirectHistoryDefinition.model_validate(definition).model_dump(mode='json')
+        definition_file=tmp_path/'definition.json';definition_file.write_text(json.dumps(definition),encoding='utf-8')
+        fixture = tmp_path / 'source.json'; fixture.write_text(json.dumps(document), encoding='utf-8')
+        receipt, screenshot = tmp_path / 'browser.json', tmp_path / 'browser.png'
+        token = headers[0]['Authorization'].removeprefix('Bearer ')
+        env = {**os.environ, 'FEA_BROWSER_ORIGIN': origin, 'FEA_BROWSER_PROJECT': str(project),
+            'FEA_BROWSER_PROJECT_NAME': name, 'FEA_BROWSER_TENANT': str(pipeline[3][0].tenant_id),
+            'FEA_BROWSER_TOKEN': token, 'FEA_BROWSER_FIXTURE': str(fixture),
+            'FEA_BROWSER_DEFINITION': str(definition_file), 'FEA_BROWSER_START_WORKER': str(start), 'FEA_BROWSER_RECEIPT': str(receipt),
+            'FEA_BROWSER_SCREENSHOT': str(screenshot), 'FEA_BROWSER_WORKFLOW': workflow}
+        server_thread.start(); worker_thread.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(['node', str(BACKEND / 'scripts/browser_direct_acceptance.mjs')],
+                env=env, capture_output=True, text=True, encoding='utf-8', timeout=240,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+            evidence = json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
+&gt;           assert result.returncode == 0, (result.stdout + result.stderr + str(evidence.get('error')) + str(errors)).replace(token, '[REDACTED]')
+E           AssertionError: locator.click: Timeout 20000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Create EB source input scope', exact: true })#x1B[22m
+E             #x1B[2m    - locator resolved to &lt;button disabled class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"&gt;Create EB source input scope&lt;/button&gt;#x1B[22m
+E             #x1B[2m  - attempting click action#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m    - waiting 20ms#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m      - waiting 100ms#x1B[22m
+E             #x1B[2m    36 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m       - element is not enabled#x1B[22m
+E             #x1B[2m     - retrying click action#x1B[22m
+E             #x1B[2m       - waiting 500ms#x1B[22m
+E             
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_direct_acceptance.mjs:53:90[]
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_direct_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode
+
+tests\integration\db\test_r20_browser.py:94: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r20_browser" name="test_saved_direct_history_multiblock_playback_and_failure[failure]" time="53.488"><failure message="AssertionError: locator.click: Timeout 20000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Create EB source input scope', exact: true })#x1B[22m&#10;  #x1B[2m    - locator resolved to &lt;button disabled class=&quot;inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3&quot;&gt;Create EB source input scope&lt;/button&gt;#x1B[22m&#10;  #x1B[2m  - attempting click action#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m    - waiting 20ms#x1B[22m&#10;  #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m      - element is not enabled#x1B[22m&#10;  #x1B[2m    - retrying click action#x1B[22m&#10;  #x1B[2m      - waiting 100ms#x1B[22m&#10;  #x1B[2m    36 × waiting for element to be visible, enabled and stable#x1B[22m&#10;  #x1B[2m       - element is not enabled#x1B[22m&#10;  #x1B[2m     - retrying click action#x1B[22m&#10;  #x1B[2m       - waiting 500ms#x1B[22m&#10;  &#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_direct_acceptance.mjs:53:90[]&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_direct_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002CA30DC13D0&gt;, [{'Authorization': 'Bearer fea_qUTqthNPDoIiDZDFnrXaBf...orkers.runner.worker.Worker object at 0x000002CA32620530&gt;, &lt;fastapi.applications.FastAPI object at 0x000002CA32018830&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002CA321AB3B0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002CA323D7F60&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000002CA31DF7140&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000002CA333045F0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54638/fea_test_a3e6e3f4fa154767a3f00bd0120b808f)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-777/test_saved_direct_history_mult1')
+workflow = 'failure'
+
+    @pytest.mark.parametrize('workflow', ['success', 'failure'])
+    def test_saved_direct_history_multiblock_playback_and_failure(direct_http, pipeline, jobs, admin_engine, tmp_path, workflow):
+        client, headers, worker, original = direct_http
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0)); listener.listen(32)
+        origin = f'http://127.0.0.1:{listener.getsockname()[1]}'
+        app = create_app(original.state.settings.model_copy(update={'allowed_origins': (origin,)}))
+        app.mount('/', TestOnlySPA(directory=BACKEND.parent / 'frontend/dist', html=True))
+        server = uvicorn.Server(uvicorn.Config(app, http='h11', ws='none', log_config=None,
+            access_log=False, timeout_graceful_shutdown=1))
+        server_thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / 'start-worker'
+        errors = []
+        processed = []
+        worker.direct_runner = DirectRunner(jobs[1], app.state.jobs, app.state.artifacts,
+            PostgresDirectPublisher(jobs[1]), tmp_path / 'material-work', worker.shutdown)
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        value = worker.tick()
+                        assert value is not None and value.state == ('failed' if workflow == 'failure' else 'succeeded')
+                        processed.append(str(value.job_id))
+                        return
+            except BaseException as error:
+                errors.append(getattr(error, 'code', type(error).__name__))
+    
+        worker_thread = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = 'R20 synthetic direct history browser'
+        prefix = f'/api/v1/projects/{project}'
+        assert client.patch(prefix, headers=headers[0], json={'name': name}).status_code == 200
+        document = json.loads((BACKEND / 'examples/clients/cantilever-fea3d.json').read_text(encoding='utf-8'))
+        from tests.integration.db.test_r20_direct import definition as template
+        definition=template(workflow=='failure')
+        definition['settings']['constitutive']['hinges'][0]['element_id']='frame:1'
+        definition['settings']['mass']['nodal'][0]['node_id']='node:2'
+        from fea_backend.domain.direct_history import DirectHistoryDefinition
+        definition=DirectHistoryDefinition.model_validate(definition).model_dump(mode='json')
+        definition_file=tmp_path/'definition.json';definition_file.write_text(json.dumps(definition),encoding='utf-8')
+        fixture = tmp_path / 'source.json'; fixture.write_text(json.dumps(document), encoding='utf-8')
+        receipt, screenshot = tmp_path / 'browser.json', tmp_path / 'browser.png'
+        token = headers[0]['Authorization'].removeprefix('Bearer ')
+        env = {**os.environ, 'FEA_BROWSER_ORIGIN': origin, 'FEA_BROWSER_PROJECT': str(project),
+            'FEA_BROWSER_PROJECT_NAME': name, 'FEA_BROWSER_TENANT': str(pipeline[3][0].tenant_id),
+            'FEA_BROWSER_TOKEN': token, 'FEA_BROWSER_FIXTURE': str(fixture),
+            'FEA_BROWSER_DEFINITION': str(definition_file), 'FEA_BROWSER_START_WORKER': str(start), 'FEA_BROWSER_RECEIPT': str(receipt),
+            'FEA_BROWSER_SCREENSHOT': str(screenshot), 'FEA_BROWSER_WORKFLOW': workflow}
+        server_thread.start(); worker_thread.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(['node', str(BACKEND / 'scripts/browser_direct_acceptance.mjs')],
+                env=env, capture_output=True, text=True, encoding='utf-8', timeout=240,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+            evidence = json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
+&gt;           assert result.returncode == 0, (result.stdout + result.stderr + str(evidence.get('error')) + str(errors)).replace(token, '[REDACTED]')
+E           AssertionError: locator.click: Timeout 20000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('button', { name: 'Create EB source input scope', exact: true })#x1B[22m
+E             #x1B[2m    - locator resolved to &lt;button disabled class="inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-4 [&amp;_svg]:shrink-0 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 rounded-md px-3"&gt;Create EB source input scope&lt;/button&gt;#x1B[22m
+E             #x1B[2m  - attempting click action#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m    - waiting 20ms#x1B[22m
+E             #x1B[2m    2 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m      - element is not enabled#x1B[22m
+E             #x1B[2m    - retrying click action#x1B[22m
+E             #x1B[2m      - waiting 100ms#x1B[22m
+E             #x1B[2m    36 × waiting for element to be visible, enabled and stable#x1B[22m
+E             #x1B[2m       - element is not enabled#x1B[22m
+E             #x1B[2m     - retrying click action#x1B[22m
+E             #x1B[2m       - waiting 500ms#x1B[22m
+E             
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_direct_acceptance.mjs:53:90[]
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_direct_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode
+
+tests\integration\db\test_r20_browser.py:94: AssertionError</failure></testcase></testsuite></testsuites>

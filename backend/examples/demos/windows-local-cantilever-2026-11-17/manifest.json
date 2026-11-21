@@ -1,0 +1,24 @@
+{
+  "status": "PREPARED_IMPORT_VALIDATED",
+  "synthetic": true,
+  "real_model_acceptance": "NOT_RUN_PENDING_MODEL",
+  "user_acceptance_granted": false,
+  "clean_os_qualification": "BLOCKED_NOT_RUN",
+  "numerical_or_browser_tests_rerun": false,
+  "source_fixture": "tests.r05_cases.document(3)",
+  "reference_receipt": "backend\\examples\\native-completion\\R14\\browser-map-2026-11-16-a\\browser-spectrum.json",
+  "reference_receipt_sha256": "1159beb6d4eb982991c0d1295f4503bcc9f18687761f0a8c97459d9c1d3b90da",
+  "validation": "Production importer accepts the source and retains modal/spectrum inputs; elementary reference values match the previously qualified browser receipt",
+  "files": {
+    "analytical-reference.json": "b70af09179206139d484d87cc2731a5153600a404591b5fedbcc7505de0c23aa",
+    "modal-input.json": "607d2b0f5b407a83dd1d2c918d7a17d845e3c9f6f38a240f04105aa2602d7ffb",
+    "spectrum-settings.json": "22524c9ce853fe69aa6dc83c1a7783a4b90ee1a26d5f10d20885cf7036721aba",
+    "SYNTHETIC-cantilever-fea3d.json": "1f72d636f877bd12efdefafa9102bf2cda4f23ea1343d627a69b43a75968c9e4",
+    "README.md": "48bc2cb480d42234c7f8060c24ae0a831a02fad4fa95181025194922bba9e44f"
+  },
+  "source_files": {
+    "backend\\scripts\\prepare_synthetic_demo.py": "d2bf448697272712842685c52bac042f52ceea93e4fa5897f71be97cd7a9112e",
+    "backend\\tests\\r05_cases.py": "69850ba7a60167e8a2e910178222cda75ba70aceefa967c3b4efa888128c0b02",
+    "backend\\tests\\numerical\\native3d\\test_spectrum_quality.py": "d0a9270da8ea6f22beda0482d79539b75a1361084f5ee8bbb6056362a1ce079c"
+  }
+}

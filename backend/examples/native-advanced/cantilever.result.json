@@ -1,0 +1,1353 @@
+{
+  "schema_version": "fea-native-advanced3d/1",
+  "execution": "local_numerical_api",
+  "input_hash": "sha256:073d452946764e9bf9b41fda597b9995104160a0d3a2adb18994b14369212613",
+  "runtime_source_hash": "sha256:b531f7f7c5723ce51efec8c7aa27a342f249b549e2b8a53e8a446345e4dce0ce",
+  "compiled_hash": "sha256:9caf7b2719b8d44733752220dcc139663f7ed776006f0582d7d11517ffc22ce7",
+  "dof_keys": [
+    [
+      "node:i",
+      "UX"
+    ],
+    [
+      "node:i",
+      "UY"
+    ],
+    [
+      "node:i",
+      "UZ"
+    ],
+    [
+      "node:i",
+      "RX"
+    ],
+    [
+      "node:i",
+      "RY"
+    ],
+    [
+      "node:i",
+      "RZ"
+    ],
+    [
+      "node:j",
+      "UX"
+    ],
+    [
+      "node:j",
+      "UY"
+    ],
+    [
+      "node:j",
+      "UZ"
+    ],
+    [
+      "node:j",
+      "RX"
+    ],
+    [
+      "node:j",
+      "RY"
+    ],
+    [
+      "node:j",
+      "RZ"
+    ]
+  ],
+  "modal": {
+    "analysis": "modal",
+    "dependency_hash": "sha256:174e76e54218cd5b65a79f496309e5e7aa89f2208c9b46c413bfca6e8982678a",
+    "runtime_source_hash": "sha256:b531f7f7c5723ce51efec8c7aa27a342f249b549e2b8a53e8a446345e4dce0ce",
+    "mass_hash": "sha256:4de4c997ace63adc606a62f62b84012fd76d97ae03707bb1678fff7257188b7b",
+    "mass_definition": {
+      "model": "lumped_translation_with_rigid_line_inertia/1",
+      "element_self_mass": false,
+      "nodal": [
+        {
+          "node_id": "node:j",
+          "mass_kg": 1000.0
+        }
+      ],
+      "load_patterns": [],
+      "projection": null,
+      "gravity_m_s2": null
+    },
+    "settings": {
+      "modes": 3,
+      "max_reduced_dofs": 600,
+      "residual_tolerance": 1e-8,
+      "orthogonality_tolerance": 1e-8
+    },
+    "method": "reciprocal_symmetric_dense/1",
+    "normalization": "max_translation_one; translation=1,rotation=1/m",
+    "shape_is_physical_displacement": false,
+    "modes": [
+      {
+        "index": 1,
+        "frequency_hz": 1.5005271935951767,
+        "period_s": 0.666432440723755,
+        "eigenvalue_rad2_s2": 88.88888888888887,
+        "shape": [
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          -0.0,
+          1.0,
+          -0.0,
+          -0.5,
+          -0.0
+        ],
+        "modal_mass_kg": 1000.0,
+        "participation_xyz": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "effective_mass_xyz_kg": [
+          0.0,
+          0.0,
+          1000.0
+        ],
+        "residual_relative": 0.0
+      },
+      {
+        "index": 2,
+        "frequency_hz": 2.1220659078919373,
+        "period_s": 0.4712388980384691,
+        "eigenvalue_rad2_s2": 177.77777777777771,
+        "shape": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.5000000000000002
+        ],
+        "modal_mass_kg": 1000.0,
+        "participation_xyz": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "effective_mass_xyz_kg": [
+          0.0,
+          1000.0,
+          0.0
+        ],
+        "residual_relative": 2.8590555806505448e-15
+      },
+      {
+        "index": 3,
+        "frequency_hz": 129.94946687227934,
+        "period_s": 0.007695298980971185,
+        "eigenvalue_rad2_s2": 666666.6666666665,
+        "shape": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "modal_mass_kg": 1000.0,
+        "participation_xyz": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "effective_mass_xyz_kg": [
+          1000.0,
+          0.0,
+          0.0
+        ],
+        "residual_relative": 1.7881393432617187e-16
+      }
+    ],
+    "direction_mass": [
+      {
+        "direction": "UX",
+        "represented_mass_kg": 1000.0,
+        "accessible_mass_kg": 1000.0,
+        "captured_mass_kg": 1000.0,
+        "accessible_ratio": 1.0
+      },
+      {
+        "direction": "UY",
+        "represented_mass_kg": 1000.0,
+        "accessible_mass_kg": 1000.0,
+        "captured_mass_kg": 1000.0,
+        "accessible_ratio": 1.0
+      },
+      {
+        "direction": "UZ",
+        "represented_mass_kg": 1000.0,
+        "accessible_mass_kg": 1000.0000000000003,
+        "captured_mass_kg": 1000.0,
+        "accessible_ratio": 0.9999999999999997
+      }
+    ],
+    "mass_contributions": [
+      {
+        "source_id": "node:j",
+        "target_id": "node:j",
+        "origin": "nodal",
+        "mass_kg": 1000.0,
+        "distribution": "nodal_translation"
+      }
+    ],
+    "reduced_dofs": 6,
+    "resolved_finite_modes": 3,
+    "orthogonality_error": 6.661338147750939e-16
+  },
+  "spectra": [
+    {
+      "analysis": "response_spectrum",
+      "id": "EQ",
+      "dependency_hash": "sha256:e73ecdbe367d9d3c856591e5334c2424fd9f9d16f408d36420b2d2a472e296f0",
+      "modal_dependency_hash": "sha256:174e76e54218cd5b65a79f496309e5e7aa89f2208c9b46c413bfca6e8982678a",
+      "formula": "srss_or_equal_damping_cqc/1",
+      "settings": {
+        "id": "EQ",
+        "excitations": [
+          {
+            "direction": "UX",
+            "function": {
+              "id": "spectrum",
+              "kind": "response_spectrum",
+              "damping": 0.05,
+              "points": [
+                [
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.5,
+                  1.0
+                ],
+                [
+                  2.0,
+                  0.25
+                ],
+                [
+                  10.0,
+                  0.05
+                ]
+              ]
+            },
+            "scale_m_s2": 2.0,
+            "ordinate": "dimensionless_pseudo_acceleration",
+            "interpolation": "linear_period",
+            "extrapolation": "constant"
+          },
+          {
+            "direction": "UY",
+            "function": {
+              "id": "spectrum",
+              "kind": "response_spectrum",
+              "damping": 0.05,
+              "points": [
+                [
+                  0.0,
+                  1.0
+                ],
+                [
+                  0.5,
+                  1.0
+                ],
+                [
+                  2.0,
+                  0.25
+                ],
+                [
+                  10.0,
+                  0.05
+                ]
+              ]
+            },
+            "scale_m_s2": 2.0,
+            "ordinate": "dimensionless_pseudo_acceleration",
+            "interpolation": "linear_period",
+            "extrapolation": "constant"
+          }
+        ],
+        "modal_combination": "CQC",
+        "direction_combination": "SRSS",
+        "minimum_mass_ratio": 0.9,
+        "insufficient_mass": "warn"
+      },
+      "simultaneous_signed_vector": false,
+      "channels": [
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "UX",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "UY",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "UZ",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "RX",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "RY",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "RZ",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "UX",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "UY",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "UZ",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "RX",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "RY",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "RZ",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "FX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "FY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "FZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "MX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "MY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "MZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:FX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:FY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:FZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:MX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:MY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:MZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:FX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:FY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:FZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:MX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:MY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:MZ",
+          "unit": "N*m"
+        }
+      ],
+      "peaks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3.0000000000000005e-6,
+        0.011250000000000007,
+        0.0,
+        0.0,
+        0.0,
+        0.005625000000000006,
+        2000.0000000000002,
+        0.0,
+        1999.9999999999982,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        6000.000000000001,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        2000.0000000000002,
+        1999.9999999999982,
+        0.0,
+        0.0,
+        0.0,
+        6000.000000000001,
+        2000.0000000000002,
+        1999.999999999998,
+        0.0,
+        0.0,
+        0.0,
+        6000.000000000001,
+        2000.0000000000002,
+        1999.999999999998,
+        0.0,
+        0.0,
+        0.0,
+        6.1056700436286835e-12
+      ],
+      "directions": [
+        {
+          "direction": "UX",
+          "spectral_accelerations_m_s2": [
+            1.833567559276245,
+            2.0,
+            2.0
+          ],
+          "peaks": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            3.0000000000000005e-6,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2000.0000000000002,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2000.0000000000002,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2000.0000000000002,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            2000.0000000000002,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "mass_ratio": 1.0
+        },
+        {
+          "direction": "UY",
+          "spectral_accelerations_m_s2": [
+            1.833567559276245,
+            2.0,
+            2.0
+          ],
+          "peaks": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.011250000000000007,
+            0.0,
+            0.0,
+            0.0,
+            0.005625000000000006,
+            0.0,
+            0.0,
+            1999.9999999999982,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            6000.000000000001,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            1999.9999999999982,
+            0.0,
+            0.0,
+            0.0,
+            6000.000000000001,
+            0.0,
+            1999.999999999998,
+            0.0,
+            0.0,
+            0.0,
+            6000.000000000001,
+            0.0,
+            1999.999999999998,
+            0.0,
+            0.0,
+            0.0,
+            6.1056700436286835e-12
+          ],
+          "mass_ratio": 1.0
+        }
+      ],
+      "warnings": []
+    }
+  ],
+  "p_delta": [
+    {
+      "analysis": "p_delta",
+      "case_id": "case:1",
+      "dependency_hash": "sha256:624ee9ca9f0000d709d027e283499b0acdb9c76352e5402d3f0c412d05d13a14",
+      "settings": {
+        "case_ids": [
+          "case:1"
+        ],
+        "formulation": "iterated_initial_force_eb/1",
+        "load_steps": 4,
+        "max_iterations": 30,
+        "displacement_tolerance": 1e-8,
+        "residual_tolerance": 1e-8,
+        "max_reduced_dofs": 600
+      },
+      "converged": true,
+      "history": [
+        {
+          "step": 1,
+          "iteration": 1,
+          "load_factor": 0.25,
+          "displacement_change": 1.0,
+          "residual_relative": 0.0005107489871546819,
+          "scaled_stiffness_condition": 13.928203230275518
+        },
+        {
+          "step": 1,
+          "iteration": 2,
+          "load_factor": 0.25,
+          "displacement_change": 0.008508744398554884,
+          "residual_relative": 8.5558064564211e-17,
+          "scaled_stiffness_condition": 14.13525522849719
+        },
+        {
+          "step": 1,
+          "iteration": 3,
+          "load_factor": 0.25,
+          "displacement_change": 0.0,
+          "residual_relative": 8.5558064564211e-17,
+          "scaled_stiffness_condition": 14.13525522849719
+        },
+        {
+          "step": 2,
+          "iteration": 1,
+          "load_factor": 0.5,
+          "displacement_change": 0.5,
+          "residual_relative": 0.0005150987242062386,
+          "scaled_stiffness_condition": 14.13525522849719
+        },
+        {
+          "step": 2,
+          "iteration": 2,
+          "load_factor": 0.5,
+          "displacement_change": 0.00858139880601442,
+          "residual_relative": 3.024934381927502e-17,
+          "scaled_stiffness_condition": 14.349558725396864
+        },
+        {
+          "step": 2,
+          "iteration": 3,
+          "load_factor": 0.5,
+          "displacement_change": 0.0,
+          "residual_relative": 3.024934381927502e-17,
+          "scaled_stiffness_condition": 14.349558725396864
+        },
+        {
+          "step": 3,
+          "iteration": 1,
+          "load_factor": 0.75,
+          "displacement_change": 0.3333333333333333,
+          "residual_relative": 0.0005195235445507669,
+          "scaled_stiffness_condition": 14.349558725396864
+        },
+        {
+          "step": 3,
+          "iteration": 2,
+          "load_factor": 0.75,
+          "displacement_change": 0.008655306819127847,
+          "residual_relative": 1.803722374790988e-16,
+          "scaled_stiffness_condition": 14.571502519361617
+        },
+        {
+          "step": 3,
+          "iteration": 3,
+          "load_factor": 0.75,
+          "displacement_change": 0.0,
+          "residual_relative": 1.803722374790988e-16,
+          "scaled_stiffness_condition": 14.571502519361617
+        },
+        {
+          "step": 4,
+          "iteration": 1,
+          "load_factor": 1.0,
+          "displacement_change": 0.25,
+          "residual_relative": 0.0005240254094187568,
+          "scaled_stiffness_condition": 14.571502519361617
+        },
+        {
+          "step": 4,
+          "iteration": 2,
+          "load_factor": 1.0,
+          "displacement_change": 0.008730501180354363,
+          "residual_relative": 6.049868763855004e-17,
+          "scaled_stiffness_condition": 14.80150372069144
+        },
+        {
+          "step": 4,
+          "iteration": 3,
+          "load_factor": 1.0,
+          "displacement_change": 0.0,
+          "residual_relative": 6.049868763855004e-17,
+          "scaled_stiffness_condition": 14.80150372069144
+        }
+      ],
+      "displacements": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0000225,
+        -0.005821510617544785,
+        0.0,
+        0.0,
+        0.0,
+        -0.0029148601031595677
+      ],
+      "support_reactions": [
+        15000.0,
+        1000.0000000000009,
+        0.0,
+        0.0,
+        0.0,
+        3087.3226592631754,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "constraint_actions": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "channels": [
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "UX",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "UY",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "UZ",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "RX",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "RY",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "nodal_displacement",
+          "component": "RZ",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "UX",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "UY",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "UZ",
+          "unit": "m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "RX",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "RY",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "nodal_displacement",
+          "component": "RZ",
+          "unit": "rad"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "support_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:i",
+          "field": "constraint_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "UX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "UY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "UZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "RX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "RY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "support_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "node:j",
+          "field": "constraint_action",
+          "component": "RZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "FX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "FY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "FZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "MX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "MY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "global-origin",
+          "field": "support_resultant",
+          "component": "MZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:FX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:FY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:FZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:MX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:MY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "I:MZ",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:FX",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:FY",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:FZ",
+          "unit": "N"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:MX",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:MY",
+          "unit": "N*m"
+        },
+        {
+          "entity_id": "member:1",
+          "field": "member_generalized_end_action",
+          "component": "J:MZ",
+          "unit": "N*m"
+        }
+      ],
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.0000225,
+        -0.005821510617544785,
+        0.0,
+        0.0,
+        0.0,
+        -0.0029148601031595677,
+        15000.0,
+        0.0,
+        1000.0000000000009,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        3087.3226592631754,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        15000.0,
+        1000.0000000000009,
+        0.0,
+        0.0,
+        0.0,
+        3087.3226592631754,
+        15000.0,
+        1000.0000000000008,
+        0.0,
+        0.0,
+        0.0,
+        3087.3226592631754,
+        -15000.0,
+        -1000.0000000000008,
+        0.0,
+        0.0,
+        0.0,
+        -2.641242554343758e-13
+      ]
+    }
+  ]
+}

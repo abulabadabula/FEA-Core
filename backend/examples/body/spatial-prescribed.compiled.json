@@ -1,0 +1,586 @@
+{
+  "report": {
+    "revision_hash": "sha256:8e25eaa1a3db1c6da599399c0fb6d8a6e0fe1d9ae46873041fdd40dc2756db0b",
+    "validator_version": "fea-validator/1",
+    "settings_hash": "sha256:f803fb69aaf8e23261b693ccdef24dabe13d8f049c1e4fc5b9668f352e71c9d0",
+    "issues": [
+      {
+        "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+        "message": "No stiffness rank, conditioning or solver capability certification in M07",
+        "pointer": "",
+        "entity_ids": [],
+        "stage": "numerical",
+        "severity": "warning",
+        "retryable": false
+      },
+      {
+        "code": "MPC_STABILITY_REQUIRES_SOLVE",
+        "message": "MPC models require stiffness/rank checks on the transformed system",
+        "pointer": "/constraints",
+        "entity_ids": [],
+        "stage": "physical",
+        "severity": "info",
+        "retryable": false
+      }
+    ],
+    "compilation_ready": true,
+    "analysis_ready": false,
+    "stability_checked": false
+  },
+  "model": {
+    "body_reduction": {
+      "version": "rigid-body-reduction/1",
+      "application": "offline_transform_once",
+      "dimension": 3,
+      "rows": [
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ],
+      "offsets": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.01,
+        0.0,
+        0.04,
+        0.0,
+        -0.02,
+        0.0,
+        0.01,
+        0.0
+      ],
+      "representatives": [],
+      "equations": [
+        {
+          "constraint_id": "body",
+          "dof": "UX",
+          "slave_index": 6,
+          "reference_terms": [
+            {
+              "index": 0,
+              "coefficient": 1.0
+            },
+            {
+              "index": 4,
+              "coefficient": 4.0
+            },
+            {
+              "index": 5,
+              "coefficient": -3.0
+            }
+          ],
+          "convention": "u_slave-sum(reference_terms)=0"
+        },
+        {
+          "constraint_id": "body",
+          "dof": "UY",
+          "slave_index": 7,
+          "reference_terms": [
+            {
+              "index": 1,
+              "coefficient": 1.0
+            },
+            {
+              "index": 3,
+              "coefficient": -4.0
+            },
+            {
+              "index": 5,
+              "coefficient": 2.0
+            }
+          ],
+          "convention": "u_slave-sum(reference_terms)=0"
+        },
+        {
+          "constraint_id": "body",
+          "dof": "UZ",
+          "slave_index": 8,
+          "reference_terms": [
+            {
+              "index": 2,
+              "coefficient": 1.0
+            },
+            {
+              "index": 3,
+              "coefficient": 3.0
+            },
+            {
+              "index": 4,
+              "coefficient": -2.0
+            }
+          ],
+          "convention": "u_slave-sum(reference_terms)=0"
+        },
+        {
+          "constraint_id": "body",
+          "dof": "RX",
+          "slave_index": 9,
+          "reference_terms": [
+            {
+              "index": 3,
+              "coefficient": 1.0
+            }
+          ],
+          "convention": "u_slave-sum(reference_terms)=0"
+        },
+        {
+          "constraint_id": "body",
+          "dof": "RY",
+          "slave_index": 10,
+          "reference_terms": [
+            {
+              "index": 4,
+              "coefficient": 1.0
+            }
+          ],
+          "convention": "u_slave-sum(reference_terms)=0"
+        },
+        {
+          "constraint_id": "body",
+          "dof": "RZ",
+          "slave_index": 11,
+          "reference_terms": [
+            {
+              "index": 5,
+              "coefficient": 1.0
+            }
+          ],
+          "convention": "u_slave-sum(reference_terms)=0"
+        }
+      ],
+      "groups": [
+        {
+          "constraint_id": "body",
+          "reference_node_id": "node:i",
+          "reference_coordinates": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "reference_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "nodes": [
+            {
+              "node_id": "node:i",
+              "indices": [
+                0,
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              "delta_xyz": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            {
+              "node_id": "node:j",
+              "indices": [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ],
+              "delta_xyz": [
+                2.0,
+                3.0,
+                4.0
+              ]
+            }
+          ],
+          "support_indices": [
+            0,
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "length_scale": 4.0,
+          "kinematics": "linearized_rigid_body",
+          "rotations": "same_as_reference"
+        }
+      ]
+    },
+    "settings": {
+      "constraint_policy": "body_rigid_offline",
+      "length_tolerance": 1e-09,
+      "jacobian_tolerance": 1e-14,
+      "reference_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "coordinate_limit": 1000000000000.0,
+      "max_nodes": 10000,
+      "max_elements": 10000,
+      "max_cases": 1000,
+      "max_loads": 50000,
+      "topology_check_budget": 100000,
+      "prescribed_displacements": [
+        {
+          "node_id": "node:i",
+          "dof": "RY",
+          "value": 0.01
+        }
+      ]
+    },
+    "settings_hash": "sha256:f803fb69aaf8e23261b693ccdef24dabe13d8f049c1e4fc5b9668f352e71c9d0",
+    "compiled_hash": "sha256:230c04e6d2bcdf5709478690c41376aadc80a7336b03737205f786697408260f",
+    "canonical_snapshot": "{\"canonicalizer\":\"fea-canonical-json/1\",\"model\":{\"constraints\":[{\"body\":{\"kinematics\":\"linearized_rigid_body\",\"reference_node_id\":\"node:i\"},\"dofs\":[\"UX\",\"UY\",\"UZ\",\"RX\",\"RY\",\"RZ\"],\"id\":\"body\",\"kind\":\"Body\",\"node_ids\":[\"node:i\",\"node:j\"]}],\"coordinate_system\":{\"handedness\":\"right\",\"plane\":\"XYZ\",\"up_axis\":\"Z\"},\"dimension\":3,\"elements\":[{\"formulation\":\"euler_bernoulli\",\"id\":\"member:1\",\"kind\":\"frame3d\",\"node_ids\":[\"node:i\",\"node:j\"],\"release_coordinates\":\"local\",\"releases_i\":[],\"releases_j\":[],\"rotation\":0.0,\"section_id\":\"sec:1\"}],\"functions\":[],\"gravity\":null,\"groups\":[],\"load_cases\":[{\"id\":\"case:1\",\"kind\":\"linear_static\",\"patterns\":[{\"factor\":1.0,\"pattern_id\":\"pattern:1\"}]}],\"load_combinations\":[],\"load_patterns\":[{\"id\":\"pattern:1\",\"name\":\"benchmark\",\"self_weight_multiplier\":0.0}],\"loads\":[{\"coordinate_system\":\"global\",\"force\":[0.0,-1000.0,0.0],\"id\":\"load:1\",\"kind\":\"nodal\",\"moment\":[0.0,0.0,0.0],\"pattern_id\":\"pattern:1\",\"target_id\":\"node:j\"}],\"mass_sources\":[],\"materials\":[{\"E\":200000000000.0,\"G\":null,\"id\":\"mat:1\",\"kind\":\"isotropic_elastic\",\"mass_density\":7850.0,\"nu\":0.3}],\"metadata\":{},\"nodes\":[{\"coordinates\":[0.0,0.0,0.0],\"id\":\"node:i\"},{\"coordinates\":[2.0,3.0,4.0],\"id\":\"node:j\"}],\"schema_version\":\"fea-model/1.0\",\"sections\":[{\"A\":0.01,\"Iy\":4e-06,\"Iz\":8e-06,\"J\":1e-05,\"id\":\"sec:1\",\"kind\":\"frame3d\",\"material_id\":\"mat:1\"}],\"supports\":[{\"coordinate_system\":\"global\",\"fixed_dofs\":[\"UX\",\"UY\",\"UZ\",\"RX\",\"RY\",\"RZ\"],\"node_id\":\"node:i\"}],\"units\":{\"angle\":\"rad\",\"force\":\"N\",\"length\":\"m\",\"mass\":\"kg\",\"time\":\"s\"}}}",
+    "dof_map": {
+      "entries": [
+        {
+          "index": 0,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "UX",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 1,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "UY",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 2,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "UZ",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 3,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "RX",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 4,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "RY",
+          "prescribed_value": 0.01
+        },
+        {
+          "index": 5,
+          "node_id": "node:i",
+          "analysis_node_id": "an:node:0",
+          "dof": "RZ",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 6,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "UX",
+          "prescribed_value": null
+        },
+        {
+          "index": 7,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "UY",
+          "prescribed_value": null
+        },
+        {
+          "index": 8,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "UZ",
+          "prescribed_value": null
+        },
+        {
+          "index": 9,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "RX",
+          "prescribed_value": null
+        },
+        {
+          "index": 10,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "RY",
+          "prescribed_value": null
+        },
+        {
+          "index": 11,
+          "node_id": "node:j",
+          "analysis_node_id": "an:node:1",
+          "dof": "RZ",
+          "prescribed_value": null
+        }
+      ],
+      "free_indices": [
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "constrained_indices": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "nodes": [
+      {
+        "analysis_id": "an:node:0",
+        "source_id": "node:i",
+        "solver_index": 0,
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dof_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      {
+        "analysis_id": "an:node:1",
+        "source_id": "node:j",
+        "solver_index": 1,
+        "coordinates": [
+          2.0,
+          3.0,
+          4.0
+        ],
+        "dof_indices": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ]
+      }
+    ],
+    "elements": [
+      {
+        "analysis_id": "an:element:0",
+        "source_id": "member:1",
+        "solver_index": 0,
+        "kind": "frame3d",
+        "formulation": "euler_bernoulli",
+        "node_indices": [
+          0,
+          1
+        ],
+        "dof_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "local_axes": [
+          [
+            0.3713906763541037,
+            0.5570860145311556,
+            0.7427813527082074
+          ],
+          [
+            -0.24913643956121992,
+            0.8304547985373998,
+            -0.49827287912243984
+          ],
+          [
+            -0.894427190999916,
+            0.0,
+            0.447213595499958
+          ]
+        ],
+        "measure": 5.385164807134504,
+        "jacobians": [],
+        "section": {
+          "id": "sec:1",
+          "kind": "frame3d",
+          "material_id": "mat:1",
+          "A": 0.01,
+          "Iy": 4e-06,
+          "Iz": 8e-06,
+          "J": 1e-05
+        },
+        "releases_i": [],
+        "releases_j": []
+      }
+    ],
+    "materials": [
+      {
+        "id": "mat:1",
+        "kind": "isotropic_elastic",
+        "E": 200000000000.0,
+        "nu": 0.3,
+        "mass_density": 7850.0,
+        "G": null
+      }
+    ],
+    "patterns": [
+      {
+        "id": "pattern:1",
+        "name": "benchmark",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "source_id": "load:1",
+        "pattern_id": "pattern:1",
+        "target_analysis_id": "an:node:1",
+        "kind": "nodal",
+        "origin": "explicit",
+        "coordinate_system": "global",
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nodal_values": [
+          [
+            7,
+            -1000.0
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "dependencies": [],
+        "patterns": [
+          {
+            "pattern_id": "pattern:1",
+            "factor": 1.0
+          }
+        ],
+        "cases": []
+      }
+    ],
+    "plugin_provenance": [
+      {
+        "kind": "mpc",
+        "version": "rigid-body-reduction/1",
+        "input_hash": "sha256:8e25eaa1a3db1c6da599399c0fb6d8a6e0fe1d9ae46873041fdd40dc2756db0b",
+        "output_hash": "sha256:d36114f43826b32724393ad6d25b622c1be3b4d952f82189e6810e168f886282"
+      }
+    ],
+    "revision_id": "00000000-0000-0000-0000-0000000008ac",
+    "revision_hash": "sha256:8e25eaa1a3db1c6da599399c0fb6d8a6e0fe1d9ae46873041fdd40dc2756db0b",
+    "compiler_version": "fea-compiler/1",
+    "dofs": [
+      [
+        "node:i",
+        "UX"
+      ],
+      [
+        "node:i",
+        "UY"
+      ],
+      [
+        "node:i",
+        "UZ"
+      ],
+      [
+        "node:i",
+        "RX"
+      ],
+      [
+        "node:i",
+        "RY"
+      ],
+      [
+        "node:i",
+        "RZ"
+      ],
+      [
+        "node:j",
+        "UX"
+      ],
+      [
+        "node:j",
+        "UY"
+      ],
+      [
+        "node:j",
+        "UZ"
+      ],
+      [
+        "node:j",
+        "RX"
+      ],
+      [
+        "node:j",
+        "RY"
+      ],
+      [
+        "node:j",
+        "RZ"
+      ]
+    ],
+    "entity_map": [
+      {
+        "analysis_entity_id": "an:node:0",
+        "source_entity_id": "node:i",
+        "entity_kind": "node",
+        "solver_index": 0
+      },
+      {
+        "analysis_entity_id": "an:node:1",
+        "source_entity_id": "node:j",
+        "entity_kind": "node",
+        "solver_index": 1
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "source_entity_id": "member:1",
+        "entity_kind": "element",
+        "solver_index": 0
+      }
+    ]
+  }
+}

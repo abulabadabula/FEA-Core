@@ -1,0 +1,92 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "dimension": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "elements": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Elements",
+      "type": "array"
+    },
+    "materials": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Materials",
+      "type": "array"
+    },
+    "constraints": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Constraints",
+      "type": "array"
+    },
+    "loads": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Loads",
+      "type": "array"
+    },
+    "analyses": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Analyses",
+      "type": "array"
+    },
+    "mass": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Mass",
+      "type": "array"
+    },
+    "outputs": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Outputs",
+      "type": "array"
+    },
+    "shell_policy": {
+      "default": "reject",
+      "title": "Shell Policy",
+      "type": "string"
+    },
+    "constraint_policy": {
+      "default": "reject",
+      "title": "Constraint Policy",
+      "type": "string"
+    },
+    "postprocessing": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Postprocessing",
+      "type": "array"
+    }
+  },
+  "required": [
+    "dimension",
+    "elements",
+    "materials",
+    "constraints",
+    "loads",
+    "analyses",
+    "mass",
+    "outputs"
+  ],
+  "title": "Requirements",
+  "type": "object"
+}

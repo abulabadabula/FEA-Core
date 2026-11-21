@@ -1,0 +1,4677 @@
+{
+  "kind": "frame2d",
+  "topology": "plane3",
+  "job_id": "771e8946-27d2-4f4e-96c0-3a5ed5239ef5",
+  "plan": {
+    "plan_id": "b6113a82-5b18-4182-bb18-7d47451bfff2",
+    "revision_id": "d205f41c-0619-455c-8380-52cdc2e7758d",
+    "revision_hash": "sha256:f20d2fc89ad656e9bb6ae665465913e7b862549912d643af0945f6f7e06f383b",
+    "plan_hash": "sha256:b1c23ffb497f6c97dae8cecffb0981a9cda759e55482d3943d4d646d8be43307",
+    "request": {
+      "kind": "linear_static",
+      "case_ids": [
+        "case:1",
+        "case:2"
+      ],
+      "output_fields": [
+        "member_force",
+        "plane_stress"
+      ],
+      "wall_time_seconds": 60.0,
+      "memory_mib": 256.0
+    },
+    "solver": {
+      "engine": "native-plane-2d",
+      "engine_version": "0.1.0",
+      "adapter_version": "native-plane-2d/1+np2.5.4.sp1.18.1",
+      "verified_rules": [
+        {
+          "dimension": 2,
+          "formulation": "pure-plane-CST-Q4",
+          "analysis": "linear_static",
+          "constraints": [
+            "global_fixed",
+            "prescribed_displacement"
+          ],
+          "loads": [
+            "nodal:global",
+            "body_force:global",
+            "edge_traction:global",
+            "self_weight"
+          ],
+          "outputs": [
+            "nodal_translation",
+            "support_force",
+            "plane_stress",
+            "plane_strain"
+          ],
+          "rule_id": "native-pure-plane-linear/1",
+          "elements": [
+            "surface:plane-stress",
+            "surface:plane-strain"
+          ],
+          "materials": [
+            "isotropic_elastic"
+          ],
+          "analyses": [
+            "linear_static",
+            "linear_add"
+          ],
+          "mass": [],
+          "postprocessing": [
+            "linear_add",
+            "envelope"
+          ]
+        },
+        {
+          "dimension": 2,
+          "formulation": "mixed-plane-CST-Q4-frame-truss",
+          "analysis": "linear_static",
+          "constraints": [
+            "global_fixed",
+            "prescribed_displacement",
+            "local_end_release:RZ"
+          ],
+          "loads": [
+            "nodal:global",
+            "body_force:global",
+            "edge_traction:global",
+            "uniform_frame:local",
+            "uniform_frame:global",
+            "self_weight"
+          ],
+          "outputs": [
+            "nodal_translation",
+            "nodal_rotation",
+            "support_force",
+            "support_moment",
+            "member_force",
+            "member_displacement",
+            "plane_stress",
+            "plane_strain"
+          ],
+          "rule_id": "native-mixed-plane-linear/1",
+          "elements": [
+            "surface:plane-stress",
+            "surface:plane-strain",
+            "frame2d:euler_bernoulli",
+            "truss2d:linear_axial"
+          ],
+          "materials": [
+            "isotropic_elastic"
+          ],
+          "analyses": [
+            "linear_static",
+            "linear_add"
+          ],
+          "mass": [],
+          "postprocessing": [
+            "linear_add",
+            "envelope"
+          ],
+          "requires_any_elements": [
+            "frame2d:euler_bernoulli",
+            "truss2d:linear_axial"
+          ]
+        }
+      ],
+      "result_stage": "raw",
+      "recovery_version": "native-plane-recovery/1",
+      "default_options": [
+        {
+          "name": "condition_limit",
+          "value": 1000000000000.0
+        },
+        {
+          "name": "member_stations",
+          "value": 11
+        },
+        {
+          "name": "residual_tolerance",
+          "value": 1e-08
+        }
+      ],
+      "raw_schema_version": "fea-plane-execution/1.0"
+    },
+    "execution": {
+      "schema_version": "fea-plan/1.0",
+      "planner_version": "fea-planner/1",
+      "hash_algorithm": "fea-plan-json/1",
+      "compiler_version": "fea-compiler/1",
+      "validator_version": "fea-validator/1",
+      "compiled_hash": "sha256:5a1393fab09f3f9bbea497f7d75d56490f3a01c53989c3ae33ac21ddcf2e79b5",
+      "mesh_strategy": "frozen_mesh_artifact",
+      "mesh": {
+        "artifact_id": "bdb755b2-9deb-4cc5-afe8-2e4e1e411f15",
+        "checksum": "sha256:8453bfb538295bdf356f9147c0688ab9137b207a8bf0cc2a7f0963f4fd5d3a6f",
+        "byte_length": 133311,
+        "mesh_hash": "sha256:01febc764559b42fb6a9ee2d0504eeea8dbc57f29447b06b58505d69d0b5c2bc",
+        "cache_key": "sha256:ac7f6e0e71b778d3732c185160917a11da0c640da7377d199f1c8ccaa5af2937",
+        "source_revision_hash": "sha256:f20d2fc89ad656e9bb6ae665465913e7b862549912d643af0945f6f7e06f383b",
+        "analysis_model_hash": "sha256:8e92a4436e358a47833f5fed4f7a4e98cd42df8e82c2b368b2a6fbb711986b70",
+        "implementation_hash": "sha256:32348454b0f48f78d7200ec8793ef205d94d0e4e77431a8f0220a0ca05b06a1b",
+        "generator_version": "structured-boundary/1",
+        "elements": [
+          {
+            "analysis_id": "an:element:0",
+            "input_id": "meshgen:e:01f8879714dd782c32932e720d1ca8b3d0f1574e5890d335aa05bb1631a2ccaf",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:1",
+            "input_id": "meshgen:e:02860f39d052315064f15fa8bc4ea40acc20e25ef8c0ce014bb88c1f19e1bc43",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:2",
+            "input_id": "meshgen:e:093e9bc7552de9103f19fe0561410be51b8dec776a60ab2303f99451d2441e66",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:3",
+            "input_id": "meshgen:e:0c2bddfc6d6f74576ef8b1e63166a3a167f39c92019283928927192ac0a2caa2",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:4",
+            "input_id": "meshgen:e:0cb6a84e30292a2ab95b983b2b6149a5768179a2e5b97adf11eff8509bcbbd49",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:5",
+            "input_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3",
+            "source_id": "member",
+            "member_span_m": [
+              0.5,
+              0.75
+            ]
+          },
+          {
+            "analysis_id": "an:element:6",
+            "input_id": "meshgen:e:11fb13ee367fc86af82c597fa3caa58324c3b8e978561cc5c60f94afe2b53020",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:7",
+            "input_id": "meshgen:e:1b440d9f53cbd1f0044ac9167fb813dd9793634c160c66820680f26921effaab",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:8",
+            "input_id": "meshgen:e:1e3f6633258d242d25adbdd1f06a6662170cbb685b3a34545a45e862abee17fe",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:9",
+            "input_id": "meshgen:e:1f49b13c0366c853f91710003c1668257bfcc81927565696c8b3be54226894a6",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:10",
+            "input_id": "meshgen:e:20c0aa6ef3a8b545a196f9ba53a59637b5c0ca5cf9232f6573d4d46c8f1ab966",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:11",
+            "input_id": "meshgen:e:2d296707c5cbe72549b1e711e64ad0477b786f064dee0f8311b1e96618a23b9f",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:12",
+            "input_id": "meshgen:e:2f8fb5afb75e9cc58cc74360ee47698eb34708c4ac258d27a64358f25b2ae482",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:13",
+            "input_id": "meshgen:e:3a20d604afc7c66c63a7690d18b690ef07cbf13033fe643dc30ea012eb6236fc",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:14",
+            "input_id": "meshgen:e:3b443ae9e8a0a42b899df304ca34031123f629f3271293f1d23f932696a120e4",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:15",
+            "input_id": "meshgen:e:4d63cc449b7870e3569db8c82d67a37bfba9caa501581cc9538cc00137469e2f",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:16",
+            "input_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919",
+            "source_id": "member",
+            "member_span_m": [
+              0.75,
+              1.0
+            ]
+          },
+          {
+            "analysis_id": "an:element:17",
+            "input_id": "meshgen:e:6242895eaa66e602a76f009c813a8ceeb698b942f69a5a0b85b68b1121833ea3",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:18",
+            "input_id": "meshgen:e:7078d1c34e1a3f6db1c7b67394ce4b7aeb5580be048dc4e6901ad53a43b25c4e",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:19",
+            "input_id": "meshgen:e:746b966d1ac672731fec6f72904fb6749077a58ba6bddfd47fe3164c31210595",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:20",
+            "input_id": "meshgen:e:747e6ff576ecab9978617599c8cc3179e56c02ca0cfdcaaf338cef1a70187fdf",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:21",
+            "input_id": "meshgen:e:81a19cfa80e57ccfcdbda77a8acc02b40f3c1294e45915a4a49a7670e52856a8",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:22",
+            "input_id": "meshgen:e:8293cbece93970f92c83ecbb855f0085289ab13045857e5f2d6c5c0b5f935c56",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:23",
+            "input_id": "meshgen:e:87afeab990b1af4b7492f420cc81fb864ce623ff5b6733e2ef3e9272039cc8ea",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:24",
+            "input_id": "meshgen:e:8a360bd79747fbd46aab845dca9633a77f0342c05545334a8a64f35d13c97516",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:25",
+            "input_id": "meshgen:e:90092e64685bb0ef1f3b6376233bf3e3f9b1a6632005907f80596324b6c30657",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:26",
+            "input_id": "meshgen:e:967a47e8009d9ff11a2f49e4deea89588c75c3cb599b9d39fd3b6a9ac293734b",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:27",
+            "input_id": "meshgen:e:9c0047f89661ff74d7b3448009dcd1f38072f2f87cf2842128f98d50cab8b800",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:28",
+            "input_id": "meshgen:e:af80a8993df507acc870dc84929d7ba6d67a3ab66c3134a949b7afe62d6eae0a",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:29",
+            "input_id": "meshgen:e:afe6a7afc9012ad19a5051d55688169cd5edee6ee5c2b502fa06f85f9aedda0a",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:30",
+            "input_id": "meshgen:e:b28339db491fa899f1f358fe8d2da1c931712bbf67f0a584a630eda1aa8a6f1e",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:31",
+            "input_id": "meshgen:e:ba0090db2e60de13dc5224c3585f9bd9c0ba35fc17bc61488eb2cbcf50ce7cc7",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:32",
+            "input_id": "meshgen:e:be0afb6ebc18a303ae384b0656e85783b40776fb95598df4c67acd2a6a4d54d9",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:33",
+            "input_id": "meshgen:e:c059836d7c0cf68ba3c6345b91c5c251607871b21bcdf9c7459cd5316a458ed7",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:34",
+            "input_id": "meshgen:e:c5f2ad5736087852d91bfd568d6ea7a5c8a7c63eea95856ed06a90647a7f9a9a",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:35",
+            "input_id": "meshgen:e:cf870aff117e8a45ec82c793f99b18ab3600467eb1fdd2bf3a0138a0c1890417",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:36",
+            "input_id": "meshgen:e:d1d737e3bee9799e4c869f2915cbf9dfc74231147b90c6a4869e7f9578a9804c",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:37",
+            "input_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a",
+            "source_id": "member",
+            "member_span_m": [
+              0.3,
+              0.5
+            ]
+          },
+          {
+            "analysis_id": "an:element:38",
+            "input_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2",
+            "source_id": "member",
+            "member_span_m": [
+              0.0,
+              0.25
+            ]
+          },
+          {
+            "analysis_id": "an:element:39",
+            "input_id": "meshgen:e:f00377491e5b0899437fc7502816fc243c04d7a0a77300e0e36f1457dbaa4641",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:40",
+            "input_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5",
+            "source_id": "member",
+            "member_span_m": [
+              0.25,
+              0.3
+            ]
+          },
+          {
+            "analysis_id": "an:element:41",
+            "input_id": "meshgen:e:f5c84d303d61449e6cb3f0c1f0a9594b3282b8714c192848601482df5f1b4089",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:42",
+            "input_id": "meshgen:e:f6bcfe3549742d41160df5766b9f3818af7d04534b6695dd381a798894284dc7",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:43",
+            "input_id": "meshgen:e:fd192a110a2ac0baeab8082e4c33718eb1d1bb0e92f48f332a28454c102f881e",
+            "source_id": "e:0"
+          },
+          {
+            "analysis_id": "an:element:44",
+            "input_id": "meshgen:e:fe175faf13abb3a0c70159e6f61ccd372012d976da496c2396516af7525cc4e4",
+            "source_id": "e:0"
+          }
+        ]
+      },
+      "mesh_provenance": [],
+      "settings": {
+        "mesh": {
+          "artifact_id": "bdb755b2-9deb-4cc5-afe8-2e4e1e411f15",
+          "mesh_hash": "sha256:01febc764559b42fb6a9ee2d0504eeea8dbc57f29447b06b58505d69d0b5c2bc"
+        },
+        "compiler": {
+          "length_tolerance": 1e-10,
+          "jacobian_tolerance": 2.499999999999999e-13,
+          "reference_axis": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "coordinate_limit": 1000000000000.0,
+          "max_nodes": 5000,
+          "max_elements": 5000,
+          "max_cases": 1000,
+          "max_loads": 50000,
+          "topology_check_budget": 1000000,
+          "prescribed_displacements": []
+        },
+        "solver_options": [
+          {
+            "name": "condition_limit",
+            "value": 1000000000000.0
+          },
+          {
+            "name": "member_stations",
+            "value": 11
+          },
+          {
+            "name": "residual_tolerance",
+            "value": 1e-08
+          }
+        ],
+        "max_dofs": 50000,
+        "postprocessing": {
+          "version": "fea-post/1",
+          "implementation_hash": "sha256:674f0eb9f3ee9befc21241d9c566defbb90b0cc691297709976e64505c227e7d",
+          "policy": {
+            "version": "static-quality/1",
+            "warning_relative": 1e-10,
+            "failure_relative": 1e-08,
+            "force_absolute": 1e-07,
+            "moment_absolute": 1e-07,
+            "translation_absolute": 1e-12,
+            "rotation_absolute": 1e-12,
+            "energy_absolute": 1e-09
+          },
+          "combinations": [],
+          "envelopes": [
+            {
+              "id": "env",
+              "case_ids": [
+                "case:1",
+                "case:2"
+              ]
+            }
+          ],
+          "max_field_rows": 200000
+        }
+      },
+      "requirements": {
+        "dimension": 2,
+        "elements": [
+          "frame2d:euler_bernoulli",
+          "surface:plane-stress"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "constraints": [
+          "global_fixed"
+        ],
+        "loads": [
+          "edge_traction:global",
+          "nodal:global"
+        ],
+        "analyses": [
+          "linear_static"
+        ],
+        "mass": [],
+        "outputs": [
+          "member_force",
+          "plane_stress"
+        ],
+        "postprocessing": [
+          "envelope"
+        ]
+      },
+      "case_dag": [
+        {
+          "id": "case:1",
+          "kind": "linear_static",
+          "dependencies": [],
+          "patterns": [
+            {
+              "pattern_id": "p",
+              "factor": 1.0
+            }
+          ],
+          "cases": []
+        },
+        {
+          "id": "case:2",
+          "kind": "linear_static",
+          "dependencies": [],
+          "patterns": [
+            {
+              "pattern_id": "p",
+              "factor": -0.5
+            }
+          ],
+          "cases": []
+        }
+      ],
+      "budgets": {
+        "wall_time_seconds": 60.0,
+        "memory_mib": 256.0,
+        "max_dofs": 50000
+      },
+      "postprocessor_version": null,
+      "result_schema_version": "fea-plane-execution/1.0",
+      "result_stage": "raw",
+      "recovery_version": "native-plane-recovery/1",
+      "rule_id": "native-mixed-plane-linear/1",
+      "verification": {
+        "capabilities_hash": "sha256:6af0eafdc5a88eee44ec9a6cb9c031bee854fb54eeabbd5555b373792c458fae",
+        "rule_ids": [
+          "native-pure-plane-linear/1",
+          "native-mixed-plane-linear/1"
+        ],
+        "suite_version": "native-plane-analytic-acceptance/3",
+        "evidence_hash": "sha256:fe2760ee42cf95e79ee140e294577ca8e431de493384906c6f13d4f4d256403f"
+      },
+      "test_only": false
+    }
+  },
+  "fields": [
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.5,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "right",
+      "coordinates": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.525,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.525,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.55,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.55,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.575,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.575,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.6,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.6,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.625,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.625,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.6476509244211355,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.6476509244211355,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.65,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.65,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.675,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.675,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.7,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.7,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.725,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "interior",
+      "coordinates": [
+        0.725,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:5",
+      "station": 0.75,
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "side": "left",
+      "coordinates": [
+        0.75,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.75,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "right",
+      "coordinates": [
+        0.75,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.775,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.775,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.8,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.8,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.825,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.825,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.85,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.85,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.875,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.875,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.9,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.9,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.925,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.925,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.95,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.95,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 0.975,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "interior",
+      "coordinates": [
+        0.975,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.00000000000001
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:16",
+      "station": 1.0,
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "side": "left",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.3,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "right",
+      "coordinates": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.32,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.32,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.33999999999999997,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.33999999999999997,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.36,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.36,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.38,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.38,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.4,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.4,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.42000000000000004,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.42000000000000004,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.44,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.44,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.44747784125340295,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.44747784125340295,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.46,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.46,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.48,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "interior",
+      "coordinates": [
+        0.48,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000007
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:37",
+      "station": 0.5,
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "side": "left",
+      "coordinates": [
+        0.5,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.0,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "right",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.025,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.025,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.05,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.05,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.07500000000000001,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.07500000000000001,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.1,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.1,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.125,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.125,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.15000000000000002,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.15000000000000002,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.17500000000000002,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.17500000000000002,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.2,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.2,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.225,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "interior",
+      "coordinates": [
+        0.225,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000016
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:38",
+      "station": 0.25,
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "side": "left",
+      "coordinates": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.25,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "right",
+      "coordinates": [
+        0.25,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.255,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.255,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.26,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.26,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.2632599999526381,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.2632599999526381,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.265,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.265,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.27,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.27,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.275,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.275,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.28,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.28,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.285,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.285,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.29,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.29,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.295,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "interior",
+      "coordinates": [
+        0.295,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    },
+    {
+      "field": "member_force",
+      "unit": "N",
+      "coordinate_system": "local",
+      "location": "member_station",
+      "entity_id": "member",
+      "case_id": "case:1",
+      "components": [
+        12.000000000000004
+      ],
+      "component_names": [
+        "N"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:40",
+      "station": 0.3,
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "side": "left",
+      "coordinates": [
+        0.3,
+        0.0,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          -0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "envelopes": [
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.5,
+      "side": "right",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.5,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "right"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.5,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "right"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.525,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.525,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.525,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.55,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.55,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.55,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.575,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.575,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.575,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.6,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.6,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.6,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.625,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.625,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.625,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.6476509244211355,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.6476509244211355,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.6476509244211355,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.65,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.65,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.65,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.675,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.675,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.675,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.7,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.7,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.7,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.725,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.725,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.725,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+      "station": 0.75,
+      "side": "left",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.75,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "left"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.75,
+        "subelement_id": "meshgen:e:100c6afa18ae8283dc6f8943f34c80a36fe8998a976f4abe2e4581ce2429f7f3/an:element:5",
+        "side": "left"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.75,
+      "side": "right",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.75,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "right"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.75,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "right"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.775,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.775,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.775,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.8,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.8,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.8,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.825,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.825,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.825,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.85,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.85,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.85,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.875,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.875,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.875,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.9,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.9,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.9,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.925,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.925,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.925,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.95,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.95,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.95,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 0.975,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.975,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.975,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+      "station": 1.0,
+      "side": "left",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000005,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 1.0,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "left"
+      },
+      "maximum": {
+        "value": 12.00000000000001,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 1.0,
+        "subelement_id": "meshgen:e:5f6249e5af415600457589a5374367b1ed23157d5b681b680d0b01e61fde3919/an:element:16",
+        "side": "left"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.3,
+      "side": "right",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.3,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "right"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.3,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "right"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.32,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.32,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.32,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.33999999999999997,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.33999999999999997,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.33999999999999997,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.36,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.36,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.36,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.38,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.38,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.38,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.4,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.4,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.4,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.42000000000000004,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.42000000000000004,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.42000000000000004,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.44,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.44,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.44,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.44747784125340295,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.44747784125340295,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.44747784125340295,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.46,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.46,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.46,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.48,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.48,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.48,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+      "station": 0.5,
+      "side": "left",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.0000000000000036,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.5,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "left"
+      },
+      "maximum": {
+        "value": 12.000000000000007,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.5,
+        "subelement_id": "meshgen:e:eaec697799531f841f6157b1943fe20b2b33e4265bcfcb5430be82227fe8f75a/an:element:37",
+        "side": "left"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.0,
+      "side": "right",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.0,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "right"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.0,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "right"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.025,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.025,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.025,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.05,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.05,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.05,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.07500000000000001,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.07500000000000001,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.07500000000000001,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.1,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.1,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.1,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.125,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.125,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.125,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.15000000000000002,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.15000000000000002,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.15000000000000002,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.17500000000000002,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.17500000000000002,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.17500000000000002,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.2,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.2,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.2,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.225,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.225,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.225,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+      "station": 0.25,
+      "side": "left",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000008,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.25,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "left"
+      },
+      "maximum": {
+        "value": 12.000000000000016,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.25,
+        "subelement_id": "meshgen:e:ec5c21bee72a45d63d1daad4dedcb327736ccac90396dc88eeb45be58e0f8df2/an:element:38",
+        "side": "left"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.25,
+      "side": "right",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.25,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "right"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.25,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "right"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.255,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.255,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.255,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.26,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.26,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.26,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.2632599999526381,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.2632599999526381,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.2632599999526381,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.265,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.265,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.265,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.27,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.27,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.27,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.275,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.275,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.275,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.28,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.28,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.28,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.285,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.285,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.285,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.29,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.29,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.29,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.295,
+      "side": "interior",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.295,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.295,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "interior"
+      },
+      "co_occurring_vector": false
+    },
+    {
+      "envelope_id": "env",
+      "field": "member_force",
+      "entity_id": "member",
+      "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+      "station": 0.3,
+      "side": "left",
+      "component": "N",
+      "unit": "N",
+      "available": true,
+      "minimum": {
+        "value": -6.000000000000002,
+        "case_id": "case:2",
+        "entity_id": "member",
+        "station": 0.3,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "left"
+      },
+      "maximum": {
+        "value": 12.000000000000004,
+        "case_id": "case:1",
+        "entity_id": "member",
+        "station": 0.3,
+        "subelement_id": "meshgen:e:f4c6dfb668d632f6f52f3f496317de263a6c70ee03b0240c0222b0f2e09107f5/an:element:40",
+        "side": "left"
+      },
+      "co_occurring_vector": false
+    }
+  ],
+  "quality": "passed",
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 9532,
+    "exit_code": 0,
+    "elapsed_ms": 5983,
+    "cpu_ms": 4562,
+    "peak_memory_bytes": 136802304,
+    "log_bytes": 0,
+    "output_bytes": 790661,
+    "error_code": null
+  },
+  "original_revision_unchanged": true,
+  "foreign_tenant_rejected": true
+}

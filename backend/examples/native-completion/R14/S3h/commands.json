@@ -1,0 +1,7 @@
+[
+  "node --experimental-strip-types --test tests/fea-spectrum-map.test.mjs tests/fea-spectrum.test.mjs tests/fea-spectrum-history.test.mjs (cwd frontend)",
+  "node --experimental-strip-types --test tests/fea-modal-view.test.mjs (cwd frontend)",
+  "VITE_FEA_PROFILE=local npm run build (cwd frontend)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[map] --run-browser --timeout-seconds 240 --no-periodic-traceback (cwd backend; FEA_NATIVE_EVIDENCE_STEP=R14 FEA_NATIVE_EVIDENCE_RUN=S3h-browser; bundled Playwright path and installed Edge)",
+  "backend/.venv/Scripts/python.exe -m ruff check backend/tests/integration/db/test_r14_browser.py"
+]

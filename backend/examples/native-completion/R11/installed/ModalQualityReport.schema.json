@@ -1,0 +1,106 @@
+{
+  "$defs": {
+    "ModalQualityMetric": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "error": {
+          "minimum": 0,
+          "title": "Error",
+          "type": "number"
+        },
+        "limit": {
+          "exclusiveMinimum": 0,
+          "title": "Limit",
+          "type": "number"
+        },
+        "mode_index": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mode Index"
+        }
+      },
+      "required": [
+        "name",
+        "error",
+        "limit"
+      ],
+      "title": "ModalQualityMetric",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-modal-quality/1",
+      "default": "fea-modal-quality/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "quality_version": {
+      "const": "native-modal-quality/1",
+      "default": "native-modal-quality/1",
+      "title": "Quality Version",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "raw_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Raw Hash",
+      "type": "string"
+    },
+    "runtime_source_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Runtime Source Hash",
+      "type": "string"
+    },
+    "metrics": {
+      "items": {
+        "$ref": "#/$defs/ModalQualityMetric"
+      },
+      "maxItems": 4096,
+      "minItems": 1,
+      "title": "Metrics",
+      "type": "array"
+    },
+    "shape_is_physical_displacement": {
+      "const": false,
+      "default": false,
+      "title": "Shape Is Physical Displacement",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "status",
+    "input_hash",
+    "raw_hash",
+    "runtime_source_hash",
+    "metrics"
+  ],
+  "title": "ModalQualityReport",
+  "type": "object"
+}

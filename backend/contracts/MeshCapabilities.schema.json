@@ -1,0 +1,288 @@
+{
+  "$defs": {
+    "MeshProfileCapabilities": {
+      "additionalProperties": false,
+      "properties": {
+        "generator": {
+          "enum": [
+            "explicit",
+            "generate"
+          ],
+          "title": "Generator",
+          "type": "string"
+        },
+        "generator_version": {
+          "enum": [
+            "explicit-planar/1",
+            "structured-rectangle/1",
+            "structured-boundary/1",
+            "structured-cartesian/1"
+          ],
+          "title": "Generator Version",
+          "type": "string"
+        },
+        "source_domain": {
+          "enum": [
+            "explicit_planar_mesh",
+            "axis_aligned_rectangles",
+            "cartesian_rectangles"
+          ],
+          "title": "Source Domain",
+          "type": "string"
+        },
+        "topologies": {
+          "default": [
+            "plane3",
+            "plane4"
+          ],
+          "items": {
+            "enum": [
+              "plane3",
+              "plane4"
+            ],
+            "type": "string"
+          },
+          "title": "Topologies",
+          "type": "array"
+        },
+        "member_kinds": {
+          "items": {
+            "enum": [
+              "frame2d",
+              "truss2d",
+              "frame3d"
+            ],
+            "type": "string"
+          },
+          "title": "Member Kinds",
+          "type": "array"
+        },
+        "member_placement": {
+          "enum": [
+            "explicit_compatible",
+            "region_boundary",
+            "unsupported"
+          ],
+          "title": "Member Placement",
+          "type": "string"
+        },
+        "subdivides_members": {
+          "title": "Subdivides Members",
+          "type": "boolean"
+        },
+        "requires_compilable_source_mesh": {
+          "title": "Requires Compilable Source Mesh",
+          "type": "boolean"
+        },
+        "target_size_required": {
+          "title": "Target Size Required",
+          "type": "boolean"
+        },
+        "rectangular_openings": {
+          "default": false,
+          "title": "Rectangular Openings",
+          "type": "boolean"
+        },
+        "dimensions": {
+          "default": [
+            2
+          ],
+          "items": {
+            "enum": [
+              2,
+              3
+            ],
+            "type": "integer"
+          },
+          "title": "Dimensions",
+          "type": "array"
+        }
+      },
+      "required": [
+        "generator",
+        "generator_version",
+        "source_domain",
+        "member_kinds",
+        "member_placement",
+        "subdivides_members",
+        "requires_compilable_source_mesh",
+        "target_size_required"
+      ],
+      "title": "MeshProfileCapabilities",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "profiles": {
+      "default": [],
+      "description": "Per-profile requirements; empty for historical responses without discovery.",
+      "items": {
+        "$ref": "#/$defs/MeshProfileCapabilities"
+      },
+      "title": "Profiles",
+      "type": "array"
+    },
+    "maximum_geometry_span_m": {
+      "default": 8.379879956214122e+152,
+      "exclusiveMinimum": 0,
+      "title": "Maximum Geometry Span M",
+      "type": "number"
+    },
+    "boundary_generation_version": {
+      "const": "structured-boundary/1",
+      "default": "structured-boundary/1",
+      "title": "Boundary Generation Version",
+      "type": "string"
+    },
+    "boundary_generation_members": {
+      "const": true,
+      "default": true,
+      "title": "Boundary Generation Members",
+      "type": "boolean"
+    },
+    "boundary_generation_requires_compilable_source_mesh": {
+      "const": false,
+      "default": false,
+      "title": "Boundary Generation Requires Compilable Source Mesh",
+      "type": "boolean"
+    },
+    "frozen_plan_references": {
+      "const": true,
+      "default": true,
+      "title": "Frozen Plan References",
+      "type": "boolean"
+    },
+    "frozen_plan_engines": {
+      "default": [
+        "native-plane-2d",
+        "native-shell-3d",
+        "native-connected-3d"
+      ],
+      "items": {
+        "enum": [
+          "native-plane-2d",
+          "native-shell-3d",
+          "native-connected-3d"
+        ],
+        "type": "string"
+      },
+      "title": "Frozen Plan Engines",
+      "type": "array"
+    },
+    "generator": {
+      "const": "explicit",
+      "default": "explicit",
+      "title": "Generator",
+      "type": "string"
+    },
+    "generator_version": {
+      "const": "explicit-planar/1",
+      "default": "explicit-planar/1",
+      "title": "Generator Version",
+      "type": "string"
+    },
+    "implementation_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Implementation Hash",
+      "type": "string"
+    },
+    "topologies": {
+      "default": [
+        "plane3",
+        "plane4"
+      ],
+      "items": {
+        "enum": [
+          "plane3",
+          "plane4"
+        ],
+        "type": "string"
+      },
+      "title": "Topologies",
+      "type": "array"
+    },
+    "automatic_generation": {
+      "default": true,
+      "title": "Automatic Generation",
+      "type": "boolean"
+    },
+    "generation_version": {
+      "const": "structured-rectangle/1",
+      "default": "structured-rectangle/1",
+      "title": "Generation Version",
+      "type": "string"
+    },
+    "generation_domain": {
+      "const": "axis_aligned_rectangles",
+      "default": "axis_aligned_rectangles",
+      "title": "Generation Domain",
+      "type": "string"
+    },
+    "generation_boundary_members": {
+      "const": false,
+      "default": false,
+      "title": "Generation Boundary Members",
+      "type": "boolean"
+    },
+    "generated_support_policy": {
+      "const": "original_nodes_only",
+      "default": "original_nodes_only",
+      "title": "Generated Support Policy",
+      "type": "string"
+    },
+    "holes": {
+      "const": false,
+      "default": false,
+      "title": "Holes",
+      "type": "boolean"
+    },
+    "concave_single_cells": {
+      "const": false,
+      "default": false,
+      "title": "Concave Single Cells",
+      "type": "boolean"
+    },
+    "concave_explicit_unions": {
+      "const": true,
+      "default": true,
+      "title": "Concave Explicit Unions",
+      "type": "boolean"
+    },
+    "embedded_members": {
+      "const": false,
+      "default": false,
+      "title": "Embedded Members",
+      "type": "boolean"
+    },
+    "boundary_members": {
+      "const": true,
+      "default": true,
+      "title": "Boundary Members",
+      "type": "boolean"
+    },
+    "automatic_node_merging": {
+      "const": false,
+      "default": false,
+      "title": "Automatic Node Merging",
+      "type": "boolean"
+    },
+    "requires_compilable_revision": {
+      "const": true,
+      "default": true,
+      "title": "Requires Compilable Revision",
+      "type": "boolean"
+    },
+    "maximum_artifact_bytes": {
+      "const": 8388608,
+      "default": 8388608,
+      "title": "Maximum Artifact Bytes",
+      "type": "integer"
+    }
+  },
+  "required": [
+    "implementation_hash"
+  ],
+  "title": "MeshCapabilities",
+  "type": "object"
+}

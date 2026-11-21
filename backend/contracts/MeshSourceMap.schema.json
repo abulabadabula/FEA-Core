@@ -1,0 +1,51 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "source_entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Entity Id",
+      "type": "string"
+    },
+    "entity_kind": {
+      "enum": [
+        "node",
+        "element"
+      ],
+      "title": "Entity Kind",
+      "type": "string"
+    },
+    "analysis_entity_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Analysis Entity Ids",
+      "type": "array"
+    },
+    "analysis_node_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Analysis Node Ids",
+      "type": "array"
+    },
+    "render_entity_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Render Entity Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "source_entity_id",
+    "entity_kind",
+    "analysis_entity_ids",
+    "analysis_node_ids"
+  ],
+  "title": "MeshSourceMap",
+  "type": "object"
+}

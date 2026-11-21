@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "csv",
+      "default": "csv",
+      "title": "Format",
+      "type": "string"
+    },
+    "expected_receipt_checksum": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Expected Receipt Checksum",
+      "type": "string"
+    }
+  },
+  "required": [
+    "expected_receipt_checksum"
+  ],
+  "title": "SpectrumCSVRequest",
+  "type": "object"
+}

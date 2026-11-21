@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="8" time="103.255" timestamp="2026-11-16T16:41:03.231131+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_cancellation[solving]" time="17.029" /><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_cancellation[publication]" time="12.768" /><testcase classname="tests.integration.db.test_r18_limits" name="test_actual_material_resource_failure[wall]" time="12.021"><failure message="AssertionError: assert (None == 'WALL_TIME_LIMIT')&#10; +  where None = ProcessMeasurements(isolation='windows-job-object/1', pid=972, exit_code=0, elapsed_ms=2688, cpu_ms=2312, peak_memory_bytes=113250304, log_bytes=0, output_bytes=7333, error_code=None).error_code">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002055A7BCCB0&gt;, [{'Authorization': 'Bearer fea_A9RlKyeUKRDndQY4sNqAfZ...orkers.runner.worker.Worker object at 0x000002055A7BCDA0&gt;, &lt;fastapi.applications.FastAPI object at 0x000002055AFB0C80&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002055ABF5760&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002055428AAC0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:59282/fea_test_9aefec123ee64f209c90a6ef6aa60fbc)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-817/test_actual_material_resource_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002055A7BEC30&gt;
+limit = 'wall'
+
+    @pytest.mark.parametrize('limit',['wall','memory'])
+    def test_actual_material_resource_failure(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,limit):
+        measurements,configured = observe_process(monkeypatch)
+        document,settings = definition()
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings,wall=3 if limit == 'wall' else 60,memory=32 if limit == 'memory' else 512)
+        worker = runner(direct_http,tmp_path);result = worker.tick()
+        reaped = result is None
+        if reaped:
+            assert limit == 'wall'
+            assert [str(value) for value in worker.queue.reap()] == [job] and worker.queue.reap() == ()
+        else: assert str(result.job_id) == job
+        status = terminal(direct_http,admin_engine,prefix,job,'failed',attempt_state='expired' if reaped else None)
+        assert status['job']['error_code'] in ({'WALL_TIME_LIMIT'} if limit == 'wall' else {'OUT_OF_MEMORY','PROCESS_CRASH'}),status
+        assert len(measurements) == len(configured) == 1
+&gt;       if limit == 'wall': assert measurements[0].error_code == 'WALL_TIME_LIMIT' and configured[0].wall_seconds &lt;= 3
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert (None == 'WALL_TIME_LIMIT')
+E        +  where None = ProcessMeasurements(isolation='windows-job-object/1', pid=972, exit_code=0, elapsed_ms=2688, cpu_ms=2312, peak_memory_bytes=113250304, log_bytes=0, output_bytes=7333, error_code=None).error_code
+
+tests\integration\db\test_r18_limits.py:125: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r18_limits" name="test_actual_material_resource_failure[memory]" time="9.959" /><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_revocation[solving-credential]" time="12.606" /><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_revocation[solving-membership]" time="12.475" /><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_revocation[publication_authorization-credential]" time="11.665" /><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_revocation[publication_authorization-membership]" time="12.963" /></testsuite></testsuites>

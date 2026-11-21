@@ -1,0 +1,101 @@
+{
+  "stage": "M21-boundary",
+  "status": "READY_FOR_REVIEW",
+  "date": "2026-10-27",
+  "sources": 179,
+  "source_tree_hash": "sha256:6cb803d9c3de9d4eef9041ea578e11f446e8fbfbc0ab51b15aad7f193147a9f0",
+  "installed_tree_hash": "sha256:6cb803d9c3de9d4eef9041ea578e11f446e8fbfbc0ab51b15aad7f193147a9f0",
+  "ordinary": {
+    "tests": 1117,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "boundary_tests": 51,
+    "duration_seconds": 265.195,
+    "receipt_hash": "sha256:3dd14d2cffda75a2ab130c869ba0c400dae3447a9be910158143a305a5e8e318"
+  },
+  "postgres": {
+    "run": "run-7c931f23668543c79bf2dbf12654dd1b",
+    "totals": {
+      "tests": 20,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "receipt_hash": "sha256:3b6d962895b3cf732828bd93fa66a33fd43b3998100f7f06a2253fa82bf5a314"
+  },
+  "observations": [
+    "boundary-observed-frame2d-plane3.json",
+    "boundary-observed-frame2d-plane4.json",
+    "boundary-observed-truss2d-plane3.json",
+    "boundary-observed-truss2d-plane4.json"
+  ],
+  "mesh_hash": "sha256:c5729957d4069611ca22011cc572ff4db46a4f08008b707d4e511d0b663efe69",
+  "mesher_implementation_hash": "sha256:32348454b0f48f78d7200ec8793ef205d94d0e4e77431a8f0220a0ca05b06a1b",
+  "lock_hash": "sha256:962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "test_tree_hash": "sha256:b3ce66d048c69eeb1766fbee5939c4596a1f4a209e0632815b55047395d9df00",
+  "schemas": 157,
+  "openapi_hash": "sha256:ea04d95492bc03f504e073c35f08684f3db18bf0777b59336155f60c087bbe89",
+  "frontend_contract_hash": "sha256:71816cb91a71cbacd26588578fc460d97a7f61d10385ad7b695d2538e6325c1a",
+  "client_tests": {
+    "frontend": {
+      "tests": 70,
+      "pass": 70,
+      "fail": 0,
+      "skipped": 0
+    },
+    "api": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "skipped": 0
+    }
+  },
+  "installed_smoke": {
+    "base": {
+      "installed_sources_equal": 179,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 44,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 179,
+      "packaged_migration_head": "0011_model_proposals",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 44,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "pynite_engine_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "test_hashes": {
+    "tests\\numerical\\meshing\\test_boundary.py": "sha256:af42e230902afdcb16f0998306ed9c855c511900cc8885c609519bc176bdb6e1",
+    "tests\\integration\\db\\test_mesh_plans.py": "sha256:b43d4f7c07d7823bc388ca6854775627d2a6600da1875e7fdc1bec1064a4c051"
+  },
+  "failed_first_pg_run": "run-211388b24d1b4730a421722f5ccbc5b4",
+  "failed_first_pg_reason": "Test requested envelope page 1000; existing maximum is 500; four Workers had solved successfully",
+  "limitations": [
+    "Actual Linux isolation not tested",
+    "Full database/browser/TCP suite not rerun",
+    "Historical Windows native crash root cause unconfirmed",
+    "M24 own 3D deferred"
+  ]
+}

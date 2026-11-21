@@ -1,0 +1,235 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 2,
+    "units": {
+      "force": "N",
+      "length": "m",
+      "mass": "kg",
+      "time": "s",
+      "angle": "rad"
+    },
+    "coordinate_system": {
+      "plane": "XY",
+      "up_axis": "Y",
+      "handedness": "right"
+    },
+    "gravity": null,
+    "nodes": [
+      {
+        "id": "a",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "b",
+        "coordinates": [
+          1.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "c",
+        "coordinates": [
+          1.0,
+          1.0,
+          0.0
+        ]
+      },
+      {
+        "id": "d",
+        "coordinates": [
+          0.0,
+          1.0,
+          0.0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "m",
+        "kind": "isotropic_elastic",
+        "E": 200000000000.0,
+        "nu": 0.3,
+        "mass_density": 1000.0,
+        "G": null
+      }
+    ],
+    "sections": [
+      {
+        "id": "s",
+        "kind": "surface",
+        "material_id": "m",
+        "thickness": 0.1,
+        "behavior": "plane-stress"
+      },
+      {
+        "id": "member:s",
+        "kind": "frame2d",
+        "material_id": "m",
+        "A": 0.01,
+        "Iz": 0.00001
+      }
+    ],
+    "elements": [
+      {
+        "id": "e:0",
+        "kind": "surface",
+        "formulation": "plane-stress",
+        "node_ids": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "section_id": "s"
+      },
+      {
+        "id": "member",
+        "kind": "frame2d",
+        "formulation": "euler_bernoulli",
+        "node_ids": [
+          "a",
+          "b"
+        ],
+        "section_id": "member:s"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "a",
+        "fixed_dofs": [
+          "UX",
+          "UY"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "d",
+        "fixed_dofs": [
+          "UX"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "a",
+        "fixed_dofs": [
+          "RZ"
+        ],
+        "coordinate_system": "global"
+      },
+      {
+        "node_id": "b",
+        "fixed_dofs": [
+          "RZ"
+        ],
+        "coordinate_system": "global"
+      }
+    ],
+    "constraints": [],
+    "load_patterns": [
+      {
+        "id": "p",
+        "name": "Analytical plane",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "id": "t",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "e:0",
+        "coordinate_system": "global",
+        "value": [
+          1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 1
+      },
+      {
+        "id": "axial",
+        "kind": "nodal",
+        "pattern_id": "p",
+        "target_id": "b",
+        "coordinate_system": "global",
+        "force": [
+          12.0,
+          0.0,
+          0.0
+        ],
+        "moment": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      {
+        "id": "left",
+        "kind": "edge_traction",
+        "pattern_id": "p",
+        "target_id": "e:0",
+        "coordinate_system": "global",
+        "value": [
+          -1200.0,
+          0.0,
+          0.0
+        ],
+        "edge": 3
+      },
+      {
+        "id": "balance",
+        "kind": "nodal",
+        "pattern_id": "p",
+        "target_id": "a",
+        "coordinate_system": "global",
+        "force": [
+          -12.0,
+          0.0,
+          0.0
+        ],
+        "moment": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "p",
+            "factor": 1.0
+          }
+        ]
+      }
+    ],
+    "load_combinations": [],
+    "mass_sources": [],
+    "functions": [],
+    "groups": [],
+    "metadata": {}
+  },
+  "revision_id": "00000000-0000-0000-0000-000000005590",
+  "settings": {
+    "generator": "explicit",
+    "generator_version": "explicit-planar/1",
+    "seed": 0,
+    "target_size_m": null,
+    "absolute_tolerance_m": 1e-12,
+    "relative_tolerance": 1e-10,
+    "minimum_scaled_jacobian": 1e-10,
+    "maximum_aspect_ratio": 1000.0,
+    "max_nodes": 5000,
+    "max_elements": 5000,
+    "topology_check_budget": 1000000
+  }
+}

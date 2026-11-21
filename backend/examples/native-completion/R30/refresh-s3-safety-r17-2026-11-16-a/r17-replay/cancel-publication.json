@@ -1,0 +1,72 @@
+{
+  "boundary": "publication",
+  "status": {
+    "job": {
+      "kind": "unilateral_axial",
+      "job_id": "f9caa9d7-8e56-4018-b651-0665704323b8",
+      "tenant_id": "a75f465f-971f-44ea-b06c-7ec0e7d581ce",
+      "project_id": "a94d2304-5352-4224-86cb-71449469cce0",
+      "created_by": "d73c0664-f9ac-4b92-8ea7-ce2fec93d88a",
+      "revision_id": "c0f4b03e-5f5d-45ae-a043-5f14e2ccac4f",
+      "plan_id": "1fa9f2e0-98c1-4b5c-b8a0-a9e8e600ed4a",
+      "plan_hash": "sha256:899fde2a7932ff9402abf4528e3e41ec71bd84b069fe7e8dd9e3b3e8ce7c7359",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 4334,
+      "created_at": "2026-11-16T16:40:05.579335+13:00",
+      "available_at": "2026-11-16T16:40:05.579335+13:00",
+      "finished_at": "2026-11-16T16:40:10.196835+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "settings": {
+        "id": "axial",
+        "idealization": "axial_only_from_eb_geometry/1",
+        "assignments": [
+          {
+            "element_id": "e0",
+            "behavior": "bilateral"
+          }
+        ],
+        "case_ids": [
+          "case:1"
+        ],
+        "max_iterations": 40,
+        "force_tolerance_n": 1e-07,
+        "extension_tolerance_m": 1e-12,
+        "member_load_policy": "reject_member_loads_and_active_self_weight",
+        "mass_policy": "not_used_in_static_axial_analysis",
+        "geometric_policy": "fixed_geometry_no_pdelta"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-axial-task/1",
+      "source_plan_id": "1fa9f2e0-98c1-4b5c-b8a0-a9e8e600ed4a",
+      "source_plan_hash": "sha256:899fde2a7932ff9402abf4528e3e41ec71bd84b069fe7e8dd9e3b3e8ce7c7359",
+      "revision_id": "c0f4b03e-5f5d-45ae-a043-5f14e2ccac4f",
+      "compiled_hash": "sha256:6185ac9bc7833a798719911009b429f81ce64d81fd5eca5588c60dd6ddaaec3f",
+      "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+    },
+    "output": null,
+    "diagnostic": null
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 4276,
+    "exit_code": 0,
+    "elapsed_ms": 3297,
+    "cpu_ms": 2921,
+    "peak_memory_bytes": 114008064,
+    "log_bytes": 0,
+    "output_bytes": 2083,
+    "error_code": null
+  }
+}

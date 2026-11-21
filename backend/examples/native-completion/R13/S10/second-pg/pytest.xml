@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="5" time="331.800" timestamp="2026-11-07T21:47:57.756286+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r13_scale" name="test_installed_complete_sparse_scale[64-success]" time="69.780" /><testcase classname="tests.integration.db.test_r13_scale" name="test_installed_complete_sparse_scale[240-success]" time="61.097" /><testcase classname="tests.integration.db.test_r13_scale" name="test_installed_complete_sparse_scale[480-capacity]" time="90.405" /><testcase classname="tests.integration.db.test_r13_scale" name="test_installed_complete_sparse_scale[240-wall]" time="56.837"><failure message="AssertionError: assert None == 'WALL_TIME_LIMIT'">http = (&lt;starlette.testclient.TestClient object at 0x000002B65E39D520&gt;, [{'Authorization': 'Bearer fea_pHWVY_TX48zt_93JTpmC2M...orkers.runner.worker.Worker object at 0x000002B660058440&gt;, &lt;fastapi.applications.FastAPI object at 0x000002B65FE07FB0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002B65D9534D0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002B65E08ED40&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:60648/fea_test_8fa5e984dc194275aa55d0424715b1f0)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002B66066CC80&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+count = 240, scenario = 'wall'
+
+    @pytest.mark.parametrize(
+        "count,scenario",
+        [
+            (64, "success"),
+            (240, "success"),
+            (480, "capacity"),
+            (240, "wall"),
+            (240, "cancel"),
+        ],
+    )
+    def test_installed_complete_sparse_scale(
+        http, pipeline, admin_engine, monkeypatch, installed_runtime, count, scenario
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+        import fea_backend.workers.runner.worker as runner
+    
+        client, headers, worker, app = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"].update(
+            method="reciprocal_sparse_coordinate/1", verification="sparse_inertia/1"
+        )
+        request["settings"]["modal"]["mass"] = mass(count)
+        if scenario == "wall":
+            request["analysis"]["wall_time_seconds"] = 30
+        prefix, revision = save(
+            http, pipeline, CanonicalModel.model_validate(document(count)).model_dump(mode="json")
+        )
+        planned = client.post(
+            prefix + "/analysis-plans",
+            headers=headers[0],
+            json=dict(revision_id=revision, request=request),
+        )
+        assert planned.status_code == 201, planned.text
+        plan = planned.json()["plan"]
+        frozen = plan["execution"]["modal"]
+        assert frozen["reduced_dofs"] == count and frozen["reference_version"] == "sparse_inertia/1"
+        created = client.post(
+            prefix + "/analysis-jobs",
+            headers={**headers[0], "Idempotency-Key": f"r13-scale-{count}-{scenario}"},
+            json=dict(plan_id=plan["plan_id"], expected_plan_hash=plan["plan_hash"]),
+        )
+        assert created.status_code == 202, created.text
+        job = created.json()
+        phases, processes, cancelled = [], [], []
+        start = perf_counter()
+        run = numerical.run_process
+    
+        def installed(argv, directory, limits, cancel, tick):
+            result = run((installed_runtime, *argv[1:]), directory, limits, cancel, tick)
+            wait_dead(result.pid)
+            outcome = directory / "outcome.json"
+            processes.append(
+                dict(
+                    measurements=result.model_dump(mode="json"),
+                    limits=limits.model_dump(mode="json"),
+                    outcome=json.loads(outcome.read_bytes()) if outcome.exists() else None,
+                )
+            )
+            return result
+    
+        monkeypatch.setattr(numerical, "run_process", installed)
+        execute = runner.execute
+    
+        def observe(context, directory, cancel, progress):
+            def event(value):
+                progress(value)
+                phases.append(dict(phase=value.phase, elapsed_seconds=perf_counter() - start))
+                if scenario == "cancel" and value.phase == "postprocessing" and not cancelled:
+                    app.state.jobs.cancel(
+                        pipeline[2][0], pipeline[3][0].project_id, UUID(job["job_id"])
+                    )
+                    cancelled.append("postprocessing")
+    
+            return execute(context, directory, cancel, event)
+    
+        monkeypatch.setattr(runner, "execute", observe)
+        value = worker.tick()
+        # A frozen deadline can also expire the lease. Settle through the real reaper.
+        reaped = worker.queue.reap(limit=100)
+        state = client.get(prefix + f"/analysis-jobs/{job['job_id']}", headers=headers[0]).json()
+        published = isinstance(value, PublishedModalResult)
+        analytic = expected(count)
+        receipt = dict(
+            count=count,
+            scenario=scenario,
+            total_mass_kg=TOTAL_MASS,
+            installed_python=installed_runtime,
+            plan=plan,
+            job=job,
+            phases=phases,
+            processes=processes,
+            elapsed_seconds=perf_counter() - start,
+            state=state,
+            published=published,
+            reaped=[str(v) for v in reaped],
+            expected=analytic,
+            engineering_scale_qualified=False,
+            header=value.header.model_dump(mode="json") if published else None,
+        )
+        # Write before assertions so failed/limited trials remain reviewable.
+        (completion_evidence("R13") / f"scale-{count}-{scenario}.json").write_text(
+            json.dumps(receipt, indent=2), encoding="utf-8"
+        )
+        assert len(processes) == 1 and processes[0]["measurements"]["pid"] &gt; 0
+        assert processes[0]["measurements"]["isolation"] == "windows-job-object/1"
+        assert processes[0]["limits"]["wall_seconds"] &lt;= (30 if scenario == "wall" else 60)
+        if scenario == "cancel":
+            assert cancelled == ["postprocessing"]
+            assert (
+                state["state"] == "cancelled"
+                and processes[0]["measurements"]["error_code"] == "CANCELLED"
+            )
+        elif (
+            scenario == "capacity"
+            and not published
+            and state["error_code"] == "MODAL_SPARSE_REFERENCE_UNRESOLVED"
+        ):
+            # A capacity probe must preserve numerical uncertainty as a refusal;
+            # it is not evidence that this matrix size is supported.
+            assert state["state"] == "failed"
+            assert any(v["phase"] == "postprocessing" for v in phases)
+            assert processes[0]["measurements"]["error_code"] is None
+            assert processes[0]["outcome"] == dict(
+                status="failed", error_code="MODAL_SPARSE_REFERENCE_UNRESOLVED"
+            )
+        elif scenario == "wall" or (scenario == "capacity" and not published):
+            assert state["state"] == "failed" and state["error_code"] == "WALL_TIME_LIMIT", state
+&gt;           assert processes[0]["measurements"]["error_code"] == "WALL_TIME_LIMIT"
+E           AssertionError: assert None == 'WALL_TIME_LIMIT'
+
+tests\integration\db\test_r13_scale.py:166: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r13_scale" name="test_installed_complete_sparse_scale[240-cancel]" time="49.717" /></testsuite></testsuites>

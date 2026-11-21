@@ -1,0 +1,217 @@
+{
+  "$defs": {
+    "AxialCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "loads": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AxialLoad"
+          },
+          "maxItems": 1000,
+          "title": "Loads",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "AxialCase",
+      "type": "object"
+    },
+    "AxialLoad": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "force_n": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Force N",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "force_n"
+      ],
+      "title": "AxialLoad",
+      "type": "object"
+    },
+    "AxialMember": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "node_i": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node I",
+          "type": "string"
+        },
+        "node_j": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node J",
+          "type": "string"
+        },
+        "axial_rigidity_n": {
+          "exclusiveMinimum": 0,
+          "title": "Axial Rigidity N",
+          "type": "number"
+        },
+        "behavior": {
+          "enum": [
+            "bilateral",
+            "tension_only",
+            "compression_only"
+          ],
+          "title": "Behavior",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "node_i",
+        "node_j",
+        "axial_rigidity_n",
+        "behavior"
+      ],
+      "title": "AxialMember",
+      "type": "object"
+    },
+    "AxialNode": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "coordinates_m": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates M",
+          "type": "array"
+        },
+        "restrained": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "boolean"
+            }
+          ],
+          "title": "Restrained",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "coordinates_m",
+        "restrained"
+      ],
+      "title": "AxialNode",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-unilateral-axial/1",
+      "default": "fea-unilateral-axial/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/AxialNode"
+      },
+      "maxItems": 200,
+      "minItems": 2,
+      "title": "Nodes",
+      "type": "array"
+    },
+    "members": {
+      "items": {
+        "$ref": "#/$defs/AxialMember"
+      },
+      "maxItems": 1000,
+      "minItems": 1,
+      "title": "Members",
+      "type": "array"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/AxialCase"
+      },
+      "maxItems": 32,
+      "minItems": 1,
+      "title": "Cases",
+      "type": "array"
+    },
+    "max_iterations": {
+      "default": 40,
+      "maximum": 100,
+      "minimum": 2,
+      "title": "Max Iterations",
+      "type": "integer"
+    },
+    "force_tolerance_n": {
+      "default": 1e-07,
+      "exclusiveMinimum": 0,
+      "title": "Force Tolerance N",
+      "type": "number"
+    },
+    "extension_tolerance_m": {
+      "default": 1e-12,
+      "exclusiveMinimum": 0,
+      "title": "Extension Tolerance M",
+      "type": "number"
+    }
+  },
+  "required": [
+    "nodes",
+    "members",
+    "cases"
+  ],
+  "title": "UnilateralInput",
+  "type": "object"
+}

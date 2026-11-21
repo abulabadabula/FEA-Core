@@ -1,0 +1,246 @@
+{
+  "stage": "offline_plane_raw",
+  "implementation_version": "native-plane/1",
+  "implementation_hash": "sha256:df73c673341181aa64c41c1ad0e4a63163111775919447d193fb6c39645ac57b",
+  "request_hash": "sha256:31f43290144b3ab07e9e82eae72c76c03a2edadb3f6fa8b00dc4870091921fd1",
+  "revision_hash": "sha256:54a1715a501d9a234a068797158e947b5a2c344d5932d3c7078994f677813e41",
+  "compiled_hash": "sha256:beaf35d5e53e8e2e44c439d5da0922227ad0f707d51f64e8234786a751f9b1a7",
+  "dof_map": {
+    "entries": [
+      {
+        "index": 0,
+        "node_id": "node:a",
+        "analysis_node_id": "an:node:0",
+        "dof": "UX",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 1,
+        "node_id": "node:a",
+        "analysis_node_id": "an:node:0",
+        "dof": "UY",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 2,
+        "node_id": "node:b",
+        "analysis_node_id": "an:node:1",
+        "dof": "UX",
+        "prescribed_value": null
+      },
+      {
+        "index": 3,
+        "node_id": "node:b",
+        "analysis_node_id": "an:node:1",
+        "dof": "UY",
+        "prescribed_value": null
+      },
+      {
+        "index": 4,
+        "node_id": "node:c",
+        "analysis_node_id": "an:node:2",
+        "dof": "UX",
+        "prescribed_value": null
+      },
+      {
+        "index": 5,
+        "node_id": "node:c",
+        "analysis_node_id": "an:node:2",
+        "dof": "UY",
+        "prescribed_value": null
+      },
+      {
+        "index": 6,
+        "node_id": "node:d",
+        "analysis_node_id": "an:node:3",
+        "dof": "UX",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 7,
+        "node_id": "node:d",
+        "analysis_node_id": "an:node:3",
+        "dof": "UY",
+        "prescribed_value": null
+      }
+    ],
+    "free_indices": [
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    "constrained_indices": [
+      0,
+      1,
+      6
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "case:1",
+      "displacements": [
+        0.0,
+        0.0,
+        6.000000000000004e-9,
+        2.429027945323303e-24,
+        6e-9,
+        -1.799999999999999e-9,
+        0.0,
+        -1.800000000000001e-9
+      ],
+      "applied_loads": [
+        0.0,
+        0.0,
+        60.0,
+        0.0,
+        60.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "reactions": [
+        -60.00000000000003,
+        1.7763568394002505e-15,
+        1.4210854715202004e-14,
+        1.7763568394002505e-15,
+        1.4210854715202004e-14,
+        -3.3306690738754696e-15,
+        -60.0,
+        0.0
+      ],
+      "measurements": {
+        "free_residual": 2.3684757858669996e-16,
+        "equilibrium": [
+          -2.842170943040401e-14,
+          1.7763568394002505e-15,
+          0.0
+        ],
+        "equilibrium_relative": 1.1842378929335e-16,
+        "energy_basis": "condensed_nodal",
+        "discrete_strain_energy": 3.600000000000002e-7,
+        "load_work": 7.200000000000003e-7,
+        "prescribed_work": 0.0,
+        "energy_relative": 1.4705433112053817e-16,
+        "quality_certified": false
+      }
+    }
+  ],
+  "plane_elements": [
+    {
+      "entity_id": "cell:0",
+      "case_id": "case:1",
+      "topology": "plane4",
+      "formulation": "plane-stress",
+      "basis": "raw_integration_points_global_XY",
+      "smoothed": false,
+      "points": [
+        {
+          "natural_coordinates": [
+            -0.5773502691896258,
+            -0.5773502691896258
+          ],
+          "coordinates": [
+            0.21132486540518708,
+            0.21132486540518708,
+            0.0
+          ],
+          "integration_measure": 0.025,
+          "strain": [
+            6.000000000000003e-9,
+            -1.800000000000001e-9,
+            1.4992648602523627e-24
+          ],
+          "stress": [
+            1200.0000000000007,
+            -3.2493664314677605e-14,
+            1.1532806617325865e-13
+          ],
+          "epsilon_zz": -1.8000000000000008e-9,
+          "sigma_zz": 0.0
+        },
+        {
+          "natural_coordinates": [
+            0.5773502691896258,
+            -0.5773502691896258
+          ],
+          "coordinates": [
+            0.7886751345948129,
+            0.21132486540518708,
+            0.0
+          ],
+          "integration_measure": 0.025,
+          "strain": [
+            6.000000000000003e-9,
+            -1.800000000000001e-9,
+            -9.822769774067204e-25
+          ],
+          "stress": [
+            1200.0000000000007,
+            -3.2493664314677605e-14,
+            -7.555976749282464e-14
+          ],
+          "epsilon_zz": -1.8000000000000008e-9,
+          "sigma_zz": 0.0
+        },
+        {
+          "natural_coordinates": [
+            0.5773502691896258,
+            0.5773502691896258
+          ],
+          "coordinates": [
+            0.7886751345948129,
+            0.7886751345948129,
+            0.0
+          ],
+          "integration_measure": 0.025,
+          "strain": [
+            6.000000000000001e-9,
+            -1.800000000000001e-9,
+            -1.2407709188295415e-24
+          ],
+          "stress": [
+            1200.0000000000002,
+            -1.9611180745703473e-13,
+            -9.544391683304166e-14
+          ],
+          "epsilon_zz": -1.7999999999999998e-9,
+          "sigma_zz": 0.0
+        },
+        {
+          "natural_coordinates": [
+            -0.5773502691896258,
+            0.5773502691896258
+          ],
+          "coordinates": [
+            0.21132486540518708,
+            0.7886751345948129,
+            0.0
+          ],
+          "integration_measure": 0.025,
+          "strain": [
+            6.000000000000001e-9,
+            -1.800000000000001e-9,
+            1.2407709188295415e-24
+          ],
+          "stress": [
+            1200.0000000000002,
+            -1.9611180745703473e-13,
+            9.544391683304166e-14
+          ],
+          "epsilon_zz": -1.7999999999999998e-9,
+          "sigma_zz": 0.0
+        }
+      ]
+    }
+  ],
+  "condition_estimate": 21.42857142857143,
+  "factorizations": 1,
+  "warnings": [
+    "DISPLACEMENT_ELEMENTS_REQUIRE_MESH_CONVERGENCE_CHECK",
+    "STIFFNESS_STABILITY_NOT_CHECKED"
+  ],
+  "quality_certified": false,
+  "publication_ready": false
+}

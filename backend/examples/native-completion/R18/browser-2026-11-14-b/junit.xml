@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="272.350" timestamp="2026-11-14T17:33:31.517898+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r18_browser" name="test_saved_hinge_curves_and_failure[displacement]" time="106.610"><failure message="AssertionError: locator.selectOption: Timeout 20000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Material static path jobs', exact: true }).getByLabel('Base force axis', { exact: true })#x1B[22m&#10;  &#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_material_acceptance.mjs:85:67[]&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_material_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode">direct_http = (&lt;starlette.testclient.TestClient object at 0x000001F7791E9340&gt;, [{'Authorization': 'Bearer fea_iecXffu4ptCx3lFQdkJ1a1...orkers.runner.worker.Worker object at 0x000001F77976B170&gt;, &lt;fastapi.applications.FastAPI object at 0x000001F779107B90&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001F779AD2540&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001F774F419E0&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000001F779AD2660&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000001F779AD24E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54648/fea_test_2985c0191a834c08a6c1e86982663231)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-761/test_saved_hinge_curves_and_fa0')
+workflow = 'displacement'
+
+    @pytest.mark.parametrize('workflow', ['displacement', 'load', 'failure'])
+    def test_saved_hinge_curves_and_failure(direct_http, pipeline, jobs, admin_engine, tmp_path, workflow):
+        client, headers, worker, original = direct_http
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0)); listener.listen(32)
+        origin = f'http://127.0.0.1:{listener.getsockname()[1]}'
+        app = create_app(original.state.settings.model_copy(update={'allowed_origins': (origin,)}))
+        app.mount('/', TestOnlySPA(directory=BACKEND.parent / 'frontend/dist', html=True))
+        server = uvicorn.Server(uvicorn.Config(app, http='h11', ws='none', log_config=None,
+            access_log=False, timeout_graceful_shutdown=1))
+        server_thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / 'start-worker'
+        errors = []
+        processed = []
+        worker.material_static_runner = MaterialStaticRunner(jobs[1], app.state.jobs, app.state.artifacts,
+            PostgresMaterialStaticPublisher(jobs[1]), tmp_path / 'material-work', worker.shutdown)
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        value = worker.tick()
+                        assert value is not None and value.state == ('failed' if workflow == 'failure' else 'succeeded')
+                        processed.append(str(value.job_id))
+                        return
+            except BaseException as error:
+                errors.append(getattr(error, 'code', type(error).__name__))
+    
+        worker_thread = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = 'R18 synthetic hinge browser'
+        prefix = f'/api/v1/projects/{project}'
+        assert client.patch(prefix, headers=headers[0], json={'name': name}).status_code == 200
+        document = json.loads((BACKEND / 'examples/clients/cantilever-fea3d.json').read_text(encoding='utf-8'))
+        from fea_backend.domain.inelastic3d import StaticPathSettings
+        from tests.integration.db.test_r18_material_static import definition as sourced
+        from tests.numerical.native3d.test_hinge_qualification import hinge
+        document['model']['loads'][0]['values'] = [0, 0.001, 0, 0, 0, 0]
+        document['model']['combinations'] = [dict(id=1, name='Reverse', method='Linear Add', cases=[dict(caseId=1, factor=-1)])]
+        h = {**hinge(), 'element_id': 'frame:1'}
+        parameters = dict(id='hinge:path',case_id='combination:1' if workflow=='load' else 'case:1',
+            control='load',targets=[100.0,400.0,0.0,-400.0],constitutive=dict(hinges=[h]))
+        compliance = 27 / (3 * 200e9 * (math.pi * 0.1**4 / 64))
+        if workflow=='displacement':
+            document['model']['patterns'].append(dict(id=2,name='GRAVITY',type='Other',selfWeight=0))
+            document['model']['loadCases'].append(dict(id=2,name='Gravity',type='Linear Static',patterns=[dict(patternId=2,factor=1)]))
+            document['model']['loads'].append({**document['model']['loads'][0], 'id':2, 'patternId':2, 'values':[0,0,-0.1,0,0,0]})
+            dy = (1000/3)*(compliance+9/1e7)
+            da = compliance*((1000+.02*1e7*(.001-.0001))/3)+3*.001
+            parameters.update(control='displacement',control_node='node:2',control_dof='UY',
+                preload_case_id='case:2',preload_steps=2,targets=[0,dy,da,da-2*dy,-da,-da+2*dy,da])
+        elif workflow=='failure': parameters.update(targets=[100.0,400.0],newton=dict(max_iterations=2))
+        definition = sourced(StaticPathSettings.model_validate(parameters)).model_dump(mode='json')
+        definition_file = tmp_path/'definition.json'; definition_file.write_text(json.dumps(definition),encoding='utf-8')
+        fixture = tmp_path / 'source.json'; fixture.write_text(json.dumps(document), encoding='utf-8')
+        receipt, screenshot = tmp_path / 'browser.json', tmp_path / 'browser.png'
+        token = headers[0]['Authorization'].removeprefix('Bearer ')
+        env = {**os.environ, 'FEA_BROWSER_ORIGIN': origin, 'FEA_BROWSER_PROJECT': str(project),
+            'FEA_BROWSER_PROJECT_NAME': name, 'FEA_BROWSER_TENANT': str(pipeline[3][0].tenant_id),
+            'FEA_BROWSER_TOKEN': token, 'FEA_BROWSER_FIXTURE': str(fixture),
+            'FEA_BROWSER_DEFINITION': str(definition_file), 'FEA_BROWSER_START_WORKER': str(start), 'FEA_BROWSER_RECEIPT': str(receipt),
+            'FEA_BROWSER_SCREENSHOT': str(screenshot), 'FEA_BROWSER_WORKFLOW': workflow}
+        server_thread.start(); worker_thread.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(['node', str(BACKEND / 'scripts/browser_material_acceptance.mjs')],
+                env=env, capture_output=True, text=True, encoding='utf-8', timeout=240,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+            evidence = json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
+&gt;           assert result.returncode == 0, (result.stdout + result.stderr + str(evidence.get('error')) + str(errors)).replace(token, '[REDACTED]')
+E           AssertionError: locator.selectOption: Timeout 20000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Material static path jobs', exact: true }).getByLabel('Base force axis', { exact: true })#x1B[22m
+E             
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_material_acceptance.mjs:85:67[]
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_material_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode
+
+tests\integration\db\test_r18_browser.py:107: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r18_browser" name="test_saved_hinge_curves_and_failure[load]" time="97.269"><failure message="AssertionError: locator.selectOption: Timeout 20000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Material static path jobs', exact: true }).getByLabel('Base force axis', { exact: true })#x1B[22m&#10;  &#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_material_acceptance.mjs:85:67[]&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_material_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode">direct_http = (&lt;starlette.testclient.TestClient object at 0x000001F77CA2BE90&gt;, [{'Authorization': 'Bearer fea_hlY2C2jmlZ4itC-3LDTgQo...orkers.runner.worker.Worker object at 0x000001F77CA2BE60&gt;, &lt;fastapi.applications.FastAPI object at 0x000001F77AF5BE60&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001F77AEC5A60&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001F77BDE3D80&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000001F77AEC4CB0&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000001F77AEC5BE0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54648/fea_test_2985c0191a834c08a6c1e86982663231)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-761/test_saved_hinge_curves_and_fa1')
+workflow = 'load'
+
+    @pytest.mark.parametrize('workflow', ['displacement', 'load', 'failure'])
+    def test_saved_hinge_curves_and_failure(direct_http, pipeline, jobs, admin_engine, tmp_path, workflow):
+        client, headers, worker, original = direct_http
+        listener = socket.socket()
+        listener.bind(('127.0.0.1', 0)); listener.listen(32)
+        origin = f'http://127.0.0.1:{listener.getsockname()[1]}'
+        app = create_app(original.state.settings.model_copy(update={'allowed_origins': (origin,)}))
+        app.mount('/', TestOnlySPA(directory=BACKEND.parent / 'frontend/dist', html=True))
+        server = uvicorn.Server(uvicorn.Config(app, http='h11', ws='none', log_config=None,
+            access_log=False, timeout_graceful_shutdown=1))
+        server_thread = threading.Thread(target=server.run, kwargs={'sockets': [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / 'start-worker'
+        errors = []
+        processed = []
+        worker.material_static_runner = MaterialStaticRunner(jobs[1], app.state.jobs, app.state.artifacts,
+            PostgresMaterialStaticPublisher(jobs[1]), tmp_path / 'material-work', worker.shutdown)
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        start.unlink()
+                        value = worker.tick()
+                        assert value is not None and value.state == ('failed' if workflow == 'failure' else 'succeeded')
+                        processed.append(str(value.job_id))
+                        return
+            except BaseException as error:
+                errors.append(getattr(error, 'code', type(error).__name__))
+    
+        worker_thread = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = 'R18 synthetic hinge browser'
+        prefix = f'/api/v1/projects/{project}'
+        assert client.patch(prefix, headers=headers[0], json={'name': name}).status_code == 200
+        document = json.loads((BACKEND / 'examples/clients/cantilever-fea3d.json').read_text(encoding='utf-8'))
+        from fea_backend.domain.inelastic3d import StaticPathSettings
+        from tests.integration.db.test_r18_material_static import definition as sourced
+        from tests.numerical.native3d.test_hinge_qualification import hinge
+        document['model']['loads'][0]['values'] = [0, 0.001, 0, 0, 0, 0]
+        document['model']['combinations'] = [dict(id=1, name='Reverse', method='Linear Add', cases=[dict(caseId=1, factor=-1)])]
+        h = {**hinge(), 'element_id': 'frame:1'}
+        parameters = dict(id='hinge:path',case_id='combination:1' if workflow=='load' else 'case:1',
+            control='load',targets=[100.0,400.0,0.0,-400.0],constitutive=dict(hinges=[h]))
+        compliance = 27 / (3 * 200e9 * (math.pi * 0.1**4 / 64))
+        if workflow=='displacement':
+            document['model']['patterns'].append(dict(id=2,name='GRAVITY',type='Other',selfWeight=0))
+            document['model']['loadCases'].append(dict(id=2,name='Gravity',type='Linear Static',patterns=[dict(patternId=2,factor=1)]))
+            document['model']['loads'].append({**document['model']['loads'][0], 'id':2, 'patternId':2, 'values':[0,0,-0.1,0,0,0]})
+            dy = (1000/3)*(compliance+9/1e7)
+            da = compliance*((1000+.02*1e7*(.001-.0001))/3)+3*.001
+            parameters.update(control='displacement',control_node='node:2',control_dof='UY',
+                preload_case_id='case:2',preload_steps=2,targets=[0,dy,da,da-2*dy,-da,-da+2*dy,da])
+        elif workflow=='failure': parameters.update(targets=[100.0,400.0],newton=dict(max_iterations=2))
+        definition = sourced(StaticPathSettings.model_validate(parameters)).model_dump(mode='json')
+        definition_file = tmp_path/'definition.json'; definition_file.write_text(json.dumps(definition),encoding='utf-8')
+        fixture = tmp_path / 'source.json'; fixture.write_text(json.dumps(document), encoding='utf-8')
+        receipt, screenshot = tmp_path / 'browser.json', tmp_path / 'browser.png'
+        token = headers[0]['Authorization'].removeprefix('Bearer ')
+        env = {**os.environ, 'FEA_BROWSER_ORIGIN': origin, 'FEA_BROWSER_PROJECT': str(project),
+            'FEA_BROWSER_PROJECT_NAME': name, 'FEA_BROWSER_TENANT': str(pipeline[3][0].tenant_id),
+            'FEA_BROWSER_TOKEN': token, 'FEA_BROWSER_FIXTURE': str(fixture),
+            'FEA_BROWSER_DEFINITION': str(definition_file), 'FEA_BROWSER_START_WORKER': str(start), 'FEA_BROWSER_RECEIPT': str(receipt),
+            'FEA_BROWSER_SCREENSHOT': str(screenshot), 'FEA_BROWSER_WORKFLOW': workflow}
+        server_thread.start(); worker_thread.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(['node', str(BACKEND / 'scripts/browser_material_acceptance.mjs')],
+                env=env, capture_output=True, text=True, encoding='utf-8', timeout=240,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == 'nt' else 0)
+            evidence = json.loads(receipt.read_text(encoding='utf-8')) if receipt.exists() else {}
+&gt;           assert result.returncode == 0, (result.stdout + result.stderr + str(evidence.get('error')) + str(errors)).replace(token, '[REDACTED]')
+E           AssertionError: locator.selectOption: Timeout 20000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByRole('group', { name: 'Material static path jobs', exact: true }).getByLabel('Base force axis', { exact: true })#x1B[22m
+E             
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_material_acceptance.mjs:85:67[]
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_material_acceptance.mjs'], returncode=1, stdout='', stderr='').returncode
+
+tests\integration\db\test_r18_browser.py:107: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r18_browser" name="test_saved_hinge_curves_and_failure[failure]" time="64.414" /></testsuite></testsuites>

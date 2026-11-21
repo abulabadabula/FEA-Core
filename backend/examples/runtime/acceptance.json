@@ -1,0 +1,144 @@
+{
+  "suite_version": "local-runtime-acceptance/1",
+  "status": "PARTIAL",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "postgres": "postgres (PostgreSQL) 17.11",
+  "verified_scope": "Installed API/worker/schedulers, PostgreSQL, real 2D/Pynite jobs",
+  "ordinary_suite": {
+    "tests": 619,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full_database_suite": {
+    "tests": 211,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cases": {
+    "cli_services": [
+      "test_explicit_initialization_refuses_existing_data_and_preserves_private_files",
+      "test_cli_services_restart_and_actual_p1_without_cloud[2]",
+      "test_cli_services_restart_and_actual_p1_without_cloud[3]"
+    ],
+    "service_faults": [
+      "test_actual_ready_requires_matching_fresh_service_storage_and_engine_evidence",
+      "test_application_role_cannot_advertise_a_worker"
+    ],
+    "sdk_tcp": [
+      "test_sdk_real_save_plan_idempotent_wait_slice_manifest_download[2]",
+      "test_sdk_real_save_plan_idempotent_wait_slice_manifest_download[3]",
+      "test_sdk_cas_conflict_retains_source_and_cancel_terminal",
+      "test_sdk_actual_lost_submit_ack_does_not_create_or_charge_twice",
+      "test_sdk_scope_and_project_directory_are_real_authorized_calls"
+    ],
+    "built_workspaces": [
+      "test_actual_workspace_refresh_edit_sdk_api_equivalence[2]",
+      "test_actual_workspace_refresh_edit_sdk_api_equivalence[3]"
+    ]
+  },
+  "installed_cli_cases": [
+    {
+      "dimension": 2,
+      "initialized_without_cloud": true,
+      "two_scheduler_processes": true,
+      "first_job": "1b712ad8-1ac5-4030-b5ff-f326b26174aa",
+      "recovered_job": "0ec4e742-a6d3-47e8-b500-696b7b7876b6",
+      "independent_tip_uy": -0.005402160864345739,
+      "service_restart_readiness": true,
+      "doctor_services": {
+        "status": "ready",
+        "code": "READY",
+        "mode": "analysis",
+        "checks": {
+          "database": "ok",
+          "schema": "ok",
+          "role": "ok",
+          "storage": "ok",
+          "engines": "ok",
+          "worker": "ok",
+          "scheduler": "ok"
+        }
+      },
+      "runtime_python": "python.exe"
+    },
+    {
+      "dimension": 3,
+      "initialized_without_cloud": true,
+      "two_scheduler_processes": true,
+      "first_job": "9bf7e09e-fa36-4372-acd6-1ffa8bd2d67a",
+      "recovered_job": "2bb060ea-6183-46a7-b55f-34a5840e52e3",
+      "independent_tip_uy": -0.005625000000000001,
+      "service_restart_readiness": true,
+      "doctor_services": {
+        "status": "ready",
+        "code": "READY",
+        "mode": "analysis",
+        "checks": {
+          "database": "ok",
+          "schema": "ok",
+          "role": "ok",
+          "storage": "ok",
+          "engines": "ok",
+          "worker": "ok",
+          "scheduler": "ok"
+        }
+      },
+      "runtime_python": "python.exe"
+    }
+  ],
+  "installed_wheel_checks": {
+    "base": {
+      "installed_sources_equal": 139,
+      "packaged_migration_head": "0009_runtime_services",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 35,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 139,
+      "packaged_migration_head": "0009_runtime_services",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 35,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "installed_runtime_editable": false,
+  "schema_head": "0009_runtime_services",
+  "source_file_count": 139,
+  "source_tree_hash": "sha256:7304dbc63f0aad2fbbce93e6fc269704b8a9130bebb2e32e94acf5e06bf22218",
+  "pynite_kernel_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "postprocessor_implementation_hash": "sha256:ee5259229f77436ce0d60a5e871b8e165ee2be87fef7a9aa857bb7af7fd863b4",
+  "migration_hash": "sha256:b76b7c788697a0accf688aab70f3ee909156dc4258f9a84be642fc106c0c1c55",
+  "openapi_hash": "sha256:ce3a9c322933119154c194c4112eb4a1a6be1649fbb770e2e77989a53fde017d",
+  "local_receipt": ".pg-test/run-eab8fc1a51be48e99ce3e97ce5e14e9d/result.json",
+  "stopped_after_tests": true,
+  "unverified": [
+    "Linux worker isolation",
+    "clean Windows/Linux VM installation",
+    "real reverse proxy/TLS",
+    "nonproduction cloud/provider/OIDC/S3 target",
+    "container image build and pinned base digest",
+    "M36 backup/restore"
+  ]
+}

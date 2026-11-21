@@ -1,0 +1,11 @@
+[
+  "backend/.venv/Scripts/python.exe -m mypy src (cwd backend)",
+  "backend/.venv/Scripts/python.exe -m ruff check src migrations/versions/0015_spectrum_exports.py tests/integration/db/test_r14_csv.py tests/integration/db/test_r14_browser.py scripts/export_contracts.py (cwd backend)",
+  ".venv/Scripts/python.exe scripts/export_contracts.py; .venv/Scripts/python.exe scripts/export_web_types.py (cwd backend)",
+  ".venv/Scripts/python.exe -m pytest tests/contracts/test_spectrum_csv_writer.py tests/contracts/test_spectrum_csv_process.py tests/contracts/test_r21_exports.py tests/contracts/test_runtime.py -q --native-report examples/native-completion/R14/S3g-contract-native-final.json --junitxml examples/native-completion/R14/S3g-contracts-final.xml (cwd backend)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_csv.py --timeout-seconds 240 --no-periodic-traceback (cwd backend; FEA_NATIVE_EVIDENCE_STEP=R14 FEA_NATIVE_EVIDENCE_RUN=S3g-queue-final)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r21_exports.py::test_export_exact_pages_download_and_duplicate --timeout-seconds 240 --no-periodic-traceback (cwd backend; evidence run S3g-static)",
+  "npm run build (cwd frontend; VITE_FEA_PROFILE=local)",
+  "node --experimental-strip-types --test tests/fea-exports.test.mjs tests/fea-spectrum-exchange.test.mjs tests/fea-spectrum-history.test.mjs (cwd frontend)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_browser.py::test_r14_real_spectrum_ui_and_worker[csv] --run-browser --timeout-seconds 240 --no-periodic-traceback (cwd backend; evidence run S3g-browser-verified; existing bundled Playwright and installed Edge paths)"
+]

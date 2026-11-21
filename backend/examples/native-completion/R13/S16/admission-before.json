@@ -1,0 +1,30 @@
+{
+  "scope": "Diagnostic only; stored-factor separation is not a completed admission certificate",
+  "runtime_source_hash": "sha256:c59e054458f5866fb0a3756c9e4b45f41906478a8c1aeba9d9a7384a555efda8",
+  "vendor_modules_imported": [],
+  "results": [
+    {
+      "stations": 32,
+      "status": "solved",
+      "finite_modes": 32,
+      "observations": []
+    },
+    {
+      "stations": 64,
+      "status": "refused",
+      "code": "SPARSE_ADMISSION_UNRESOLVED",
+      "observations": [
+        {
+          "lower": -4.913320729726912e-12,
+          "upper": 3.252491918774562,
+          "error": 6.715884260378118e-12,
+          "one": 1113.1355875655229,
+          "infinity": 1733.5227504229565,
+          "exact_inverse_norm": 50899235.45113074,
+          "exact_stored_residual": 1.2147317507562263e-14,
+          "diagnostic_separation": 1.9646648379835554e-08
+        }
+      ]
+    }
+  ]
+}

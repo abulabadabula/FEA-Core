@@ -1,0 +1,72 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "default": "auto",
+      "enum": [
+        "auto",
+        "explicit"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "engine": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Engine"
+    },
+    "engine_version": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Engine Version"
+    },
+    "adapter_version": {
+      "anyOf": [
+        {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Adapter Version"
+    },
+    "allowed_engines": {
+      "default": [],
+      "items": {
+        "maxLength": 128,
+        "minLength": 1,
+        "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+        "type": "string"
+      },
+      "title": "Allowed Engines",
+      "type": "array"
+    }
+  },
+  "title": "SolverSelection",
+  "type": "object"
+}

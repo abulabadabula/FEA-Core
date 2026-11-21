@@ -1,0 +1,23 @@
+{
+  "status": "failed",
+  "kind": "plane-stress",
+  "dimension": 2,
+  "external": [],
+  "pageErrors": [],
+  "requests": [
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/capabilities",
+    "POST /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/models",
+    "POST /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/branches/a675b690-c4ed-471c-ac9c-7ac19b8448e6/drafts",
+    "POST /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/branches/a675b690-c4ed-471c-ac9c-7ac19b8448e6/revisions",
+    "GET /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/revisions/c1f9a584-e91c-4cf6-9ce2-b989800d0e58",
+    "GET /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/capabilities",
+    "POST /api/v1/projects/09acbc5e-f4c2-428c-8d1e-c65c3a11b6d6/analysis-plans"
+  ],
+  "thicknessUndoRedo": true,
+  "planeBodyUnits": true,
+  "sourceRoundtrip": true,
+  "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n+ actual - expected\n\n+ undefined\n- 'reject'\n\n    at file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_surfaces_acceptance.mjs:88:10",
+  "pageText": "Back to Start\n2D FEA\nFile\nEdit\nView\nDraw\nDefine\nAssign\nTools\nSelect\nUndo\nRedo\nCheck model\nHide left panel\nHide right panel\nImport JSON\nExport JSON\nSave & Analyze\nClose\nModel gravity (m/s²)\n\nExplicit global acceleration for self-weight. Clear all to leave it undefined. Saving a changed vector creates a new revision.\n\nX\nY\nApply model gravity\nSave revision\n\nSaved revision c1f9a584-e91c-4cf6-9ce2-b989800d0e58\n\nSaving geometry does not verify stability or analysis support. Review checks the entire frozen model against deployed native rules.\n\nStatic case or linear combination\ncase:1 · linear_static\nNative engine\nAutomatic verified native selection\nnative-plane-2d@0.1.0/native-plane-2d/1+np2.5.4.sp1.18.1\nnative-shell-3d@0.1.0/native-surfaces/3+np2.5.4.sp1.18.1\nPrescribed support displacements\n\nOptional plan parameters on existing restraints. Translations in m; rotations in rad. Values apply once as the common boundary baseline.\n\nAdd prescribed displacement\nReview analysis plan\n\nnative-plane-2d 0.1.0\n\nFrozen revision c1f9a584-e91c-4cf6-9ce2-b989800d0e58 · sha256:6a62d054fbd0abbf76006f176d8c2805f175eacf95d5c52a500b940e09683143\n\nCases: case:1\n\nOutputs: nodal_translation, plane_strain, plane_stress, support_force\n\nRequested: 120s · 512 MiB\n\nEffective: 120s · 512 MiB · 50000 DOFs\n\nFrozen compiler and solver parameters\n\nPlan hash sha256:0869222311a551b35c7eda28debcd3edb7c965a615a4575f951a31b077cb0577\n\nValid until 23:38:53\n\nSubmit reviewed plan\nRestore server jobs\nReconnect events\nO · X → · Y ↑\nA1\nL2 · FX = +0.0005 kN\nL3 · FX = +0.0005 kN\nN1\nN2\nN3\nN4\nStructure\nProperties\nStructural Model\nExpand All\nCollapse All\nNodes\n4\nN1\n(0, 0) m\nN2\n(1, 0) m\nN3\n(1, 1) m\nN4\n(0, 1) m\nFrame Members\n0\n\nNone\n\nArea Elements\n1\nA1\n4 nodes · plane-stress\nRestraints\n2\nRestraint · N1\nUX, UY\nRestraint · N4\nUX\nLoad Assignments\n2\nL2 · node:2\nR06 synthetic applied\nL3 · node:3\nR06 synthetic applied\n\nCtrl / Cmd-click to select multiple objects. Double-click to inspect.\n\nSelect · 1 selected\nPlane XY\nSet Origin\nCancel\nENG X: — m\nENG Y: — m\n100 %\nFit Width\nFit Page"
+}

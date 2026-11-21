@@ -1,0 +1,301 @@
+Back to Start
+3D FEA
+File
+Edit
+View
+Draw
+Define
+Assign
+Tools
+Select
+Undo
+Redo
+Check model
+Hide left panel
+Hide right panel
+Import JSON
+Export JSON
+Save & Analyze
+Close
+
+API connection: http://127.0.0.1:53813
+
+Check backend runtime
+
+Runtime not checked
+
+Observed project engines: native-connected-3d 0.1.0
+
+Model gravity (m/s²)
+
+Explicit global acceleration for self-weight. Clear all to leave it undefined. Saving a changed vector creates a new revision.
+
+X
+Y
+Z
+Apply model gravity
+Save revision
+Cartesian FE mesh & openings
+
+Saved revision 23a386a8-b87c-4e8b-9f81-fb1b2ceaf960
+
+Saving geometry does not verify stability or analysis support. Review checks the entire frozen model against deployed native rules.
+
+Full property library saved. Analysis uses assigned sections.
+
+Analysis type
+Linear static
+Modal / normalized shapes
+Project P-Delta settings
+
+EB initial-force iteration. Selected static cases and linear-add combinations solve independently.
+
+ case:1
+Load steps
+Maximum iterations per step
+Relative displacement tolerance
+Relative residual tolerance
+Maximum reduced DOFs
+
+PDELTA_SETTINGS_OR_CASES_INVALID
+
+Apply project P-Delta settingsRemove project P-Delta settings
+
+Apply stores settings in project JSON and undo history. Save the revision before creating its input scope.
+
+Project direct nonlinear history
+
+Fixed-geometry EB hinge dynamics, separate from linear modal history. Define explicit mass, grid dt/steps/output_stride/excitations, mass-proportional damping (1/s), Newton settings, hinges and their engineering sources. Zero displacement/velocity and unstrained initial state; no gravity preload or automatic time-step adjustment.
+
+Required policies: material_policy = fixed_geometry_bilinear_hinge_dynamics; initial_state = zero_displacement_zero_velocity_unstrained; line_search = armijo_20_halvings_fixed_time_step. Excitations use global UX/UY/UZ, time_history functions and explicit scale_m_s2; record damping is not structural damping. Dynamic J2 layers await qualification.
+
+Direct history definition JSON
+Apply direct history to projectRemove direct history definition
+Project material static path definition
+
+Explicit series hinges: source frame, end I/J, local RY/RZ; stiffness in NÂ·m/rad, yield moment in NÂ·m, hardening ratio. Include stiffness_basis, yield_basis and hardening_basis for every hinge. Values must come from engineering sources. Fixed geometry; no P-Delta coupling.
+
+Definition JSON: material_policy = fixed_geometry_bilinear_hinges; settings contains id, constitutive.hinges, case_id, control (load/displacement), targets, optional preload_case_id, and control_node/control_dof for displacement control. hinge_sources binds each hinge_id to its three sources.
+
+For metal layers use material_policy = fixed_geometry_j2_mitc4_layers, mass_policy = not_used_in_static_material_path, transverse_shear = elastic_layer_integrated_5_over_6. settings.constitutive.shells contains element_id and ordered layers: thickness (m), E/yield_stress/hardening_pa (Pa), nu, points (2 or 3). Layer order runs from negative to positive shell-local z. layer_sources binds element_id/layer_index to thickness_basis, elastic_basis, yield_basis, hardening_basis and integration_basis. No concrete damage or transverse shear yielding.
+
+shell:1: sum 0.100000000000 m / physical 0.100000000000 m
+Apply material path to projectRemove material path definition
+Project axial-only one-way analysis
+
+This definition explicitly uses source EB geometry and E×A for axial response only. Flexural/torsional properties stay in the source model. Explicit zero RX/RY/RZ restraints are required at every source node; free translations remain in the analysis.
+
+Global fixed supports and selected nodal-force patterns only. MPCs, releases/end regions/modifiers, member loads, active self-weight and P-Delta coupling are outside this subset. Apply stores parameters and uses one undo step; it does not run analysis.
+
+Create complete axial assignment template
+Axial-only analysis JSON
+Apply axial-only definition
+Remove axial-only definition
+Project linear modal-history definitions
+
+Apply and Remove each use one undo step. Definitions travel with project save/import/export and revision metadata. They store parameters, without job/result IDs. After changing a definition, save a revision and review a modal result for that revision.
+
+Saved project history
+New definition
+Project history JSON
+Apply project history
+Remove project history
+Project spectrum definitions
+
+Save spectrum parameters in project JSON and revision metadata. Apply and Remove each use one undo step. They do not submit analysis or store result IDs. Saving changes the revision; an updated modal result must be reviewed before submitting its spectrum.
+
+Saved project spectrum
+New definition
+
+Enter SpectrumSettings JSON with explicit damping, directions, scale_m_s2, combinations, coverage and extrapolation. The same parameter format is used in the spectrum request editor.
+
+Project spectrum JSON
+Apply project spectrum
+Remove project spectrum
+Static case or linear combination
+case:1 Â· linear_static
+Native engine
+Automatic verified native selection
+native-connected-3d@0.1.0/native-connected3d/3+np2.5.4.sp1.18.1
+Prescribed support displacements
+
+Optional plan parameters on existing restraints. Translations in m; rotations in rad. Values apply once as the common boundary baseline.
+
+Add prescribed displacement
+Review analysis planCreate EB second-order input scope
+EB initial-force second-order analysis
+
+Small-displacement Ke + Kg iteration with explicit load steps and dual convergence. Each selected case/combination starts independently. This task publishes distinct second-order results. Nonconvergence or instability never falls back to linear analysis.
+
+Create an EB second-order input scope above, then review these parameters. Shells, Timoshenko members, nonzero prescribed movements, material plasticity and large rotations are outside this profile.
+
+Create input scope for saved P-Delta casesLoad saved P-Delta settingsLoad input-scope cases and default iteration controls
+P-Delta request JSON
+
+Defaults shown above match the numerical settings contract and require review. Apply project settings above to include them in project import/export and undo history. This per-job request draft also holds resource limits and requires its own review.
+
+Review EB second-order parametersSubmit reviewed EB second-order taskRecover original P-Delta submission
+P-Delta job ID
+Refresh P-Delta jobCancel P-Delta job
+Direct nonlinear history jobs
+
+Fixed internal time step; output stride changes stored samples. Dynamic actions include inertia and mass-proportional damping. Current generation is unqualified pending deferred checks.
+
+Create EB source input scopeLoad saved direct definition
+Direct history request JSON
+Review direct historySubmit reviewed direct historyRecover original direct submission
+Direct history job ID
+Refresh direct jobCancel direct job
+Material static path jobs
+
+Small-strain fixed-geometry EB frames with bilinear series hinges, or original Q4 MITC4 metal J2 layers. Layer transverse shear remains elastic. Every task starts with fresh material state. Result quality replays committed states and equilibrium using shared native constitutive helpers; qualification remains pending.
+
+Create main and preload input scopeLoad saved hinge path
+Material static request JSON
+Review material static taskSubmit reviewed material pathRecover original material submission
+Material job ID
+Refresh material job
+
+3c994bb2-5ab1-4acf-bcbe-f7ab435bf938 Â· succeeded Â· frozen revision 23a386a8-b87c-4e8b-9f81-fb1b2ceaf960
+
+Cancel material job
+Plot an explicit source displacement
+Load path curve and values
+Base force axis
+X (N)
+Y (N)
+Z (N)
+Committed step (zero based)
+Frozen layered source shell
+shell:1
+Load J2 layer states
+
+Shell-local xx, yy, xy stress in Pa; z in metres. Plastic strain includes zz and engineering xy/yz/xz; transverse shear is elastic.
+
+In-plane / layer / thickness point	z (m)	Stress xx / yy / xy (Pa)	Equivalent plastic strain
+2 / 4 / 2	0.031454972243679019	-156.06313106559128 / 2.2737367544323206e-13 / 1.2197904432438031e-13	0.00056063131065579841
+2 / 5 / 0	0.035211694422987633	-156.06313106559128 / 2.2737367544323206e-13 / 1.2197904432438031e-13	0.00056063131065579841
+2 / 5 / 1	0.041666666666666657	-156.06313106559128 / 2.2737367544323206e-13 / 1.2197904432438031e-13	0.00056063131065579841
+2 / 5 / 2	0.048121638910345689	-156.06313106559128 / 2.2737367544323206e-13 / 1.2197904432438031e-13	0.00056063131065579841
+3 / 0 / 0	-0.048121638910345696	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 0 / 1	-0.041666666666666671	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 0 / 2	-0.035211694422987640	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 1 / 0	-0.031454972243679033	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 1 / 1	-0.025000000000000008	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 1 / 2	-0.018545027756320977	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 2 / 0	-0.014788305577012368	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 2 / 1	-0.0083333333333333402	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 2 / 2	-0.0018783610896543120	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 3 / 0	0.0018783610896542979	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 3 / 1	0.0083333333333333263	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 3 / 2	0.014788305577012354	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 4 / 0	0.018545027756320963	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 4 / 1	0.024999999999999994	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 4 / 2	0.031454972243679019	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 5 / 0	0.035211694422987633	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 5 / 1	0.041666666666666657	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+3 / 5 / 2	0.048121638910345689	-156.06313106559128 / 3.4106051316484809e-13 / -1.0043534433328013e-13	0.00056063131065579841
+Full strain and plastic state values
+Load hingesLoad dofsLoad iterations
+Axial-only one-way analysis jobs
+
+Save the project definition and revision, then create an input scope for its saved cases below. This analysis uses axial E×A only and preserves all original source DOFs; source rotations must already be explicitly restrained at zero.
+
+Create input scope for saved axial casesLoad saved axial-only definition
+Axial-only request JSON
+Review axial-only scope and behaviorsSubmit reviewed axial-only taskRecover original axial submission
+Axial job ID
+Refresh axial jobCancel axial job
+
+native-connected-3d 0.1.0
+
+Frozen revision 23a386a8-b87c-4e8b-9f81-fb1b2ceaf960 Â· sha256:891cb522088cbaa06f3a285391c9feabc0282dec1652db7b799177700351701c
+
+Cases: case:1
+
+Outputs: constraint_force, constraint_moment, nodal_rotation, nodal_translation, shell_bending_moment, shell_membrane_force, shell_shear_force, shell_surface_stress, support_force, support_moment
+
+Requested: 120s Â· 512 MiB
+
+Effective: 120s Â· 512 MiB Â· 50000 DOFs
+
+Frozen compiler and solver parameters
+
+Plan hash sha256:d0c2b69b8076ad47494c2dad2b64f61e3e34f5e86c62c7fd9b740c7d9876a76f
+
+Valid until 10:24:11
+
+Submit reviewed plan
+Restore server jobs
+Reconnect events
+A2 · FX = +0.0005 kN
+A3 · FX = +0.0005 kN
+Click to select · Ctrl-click for multiple
+Drag to orbit · Right-drag to pan · Scroll to zoom
+Z up · Green supports · Purple constraints · Red loads
+Structure
+Properties
+Structural Model
+Expand All
+Collapse All
+Nodes
+4
+N1
+(0, 0, 0) m
+N2
+(1, 0, 0) m
+N3
+(1, 1, 0) m
+N4
+(0, 1, 0) m
+Frame Members
+0
+
+None
+
+Shells
+1
+S1 Â· 4 nodes
+R06 synthetic surface
+Restraints
+4
+Restraint Â· N1
+UZ, RX, RY, UX, UY
+Restraint Â· N2
+UZ, RX, RY
+Restraint Â· N3
+UZ, RX, RY
+Restraint Â· N4
+UZ, RX, RY, UX
+Constraints
+0
+
+None
+
+Groups
+0
+
+None
+
+Load Patterns
+1
+R06 synthetic applied
+Other Â· SW 0
+Load Assignments
+2
+A2 Â· node:2
+R06 synthetic applied
+A3 Â· node:3
+R06 synthetic applied
+
+Ctrl / Cmd-click to select multiple objects. Double-click to inspect.
+
+Inspect Selection
+Assign...
+select Â· 0 selected Â· kN, m Â· Saved locally
+ISO
+XY
+XZ
+YZ
+Fit View
+Fullscreen

@@ -1,0 +1,108 @@
+{
+  "boundary": "solving",
+  "status": {
+    "job": {
+      "kind": "direct_history",
+      "job_id": "f7e4f917-ae89-496c-aace-a805446cd0ef",
+      "tenant_id": "ff27b35b-9731-4e97-b5c5-556ff51c41d0",
+      "project_id": "b5f8b080-26cd-49ad-8289-1459676b8db9",
+      "created_by": "b22150dc-ccdd-4e34-b3e2-00eae2029582",
+      "revision_id": "6db757b9-5baa-47dd-8aba-70b363528f56",
+      "plan_id": "1b78e18b-aefc-4290-906b-e7c0a3b9c0f6",
+      "plan_hash": "sha256:7edffaf1201cd058afed90e2eed8d9b8a41aba5852407825cad4f4d32a63a096",
+      "state": "cancelled",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 4,
+      "reserved_ms": 0,
+      "spent_ms": 5084,
+      "created_at": "2026-11-16T11:06:06.308145+13:00",
+      "available_at": "2026-11-16T11:06:06.308145+13:00",
+      "finished_at": "2026-11-16T11:06:12.512228+13:00",
+      "error_code": "CANCELLED"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinge_dynamics",
+        "settings": {
+          "id": "direct:qualification",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge",
+                "element_id": "e0",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 300
+          },
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "n40",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 2000,
+            "output_stride": 20,
+            "excitations": []
+          },
+          "damping_mass_per_s": 0.4,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment, not section-derived",
+            "hardening_basis": "Explicit bilinear kinematic ratio"
+          }
+        ],
+        "initial_state": "zero_displacement_zero_velocity_unstrained",
+        "line_search": "armijo_20_halvings_fixed_time_step"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-direct-task/1",
+      "source_plan_id": "1b78e18b-aefc-4290-906b-e7c0a3b9c0f6",
+      "source_plan_hash": "sha256:7edffaf1201cd058afed90e2eed8d9b8a41aba5852407825cad4f4d32a63a096",
+      "revision_id": "6db757b9-5baa-47dd-8aba-70b363528f56",
+      "compiled_hash": "sha256:078eccdb29786d8c09664067f250abd3462953ebac318ce96dce27c6f78047d6",
+      "runtime_source_hash": "sha256:5bfdde288633be422cc4fea793ccb97b4707908262b6fae077ccfddd66410e4a"
+    },
+    "output": null
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 9116,
+    "exit_code": 4074,
+    "elapsed_ms": 4358,
+    "cpu_ms": 3140,
+    "peak_memory_bytes": 152752128,
+    "log_bytes": 0,
+    "output_bytes": 88,
+    "error_code": "CANCELLED"
+  }
+}

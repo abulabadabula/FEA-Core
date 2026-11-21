@@ -1,0 +1,24 @@
+{
+  "date": "2026-11-14",
+  "source_matches_instability_checks": true,
+  "lock_matches": true,
+  "changed_since_previous_lifecycle_source": [
+    "src/fea_backend/domain/pdelta_diagnostics.py",
+    "src/fea_backend/solvers/native/advanced3d/pdelta.py",
+    "src/fea_backend/workers/advanced_child.py"
+  ],
+  "earlier_profiles_remain_historical": true,
+  "backend_product_changes_this_increment": false,
+  "frontend_product_changes_this_increment": false,
+  "browser_fixture": "Synthetic Timoshenko contract input; not solved or a design-property qualification",
+  "first_run_failure": "Harness expected absent Submit button; actual UI correctly keeps it disabled; corrected assertion only",
+  "unsupported_browser_passed": 1,
+  "screenshot_inspected": true,
+  "zero_admitted_jobs": true,
+  "zero_artifacts": true,
+  "files_sha256": {
+    "scripts\\browser_pdelta_acceptance.mjs": "47eedaf66efea033db9eb75e6d12ed030ab4210727aafadc9c7c732503468a8e",
+    "tests\\integration\\db\\test_r16_browser.py": "46ce7324ce3e0c582eb6e3045a9c071b4eea87e22dbfd1019b3880302b1c3e37",
+    "tests\\integration\\db\\test_r16_installed_restore.py": "e20b96e22403a04e2b3373ce3a74aba596e21c80d745e253a89df6594d67c483"
+  }
+}

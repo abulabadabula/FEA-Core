@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "ModalCoverageDirection": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "accessible_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible Ratio"
+        },
+        "status": {
+          "enum": [
+            "met",
+            "insufficient",
+            "unavailable"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "accessible_ratio",
+        "status"
+      ],
+      "title": "ModalCoverageDirection",
+      "type": "object"
+    },
+    "ModalCoveragePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "directions": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "minimum_ratio": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Ratio",
+          "type": "number"
+        },
+        "insufficient": {
+          "enum": [
+            "warn",
+            "reject"
+          ],
+          "title": "Insufficient",
+          "type": "string"
+        }
+      },
+      "required": [
+        "directions",
+        "minimum_ratio",
+        "insufficient"
+      ],
+      "title": "ModalCoveragePolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "policy": {
+      "$ref": "#/$defs/ModalCoveragePolicy"
+    },
+    "status": {
+      "enum": [
+        "met",
+        "insufficient"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "directions": {
+      "items": {
+        "$ref": "#/$defs/ModalCoverageDirection"
+      },
+      "title": "Directions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "policy",
+    "status",
+    "directions"
+  ],
+  "title": "ModalCoverageAssessment",
+  "type": "object"
+}

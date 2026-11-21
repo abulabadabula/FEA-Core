@@ -1,0 +1,96 @@
+{
+  "version": "fea-milestone-evidence/1",
+  "milestone": "S2-Windows-local-modal-history",
+  "status": "READY_FOR_REVIEW",
+  "platform": "win32",
+  "deployment": "local",
+  "runs": {
+    "ordinary": {
+      "tests": 2814,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:b5731ed592594541d722f9529598afe71ef1cbb588fc851132adad6c0fb0632b",
+      "groups": [],
+      "native_sha256": "e46e5fdc731107dfd3bf18a7aaab1c71f3903c5d6539d1f8bd81351f880fb853",
+      "runner_sha256": "7a885e9cd3de253ac2c95981b53f7aa836ace3d0d5b7b21fd4275740805c31e5"
+    },
+    "s2-installed": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:508aa1518c3c6c8dec10b6d7d0f12dc6758bfd383cf5088af817104f405ae522",
+      "groups": [],
+      "native_sha256": "7713a1e4acc287a7a6561042be3a84a0302669b5e8f164fd34bd8408046b11bf",
+      "runner_sha256": "5a72abe8950541792f8bd8ae28fd280862654d8520474522197857f39eb89b02"
+    },
+    "s2-history": {
+      "tests": 3,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:10a9aad84d089649d969af8bc5f24f3cb63af054aa632edc77143bb6922e3bd1",
+      "groups": [],
+      "native_sha256": "a2a51dd6ea8389f48c76a30f3b62f3d1ca8fe18c095515d3bfcc940fcea08011",
+      "runner_sha256": "a1be07583be472ace0daa6bad9403acf1e2e5224a7f775662187eacf37644ce7"
+    },
+    "s2-failures": {
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:540894e3b23b63a38908ea5e05697fcaf52196de6871d18b6d1fcd4ea3fe65e9",
+      "groups": [],
+      "native_sha256": "ffa5e7f7972f1930063f0bcc323f898301f4a4ff96301801de89cdbfdc030ba0",
+      "runner_sha256": "d6c7b57bd88d594d06465cbdf225ce6b688c2858055ea389e6741f6f2f0828ab"
+    },
+    "s2-browser": {
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:82e525ca90d494e96c360df58de46f2d6c2dc63e867b44d1f9fbfc427db7f6f0",
+      "groups": [],
+      "native_sha256": "5576063be42d4f9b7e05c7baec82dc8b8b68b3156afb88865a587b97d30f67a2",
+      "runner_sha256": "d2f0310c6b0f057737631a19e75d4dd71c38b7960b8ffb0666068931855284ad"
+    }
+  },
+  "profile_sha256": "bdab4c22d65944cf42f75e2bfbc7c5cb90901c882aaaed4c769e0e8a18f67299",
+  "inputs_sha256": "c4cff0ed8f06170d58e3c5528196e9ee6669288e962cf00e17d8049e48ea5973",
+  "passed_gates": [
+    "G1-D",
+    "G1-L",
+    "G1-N",
+    "G1-R",
+    "G1-S",
+    "G1-U",
+    "G3-modal-history"
+  ],
+  "browser_sha256": {
+    "history": "5a404dc2afe4803d5532cd954522317fbe15031873d2f05d7c2f7573a4c71ae4"
+  },
+  "full_g1_release_allowed": false,
+  "g1_l_overall": "PARTIAL",
+  "g1_r_overall": "PARTIAL",
+  "selected_g2": "inherited prerequisites; no expanded capacity claim",
+  "g3": "G3-modal-history",
+  "unverified_g1": [
+    "M14 Linux numerical isolation",
+    "M17 clean Windows/Linux VM installation",
+    "M12 target S3 permissions",
+    "M17 real TLS/proxy and cloud/OIDC target",
+    "M15 large asynchronous query/export execution",
+    "M36 cloud/untracked-temp retention and real-user migration acceptance",
+    "project acceptance review"
+  ],
+  "exclusions": [
+    "R14 spectrum qualification",
+    "Expanded capacity",
+    "Linux/cloud/clean VM/deployment",
+    "Unimplemented async nonlinear reports",
+    "Unqualified material/geometric coupling and dynamic J2",
+    "Full original G1 and user acceptance"
+  ],
+  "numerical_and_resource_limits_changed": false
+}

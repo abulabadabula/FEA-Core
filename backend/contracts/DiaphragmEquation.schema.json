@@ -1,0 +1,53 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "dof": {
+      "enum": [
+        "UX",
+        "UY"
+      ],
+      "title": "Dof",
+      "type": "string"
+    },
+    "slave_index": {
+      "minimum": 0,
+      "title": "Slave Index",
+      "type": "integer"
+    },
+    "reference_index": {
+      "minimum": 0,
+      "title": "Reference Index",
+      "type": "integer"
+    },
+    "rotation_index": {
+      "minimum": 0,
+      "title": "Rotation Index",
+      "type": "integer"
+    },
+    "rotation_coefficient": {
+      "title": "Rotation Coefficient",
+      "type": "number"
+    },
+    "convention": {
+      "const": "u_slave-u_reference-arm*theta_reference=0",
+      "default": "u_slave-u_reference-arm*theta_reference=0",
+      "title": "Convention",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "dof",
+    "slave_index",
+    "reference_index",
+    "rotation_index",
+    "rotation_coefficient"
+  ],
+  "title": "DiaphragmEquation",
+  "type": "object"
+}

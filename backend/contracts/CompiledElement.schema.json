@@ -1,0 +1,874 @@
+{
+  "$defs": {
+    "Frame2DSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame2d",
+          "default": "frame2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "A": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        },
+        "Iz": {
+          "exclusiveMinimum": 0,
+          "title": "Iz",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "A",
+        "Iz"
+      ],
+      "title": "Frame2DSection",
+      "type": "object"
+    },
+    "Frame3DSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "frame3d",
+          "default": "frame3d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "A": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        },
+        "Iy": {
+          "exclusiveMinimum": 0,
+          "title": "Iy",
+          "type": "number"
+        },
+        "Iz": {
+          "exclusiveMinimum": 0,
+          "title": "Iz",
+          "type": "number"
+        },
+        "J": {
+          "exclusiveMinimum": 0,
+          "title": "J",
+          "type": "number"
+        },
+        "torsion_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SectionPropertySource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "shear_area_source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SectionPropertySource"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "Ay": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ay"
+        },
+        "Az": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Az"
+        },
+        "shear_area_basis": {
+          "anyOf": [
+            {
+              "const": "effective_includes_shear_correction",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Shear Area Basis"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "A",
+        "Iy",
+        "Iz",
+        "J"
+      ],
+      "title": "Frame3DSection",
+      "type": "object"
+    },
+    "FrameEndGeometry": {
+      "additionalProperties": false,
+      "description": "Explicit global centroid offsets and fully rigid six-DOF end lengths, SI.",
+      "properties": {
+        "offset_i": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset I",
+          "type": "array"
+        },
+        "offset_j": {
+          "default": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Offset J",
+          "type": "array"
+        },
+        "rigid_length_i": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Rigid Length I",
+          "type": "number"
+        },
+        "rigid_length_j": {
+          "default": 0.0,
+          "minimum": 0,
+          "title": "Rigid Length J",
+          "type": "number"
+        }
+      },
+      "title": "FrameEndGeometry",
+      "type": "object"
+    },
+    "FrameStiffnessModifiers": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "frame",
+          "default": "frame",
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "axial": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Axial",
+          "type": "number"
+        },
+        "torsion": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Torsion",
+          "type": "number"
+        },
+        "bending_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Y",
+          "type": "number"
+        },
+        "bending_z": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Z",
+          "type": "number"
+        },
+        "shear_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Y",
+          "type": "number"
+        },
+        "shear_z": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Z",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "title": "FrameStiffnessModifiers",
+      "type": "object"
+    },
+    "RigidFrameGeometry": {
+      "additionalProperties": false,
+      "properties": {
+        "physical_node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Physical Node Ids",
+          "type": "array"
+        },
+        "physical_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Physical Coordinates",
+          "type": "array"
+        },
+        "face_node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Face Node Ids",
+          "type": "array"
+        },
+        "centroid_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Centroid Coordinates",
+          "type": "array"
+        },
+        "face_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Face Coordinates",
+          "type": "array"
+        },
+        "definition": {
+          "$ref": "#/$defs/FrameEndGeometry"
+        }
+      },
+      "required": [
+        "physical_node_ids",
+        "physical_coordinates",
+        "face_node_ids",
+        "centroid_coordinates",
+        "face_coordinates",
+        "definition"
+      ],
+      "title": "RigidFrameGeometry",
+      "type": "object"
+    },
+    "SectionPropertySource": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "const": "explicit",
+          "default": "explicit",
+          "title": "Method",
+          "type": "string"
+        },
+        "version": {
+          "default": "section-input/1",
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Version",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "mm4",
+            "mm2"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "source": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "unit",
+        "source"
+      ],
+      "title": "SectionPropertySource",
+      "type": "object"
+    },
+    "SurfaceSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "surface",
+          "default": "surface",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "thickness": {
+          "exclusiveMinimum": 0,
+          "title": "Thickness",
+          "type": "number"
+        },
+        "behavior": {
+          "enum": [
+            "plane-stress",
+            "plane-strain",
+            "Shell-Thin",
+            "Shell-Thick",
+            "Membrane",
+            "Plate-Thin"
+          ],
+          "title": "Behavior",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "thickness",
+        "behavior"
+      ],
+      "title": "SurfaceSection",
+      "type": "object"
+    },
+    "SurfaceStiffnessModifiers": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "surface",
+          "default": "surface",
+          "title": "Kind",
+          "type": "string"
+        },
+        "basis": {
+          "maxLength": 512,
+          "minLength": 1,
+          "title": "Basis",
+          "type": "string"
+        },
+        "membrane_x": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Membrane X",
+          "type": "number"
+        },
+        "membrane_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Membrane Y",
+          "type": "number"
+        },
+        "membrane_xy": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Membrane Xy",
+          "type": "number"
+        },
+        "bending_x": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending X",
+          "type": "number"
+        },
+        "bending_y": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Y",
+          "type": "number"
+        },
+        "bending_xy": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Bending Xy",
+          "type": "number"
+        },
+        "shear_xz": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Xz",
+          "type": "number"
+        },
+        "shear_yz": {
+          "default": 1.0,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Shear Yz",
+          "type": "number"
+        }
+      },
+      "required": [
+        "basis"
+      ],
+      "title": "SurfaceStiffnessModifiers",
+      "type": "object"
+    },
+    "Truss2DSection": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "truss2d",
+          "default": "truss2d",
+          "title": "Kind",
+          "type": "string"
+        },
+        "material_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Material Id",
+          "type": "string"
+        },
+        "A": {
+          "exclusiveMinimum": 0,
+          "title": "A",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "material_id",
+        "A"
+      ],
+      "title": "Truss2DSection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "stiffness_modifiers": {
+      "anyOf": [
+        {
+          "discriminator": {
+            "mapping": {
+              "frame": "#/$defs/FrameStiffnessModifiers",
+              "surface": "#/$defs/SurfaceStiffnessModifiers"
+            },
+            "propertyName": "kind"
+          },
+          "oneOf": [
+            {
+              "$ref": "#/$defs/FrameStiffnessModifiers"
+            },
+            {
+              "$ref": "#/$defs/SurfaceStiffnessModifiers"
+            }
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Stiffness Modifiers"
+    },
+    "rigid_ends": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RigidFrameGeometry"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "analysis_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Id",
+      "type": "string"
+    },
+    "source_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Id",
+      "type": "string"
+    },
+    "solver_index": {
+      "title": "Solver Index",
+      "type": "integer"
+    },
+    "kind": {
+      "enum": [
+        "truss2d",
+        "frame2d",
+        "frame3d",
+        "plane3",
+        "plane4",
+        "shell3",
+        "shell4"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "formulation": {
+      "title": "Formulation",
+      "type": "string"
+    },
+    "node_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Node Indices",
+      "type": "array"
+    },
+    "dof_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Dof Indices",
+      "type": "array"
+    },
+    "local_axes": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      ],
+      "title": "Local Axes",
+      "type": "array"
+    },
+    "measure": {
+      "exclusiveMinimum": 0,
+      "title": "Measure",
+      "type": "number"
+    },
+    "jacobians": {
+      "default": [],
+      "items": {
+        "type": "number"
+      },
+      "title": "Jacobians",
+      "type": "array"
+    },
+    "section": {
+      "discriminator": {
+        "mapping": {
+          "frame2d": "#/$defs/Frame2DSection",
+          "frame3d": "#/$defs/Frame3DSection",
+          "surface": "#/$defs/SurfaceSection",
+          "truss2d": "#/$defs/Truss2DSection"
+        },
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Truss2DSection"
+        },
+        {
+          "$ref": "#/$defs/Frame2DSection"
+        },
+        {
+          "$ref": "#/$defs/Frame3DSection"
+        },
+        {
+          "$ref": "#/$defs/SurfaceSection"
+        }
+      ],
+      "title": "Section"
+    },
+    "releases_i": {
+      "default": [],
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Releases I",
+      "type": "array"
+    },
+    "releases_j": {
+      "default": [],
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Releases J",
+      "type": "array"
+    }
+  },
+  "required": [
+    "analysis_id",
+    "source_id",
+    "solver_index",
+    "kind",
+    "formulation",
+    "node_indices",
+    "dof_indices",
+    "local_axes",
+    "measure",
+    "section"
+  ],
+  "title": "CompiledElement",
+  "type": "object"
+}

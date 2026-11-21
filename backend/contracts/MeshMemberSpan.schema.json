@@ -1,0 +1,33 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "generated_element_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Generated Element Id",
+      "type": "string"
+    },
+    "source_element_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Element Id",
+      "type": "string"
+    },
+    "start_m": {
+      "minimum": 0,
+      "title": "Start M",
+      "type": "number"
+    },
+    "end_m": {
+      "exclusiveMinimum": 0,
+      "title": "End M",
+      "type": "number"
+    }
+  },
+  "required": [
+    "generated_element_id",
+    "source_element_id",
+    "start_m",
+    "end_m"
+  ],
+  "title": "MeshMemberSpan",
+  "type": "object"
+}

@@ -1,0 +1,109 @@
+{
+  "step": "R14",
+  "increment": "S4b",
+  "date": "2026-11-09",
+  "status": "READY_FOR_REVIEW for bounded Windows/local spectrum waiting UI/recovery; R14 PARTIAL",
+  "features": [
+    "left workflow explicit frozen-parent/plan/settings/resources review before admission",
+    "saved project spectrum loading, editable JSON and shared SI curve",
+    "account/project/parent/plan-scoped drafts plus original body/key journal before HTTP",
+    "origin-wide Web Lock through admission and acknowledgement; ambiguous responses keep original key/body",
+    "definite rejection and confirmed terminal failure/cancellation permit safe replacement; cancelled retry uses fresh key",
+    "status/cancel/refunds, fresh parent validation before cancel, and existing result viewer after completion",
+    "pending server history resolves its actual modal parent and persists selected waiting job; completed history keeps existing result routing",
+    "new requests blocked after model/modal-input/parent-plan changes; reviewed state is never restored after reload",
+    "known pre-commit rejection whitelist; authorization/not-found/conflict/generic database/network errors retain original uncertain request identity"
+  ],
+  "checks": {
+    "frontend": {
+      "passed": 21,
+      "milliseconds": 621.2269,
+      "log": "S4b-frontend-qualified.log"
+    },
+    "typescript_local_build": {
+      "passed": true,
+      "vite_seconds": 22.42,
+      "log": "S4b-build-qualified.log"
+    },
+    "python_harness_ruff": "passed",
+    "final_browser": {
+      "passed": true,
+      "seconds": 139.82,
+      "profile": "backend\\.pg-test\\run-cac8554040de4b24ac92adf0859c0c50",
+      "receipt": "S4b-browser-final/browser-spectrum.json",
+      "screenshot": "S4b-browser-final/browser-spectrum.png",
+      "cancelled_tasks": 1,
+      "published_spectrum_tasks": 1,
+      "unexpected_duplicate_tasks": 0,
+      "database_cleanup": "removed_after_success",
+      "source_qualification": "Functional UI/cancel/requeue/recovery/history exercised before the final conservative rejection classifier; its changed error branch has current focused tests/build, without repeating the browser."
+    },
+    "earlier_browser": {
+      "passed": true,
+      "seconds": 144.19,
+      "log": "S4b-browser-postgres.log",
+      "scope": "lost response/reload/history/native result before final terminal-retry/cancellation refinements"
+    },
+    "visual_review": "left workflow, curve, review/recovery controls and common eight-action/right-tree layout inspected"
+  },
+  "independent_expected": {
+    "base_FY_N": 2000,
+    "actual_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "derivation": "1000kg * 2m/s\u00b2 pseudo acceleration, applied once",
+    "relative_tolerance": 1e-10,
+    "frequencies_hz": [
+      1.5005271935951767,
+      2.1220659078919373,
+      129.94946687227934
+    ],
+    "expected_frequencies_hz": [
+      1.500527193595177,
+      2.122065907891938,
+      129.94946687227934
+    ]
+  },
+  "backend": {
+    "source_count": 331,
+    "source_unchanged_from": "R14/S4a/source.json",
+    "schema_revision": "0016_spectrum_waiting",
+    "lock_sha256": "962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+    "vendor_modules_imported": []
+  },
+  "files_sha256": {
+    "frontend/src/features/fea/shared/SpectrumWaitingControls.tsx": "812c7cbc3512ace0b1e7ee0fe988a8601984a46335f8febbbaba557e4724ca40",
+    "frontend/src/features/fea/shared/AnalysisPanel.tsx": "45c4c5a68bd2f7e2653bf83ba44284789d185ea44be8062d506aeac8655e40fd",
+    "frontend/src/features/fea/shared/SpectrumControls.tsx": "a0da72b839bcaf875417ad8e3c3950e682d994a270cfdabe78ec41aa76f0dced",
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts": "8a37cdbf11fcf12b59bd27ca8ee443203c4650d5030d9576b335674b04aacc32",
+    "frontend/src/lib/backend/spectrumWaiting.ts": "7d9a056f37c9977fe9e0b31c58582d3bf9929a3a6956e924aef7c00bee209850",
+    "frontend/src/lib/backend/api.ts": "352157ef85586a4138bd952caef24e0ef25143e1a18ce987c45f8981e4f5be7d",
+    "frontend/tests/fea-spectrum-waiting.test.mjs": "ef10ee4aaebb1bc6a945f7b73ffc69f2bf9e717b4d0635b0430f20ca0651c08f",
+    "backend/tests/integration/db/test_r14_browser.py": "6446963707aaf4ad50244124f61b4e6db1cb5b53d0253611ba84197eea103bb2",
+    "backend/scripts/browser_spectrum_waiting_acceptance.mjs": "fbd4e0e9f7b4c06b7745d327e935a46ea6e3c7ea1bf87fc481e89b942cdef4fe"
+  },
+  "retained_initial_compile_issue": "S4b-types-initial.log: optional frozen-budget type fields; absent budgets now disable admission, with no guessed limits",
+  "not_run": [
+    "full backend contract/numerical/SDK suite (source unchanged)",
+    "full frontend suite",
+    "fresh noneditable installed runtime",
+    "persistent database migration",
+    "other platforms, large meshes and concurrent waiting/browser lifecycle matrix",
+    "browser race verification of the final post-commit-error classification branch"
+  ],
+  "remaining": [
+    "matched installed-runtime/schema and R14 release qualification",
+    "wider statistical fields/filled contours and scale qualification",
+    "dependency-age timeout and additional lifecycle/restore/concurrency cases"
+  ],
+  "browser_files_sha256": {
+    "frontend/src/features/fea/shared/SpectrumWaitingControls.tsx": "5d3bc15135f435f239c952086c9d8b6bb8a39f32cbce3dbcdb5d9d47f52e5005",
+    "frontend/src/features/fea/shared/AnalysisPanel.tsx": "45c4c5a68bd2f7e2653bf83ba44284789d185ea44be8062d506aeac8655e40fd",
+    "frontend/src/features/fea/shared/SpectrumControls.tsx": "a0da72b839bcaf875417ad8e3c3950e682d994a270cfdabe78ec41aa76f0dced",
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts": "8a37cdbf11fcf12b59bd27ca8ee443203c4650d5030d9576b335674b04aacc32",
+    "frontend/src/lib/backend/spectrumWaiting.ts": "1dedf6f1157434e6a86eed1a33c93dd802cfbffb946a61778806961b7c193a35",
+    "frontend/src/lib/backend/api.ts": "352157ef85586a4138bd952caef24e0ef25143e1a18ce987c45f8981e4f5be7d",
+    "frontend/tests/fea-spectrum-waiting.test.mjs": "2d08bbf5f85c2f2ccef6b90b5e18ee7f18ee5f4ff4d05bb3fd47f7e885b2eb2d",
+    "backend/tests/integration/db/test_r14_browser.py": "6446963707aaf4ad50244124f61b4e6db1cb5b53d0253611ba84197eea103bb2",
+    "backend/scripts/browser_spectrum_waiting_acceptance.mjs": "fbd4e0e9f7b4c06b7745d327e935a46ea6e3c7ea1bf87fc481e89b942cdef4fe"
+  }
+}

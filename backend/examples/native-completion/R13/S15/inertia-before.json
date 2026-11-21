@@ -1,0 +1,43 @@
+{
+  "scope": "Read-only diagnosis; floating dense inverse is not a bound/certificate/production fallback",
+  "vendor_modules_imported": [],
+  "observations": [
+    {
+      "stations": 8,
+      "status": "passed",
+      "bounds": []
+    },
+    {
+      "stations": 16,
+      "status": "refused",
+      "code": "MODAL_SPARSE_REFERENCE_UNRESOLVED",
+      "bounds": [
+        {
+          "shift": 2.703477762746389,
+          "gap": -1.6759697909292451e-15,
+          "error": 3.2257549662674245e-15,
+          "inverse_bound": 645250719850117.0,
+          "exact_residual": 3.3694946811519666e-16,
+          "formation_error": 2.888805498152199e-15,
+          "diagnostic_signed_inverse_bound": 82131853651912.03
+        }
+      ]
+    },
+    {
+      "stations": 32,
+      "status": "refused",
+      "code": "MODAL_SPARSE_REFERENCE_UNRESOLVED",
+      "bounds": [
+        {
+          "shift": 2.870130360902826,
+          "gap": -3.125975321780284e-15,
+          "error": 3.152899427592858e-15,
+          "inverse_bound": 3.714143774954948e+16,
+          "exact_residual": 2.641054745936345e-16,
+          "formation_error": 2.8887939529991733e-15,
+          "diagnostic_signed_inverse_bound": 1335459706312083.8
+        }
+      ]
+    }
+  ]
+}

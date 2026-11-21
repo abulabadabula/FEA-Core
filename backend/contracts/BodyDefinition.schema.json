@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "reference_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Reference Node Id",
+      "type": "string"
+    },
+    "kinematics": {
+      "const": "linearized_rigid_body",
+      "default": "linearized_rigid_body",
+      "title": "Kinematics",
+      "type": "string"
+    }
+  },
+  "required": [
+    "reference_node_id"
+  ],
+  "title": "BodyDefinition",
+  "type": "object"
+}

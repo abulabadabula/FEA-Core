@@ -1,0 +1,111 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "generator": {
+      "enum": [
+        "explicit",
+        "generate"
+      ],
+      "title": "Generator",
+      "type": "string"
+    },
+    "generator_version": {
+      "enum": [
+        "explicit-planar/1",
+        "structured-rectangle/1",
+        "structured-boundary/1",
+        "structured-cartesian/1"
+      ],
+      "title": "Generator Version",
+      "type": "string"
+    },
+    "source_domain": {
+      "enum": [
+        "explicit_planar_mesh",
+        "axis_aligned_rectangles",
+        "cartesian_rectangles"
+      ],
+      "title": "Source Domain",
+      "type": "string"
+    },
+    "topologies": {
+      "default": [
+        "plane3",
+        "plane4"
+      ],
+      "items": {
+        "enum": [
+          "plane3",
+          "plane4"
+        ],
+        "type": "string"
+      },
+      "title": "Topologies",
+      "type": "array"
+    },
+    "member_kinds": {
+      "items": {
+        "enum": [
+          "frame2d",
+          "truss2d",
+          "frame3d"
+        ],
+        "type": "string"
+      },
+      "title": "Member Kinds",
+      "type": "array"
+    },
+    "member_placement": {
+      "enum": [
+        "explicit_compatible",
+        "region_boundary",
+        "unsupported"
+      ],
+      "title": "Member Placement",
+      "type": "string"
+    },
+    "subdivides_members": {
+      "title": "Subdivides Members",
+      "type": "boolean"
+    },
+    "requires_compilable_source_mesh": {
+      "title": "Requires Compilable Source Mesh",
+      "type": "boolean"
+    },
+    "target_size_required": {
+      "title": "Target Size Required",
+      "type": "boolean"
+    },
+    "rectangular_openings": {
+      "default": false,
+      "title": "Rectangular Openings",
+      "type": "boolean"
+    },
+    "dimensions": {
+      "default": [
+        2
+      ],
+      "items": {
+        "enum": [
+          2,
+          3
+        ],
+        "type": "integer"
+      },
+      "title": "Dimensions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "generator",
+    "generator_version",
+    "source_domain",
+    "member_kinds",
+    "member_placement",
+    "subdivides_members",
+    "requires_compilable_source_mesh",
+    "target_size_required"
+  ],
+  "title": "MeshProfileCapabilities",
+  "type": "object"
+}

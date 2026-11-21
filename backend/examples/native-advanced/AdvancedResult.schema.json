@@ -1,0 +1,1008 @@
+{
+  "$defs": {
+    "DirectionMass": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "represented_mass_kg": {
+          "title": "Represented Mass Kg",
+          "type": "number"
+        },
+        "accessible_mass_kg": {
+          "title": "Accessible Mass Kg",
+          "type": "number"
+        },
+        "captured_mass_kg": {
+          "title": "Captured Mass Kg",
+          "type": "number"
+        },
+        "accessible_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible Ratio"
+        }
+      },
+      "required": [
+        "direction",
+        "represented_mass_kg",
+        "accessible_mass_kg",
+        "captured_mass_kg",
+        "accessible_ratio"
+      ],
+      "title": "DirectionMass",
+      "type": "object"
+    },
+    "DynamicFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "response_spectrum",
+            "time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "damping",
+        "points"
+      ],
+      "title": "DynamicFunction",
+      "type": "object"
+    },
+    "IterationRecord": {
+      "additionalProperties": false,
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "integer"
+        },
+        "iteration": {
+          "title": "Iteration",
+          "type": "integer"
+        },
+        "load_factor": {
+          "title": "Load Factor",
+          "type": "number"
+        },
+        "displacement_change": {
+          "title": "Displacement Change",
+          "type": "number"
+        },
+        "residual_relative": {
+          "title": "Residual Relative",
+          "type": "number"
+        },
+        "scaled_stiffness_condition": {
+          "title": "Scaled Stiffness Condition",
+          "type": "number"
+        }
+      },
+      "required": [
+        "step",
+        "iteration",
+        "load_factor",
+        "displacement_change",
+        "residual_relative",
+        "scaled_stiffness_condition"
+      ],
+      "title": "IterationRecord",
+      "type": "object"
+    },
+    "MassContribution": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "density",
+            "nodal",
+            "load"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "mass_kg": {
+          "title": "Mass Kg",
+          "type": "number"
+        },
+        "distribution": {
+          "enum": [
+            "nodal_translation",
+            "elastic_end_lumps",
+            "surface_shape_lumps",
+            "rigid_line"
+          ],
+          "title": "Distribution",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "target_id",
+        "origin",
+        "mass_kg",
+        "distribution"
+      ],
+      "title": "MassContribution",
+      "type": "object"
+    },
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "ModalResult": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "const": "modal",
+          "default": "modal",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "runtime_source_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Runtime Source Hash",
+          "type": "string"
+        },
+        "mass_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Mass Hash",
+          "type": "string"
+        },
+        "mass_definition": {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        "settings": {
+          "$ref": "#/$defs/ModalSettings"
+        },
+        "method": {
+          "const": "reciprocal_symmetric_dense/1",
+          "default": "reciprocal_symmetric_dense/1",
+          "title": "Method",
+          "type": "string"
+        },
+        "normalization": {
+          "const": "max_translation_one; translation=1,rotation=1/m",
+          "default": "max_translation_one; translation=1,rotation=1/m",
+          "title": "Normalization",
+          "type": "string"
+        },
+        "shape_is_physical_displacement": {
+          "const": false,
+          "default": false,
+          "title": "Shape Is Physical Displacement",
+          "type": "boolean"
+        },
+        "modes": {
+          "items": {
+            "$ref": "#/$defs/Mode"
+          },
+          "title": "Modes",
+          "type": "array"
+        },
+        "direction_mass": {
+          "items": {
+            "$ref": "#/$defs/DirectionMass"
+          },
+          "title": "Direction Mass",
+          "type": "array"
+        },
+        "mass_contributions": {
+          "items": {
+            "$ref": "#/$defs/MassContribution"
+          },
+          "title": "Mass Contributions",
+          "type": "array"
+        },
+        "reduced_dofs": {
+          "title": "Reduced Dofs",
+          "type": "integer"
+        },
+        "resolved_finite_modes": {
+          "title": "Resolved Finite Modes",
+          "type": "integer"
+        },
+        "orthogonality_error": {
+          "title": "Orthogonality Error",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dependency_hash",
+        "runtime_source_hash",
+        "mass_hash",
+        "mass_definition",
+        "settings",
+        "modes",
+        "direction_mass",
+        "mass_contributions",
+        "reduced_dofs",
+        "resolved_finite_modes",
+        "orthogonality_error"
+      ],
+      "title": "ModalResult",
+      "type": "object"
+    },
+    "ModalSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "orthogonality_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Orthogonality Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modes"
+      ],
+      "title": "ModalSettings",
+      "type": "object"
+    },
+    "Mode": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "frequency_hz": {
+          "exclusiveMinimum": 0,
+          "title": "Frequency Hz",
+          "type": "number"
+        },
+        "period_s": {
+          "exclusiveMinimum": 0,
+          "title": "Period S",
+          "type": "number"
+        },
+        "eigenvalue_rad2_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Eigenvalue Rad2 S2",
+          "type": "number"
+        },
+        "shape": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Shape",
+          "type": "array"
+        },
+        "modal_mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Modal Mass Kg",
+          "type": "number"
+        },
+        "participation_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Participation Xyz",
+          "type": "array"
+        },
+        "effective_mass_xyz_kg": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Effective Mass Xyz Kg",
+          "type": "array"
+        },
+        "residual_relative": {
+          "title": "Residual Relative",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "frequency_hz",
+        "period_s",
+        "eigenvalue_rad2_s2",
+        "shape",
+        "modal_mass_kg",
+        "participation_xyz",
+        "effective_mass_xyz_kg",
+        "residual_relative"
+      ],
+      "title": "Mode",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "PDeltaResult": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "const": "p_delta",
+          "default": "p_delta",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/$defs/PDeltaSettings"
+        },
+        "converged": {
+          "const": true,
+          "default": true,
+          "title": "Converged",
+          "type": "boolean"
+        },
+        "history": {
+          "items": {
+            "$ref": "#/$defs/IterationRecord"
+          },
+          "title": "History",
+          "type": "array"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "support_reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Support Reactions",
+          "type": "array"
+        },
+        "constraint_actions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Constraint Actions",
+          "type": "array"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ResponseChannel"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "values": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "dependency_hash",
+        "settings",
+        "history",
+        "displacements",
+        "support_reactions",
+        "constraint_actions",
+        "channels",
+        "values"
+      ],
+      "title": "PDeltaResult",
+      "type": "object"
+    },
+    "PDeltaSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "case_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "formulation": {
+          "const": "iterated_initial_force_eb/1",
+          "default": "iterated_initial_force_eb/1",
+          "title": "Formulation",
+          "type": "string"
+        },
+        "load_steps": {
+          "default": 4,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Load Steps",
+          "type": "integer"
+        },
+        "max_iterations": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "displacement_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Displacement Tolerance",
+          "type": "number"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "case_ids"
+      ],
+      "title": "PDeltaSettings",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "ResponseChannel": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "field": {
+          "title": "Field",
+          "type": "string"
+        },
+        "component": {
+          "title": "Component",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entity_id",
+        "field",
+        "component",
+        "unit"
+      ],
+      "title": "ResponseChannel",
+      "type": "object"
+    },
+    "SpectrumDirectionResult": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "spectral_accelerations_m_s2": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Spectral Accelerations M S2",
+          "type": "array"
+        },
+        "peaks": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Peaks",
+          "type": "array"
+        },
+        "mass_ratio": {
+          "title": "Mass Ratio",
+          "type": "number"
+        }
+      },
+      "required": [
+        "direction",
+        "spectral_accelerations_m_s2",
+        "peaks",
+        "mass_ratio"
+      ],
+      "title": "SpectrumDirectionResult",
+      "type": "object"
+    },
+    "SpectrumExcitation": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/DynamicFunction"
+        },
+        "scale_m_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Scale M S2",
+          "type": "number"
+        },
+        "ordinate": {
+          "const": "dimensionless_pseudo_acceleration",
+          "default": "dimensionless_pseudo_acceleration",
+          "title": "Ordinate",
+          "type": "string"
+        },
+        "interpolation": {
+          "const": "linear_period",
+          "default": "linear_period",
+          "title": "Interpolation",
+          "type": "string"
+        },
+        "extrapolation": {
+          "enum": [
+            "reject",
+            "constant"
+          ],
+          "title": "Extrapolation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "function",
+        "scale_m_s2",
+        "extrapolation"
+      ],
+      "title": "SpectrumExcitation",
+      "type": "object"
+    },
+    "SpectrumResult": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "const": "response_spectrum",
+          "default": "response_spectrum",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "modal_dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Modal Dependency Hash",
+          "type": "string"
+        },
+        "formula": {
+          "const": "srss_or_equal_damping_cqc/1",
+          "default": "srss_or_equal_damping_cqc/1",
+          "title": "Formula",
+          "type": "string"
+        },
+        "settings": {
+          "$ref": "#/$defs/SpectrumSettings"
+        },
+        "simultaneous_signed_vector": {
+          "const": false,
+          "default": false,
+          "title": "Simultaneous Signed Vector",
+          "type": "boolean"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ResponseChannel"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "peaks": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Peaks",
+          "type": "array"
+        },
+        "directions": {
+          "items": {
+            "$ref": "#/$defs/SpectrumDirectionResult"
+          },
+          "title": "Directions",
+          "type": "array"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "dependency_hash",
+        "modal_dependency_hash",
+        "settings",
+        "channels",
+        "peaks",
+        "directions"
+      ],
+      "title": "SpectrumResult",
+      "type": "object"
+    },
+    "SpectrumSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "excitations": {
+          "items": {
+            "$ref": "#/$defs/SpectrumExcitation"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Excitations",
+          "type": "array"
+        },
+        "modal_combination": {
+          "enum": [
+            "SRSS",
+            "CQC"
+          ],
+          "title": "Modal Combination",
+          "type": "string"
+        },
+        "direction_combination": {
+          "enum": [
+            "SRSS",
+            "ABS"
+          ],
+          "title": "Direction Combination",
+          "type": "string"
+        },
+        "minimum_mass_ratio": {
+          "default": 0.9,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Mass Ratio",
+          "type": "number"
+        },
+        "insufficient_mass": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "warn"
+          ],
+          "title": "Insufficient Mass",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excitations",
+        "modal_combination",
+        "direction_combination"
+      ],
+      "title": "SpectrumSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-native-advanced3d/1",
+      "default": "fea-native-advanced3d/1",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "execution": {
+      "const": "local_numerical_api",
+      "default": "local_numerical_api",
+      "title": "Execution",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "runtime_source_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Runtime Source Hash",
+      "type": "string"
+    },
+    "compiled_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Compiled Hash",
+      "type": "string"
+    },
+    "dof_keys": {
+      "items": {
+        "maxItems": 2,
+        "minItems": 2,
+        "prefixItems": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "type": "array"
+      },
+      "title": "Dof Keys",
+      "type": "array"
+    },
+    "modal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModalResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "spectra": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SpectrumResult"
+      },
+      "title": "Spectra",
+      "type": "array"
+    },
+    "p_delta": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PDeltaResult"
+      },
+      "title": "P Delta",
+      "type": "array"
+    }
+  },
+  "required": [
+    "input_hash",
+    "runtime_source_hash",
+    "compiled_hash",
+    "dof_keys"
+  ],
+  "title": "AdvancedResult",
+  "type": "object"
+}

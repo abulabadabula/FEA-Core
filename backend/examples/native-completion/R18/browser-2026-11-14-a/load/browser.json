@@ -1,0 +1,56 @@
+{
+  "status": "failed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.46",
+  "revisionId": "3c21d2b2-446c-46d0-8f4e-172ea769fe77",
+  "settings": {
+    "material_policy": "fixed_geometry_bilinear_hinges",
+    "hinge_sources": [
+      {
+        "hinge_id": "hinge:RZ",
+        "stiffness_basis": "Explicit synthetic series spring k",
+        "yield_basis": "Explicit synthetic yield moment My",
+        "hardening_basis": "Explicit bilinear benchmark ratio"
+      }
+    ],
+    "settings": {
+      "id": "hinge:path",
+      "case_id": "combination:1",
+      "control": "load",
+      "targets": [
+        100,
+        400,
+        0,
+        -400
+      ],
+      "constitutive": {
+        "hinges": [
+          {
+            "id": "hinge:RZ",
+            "element_id": "frame:1",
+            "end": "I",
+            "axis": "RZ",
+            "stiffness_nm_rad": 10000000,
+            "yield_moment_nm": 1000,
+            "hardening_ratio": 0.02
+          }
+        ],
+        "shells": [],
+        "max_dofs": 300
+      },
+      "control_node": null,
+      "control_dof": null,
+      "preload_case_id": null,
+      "preload_steps": 5,
+      "newton": {
+        "max_iterations": 30,
+        "force_tolerance": 1e-8,
+        "displacement_tolerance": 1e-9
+      }
+    }
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "error": "locator.inputValue: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByRole('region', { name: 'Analysis workflow' }).getByLabel('Material static request JSON', { exact: true })\u001b[22m\n\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_material_acceptance.mjs:59:103"
+}

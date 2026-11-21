@@ -1,0 +1,1283 @@
+{
+  "kind": "plate-thin",
+  "job": {
+    "job_id": "4734575b-e0ff-4dcb-b152-5e54b5807bad",
+    "tenant_id": "e63def10-fd6f-44f2-83aa-59d2baa6847a",
+    "project_id": "0aa22348-df34-488b-84f5-ecc236d23467",
+    "created_by": "663e3ae1-6cb7-465b-a8a4-67d86c9cee6a",
+    "revision_id": "2d5c27b3-380b-4173-ad8f-8aba0a6e6e3d",
+    "plan_id": "9272184b-5f6e-4669-b779-5fed8c6a4bac",
+    "plan_hash": "sha256:c21be5e83e6262fcf77eb43ac5c295274324df1dee77efb45458b09fc4e915e5",
+    "state": "succeeded",
+    "phase": "publishing",
+    "progress": null,
+    "resource_class": "interactive",
+    "max_attempts": 3,
+    "attempt_count": 1,
+    "fencing_token": 1,
+    "active_attempt_id": null,
+    "event_sequence": 6,
+    "reserved_ms": 0,
+    "spent_ms": 11337,
+    "created_at": "2026-11-04T23:17:34.302416+13:00",
+    "available_at": "2026-11-04T23:17:34.302416+13:00",
+    "finished_at": "2026-11-04T23:17:46.367927+13:00",
+    "error_code": null,
+    "links": {
+      "status": "/api/v1/projects/0aa22348-df34-488b-84f5-ecc236d23467/analysis-jobs/4734575b-e0ff-4dcb-b152-5e54b5807bad",
+      "events": "/api/v1/projects/0aa22348-df34-488b-84f5-ecc236d23467/analysis-jobs/4734575b-e0ff-4dcb-b152-5e54b5807bad/events",
+      "event_history": "/api/v1/projects/0aa22348-df34-488b-84f5-ecc236d23467/analysis-jobs/4734575b-e0ff-4dcb-b152-5e54b5807bad/event-history",
+      "cancel": "/api/v1/projects/0aa22348-df34-488b-84f5-ecc236d23467/analysis-jobs/4734575b-e0ff-4dcb-b152-5e54b5807bad/cancel",
+      "result": "/api/v1/projects/0aa22348-df34-488b-84f5-ecc236d23467/analysis-jobs/4734575b-e0ff-4dcb-b152-5e54b5807bad/result"
+    }
+  },
+  "plan_id": "9272184b-5f6e-4669-b779-5fed8c6a4bac",
+  "revision_id": "2d5c27b3-380b-4173-ad8f-8aba0a6e6e3d",
+  "engine": {
+    "engine": "native-shell-3d",
+    "engine_version": "0.1.0",
+    "adapter_version": "native-surfaces/3+np2.5.4.sp1.18.1",
+    "verified_rules": [
+      {
+        "dimension": 3,
+        "formulation": "planar-q4-mitc4-and-spatial-eb",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "normal_pressure:local",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement",
+          "shell_membrane_force",
+          "shell_bending_moment",
+          "shell_shear_force",
+          "shell_surface_stress"
+        ],
+        "rule_id": "native-planar-mitc4-spatial-eb/3",
+        "elements": [
+          "surface:Shell-Thick",
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Shell-Thick"
+        ],
+        "shell_policies": [
+          "planar_surface_cartesian",
+          "rectangular_surface_cartesian",
+          "mitc4_rectangular_cartesian"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "planar-cst-q4-membrane-spatial-eb",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "self_weight"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement",
+          "shell_surface_stress",
+          "shell_membrane_force"
+        ],
+        "rule_id": "native-planar-cst-q4-membrane-eb/3",
+        "elements": [
+          "surface:Membrane",
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Membrane"
+        ],
+        "shell_policies": [
+          "planar_surface_cartesian",
+          "rectangular_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "rectangular-plate-thin-spatial-eb",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "self_weight",
+          "normal_pressure:local"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement",
+          "shell_surface_stress",
+          "shell_bending_moment",
+          "shell_shear_force"
+        ],
+        "rule_id": "native-rectangular-plate-thin-eb/2",
+        "elements": [
+          "surface:Plate-Thin",
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Plate-Thin"
+        ],
+        "shell_policies": [
+          "planar_surface_cartesian",
+          "rectangular_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "rectangular-shell-thin-spatial-eb",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "self_weight",
+          "normal_pressure:local"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement",
+          "shell_surface_stress",
+          "shell_membrane_force",
+          "shell_bending_moment",
+          "shell_shear_force"
+        ],
+        "rule_id": "native-rectangular-shell-thin-eb/2",
+        "elements": [
+          "surface:Shell-Thin",
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Shell-Thin"
+        ],
+        "shell_policies": [
+          "planar_surface_cartesian",
+          "rectangular_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      },
+      {
+        "dimension": 3,
+        "formulation": "rectangular-distinct-surfaces-spatial-eb",
+        "analysis": "linear_static",
+        "constraints": [
+          "global_fixed",
+          "prescribed_displacement",
+          "local_end_release:RX",
+          "local_end_release:RY",
+          "local_end_release:RZ"
+        ],
+        "loads": [
+          "nodal:global",
+          "uniform_frame:local",
+          "uniform_frame:global",
+          "surface_traction:local",
+          "surface_traction:global",
+          "self_weight",
+          "normal_pressure:local"
+        ],
+        "outputs": [
+          "nodal_translation",
+          "nodal_rotation",
+          "support_force",
+          "support_moment",
+          "member_force",
+          "member_displacement",
+          "shell_surface_stress",
+          "shell_membrane_force",
+          "shell_bending_moment",
+          "shell_shear_force"
+        ],
+        "rule_id": "native-rectangular-mixed-surfaces-eb/2",
+        "elements": [
+          "surface:Membrane",
+          "surface:Plate-Thin",
+          "surface:Shell-Thin",
+          "surface:Shell-Thick",
+          "frame3d:euler_bernoulli"
+        ],
+        "materials": [
+          "isotropic_elastic"
+        ],
+        "analyses": [
+          "linear_static",
+          "linear_add"
+        ],
+        "mass": [],
+        "requires_any_elements": [
+          "surface:Shell-Thin",
+          "surface:Shell-Thick"
+        ],
+        "shell_policies": [
+          "planar_surface_cartesian",
+          "rectangular_surface_cartesian"
+        ],
+        "constraint_policies": [
+          "reject"
+        ]
+      }
+    ],
+    "result_stage": "raw",
+    "recovery_version": "native-surfaces-recovery/3",
+    "default_options": [
+      {
+        "name": "condition_limit",
+        "value": 1000000000000.0
+      },
+      {
+        "name": "member_stations",
+        "value": 11
+      },
+      {
+        "name": "residual_tolerance",
+        "value": 1e-08
+      },
+      {
+        "name": "split_at_existing_nodes",
+        "value": false
+      }
+    ],
+    "raw_schema_version": "fea-shell-execution/1.0"
+  },
+  "quality": "passed",
+  "process_exit_code": 0,
+  "component": "UZ",
+  "unit": "m",
+  "expected": -0.0005999999999999998,
+  "actual": -0.0005999999999999997,
+  "absolute_error": 1.0842021724855044e-19,
+  "nodal": {
+    "field": "nodal_translation",
+    "unit": "m",
+    "coordinate_system": "global",
+    "location": "node",
+    "entity_id": "node:2",
+    "case_id": "case:1",
+    "components": [
+      null,
+      null,
+      -0.0005999999999999997
+    ],
+    "component_names": [
+      "UX",
+      "UY",
+      "UZ"
+    ],
+    "availability": [
+      false,
+      false,
+      true
+    ],
+    "analysis_entity_id": "an:node:1",
+    "coordinates": [
+      1.0,
+      0.0,
+      0.0
+    ]
+  },
+  "samples": [
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 0,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 0,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 1,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 1,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999998
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 2,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999998
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.1127016653792583,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 2,
+      "natural_coordinates": [
+        -0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999997
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 3,
+      "natural_coordinates": [
+        0.0,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999997
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 3,
+      "natural_coordinates": [
+        0.0,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999998
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 4,
+      "natural_coordinates": [
+        0.0,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.19753086419753085,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999998
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 4,
+      "natural_coordinates": [
+        0.0,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.19753086419753085,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 5,
+      "natural_coordinates": [
+        0.0,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.5,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 5,
+      "natural_coordinates": [
+        0.0,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999997
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 6,
+      "natural_coordinates": [
+        0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999997
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.1127016653792583,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 6,
+      "natural_coordinates": [
+        0.7745966692414834,
+        -0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999997
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 7,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999997
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.5,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 7,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.0
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.12345679012345681,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 8,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "top"
+    },
+    {
+      "field": "shell_surface_stress",
+      "unit": "Pa",
+      "coordinate_system": "local",
+      "location": "integration_point",
+      "entity_id": "shell:1",
+      "case_id": "case:1",
+      "components": [
+        -599.9999999999999
+      ],
+      "component_names": [
+        "SXX"
+      ],
+      "availability": [
+        true
+      ],
+      "analysis_entity_id": "an:element:0",
+      "coordinates": [
+        0.8872983346207417,
+        0.8872983346207417,
+        0.0
+      ],
+      "local_axes": [
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "point_index": 8,
+      "natural_coordinates": [
+        0.7745966692414834,
+        0.7745966692414834
+      ],
+      "topology": "shell4",
+      "formulation": "kirchhoff_adini",
+      "integration_measure": 0.07716049382716053,
+      "basis": "shell_local_gauss_points",
+      "surface_side": "bottom"
+    }
+  ]
+}

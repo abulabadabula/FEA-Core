@@ -1,0 +1,134 @@
+{
+  "suite_version": "http-result-acceptance/1",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "postgres": "postgres (PostgreSQL) 17.11",
+  "status": "PARTIAL",
+  "verified_scope": "Windows local HTTP/TCP/PostgreSQL/isolated 2D/Pynite 3D/private files",
+  "not_implemented_or_verified": [
+    "asynchronous large-query/export execution (M15 step 4)",
+    "Linux worker isolation (M14)",
+    "target S3 environment (M12)",
+    "production proxy/load acceptance and M16 frontend/SDK"
+  ],
+  "ordinary_suite": {
+    "tests": 593,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "full_database_suite": {
+    "tests": 199,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "case_counts": {
+    "http_contracts": 29,
+    "database_http": 17,
+    "real_tcp": 3
+  },
+  "cases": {
+    "http_contracts": [
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value0]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value1]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value2]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value3]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value4]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value5]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value6]",
+      "test_result_queries_reject_unbounded_or_ambiguous_inputs[value7]",
+      "test_single_byte_ranges[None-expected0]",
+      "test_single_byte_ranges[bytes=2-4-expected1]",
+      "test_single_byte_ranges[bytes=2--expected2]",
+      "test_single_byte_ranges[bytes=-3-expected3]",
+      "test_single_byte_ranges[bytes=-999-expected4]",
+      "test_single_byte_ranges[bytes=0-999-expected5]",
+      "test_invalid_ranges_are_explicit[bytes=10-]",
+      "test_invalid_ranges_are_explicit[bytes=4-2]",
+      "test_invalid_ranges_are_explicit[bytes=-0]",
+      "test_invalid_ranges_are_explicit[bytes=-]",
+      "test_invalid_ranges_are_explicit[bytes=1-2,4-5]",
+      "test_invalid_ranges_are_explicit[items=1-2]",
+      "test_invalid_ranges_are_explicit[bytes=a-b]",
+      "test_empty_file_is_valid_without_range",
+      "test_cursor_is_bound_and_size_limited",
+      "test_stream_admission_has_global_and_identity_limits",
+      "test_actual_response_send_failure_closes_resource_and_releases_slot",
+      "test_request_admission_rejects_overlap_and_recovers",
+      "test_json_line_decoder_spans_chunks_and_refuses_unterminated_rows",
+      "test_http_error_contracts_do_not_echo_inputs",
+      "test_actual_openapi_and_exported_query_schemas"
+    ],
+    "database_http": [
+      "test_http_invalid_analysis_schema_and_oversized_envelope",
+      "test_http_budget_rejection_is_429_without_job",
+      "test_result_query_pagination_masks_and_filter_errors",
+      "test_sparse_match_query_pages_advance_under_scan_budget",
+      "test_download_ranges_head_conditional_and_cross_scope",
+      "test_corrupt_published_file_fails_before_download_headers",
+      "test_current_token_revocation_prevents_reconnect_and_conditional_download",
+      "test_concurrent_http_idempotency_and_conflict",
+      "test_plan_hash_identity_injection_and_scope_checks",
+      "test_real_plan_expiry_and_committed_replay",
+      "test_http_job_keyset_pages_and_scoped_cursor",
+      "test_sse_persistent_replay_reset_polling_and_scope",
+      "test_sse_limit_heartbeat_deadline_and_slot_release",
+      "test_sse_current_membership_revocation_closes_stream",
+      "test_real_http_save_plan_submit_sse_summary_slice_and_download[2]",
+      "test_real_http_save_plan_submit_sse_summary_slice_and_download[3]",
+      "test_http_queued_listing_and_cancel_without_inline_solver"
+    ],
+    "real_tcp": [
+      "test_actual_socket_sse_disconnect_and_resume",
+      "test_actual_socket_complete_worker_flow",
+      "test_actual_socket_revocation_interrupts_download"
+    ]
+  },
+  "stopped_after_tests": true,
+  "local_receipt": ".pg-test/run-4647c86cbd0d4552958a0bd43c71039f/result.json",
+  "source_file_count": 131,
+  "source_tree_hash": "sha256:1288756f8085fcc49dd4adcb76864fc3859c6112bd63e1f1203c92442d1fabe5",
+  "tree_hash_encoding": "sorted relative POSIX path + NUL + file bytes + NUL",
+  "migration_hash": "sha256:eaf8733edc4751f45c0e06bcbfdcbb51fdae89a759d380c043aea1f5f605c072",
+  "openapi_hash": "sha256:ce3a9c322933119154c194c4112eb4a1a6be1649fbb770e2e77989a53fde017d",
+  "schema_count": 109,
+  "openapi_path_count": 35,
+  "test_source_hashes": {
+    "tests/contracts/http/test_api_contracts.py": "sha256:b4fe65cf05ba57061bab67e810d465e66ceff77151a75bfc3722668d194e095b",
+    "tests/integration/db/test_http_jobs.py": "sha256:b8bc9c0b9b417b9a68f4edba1c98cb8369fbbad76d068d17d3f80176d7201dcb",
+    "tests/integration/db/test_http_streams.py": "sha256:fe095a8e7d0ae02998d2c747179dd920d7990d7ee8b776d4f3e04137972c9144"
+  },
+  "installed_wheel_checks": {
+    "base": {
+      "installed_sources_equal": 131,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 35,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "pynite_s3": {
+      "installed_sources_equal": 131,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 35,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "pynite_kernel_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "postprocessor_implementation_hash": "sha256:ee5259229f77436ce0d60a5e871b8e165ee2be87fef7a9aa857bb7af7fd863b4"
+}

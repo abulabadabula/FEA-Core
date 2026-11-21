@@ -1,0 +1,242 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "n0",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n1",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "n2",
+      "coordinates": [
+        1.0,
+        1.3,
+        0.0
+      ]
+    },
+    {
+      "id": "n3",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat",
+      "kind": "isotropic_elastic",
+      "E": 10000000.0,
+      "nu": 0.0,
+      "mass_density": 100.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section",
+      "kind": "surface",
+      "material_id": "mat",
+      "thickness": 0.1,
+      "behavior": "Shell-Thick"
+    },
+    {
+      "id": "beam-section",
+      "kind": "frame3d",
+      "material_id": "mat",
+      "A": 0.01,
+      "Iy": 0.00001,
+      "Iz": 0.00002,
+      "J": 0.00001
+    }
+  ],
+  "elements": [
+    {
+      "id": "shell",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "n0",
+        "n1",
+        "n2",
+        "n3"
+      ],
+      "section_id": "section"
+    },
+    {
+      "id": "beam0",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "n0",
+        "n1"
+      ],
+      "section_id": "beam-section",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "beam1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "n3",
+        "n2"
+      ],
+      "section_id": "beam-section",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "n0",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "n3",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern",
+      "name": "moment",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "boundary0",
+      "kind": "nodal",
+      "pattern_id": "pattern",
+      "target_id": "n0",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        -0.5166666666666667,
+        0.0
+      ]
+    },
+    {
+      "id": "boundary1",
+      "kind": "nodal",
+      "pattern_id": "pattern",
+      "target_id": "n1",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.6416666666666667,
+        0.0
+      ]
+    },
+    {
+      "id": "boundary2",
+      "kind": "nodal",
+      "pattern_id": "pattern",
+      "target_id": "n2",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        -0.013181095668180985,
+        0.5084949664883276,
+        0.0
+      ]
+    },
+    {
+      "id": "boundary3",
+      "kind": "nodal",
+      "pattern_id": "pattern",
+      "target_id": "n3",
+      "coordinate_system": "global",
+      "force": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "moment": [
+        0.013181095668180985,
+        -0.6334949664883276,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

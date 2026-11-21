@@ -1,0 +1,33 @@
+{
+  "kind": "INDEPENDENT_ANALYTICAL_REFERENCE_NOT_A_SOLVER_RESULT",
+  "synthetic": true,
+  "engineering_default": false,
+  "assumptions": "Prismatic linear-elastic EB cantilever; nodal translation mass only; three retained modes; uncoupled axes; constant dimensionless spectrum1",
+  "inputs": {
+    "length_m": 3.0,
+    "youngs_modulus_pa": 200000000000.0,
+    "area_m2": 0.01,
+    "iy_m4": 4e-06,
+    "iz_m4": 8e-06,
+    "tip_mass_kg": 1000.0,
+    "scale_m_s2": 2.0,
+    "damping_ratio": 0.05
+  },
+  "formulas": {
+    "frequency_hz": "sqrt(k/m)/(2*pi); k=3EI/L^3 or EA/L",
+    "static_tip_uy": "-1000/(3*E*Iz/L^3)",
+    "spectrum_tip_uy": "m*scale*Sa/(3*E*Iz/L^3)",
+    "base_fy": "m*scale*Sa",
+    "base_mz": "m*scale*Sa*L"
+  },
+  "modal_frequency_hz": [
+    1.500527193595177,
+    2.122065907891938,
+    129.94946687227934
+  ],
+  "static_case_2_tip_uy_m": -0.005625,
+  "spectrum_uy_translation_peak_m": 0.01125,
+  "spectrum_base_fy_peak_n": 2000.0,
+  "spectrum_base_mz_peak_nm": 6000.0,
+  "result_semantics": "Spectrum peaks are unsigned and nonsimultaneous; not a signed vector"
+}

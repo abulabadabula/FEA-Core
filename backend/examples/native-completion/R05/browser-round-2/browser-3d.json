@@ -1,0 +1,22 @@
+{
+  "status": "failed",
+  "dimension": 3,
+  "external": [],
+  "pageErrors": [],
+  "requests": [
+    "GET /api/v1/auth/me",
+    "GET /api/v1/projects",
+    "GET /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/capabilities",
+    "POST /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/models",
+    "POST /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/branches/f472393d-5adc-4812-a236-61bf7aa5bc2c/drafts",
+    "POST /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/branches/f472393d-5adc-4812-a236-61bf7aa5bc2c/revisions",
+    "GET /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/revisions/4318f24f-ffb6-4000-af1c-43c85e51297e",
+    "GET /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/capabilities",
+    "POST /api/v1/projects/1afd11f7-1a39-4393-864b-29fff5f468cb/analysis-plans"
+  ],
+  "resumedAfter": [],
+  "browserVersion": "156.0.4314.58",
+  "rollDegrees": 90,
+  "gravityRoundtrip": true,
+  "error": "Error: response.json: Protocol error (Network.getResponseBody): No data found for resource with given identifier\nResponse body is not available for a response that was navigated away from. Read response.body() before triggering any navigation."
+}

@@ -1,0 +1,121 @@
+{
+  "step": "R11",
+  "status": "PARTIAL",
+  "subphase": "R11-S1",
+  "subphase_status": "READY_FOR_REVIEW",
+  "scope": "Frozen modal input, independent numerical quality, existing local API/CLI enforcement",
+  "production_modal_enabled": false,
+  "verified_at": "2026-11-06T02:29:47.431292+00:00",
+  "platform": "win32",
+  "python": "3.12.10",
+  "regression": {
+    "passed": 759,
+    "new_modal_checks": 51,
+    "duration_seconds": 179.99,
+    "deselected": [
+      {
+        "nodeid": "tests/numerical/native3d/test_native3d_mechanics.py::test_native3d_cross_engine_common_subset",
+        "reason": "historical vendor comparison/interface test; no vendor execution"
+      }
+    ],
+    "excluded_files": [
+      {
+        "path": "tests/adapters/pynite/test_pynite_adapter.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/frame3d/test_releases_cases.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/frame3d/test_spatial_analytical.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/frame3d/test_spatial_boundaries.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/integration/db/test_pynite_plans.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/postprocessing/test_shared_static.py",
+        "reason": "historical vendor suite; excluded before module import"
+      },
+      {
+        "path": "tests/numerical/postprocessing/test_combinations_quality.py",
+        "reason": "historical vendor suite; excluded before module import"
+      }
+    ],
+    "native_policy_gate_passed": true,
+    "vendor_modules_imported": [],
+    "frozen_source": true,
+    "junit_sha256": "02a57ebd2912c433cb908543a9f086fe3f7f47b2bcbfdab92f96c2c07a047f6f",
+    "native_manifest_sha256": "b12f4f040b978656db5db3b9509ba6af2ebd334742f1e6b6ab82904ec86184d8"
+  },
+  "retained_rounds": [
+    {
+      "report": "quality-round1.xml",
+      "passed": 44,
+      "failed": 1,
+      "reason": "Fixture requested 6 finite modes for rank-5 rigid line; corrected request without altering physics"
+    },
+    {
+      "report": "quality-round2.xml",
+      "passed": 50,
+      "failed": 0,
+      "scope": "Before existing local API integration test"
+    }
+  ],
+  "checks": {
+    "mypy_win32_sources": 287,
+    "mypy_linux_target_sources": 287,
+    "actual_linux_run": false,
+    "ruff": "passed",
+    "formatted_files": 475
+  },
+  "package": {
+    "path": ".tools/native-completion-r11/fea_backend-0.1.0-py3-none-any.whl",
+    "sha256": "167a9e01485c1bd52fbbeb494e9ea677085cdcf7acde0083871b7853ea9236d4",
+    "sources": 287,
+    "distributions": 34,
+    "receipt": "installed/receipt.json",
+    "maximum_frequency_error_hz": 8.881784197001252e-16
+  },
+  "changes": {
+    "existing_application_files": [
+      "backend/src/fea_backend/solvers/native/advanced3d/api.py"
+    ],
+    "new_application_files": [
+      "backend/src/fea_backend/domain/modal.py",
+      "backend/src/fea_backend/postprocessing/modal.py",
+      "backend/src/fea_backend/postprocessing/modal_inputs.py",
+      "backend/src/fea_backend/postprocessing/modal_reference.py"
+    ],
+    "new_tests": [
+      "backend/tests/numerical/native3d/test_modal_quality.py"
+    ]
+  },
+  "preservation": {
+    "predecessor_files": 2286,
+    "existing_application_files_unchanged": 282,
+    "frontend_files": 215,
+    "public_contract_files": 226,
+    "migrations": 13,
+    "locks": true,
+    "vendor_interfaces": true,
+    "user_gui_plan": true
+  },
+  "not_run": [
+    "complete ordinary suite",
+    "real PostgreSQL modal plan/Worker/publication/query",
+    "production cancellation/resource/revocation/tamper",
+    "SDK/modal UI/browser",
+    "frontend build/tests (unchanged)",
+    "modal backup/export/lifecycle integration",
+    "actual Linux",
+    "cloud/deployment/engineering scale/long session"
+  ],
+  "next_step": "R11-S2 existing production plan/adapter/isolated Worker/fenced publication and distinct modal queries/SDK/minimum UI"
+}

@@ -1,0 +1,242 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:1",
+      "coordinates": [
+        -2.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:2",
+      "coordinates": [
+        -2.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:3",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:4",
+      "coordinates": [
+        0.0,
+        0.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:5",
+      "coordinates": [
+        2.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:6",
+      "coordinates": [
+        2.0,
+        0.0,
+        3.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "material:r07-material-1",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": 0.3,
+      "mass_density": 7850.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section:r07-section-1",
+      "kind": "frame3d",
+      "material_id": "material:r07-material-1",
+      "A": 0.01,
+      "Iy": 4e-6,
+      "Iz": 8e-6,
+      "J": 9.999999999999999e-6,
+      "torsion_source": {
+        "method": "explicit",
+        "version": "section-input/1",
+        "unit": "mm4",
+        "source": "R07 explicit synthetic Saint-Venant J"
+      }
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame:1",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "node:1",
+        "node:2"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "frame:2",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "node:3",
+        "node:4"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    },
+    {
+      "id": "frame:3",
+      "kind": "frame3d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "node:5",
+        "node:6"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:3",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:5",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint:1",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "node:2",
+        "node:4",
+        "node:6"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "node:4"
+      }
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:6",
+      "coordinate_system": "global",
+      "force": [
+        1000.0,
+        500.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "importer_version": "frontend-importer/1",
+    "section_calculator": "circular-sections/1",
+    "library_scope": "assigned-frame-sections/1"
+  }
+}

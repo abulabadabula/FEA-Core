@@ -1,0 +1,217 @@
+{
+  "status": {
+    "job": {
+      "kind": "direct_history",
+      "job_id": "05863d47-ac4d-48f5-a14b-eab3f541832a",
+      "tenant_id": "2cf74c0b-0637-4535-94be-ad21ac3d0cd9",
+      "project_id": "fa136ec1-21c7-433a-997a-a809c1392691",
+      "created_by": "4dce76b9-ac84-4c2b-a10d-ec12805ea93a",
+      "revision_id": "ec3aacee-be3c-4a04-b6fe-90314b973b64",
+      "plan_id": "be11985e-4c6c-426b-b416-b83f00115ca9",
+      "plan_hash": "sha256:4b54a1742886dab73b8303f685f393705f3748d5905ba58710bba339148e15aa",
+      "state": "succeeded",
+      "phase": "publishing",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 12108,
+      "created_at": "2026-11-16T11:13:13.160778+13:00",
+      "available_at": "2026-11-16T11:13:13.160778+13:00",
+      "finished_at": "2026-11-16T11:13:26.228543+13:00",
+      "error_code": null
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinge_dynamics",
+        "settings": {
+          "id": "direct:qualification",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge",
+                "element_id": "member:1",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 300
+          },
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "node:j",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 240,
+            "output_stride": 7,
+            "excitations": [
+              {
+                "direction": "UY",
+                "function": {
+                  "id": "synthetic:motion",
+                  "kind": "time_history",
+                  "damping": 0.0,
+                  "points": [
+                    [
+                      0.0,
+                      0.0
+                    ],
+                    [
+                      0.05,
+                      2.0
+                    ],
+                    [
+                      0.2,
+                      2.0
+                    ],
+                    [
+                      0.25,
+                      -2.0
+                    ],
+                    [
+                      0.45,
+                      -2.0
+                    ],
+                    [
+                      0.5,
+                      0.0
+                    ],
+                    [
+                      1.2,
+                      0.0
+                    ]
+                  ]
+                },
+                "scale_m_s2": 1.0,
+                "extrapolation": "reject"
+              }
+            ]
+          },
+          "damping_mass_per_s": 0.4,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment, not section-derived",
+            "hardening_basis": "Explicit bilinear kinematic ratio"
+          }
+        ],
+        "initial_state": "zero_displacement_zero_velocity_unstrained",
+        "line_search": "armijo_20_halvings_fixed_time_step"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-direct-task/1",
+      "source_plan_id": "be11985e-4c6c-426b-b416-b83f00115ca9",
+      "source_plan_hash": "sha256:4b54a1742886dab73b8303f685f393705f3748d5905ba58710bba339148e15aa",
+      "revision_id": "ec3aacee-be3c-4a04-b6fe-90314b973b64",
+      "compiled_hash": "sha256:d4513b18b9daf9e8af22c3da9882a8618acdb5ab95ff1bbd44f06c3c05986f55",
+      "runtime_source_hash": "sha256:6f72a8732e4efed84256459944b12efc6d9ea90f44cc097269bed09957734a79"
+    },
+    "output": {
+      "version": "fea-direct-output/1",
+      "artifact": {
+        "artifact_id": "93ca110e-a6ef-45d7-8851-f292a679e1d3",
+        "checksum": "sha256:d771f6cea88a5b847e2228ec392c438c8923736e794e5d1500ef0b6edb109dd2",
+        "byte_length": 41085,
+        "media_type": "application/json"
+      },
+      "task_hash": "sha256:165e526afc04b1327fc24acf37d758c29afd03065e85c870d190a969e2f4758d",
+      "receipt_hash": "sha256:91b8b77630dd2dde977be0a03a7e2ffd1b47af9ac48e3f0db5272b7bc2634251",
+      "dependency_hash": "sha256:54f700adf04afc2564f8e1f35d630c84ec28e243c5d6b656a51eab0035ecf6e7",
+      "quality": {
+        "version": "native-direct-history-quality/1",
+        "status": "passed",
+        "basis": "streaming_committed_state_newmark_dynamic_equilibrium",
+        "committed_steps": 241,
+        "maximum_dynamic_residual": 4.948069583586904e-12
+      },
+      "index": {
+        "version": "fea-direct-index/1",
+        "metadata": {
+          "offset": 12,
+          "length": 5066,
+          "checksum": "sha256:b278dd22a9013e0532b1802c175980780bdba3a59b25a00e1959a1f04b0c9fe1"
+        },
+        "blocks": [
+          {
+            "offset": 5089,
+            "length": 15783,
+            "checksum": "sha256:404480c1491fcbb53e03eddc5dd56f46a2d732842af5417da23e4532ed03c423",
+            "sample_offset": 0,
+            "sample_count": 16
+          },
+          {
+            "offset": 20873,
+            "length": 16154,
+            "checksum": "sha256:4159a34c978938371687dc6297ef83d3161034519fe0bc0f5cbc7055c7818beb",
+            "sample_offset": 16,
+            "sample_count": 16
+          },
+          {
+            "offset": 37028,
+            "length": 4055,
+            "checksum": "sha256:fbfcbf91c15d0fe77407b24c30881c8ad923624c64dd81faa7c3a65a86263082",
+            "sample_offset": 32,
+            "sample_count": 4
+          }
+        ],
+        "artifact_checksum": "sha256:d771f6cea88a5b847e2228ec392c438c8923736e794e5d1500ef0b6edb109dd2",
+        "artifact_bytes": 41085
+      },
+      "measurements": {
+        "isolation": "windows-job-object/1",
+        "pid": 12312,
+        "exit_code": 0,
+        "elapsed_ms": 10391,
+        "cpu_ms": 4671,
+        "peak_memory_bytes": 114638848,
+        "log_bytes": 0,
+        "output_bytes": 44411,
+        "error_code": null
+      }
+    }
+  },
+  "exact_sdk_http_readback": true,
+  "motion_spans_blocks": true,
+  "peak": {
+    "job_id": "05863d47-ac4d-48f5-a14b-eab3f541832a",
+    "artifact_checksum": "sha256:d771f6cea88a5b847e2228ec392c438c8923736e794e5d1500ef0b6edb109dd2",
+    "query": {
+      "node_id": "node:j",
+      "dof": "UY",
+      "field": "displacements"
+    },
+    "minimum": -0.04563996692043875,
+    "maximum": 0.06600224657612419,
+    "minimum_step": 63,
+    "maximum_step": 163,
+    "minimum_time": 0.315,
+    "maximum_time": 0.8150000000000001,
+    "basis": "all_committed_internal_steps"
+  }
+}

@@ -1,0 +1,106 @@
+{
+  "status": {
+    "job": {
+      "kind": "material_static",
+      "job_id": "dbc4777b-4f22-4164-bb79-eb262a94a645",
+      "tenant_id": "633cf6da-10f3-49e9-ab88-766215c2d000",
+      "project_id": "abc98ea2-52aa-42ac-a094-c3717461f29a",
+      "created_by": "4a510ee2-ef88-4f73-a319-7ad6795f38ca",
+      "revision_id": "85f93b44-c2d6-45b7-86fb-f5a657525323",
+      "plan_id": "0c2abd65-edf9-4420-8dd4-628b479277b1",
+      "plan_hash": "sha256:d48c982d5e5b08bd7153da889fa8753ea463966fddc7cb73b9dea6078760cb9c",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 1551,
+      "created_at": "2026-11-16T16:41:54.637738+13:00",
+      "available_at": "2026-11-16T16:41:54.637738+13:00",
+      "finished_at": "2026-11-16T16:41:56.472455+13:00",
+      "error_code": "OUT_OF_MEMORY"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinges",
+        "settings": {
+          "id": "hinge:path",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge:RZ",
+                "element_id": "e0",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000000000000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 600
+          },
+          "case_id": "case:1",
+          "control": "load",
+          "targets": [
+            100.0,
+            400.0
+          ],
+          "control_node": null,
+          "control_dof": null,
+          "preload_case_id": null,
+          "preload_steps": 5,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge:RZ",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment My",
+            "hardening_basis": "Explicit bilinear benchmark ratio"
+          }
+        ]
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 32,
+      "version": "fea-material-static-task/1",
+      "source_plan_id": "0c2abd65-edf9-4420-8dd4-628b479277b1",
+      "source_plan_hash": "sha256:d48c982d5e5b08bd7153da889fa8753ea463966fddc7cb73b9dea6078760cb9c",
+      "revision_id": "85f93b44-c2d6-45b7-86fb-f5a657525323",
+      "compiled_hash": "sha256:36290b195935b7f4710e56c07663037f4ba7b1e481c8164fc13942e095b67f99",
+      "runtime_source_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+    },
+    "output": null,
+    "diagnostic": null
+  },
+  "reaper_recovery": false,
+  "configured": {
+    "wall_seconds": 59.806965,
+    "cpu_seconds": 59.806965,
+    "memory_mib": 32,
+    "output_bytes": 67108864,
+    "log_bytes": 65536,
+    "blas_threads": 1,
+    "grace_seconds": 0.5
+  },
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 7888,
+    "exit_code": 3221226505,
+    "elapsed_ms": 1311,
+    "cpu_ms": 593,
+    "peak_memory_bytes": 34598912,
+    "log_bytes": 117,
+    "output_bytes": 0,
+    "error_code": "OUT_OF_MEMORY"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "field": {
+      "enum": [
+        "nodal_translation",
+        "nodal_rotation",
+        "support_force",
+        "support_moment",
+        "constraint_force",
+        "constraint_moment",
+        "member_force",
+        "member_moment",
+        "member_displacement",
+        "member_rotation",
+        "member_axial_stress",
+        "plane_stress",
+        "plane_strain",
+        "shell_membrane_force",
+        "shell_bending_moment",
+        "shell_shear_force",
+        "shell_surface_stress",
+        "story_translation",
+        "story_rotation",
+        "story_drift",
+        "story_drift_ratio",
+        "story_max_drift_ratio",
+        "story_force",
+        "story_moment",
+        "pier_force",
+        "pier_moment"
+      ],
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Field",
+      "type": "string"
+    },
+    "case_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 128,
+      "title": "Case Ids",
+      "type": "array"
+    },
+    "entity_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Entity Ids",
+      "type": "array"
+    },
+    "components": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 6,
+      "title": "Components",
+      "type": "array"
+    },
+    "analysis_entity_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Analysis Entity Ids",
+      "type": "array"
+    },
+    "mesh_cell_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "maxItems": 256,
+      "title": "Mesh Cell Ids",
+      "type": "array"
+    },
+    "mesh_hash": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mesh Hash"
+    },
+    "point_indices": {
+      "default": [],
+      "items": {
+        "minimum": 0,
+        "type": "integer"
+      },
+      "maxItems": 256,
+      "title": "Point Indices",
+      "type": "array"
+    },
+    "coordinate_min": {
+      "anyOf": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Coordinate Min"
+    },
+    "coordinate_max": {
+      "anyOf": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Coordinate Max"
+    },
+    "station_min": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Station Min"
+    },
+    "station_max": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Station Max"
+    },
+    "limit": {
+      "default": 200,
+      "maximum": 1000,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    },
+    "cursor": {
+      "anyOf": [
+        {
+          "maxLength": 2048,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Cursor"
+    }
+  },
+  "required": [
+    "field"
+  ],
+  "title": "ResultQuery",
+  "type": "object"
+}

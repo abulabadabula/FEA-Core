@@ -1,0 +1,73 @@
+{
+  "plan": null,
+  "code": "PLAN_MODEL_INVALID",
+  "requirements": {
+    "dimension": 3,
+    "elements": [
+      "frame3d:euler_bernoulli"
+    ],
+    "materials": [
+      "isotropic_elastic"
+    ],
+    "constraints": [
+      "global_fixed",
+      "mpc:Equal"
+    ],
+    "loads": [
+      "nodal:global"
+    ],
+    "analyses": [
+      "linear_static"
+    ],
+    "mass": [],
+    "outputs": [
+      "member_displacement",
+      "member_force",
+      "nodal_rotation",
+      "nodal_translation",
+      "support_force",
+      "support_moment"
+    ]
+  },
+  "candidates": [
+    {
+      "engine": "pynite-3d",
+      "engine_version": "3.2.0",
+      "adapter_version": "pynite-adapter/1",
+      "code": "CAPABILITY_MISMATCH",
+      "reasons": [
+        "pynite-spatial-linear/1:constraints:mpc:Equal"
+      ],
+      "matching_rule": null
+    }
+  ],
+  "issues": [
+    {
+      "code": "UNSUPPORTED_FEATURE",
+      "message": "MPC requires explicit M22 policy; cannot discard or approximate it",
+      "pointer": "/constraints/0",
+      "entity_ids": [
+        "mpc"
+      ],
+      "stage": "capability",
+      "severity": "error",
+      "retryable": false
+    },
+    {
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "No stiffness rank, conditioning or solver capability certification in M07",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "warning",
+      "retryable": false
+    }
+  ],
+  "resource_estimate": {
+    "dofs": null,
+    "wall_time_seconds": null,
+    "memory_mib": null,
+    "basis": "unknown_no_measured_profile"
+  },
+  "persisted": false
+}

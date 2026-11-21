@@ -1,0 +1,106 @@
+{
+  "scope": "local numerical spectrum dependency/quality; no production publication",
+  "status": "passed",
+  "runtime_source_hash": "sha256:3afeb5ef76cc82075a2c6750f5388c40e8ec08509d8d652dddf364ec5d8c7afb",
+  "records": [
+    {
+      "method": "SRSS",
+      "comparisons": [
+        {
+          "channel": [
+            "nodal_displacement",
+            "node:j",
+            "UY"
+          ],
+          "expected": 0.01125,
+          "actual": 0.011250000000000007,
+          "relative_error": 6.661338147750939e-16
+        },
+        {
+          "channel": [
+            "support_resultant",
+            "global-origin",
+            "FY"
+          ],
+          "expected": 2000.0,
+          "actual": 1999.9999999999982,
+          "relative_error": 8.881784197001252e-16
+        },
+        {
+          "channel": [
+            "support_resultant",
+            "global-origin",
+            "MZ"
+          ],
+          "expected": 6000.0,
+          "actual": 6000.000000000001,
+          "relative_error": 2.220446049250313e-16
+        }
+      ],
+      "quality": "passed"
+    },
+    {
+      "method": "CQC",
+      "comparisons": [
+        {
+          "channel": [
+            "nodal_displacement",
+            "node:j",
+            "UY"
+          ],
+          "expected": 0.01125,
+          "actual": 0.011250000000000007,
+          "relative_error": 6.661338147750939e-16
+        },
+        {
+          "channel": [
+            "support_resultant",
+            "global-origin",
+            "FY"
+          ],
+          "expected": 2000.0,
+          "actual": 1999.9999999999982,
+          "relative_error": 8.881784197001252e-16
+        },
+        {
+          "channel": [
+            "support_resultant",
+            "global-origin",
+            "MZ"
+          ],
+          "expected": 6000.0,
+          "actual": 6000.000000000001,
+          "relative_error": 2.220446049250313e-16
+        }
+      ],
+      "quality": "passed"
+    }
+  ],
+  "expected_frequencies_hz": [
+    1.500527193595177,
+    2.122065907891938,
+    129.94946687227934
+  ],
+  "covariance_expected": [
+    [
+      1.0,
+      0.9782861457049978,
+      0.0028233033519962716
+    ],
+    [
+      0.9782861457049978,
+      1.0,
+      0.0029037989514649654
+    ],
+    [
+      0.0028233033519962716,
+      0.002903798951464966,
+      1.0
+    ]
+  ],
+  "covariance_max_absolute_errors": [
+    3.3306690738754696e-16,
+    2.220446049250313e-16
+  ],
+  "vendor_modules_imported": []
+}

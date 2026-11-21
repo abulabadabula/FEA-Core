@@ -1,0 +1,407 @@
+{
+  "scope": "Captured real database publication, nine installed Windows isolated replays and nine installed CLI normalizations; replays do not resubmit jobs",
+  "observations": [
+    {
+      "kind": "eccentric",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.005555555555555556,
+          "observed": 0.005555555555555554
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.011111111111111112,
+          "observed": -0.011111111111111108
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.005555555555555556,
+          "observed": 0.005555555555555555
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "80654418-4daa-41df-96db-c148eadec747"
+    },
+    {
+      "kind": "settlement",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.007,
+          "observed": 0.006999999999999997
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.014,
+          "observed": -0.013999999999999993
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.02,
+          "observed": 0.02
+        },
+        {
+          "case": "reverse",
+          "node": "r",
+          "dof": "RZ",
+          "expected": -0.0005,
+          "observed": -0.0004999999999999999
+        },
+        {
+          "case": "reverse",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.02,
+          "observed": 0.02
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "2a60cac2-b43d-41a4-a07b-f3feb25fed04"
+    },
+    {
+      "kind": "rotation",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.01,
+          "observed": 0.01
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.02,
+          "observed": -0.02
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.01,
+          "observed": 0.01
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "14555182-2f18-4a98-9504-85c213fca9ad"
+    },
+    {
+      "kind": "fixed",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.01,
+          "observed": 0.01
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.015,
+          "observed": -0.015
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.04,
+          "observed": 0.04
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "22bd50da-a44d-41b9-8961-99ed773e926e"
+    },
+    {
+      "kind": "released",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.005555555555555556,
+          "observed": 0.005555555555555557
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.011111111111111112,
+          "observed": -0.011111111111111113
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.005555555555555556,
+          "observed": 0.005555555555555557
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "cf28dc0c-503b-464f-b982-adc9930f853f"
+    },
+    {
+      "kind": "mixed",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.03333333333333333,
+          "observed": 0.03333333333333334
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.08333333333333333,
+          "observed": -0.08333333333333334
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.03333333333333333,
+          "observed": 0.03333333333333334
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "6f1217e9-f154-4bc5-8caa-43304ffec55f"
+    },
+    {
+      "kind": "groups",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.005555555555555556,
+          "observed": 0.0055555555555555506
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.011111111111111112,
+          "observed": -0.011111111111111101
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.005555555555555556,
+          "observed": 0.00555555555555555
+        },
+        {
+          "case": "c",
+          "node": "g2:r",
+          "dof": "RZ",
+          "expected": 0.027777777777777776,
+          "observed": 0.027777777777777773
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "039a2b3e-9055-44ba-9f16-565beb0fb350"
+    },
+    {
+      "kind": "self-weight",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.005555555555555556,
+          "observed": 0.005555555555555554
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.011111111111111112,
+          "observed": -0.011111111111111108
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.0005555555555555556,
+          "observed": 0.0005555555555555539
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "27fc9c9f-eb56-4456-8372-81d315ba8173"
+    },
+    {
+      "kind": "uniform-global",
+      "quality": "passed",
+      "references": [
+        {
+          "case": "c",
+          "node": "r",
+          "dof": "RZ",
+          "expected": 0.005277777777777778,
+          "observed": 0.005277777777777776
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UX",
+          "expected": -0.010555555555555556,
+          "observed": -0.010555555555555552
+        },
+        {
+          "case": "c",
+          "node": "s",
+          "dof": "UY",
+          "expected": 0.002777777777777778,
+          "observed": 0.0027777777777777757
+        }
+      ],
+      "isolated_child_exit_code": 0,
+      "cli_exit_code": 0,
+      "frozen_plan_id": "8ddd7c6c-b603-43a2-ae40-cd593ae11452"
+    }
+  ],
+  "files": {
+    "eccentric.cli-bundle.json": "sha256:d2b4eee405f3575b7a7857f1193304ce0a3be7915fe6bb0431c7b55898d23ee1",
+    "eccentric.context.json": "sha256:e5281ae929981568dbaa07e97cdb41ecaec23e046d41eae1e4cf5a4b2d0a3ac1",
+    "eccentric.database-observation.json": "sha256:a05796901837757980f3495f492c49c8da5008bd70cc4e0669443b7426a071d6",
+    "eccentric.database.fields.jsonl": "sha256:e0308f3e98e2686672210a58df331ce52031bf043e587acf571df7f8f49bd1e7",
+    "eccentric.database.header.json": "sha256:f44dd9c45568f1b0ec96c9ccbe5b2c954ded0437cc84cd68bd3a64d221970fd7",
+    "eccentric.database.raw.json": "sha256:4d3e791e5629f903715edf9d6a59f25b20ac96f27a197b534155ad9e708d2010",
+    "eccentric.isolated.fields.jsonl": "sha256:e0308f3e98e2686672210a58df331ce52031bf043e587acf571df7f8f49bd1e7",
+    "eccentric.isolated.header.json": "sha256:f44dd9c45568f1b0ec96c9ccbe5b2c954ded0437cc84cd68bd3a64d221970fd7",
+    "eccentric.isolated.raw.json": "sha256:4d3e791e5629f903715edf9d6a59f25b20ac96f27a197b534155ad9e708d2010",
+    "eccentric.measurements.json": "sha256:0d2a6e06b62e8055c78c6f9c751e8b098a68d94c0f156ea793577e4ef1ce2704",
+    "eccentric.model.json": "sha256:c1af63e315c1f11387710f2e3edf975c821f4119150644c12752bd950e874fea",
+    "eccentric.plan-input.json": "sha256:2506993d24fba5f2b7ca0c2ea7c4a0e454ecbca83d581b7308dba886c14d441e",
+    "engine-verification.json": "sha256:75356b33e3b63129db8c58a226ab085b89a2bb04f0d749bb0923a832887a0627",
+    "fixed.cli-bundle.json": "sha256:1ce4b763e542a311caeea1e3b0d628dee1844f65deb2920a13b4b539ceea94f1",
+    "fixed.context.json": "sha256:c2bb404848e4964bb0aca1450bc76ee08362e6ef24dbd4e00a2f71e351718760",
+    "fixed.database-observation.json": "sha256:eca5ea4d23c0995156c3747f3593e88f458054385987e0ad2755662fb5a87053",
+    "fixed.database.fields.jsonl": "sha256:3828bbf14f8c632605ebf6fe7f0df9221f859a0ed314929e5d1b6f8a671c3533",
+    "fixed.database.header.json": "sha256:57c3e1e54faaed77843a5849e0f25a4534a7a0114bc1817613fea7de039fc4ef",
+    "fixed.database.raw.json": "sha256:e0c03e1489db9fa8d14879b38e4915f75913c9de5c60fad976fc0f9cffec9365",
+    "fixed.isolated.fields.jsonl": "sha256:3828bbf14f8c632605ebf6fe7f0df9221f859a0ed314929e5d1b6f8a671c3533",
+    "fixed.isolated.header.json": "sha256:57c3e1e54faaed77843a5849e0f25a4534a7a0114bc1817613fea7de039fc4ef",
+    "fixed.isolated.raw.json": "sha256:e0c03e1489db9fa8d14879b38e4915f75913c9de5c60fad976fc0f9cffec9365",
+    "fixed.measurements.json": "sha256:ef2b3d166663e9a2256935a51b563189896556d7cd00240211ff63b0d98e9c1e",
+    "fixed.model.json": "sha256:7dbd5ffc97a28a9e0122bd5ee32d392e7e4ea7e7b33fe3657f4fcb10fe9a0c5f",
+    "fixed.plan-input.json": "sha256:162149a797c53580e3960e67160d4864d870a070a2cf372e2d0f70b218d7a13e",
+    "groups.cli-bundle.json": "sha256:11d1633ef1161df6ad6b406cf8eb942ceb9c64cf6f4231965b47528fdddeec57",
+    "groups.context.json": "sha256:5e77916c716549f4082c56df7fad1db383f7e4c587410fcf1fd290f6870c54cc",
+    "groups.database-observation.json": "sha256:8ddb01a66ef6b64fc5c084521c13131193816373b092cd50a0823b109276f049",
+    "groups.database.fields.jsonl": "sha256:e2fe2583dbe1a9e5a317c40834019ea85c20e84f43081028a0ca8efc84907de6",
+    "groups.database.header.json": "sha256:c4223f409988976ab1d0af61e2d6e874619e52518a3c27d19ff2600ec59cf563",
+    "groups.database.raw.json": "sha256:997eaa17d6c5b139c4dffe1268596132902cdaeeb9314a1e462f0a04a90be34c",
+    "groups.isolated.fields.jsonl": "sha256:e2fe2583dbe1a9e5a317c40834019ea85c20e84f43081028a0ca8efc84907de6",
+    "groups.isolated.header.json": "sha256:8515fb484aebbfeddf81dd566ae7d8ea0d3d4bb00b579393fc37e427ff86bc36",
+    "groups.isolated.raw.json": "sha256:6a720b4749e5c486d642146e8e2de108220c93f68ed79afc3a8a2c825b39e74c",
+    "groups.measurements.json": "sha256:ef8b114462c62c0b49accc3a43d1a17aa11af6e9b08da49f6791f93198b93039",
+    "groups.model.json": "sha256:89882362100c2ebe711405fdb23ef719633249091d896fb9959a8f05886fa2f4",
+    "groups.plan-input.json": "sha256:2506993d24fba5f2b7ca0c2ea7c4a0e454ecbca83d581b7308dba886c14d441e",
+    "mixed.cli-bundle.json": "sha256:711d3ea0fc149354d18676aa76a2b27071544fe4f26154435558a8fcafcb90a3",
+    "mixed.context.json": "sha256:8ef9bea77826d378faa335bcb8f01b10433a18bab9ab874ab56964cde9c11351",
+    "mixed.database-observation.json": "sha256:1fa6f3bf0e9cbf7cd7ff10093c42650d57a14d7d75b50afba41b7b46d8b7fff5",
+    "mixed.database.fields.jsonl": "sha256:a1783e44c2ceec71c2af8b9ec271c134ffd3c2444306e33aa188f5bc14dc09b4",
+    "mixed.database.header.json": "sha256:4360b7ed3a8749e178bf0d0441f2661b0db7f8fbb6c3912d7f4d835163dd0862",
+    "mixed.database.raw.json": "sha256:77ebf798983bc4215a7e2369568614b4379a116fc041220a67ff19369ccd0241",
+    "mixed.isolated.fields.jsonl": "sha256:a1783e44c2ceec71c2af8b9ec271c134ffd3c2444306e33aa188f5bc14dc09b4",
+    "mixed.isolated.header.json": "sha256:4360b7ed3a8749e178bf0d0441f2661b0db7f8fbb6c3912d7f4d835163dd0862",
+    "mixed.isolated.raw.json": "sha256:77ebf798983bc4215a7e2369568614b4379a116fc041220a67ff19369ccd0241",
+    "mixed.measurements.json": "sha256:6f52b71c59c8b05eb0ab016479506c466ae65e01c596b5882ddfc3e4d6f7102f",
+    "mixed.model.json": "sha256:012725112bf2737023284aa24587ad1b0a0791ba5c1263fe61d5d1236080bfbf",
+    "mixed.plan-input.json": "sha256:2506993d24fba5f2b7ca0c2ea7c4a0e454ecbca83d581b7308dba886c14d441e",
+    "released.cli-bundle.json": "sha256:471f0f570aac593218633b2955dff1d3ae642a92d791be12ea947df832985dd5",
+    "released.context.json": "sha256:f1463aa0556de71bfc69a106f25a2da6f9c421973d2bc401834b2f07dc6d6bdb",
+    "released.database-observation.json": "sha256:fac855c74102207f5a8fbd7b32ea93b4354a0956a8399aa39639f9c4c869fb21",
+    "released.database.fields.jsonl": "sha256:4ecf6714dc5e0daef01e5fcaeaa3551ce77d54ac18531bfa982e6b78d3672d99",
+    "released.database.header.json": "sha256:e0da46756a8ffd7a74db9d6a2497430533a81f3c2ac2bda8dd249702a4aee87e",
+    "released.database.raw.json": "sha256:64991a88b04834fa0fae08c10b5755e95872d99e0c963a0b5baa6aba5b5816c5",
+    "released.isolated.fields.jsonl": "sha256:4ecf6714dc5e0daef01e5fcaeaa3551ce77d54ac18531bfa982e6b78d3672d99",
+    "released.isolated.header.json": "sha256:e0da46756a8ffd7a74db9d6a2497430533a81f3c2ac2bda8dd249702a4aee87e",
+    "released.isolated.raw.json": "sha256:64991a88b04834fa0fae08c10b5755e95872d99e0c963a0b5baa6aba5b5816c5",
+    "released.measurements.json": "sha256:9bef8d5ca9323fc5074e9da3b403afa36259686a77d68a738dd974b1fdda541e",
+    "released.model.json": "sha256:f4e38855f9972ebbdcbac155b5f6f0a0cdd78a00d39ee155465b2c5664729455",
+    "released.plan-input.json": "sha256:2506993d24fba5f2b7ca0c2ea7c4a0e454ecbca83d581b7308dba886c14d441e",
+    "rotation.cli-bundle.json": "sha256:9b6248c2bdc8233736d3ab4f59beec7026f1d0271a28c1001aca95301c9e3b40",
+    "rotation.context.json": "sha256:65cf64291a1b8d257738f433d5082adb42a534616440f012f7fe611b01044682",
+    "rotation.database-observation.json": "sha256:56dc254ff6b60f4e5e9b8349cc40804d4ac9af293fb46326a2436a4d83c30613",
+    "rotation.database.fields.jsonl": "sha256:ea69a5c4e11a21babde47cd9a376be957780e63ca17f822503beaff2e6cce72d",
+    "rotation.database.header.json": "sha256:2568b75cfbb20f719078067b71f2a021e48afa8ecf708477887f4214f778833e",
+    "rotation.database.raw.json": "sha256:f2e8f1d60423e866651997ac46531d84ec7b2d6175c07e9aa321af7a0103217d",
+    "rotation.isolated.fields.jsonl": "sha256:ea69a5c4e11a21babde47cd9a376be957780e63ca17f822503beaff2e6cce72d",
+    "rotation.isolated.header.json": "sha256:2568b75cfbb20f719078067b71f2a021e48afa8ecf708477887f4214f778833e",
+    "rotation.isolated.raw.json": "sha256:f2e8f1d60423e866651997ac46531d84ec7b2d6175c07e9aa321af7a0103217d",
+    "rotation.measurements.json": "sha256:790acb1890530f94064b73355c1da85557e4c83ed426c365f7242df7607d9ec6",
+    "rotation.model.json": "sha256:15361afff5141b57cbf3d8ecaf72ca9e6be8d33413d59c32f70ffb0005fa20c6",
+    "rotation.plan-input.json": "sha256:cb1470795da4cff3f633d57a966d83c5ddf42c8bdbc0fc4aac69a1d3d9952d8c",
+    "self-weight.cli-bundle.json": "sha256:1dab44790ea382b10a5fe91e447653b0ebd0431d158c61161bbbd69d6fde6812",
+    "self-weight.context.json": "sha256:c3a071edd25ec037a8c583244273022a834ac179db635f2c6316f4d1c881811b",
+    "self-weight.database-observation.json": "sha256:ffcebe392f9c35c8abb62abbd03fac52a74e1b28acac9732deae35587a14d65b",
+    "self-weight.database.fields.jsonl": "sha256:15549f301befd7a09152771bf94e81b850c388efaa97669ae82f7b4477c94785",
+    "self-weight.database.header.json": "sha256:327f417e1cfe6e7ac110c64656f074ffa7d78229aa6866ff79b507ec7befbc81",
+    "self-weight.database.raw.json": "sha256:4b151643d221a271e514b0de9bc62741e0d21417202db60f25ffc9fa6819e85c",
+    "self-weight.isolated.fields.jsonl": "sha256:15549f301befd7a09152771bf94e81b850c388efaa97669ae82f7b4477c94785",
+    "self-weight.isolated.header.json": "sha256:327f417e1cfe6e7ac110c64656f074ffa7d78229aa6866ff79b507ec7befbc81",
+    "self-weight.isolated.raw.json": "sha256:4b151643d221a271e514b0de9bc62741e0d21417202db60f25ffc9fa6819e85c",
+    "self-weight.measurements.json": "sha256:cb84c02708811ca164d9523b625a47f3886fca5bb2cb1d94f87986758659a039",
+    "self-weight.model.json": "sha256:d540fac9fdeb202f59b0ce96983c86d2345deb1ea4288779b671f2bbf8d70de8",
+    "self-weight.plan-input.json": "sha256:2506993d24fba5f2b7ca0c2ea7c4a0e454ecbca83d581b7308dba886c14d441e",
+    "settlement.cli-bundle.json": "sha256:602bbb38b7e5dde34823577d6096861f15df6269368da75f42d36cdf9040da0a",
+    "settlement.context.json": "sha256:40c311e5b3ef0d16ee66f829ef80b6bd57b90db90ef818f882dc9fef23af0082",
+    "settlement.database-observation.json": "sha256:64ee1b8a0f79424c98b0b43e5c86c7c4984d5ac7bf2ef972c64a4a7e5cf583b5",
+    "settlement.database.fields.jsonl": "sha256:4d430d098b7aa776945c9207f2aaa6560771d4549aa91256742a9d0351d862dc",
+    "settlement.database.header.json": "sha256:5baf614bafec7d0a7baa0a1a0d23ff098fdbb13252d5e2c19e7ecd09a1fccf99",
+    "settlement.database.raw.json": "sha256:80992409bb5328d1072a5794459c54c9a088287d848ef3e366c679d92ae2e895",
+    "settlement.isolated.fields.jsonl": "sha256:4d430d098b7aa776945c9207f2aaa6560771d4549aa91256742a9d0351d862dc",
+    "settlement.isolated.header.json": "sha256:5baf614bafec7d0a7baa0a1a0d23ff098fdbb13252d5e2c19e7ecd09a1fccf99",
+    "settlement.isolated.raw.json": "sha256:80992409bb5328d1072a5794459c54c9a088287d848ef3e366c679d92ae2e895",
+    "settlement.measurements.json": "sha256:6323ed17c2752f12b9ac814c66843b7f826ada5372e74ae591a76d18e2f7562d",
+    "settlement.model.json": "sha256:d922a72b551fdfcd94f1f0d2a63d927caee099258555078cd47263cd0bb6f901",
+    "settlement.plan-input.json": "sha256:4243b78e60cd344013814d4c32527467e02eb865c5e9eb51a12a5395e411b7cf",
+    "uniform-global.cli-bundle.json": "sha256:5e6227ec8aaa5ada790841be0d188ccee3c032704a75cc257276b9826c1b369a",
+    "uniform-global.context.json": "sha256:dffc8e4485c3ed30636351bde1644ddb0c7574cf3669e24cb2f3b90fd93e4b4f",
+    "uniform-global.database-observation.json": "sha256:b81bfa31fc978d4379ebf73a21285472e155f894df62ea16bce6da5f73945bea",
+    "uniform-global.database.fields.jsonl": "sha256:482bbe2326307cce646a11189cd251cdad50cb498046017631f3e2f5e33f749a",
+    "uniform-global.database.header.json": "sha256:154561004099987ab5cd4c409f4599c709839491b2113c3eadfe5b5e5df85ab3",
+    "uniform-global.database.raw.json": "sha256:b0580bf2e092b804b9021432e60d6274f400b625ab8c88bff21012551e025f13",
+    "uniform-global.isolated.fields.jsonl": "sha256:482bbe2326307cce646a11189cd251cdad50cb498046017631f3e2f5e33f749a",
+    "uniform-global.isolated.header.json": "sha256:154561004099987ab5cd4c409f4599c709839491b2113c3eadfe5b5e5df85ab3",
+    "uniform-global.isolated.raw.json": "sha256:b0580bf2e092b804b9021432e60d6274f400b625ab8c88bff21012551e025f13",
+    "uniform-global.measurements.json": "sha256:76eea357bb469a389b20ff59ce3558794de3a486f5a882ffa1914e58d1a7c57d",
+    "uniform-global.model.json": "sha256:f642f030c5641fba0df91fed33411032c946e9acd95e2d292ccb4c6137d9b0a4",
+    "uniform-global.plan-input.json": "sha256:2506993d24fba5f2b7ca0c2ea7c4a0e454ecbca83d581b7308dba886c14d441e"
+  }
+}

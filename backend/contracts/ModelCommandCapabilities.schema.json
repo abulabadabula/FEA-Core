@@ -1,0 +1,80 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "const": "model-commands/1",
+      "default": "model-commands/1",
+      "title": "Version",
+      "type": "string"
+    },
+    "commands": {
+      "default": [
+        "AddNode",
+        "AddFrame",
+        "AssignSection",
+        "SetSupport",
+        "CreateLoadCase",
+        "MoveNode",
+        "RemoveNode"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Commands",
+      "type": "array"
+    },
+    "template_versions": {
+      "default": [
+        "orthogonal-frame/1"
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Template Versions",
+      "type": "array"
+    },
+    "dimensions": {
+      "default": [
+        2,
+        3
+      ],
+      "items": {
+        "type": "integer"
+      },
+      "title": "Dimensions",
+      "type": "array"
+    },
+    "max_commands": {
+      "const": 1000,
+      "default": 1000,
+      "title": "Max Commands",
+      "type": "integer"
+    },
+    "protected_edits_require": {
+      "const": "project:manage",
+      "default": "project:manage",
+      "title": "Protected Edits Require",
+      "type": "string"
+    },
+    "revision_restore": {
+      "const": true,
+      "default": true,
+      "title": "Revision Restore",
+      "type": "boolean"
+    },
+    "automatic_engineering_fills": {
+      "const": false,
+      "default": false,
+      "title": "Automatic Engineering Fills",
+      "type": "boolean"
+    },
+    "analysis_ready": {
+      "const": false,
+      "default": false,
+      "title": "Analysis Ready",
+      "type": "boolean"
+    }
+  },
+  "title": "ModelCommandCapabilities",
+  "type": "object"
+}

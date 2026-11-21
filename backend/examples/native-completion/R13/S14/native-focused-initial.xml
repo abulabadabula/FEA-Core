@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="5" time="7.933" timestamp="2026-11-08T08:28:22.541136+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_bending_massless_scale" name="test_bending_rotation_recovery_and_complete_quality[4]" time="1.376" /><testcase classname="tests.numerical.native3d.test_bending_massless_scale" name="test_bending_rotation_recovery_and_complete_quality[8]" time="1.107" /><testcase classname="tests.numerical.native3d.test_bending_massless_scale" name="test_bending_rotation_recovery_and_complete_quality[16]" time="1.247"><failure message="fea_backend.errors.BackendError: Inertia uncertainty includes zero">count = 16
+
+    @pytest.mark.parametrize("count", [4, 8, 16, 32, 64])
+    def test_bending_rotation_recovery_and_complete_quality(count):
+        model = compiled(document(count), POLICY)
+        definition = MassDefinition.model_validate(mass(count))
+        settings = ModalSettings(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification="sparse_inertia/1"
+        )
+        frozen = freeze_modal_inputs(
+            model, ModalInput(case_id="modal:1", mass=definition, settings=settings)
+        )
+        result = solve_modal(model, definition, settings).result
+        raw = ModalRawResult(input_hash=contract_hash(frozen), result=result)
+&gt;       report = verify_modal_result(model, frozen, raw)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_bending_massless_scale.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\postprocessing\modal.py:57: in verify_modal_result
+    return _verify(model, frozen, raw, cancelled)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\postprocessing\modal.py:108: in _verify
+    reference = sparse_modal_reference(Kr, Mr, b, eigenvalues, cancelled=cancelled)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\postprocessing\modal_sparse_reference.py:376: in sparse_modal_reference
+    before, after = count(low), count(high)
+                    ^^^^^^^^^^
+src\fea_backend\postprocessing\modal_sparse_reference.py:372: in count
+    return inertia((A - shift * B).tocsc(), formation_error)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+H = &lt;Compressed Sparse Column sparse matrix of dtype 'float64'
+	with 154 stored elements and shape (32, 32)&gt;
+extra_error = np.float64(2.888805498152199e-15)
+
+    def inertia(H: Any, extra_error: float = 0.0) -&gt; tuple[int, float, Any]:
+        nonlocal used, peak_fill
+        check_cancel(cancelled)
+        used += 1
+        if used &gt; max_factorizations:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Factorization count exceeded")
+        order, L, block, block_inverse, negative = _symmetric_blocks(H, max_factor_nnz, cancelled)
+        fill = 2 * L.nnz + block.nnz + block_inverse.nnz
+        peak_fill = max(peak_fill, fill)
+        columns = np.diff(L.indptr).astype(np.int64)
+        if 2 * int(columns @ columns) &gt; 1_000_000:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Reconstruction work exceeded")
+        difference = _exact_reconstruction_residual(H[order, :][:, order], L, block, cancelled)
+        error = (difference + extra_error) / (1 - _gamma(H.shape[0] + 8))
+        # |L^-1| &lt;= (I-|L-I|)^-1. Keep the |D| weights inside the bound.
+        C = eye(H.shape[0], format="csc") - abs(L - eye(H.shape[0], format="csc"))
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            first = spsolve_triangular(C, np.ones(H.shape[0]), lower=True, unit_diagonal=True)
+            rows = spsolve_triangular(
+                C.T.tocsr(), abs(block_inverse) @ first, lower=False, unit_diagonal=True
+            )
+            # Count sparse factor entries as well as rows for the comparison solves.
+            operations = 64 * (L.nnz + block_inverse.nnz + H.shape[0])
+            inverse_bound = float(np.max(rows)) * (1 + _gamma(operations))
+            gap = 1 / inverse_bound - error
+        if (
+            not np.isfinite([gap, error, inverse_bound]).all()
+            or gap &lt;= 0
+            or np.any(first &lt;= 0)
+            or np.any(rows &lt;= 0)
+        ):
+&gt;           raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia uncertainty includes zero"
+            )
+E           fea_backend.errors.BackendError: Inertia uncertainty includes zero
+
+src\fea_backend\postprocessing\modal_sparse_reference.py:309: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_bending_massless_scale" name="test_bending_rotation_recovery_and_complete_quality[32]" time="1.486"><failure message="fea_backend.errors.BackendError: Inertia uncertainty includes zero">count = 32
+
+    @pytest.mark.parametrize("count", [4, 8, 16, 32, 64])
+    def test_bending_rotation_recovery_and_complete_quality(count):
+        model = compiled(document(count), POLICY)
+        definition = MassDefinition.model_validate(mass(count))
+        settings = ModalSettings(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification="sparse_inertia/1"
+        )
+        frozen = freeze_modal_inputs(
+            model, ModalInput(case_id="modal:1", mass=definition, settings=settings)
+        )
+        result = solve_modal(model, definition, settings).result
+        raw = ModalRawResult(input_hash=contract_hash(frozen), result=result)
+&gt;       report = verify_modal_result(model, frozen, raw)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_bending_massless_scale.py:30: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\postprocessing\modal.py:57: in verify_modal_result
+    return _verify(model, frozen, raw, cancelled)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\postprocessing\modal.py:108: in _verify
+    reference = sparse_modal_reference(Kr, Mr, b, eigenvalues, cancelled=cancelled)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\postprocessing\modal_sparse_reference.py:376: in sparse_modal_reference
+    before, after = count(low), count(high)
+                    ^^^^^^^^^^
+src\fea_backend\postprocessing\modal_sparse_reference.py:372: in count
+    return inertia((A - shift * B).tocsc(), formation_error)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+H = &lt;Compressed Sparse Column sparse matrix of dtype 'float64'
+	with 314 stored elements and shape (64, 64)&gt;
+extra_error = np.float64(2.8887939529991733e-15)
+
+    def inertia(H: Any, extra_error: float = 0.0) -&gt; tuple[int, float, Any]:
+        nonlocal used, peak_fill
+        check_cancel(cancelled)
+        used += 1
+        if used &gt; max_factorizations:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Factorization count exceeded")
+        order, L, block, block_inverse, negative = _symmetric_blocks(H, max_factor_nnz, cancelled)
+        fill = 2 * L.nnz + block.nnz + block_inverse.nnz
+        peak_fill = max(peak_fill, fill)
+        columns = np.diff(L.indptr).astype(np.int64)
+        if 2 * int(columns @ columns) &gt; 1_000_000:
+            raise BackendError("MODAL_SPARSE_REFERENCE_BUDGET", "Reconstruction work exceeded")
+        difference = _exact_reconstruction_residual(H[order, :][:, order], L, block, cancelled)
+        error = (difference + extra_error) / (1 - _gamma(H.shape[0] + 8))
+        # |L^-1| &lt;= (I-|L-I|)^-1. Keep the |D| weights inside the bound.
+        C = eye(H.shape[0], format="csc") - abs(L - eye(H.shape[0], format="csc"))
+        with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+            first = spsolve_triangular(C, np.ones(H.shape[0]), lower=True, unit_diagonal=True)
+            rows = spsolve_triangular(
+                C.T.tocsr(), abs(block_inverse) @ first, lower=False, unit_diagonal=True
+            )
+            # Count sparse factor entries as well as rows for the comparison solves.
+            operations = 64 * (L.nnz + block_inverse.nnz + H.shape[0])
+            inverse_bound = float(np.max(rows)) * (1 + _gamma(operations))
+            gap = 1 / inverse_bound - error
+        if (
+            not np.isfinite([gap, error, inverse_bound]).all()
+            or gap &lt;= 0
+            or np.any(first &lt;= 0)
+            or np.any(rows &lt;= 0)
+        ):
+&gt;           raise BackendError(
+                "MODAL_SPARSE_REFERENCE_UNRESOLVED", "Inertia uncertainty includes zero"
+            )
+E           fea_backend.errors.BackendError: Inertia uncertainty includes zero
+
+src\fea_backend\postprocessing\modal_sparse_reference.py:309: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_bending_massless_scale" name="test_bending_rotation_recovery_and_complete_quality[64]" time="0.678"><failure message="fea_backend.errors.BackendError: Positive lower bound unresolved">count = 64
+
+    @pytest.mark.parametrize("count", [4, 8, 16, 32, 64])
+    def test_bending_rotation_recovery_and_complete_quality(count):
+        model = compiled(document(count), POLICY)
+        definition = MassDefinition.model_validate(mass(count))
+        settings = ModalSettings(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification="sparse_inertia/1"
+        )
+        frozen = freeze_modal_inputs(
+            model, ModalInput(case_id="modal:1", mass=definition, settings=settings)
+        )
+&gt;       result = solve_modal(model, definition, settings).result
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_bending_massless_scale.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\solvers\native\advanced3d\modal.py:60: in solve_modal
+    admission, pairs = admitted_pairs(
+src\fea_backend\solvers\native\advanced3d\sparse_admission.py:41: in admitted_pairs
+    admission = admit_coordinate_mass(stiffness, mass_factor, cancelled=cancelled)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\sparse_admission.py:159: in admit_coordinate_mass
+    stiffness_bound = _positive_bound(A, max_factor_nnz, cancelled)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+matrix = &lt;Compressed Sparse Column sparse matrix of dtype 'float64'
+	with 634 stored elements and shape (128, 128)&gt;
+max_factor_nnz = 200000, cancelled = None
+
+    def _positive_bound(matrix: Any, max_factor_nnz: int, cancelled: Any) -&gt; PositiveBound:
+        """Bound lambda_min using A approximately L D L.T and inverse norm bounds."""
+        check_cancel(cancelled)
+        try:
+            factor = splu(
+                matrix,
+                permc_spec="MMD_AT_PLUS_A",
+                diag_pivot_thresh=0,
+                options={"SymmetricMode": True, "Equil": False},
+            )
+        except RuntimeError as exc:
+            raise BackendError("SPARSE_ADMISSION_UNRESOLVED", "Sparse positive factor failed") from exc
+        check_cancel(cancelled)
+        L, U = factor.L, factor.U
+        fill = L.nnz + U.nnz
+        diagonal = U.diagonal()
+        if (
+            fill &gt; max_factor_nnz
+            or not np.array_equal(factor.perm_r, factor.perm_c)
+            or not np.isfinite(diagonal).all()
+            or np.any(diagonal &lt;= 0)
+        ):
+            raise BackendError("SPARSE_ADMISSION_UNRESOLVED", "Positive symmetric factor unresolved")
+        # Bound multiplication work before forming the sparse symmetric reconstruction.
+        lengths = np.diff(L.indptr).astype(np.int64)
+        if int(lengths @ lengths) &gt; 1_000_000:
+            raise BackendError("SPARSE_ADMISSION_BUDGET", "Factor reconstruction work exceeded")
+        product = L @ diags(diagonal) @ L.T
+        inverse_permutation = np.argsort(factor.perm_r)
+        permuted = matrix[inverse_permutation, :][:, inverse_permutation]
+        error = float(abs(permuted - product).sum(axis=1).max())
+        upper = float(abs(matrix).sum(axis=1).max())
+        magnitude = float((abs(L) @ diags(diagonal) @ abs(L.T)).sum(axis=1).max())
+        rounding = len(diagonal) * 32 * np.finfo(float).eps
+        error += rounding * (upper + magnitude)
+    
+        def inverse_norm_bound(triangular: Any, reverse: bool) -&gt; float:
+            C = triangular.tocsr()
+            z = np.ones(C.shape[0])
+            with np.errstate(over="ignore", invalid="ignore"):
+                for row in range(len(z) - 1, -1, -1) if reverse else range(len(z)):
+                    check_cancel(cancelled)
+                    start, stop = C.indptr[row : row + 2]
+                    columns, values = C.indices[start:stop], C.data[start:stop]
+                    active = columns != row
+                    z[row] = (1 + abs(values[active]) @ z[columns[active]]) * (1 + rounding)
+            return float(np.max(z))
+    
+        one = inverse_norm_bound(L.T, True)
+        infinity = inverse_norm_bound(L, False)
+        with np.errstate(over="ignore", invalid="ignore"):
+            lower = float(np.min(diagonal) / (one * infinity) - error)
+        if not np.isfinite([lower, upper, error]).all() or lower &lt;= upper * 1e-12:
+&gt;           raise BackendError("SPARSE_ADMISSION_UNRESOLVED", "Positive lower bound unresolved")
+E           fea_backend.errors.BackendError: Positive lower bound unresolved
+
+src\fea_backend\solvers\native\advanced3d\sparse_admission.py:102: BackendError</failure></testcase></testsuite></testsuites>

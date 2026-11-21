@@ -1,0 +1,63 @@
+{
+  "step": "R14",
+  "increment": "S3a",
+  "status": "PARTIAL",
+  "implemented": "Selected published-modal spectrum JSON editor/import/export, curve preview, fresh dependency review, explicit resource submission, status/cancel and bounded statistical scalar pages",
+  "platform": "Windows/local built UI, Edge, PostgreSQL17.11, development-runtime production Worker CLI",
+  "frontend_tests": {
+    "passed": 20,
+    "failed": 0,
+    "files": [
+      "fea-spectrum.test.mjs",
+      "fea-modal-context.test.mjs",
+      "fea-modal-plan.test.mjs"
+    ]
+  },
+  "browser": {
+    "distinct_scenarios": 1,
+    "final_seconds": 108.25,
+    "earlier_same_scenario_seconds": 122.34,
+    "peak_pages_read": 2,
+    "layout_bound_checked": true,
+    "expected_base_FY_N": 2000,
+    "actual_base_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "tolerance_relative": 1e-10,
+    "page_errors": [],
+    "external_requests": []
+  },
+  "build": {
+    "typescript": "passed",
+    "production_default_vite_seconds": 11.42,
+    "final_local_vite_seconds": 13.47
+  },
+  "lint": "test Ruff and browser node --check passed; React checklist applied",
+  "backend_source_changed": false,
+  "backend_source_count_unchanged": 320,
+  "schema_head_unchanged": "0014",
+  "native_policy_gate_passed": true,
+  "frozen_backend_source": true,
+  "prior_failures": [
+    "ES2020 build rejected Array.at; replaced with indexing",
+    "Browser script duplicate const; fixed before UI execution",
+    "Regular-login build did not match local test harness; rebuilt existing local profile"
+  ],
+  "not_run_or_remaining": [
+    "project model persistence/undo for spectrum drafts",
+    "durable pending browser submission recovery and generic server-history spectrum routing",
+    "contours",
+    "spectrum result exports",
+    "waiting on unfinished modal jobs",
+    "full cancellation/revocation/restore/concurrency browser matrix",
+    "fresh noneditable wheel/current migration qualification",
+    "broad numerical suite and backend typing (no backend source changed)",
+    "Linux/cloud/large-model qualification"
+  ],
+  "evidence_profiles": {
+    "script-failure": "run-0244c93a74bd49918cfe79f6cbac6ab1",
+    "login-profile-failure": "run-a693654ddf964277a24a32d2519c2e4b",
+    "before-layout": "run-b906a62d98654641a3f2406d80e3a86b",
+    "final": "run-5f523c1a8e3c4c9f9a489bd23d8dd246"
+  },
+  "databases": "Only disposable databases migrated; successful data removed after stop, failed profiles stopped and retained; persistent user DB untouched"
+}

@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "edge_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Edge Id",
+      "type": "string"
+    },
+    "node_ids": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        }
+      ],
+      "title": "Node Ids",
+      "type": "array"
+    },
+    "plane_element_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Plane Element Ids",
+      "type": "array"
+    },
+    "member_element_ids": {
+      "default": [],
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Member Element Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "edge_id",
+    "node_ids"
+  ],
+  "title": "MeshEdge",
+  "type": "object"
+}

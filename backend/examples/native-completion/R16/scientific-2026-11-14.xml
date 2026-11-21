@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="10" time="42.626" timestamp="2026-11-14T09:59:45.401140+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[-0.4-4]" time="0.364" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[-0.4-16]" time="0.986" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[0.0-4]" time="0.277" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[0.0-16]" time="1.798" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[0.2-4]" time="0.636" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[0.2-16]" time="1.792" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[0.6-4]" time="0.269"><failure message="fea_backend.errors.BackendError: Mechanism, buckling or ill-conditioned stiffness">tests\numerical\native3d\test_pdelta_qualification.py:25: in test_beam_column_closed_form_matrix
+    results = solve_pdelta(compiled, settings)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\pdelta.py:139: in solve_pdelta
+    q, condition = solve_spd((T.T @ K @ T).toarray(), np.asarray(T.T @ f))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\common.py:77: in solve_spd
+    scale, factor, condition = spd(matrix)
+                               ^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\common.py:70: in spd
+    raise BackendError(
+E   fea_backend.errors.BackendError: Mechanism, buckling or ill-conditioned stiffness</failure></testcase><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_beam_column_closed_form_matrix[0.6-16]" time="0.787"><failure message="fea_backend.errors.BackendError: Mechanism, buckling or ill-conditioned stiffness">tests\numerical\native3d\test_pdelta_qualification.py:25: in test_beam_column_closed_form_matrix
+    results = solve_pdelta(compiled, settings)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\pdelta.py:139: in solve_pdelta
+    q, condition = solve_spd((T.T @ K @ T).toarray(), np.asarray(T.T @ f))
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\common.py:77: in solve_spd
+    scale, factor, condition = spd(matrix)
+                               ^^^^^^^^^^^
+src\fea_backend\solvers\native\advanced3d\common.py:70: in spd
+    raise BackendError(
+E   fea_backend.errors.BackendError: Mechanism, buckling or ill-conditioned stiffness</failure></testcase><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_bounded_axial_size_increment[32]" time="2.111" /><testcase classname="tests.numerical.native3d.test_pdelta_qualification" name="test_bounded_axial_size_increment[80]" time="4.050" /></testsuite></testsuites>

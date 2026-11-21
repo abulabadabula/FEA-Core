@@ -1,0 +1,35 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "model_id": {
+      "format": "uuid",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "project_id": {
+      "format": "uuid",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "dimension": {
+      "enum": [
+        2,
+        3
+      ],
+      "title": "Dimension",
+      "type": "integer"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    }
+  },
+  "required": [
+    "model_id",
+    "project_id",
+    "dimension",
+    "name"
+  ],
+  "title": "StoredModel",
+  "type": "object"
+}

@@ -1,0 +1,295 @@
+{
+  "kind": "wall",
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "planId": "720ab4f0-fb05-485c-b25a-f0cb3d3e61b5",
+  "revisionId": "d3fa2821-cda1-498b-85f8-8cb5c2774ecd",
+  "jobId": "a9692c2e-3cfc-49ab-a93b-fe4665248ae3",
+  "resultId": "1d771290-ee7c-4353-835f-2d5fd52fa9d5",
+  "frequencies": [
+    8.227818047249528,
+    11.466243771841937,
+    14.700063949851433
+  ],
+  "compiled_mapping": true,
+  "geometryHash": "sha256:940927e07720f324a82222353e99012c09a69904056a7cdef26a19c7c87602b2",
+  "compiledNodes": [
+    {
+      "node_id": "node:1",
+      "analysis_id": "an:node:0",
+      "source_id": "node:1",
+      "coordinates": [
+        0,
+        0,
+        0
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "generated_for_member": null,
+      "rigid_reference_node_id": null
+    },
+    {
+      "node_id": "node:2",
+      "analysis_id": "an:node:1",
+      "source_id": "node:2",
+      "coordinates": [
+        2,
+        0,
+        0
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "generated_for_member": null,
+      "rigid_reference_node_id": null
+    },
+    {
+      "node_id": "node:3",
+      "analysis_id": "an:node:2",
+      "source_id": "node:3",
+      "coordinates": [
+        2,
+        0,
+        3
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "generated_for_member": null,
+      "rigid_reference_node_id": null
+    },
+    {
+      "node_id": "node:4",
+      "analysis_id": "an:node:3",
+      "source_id": "node:4",
+      "coordinates": [
+        0,
+        0,
+        3
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "generated_for_member": null,
+      "rigid_reference_node_id": null
+    },
+    {
+      "node_id": "node:5",
+      "analysis_id": "an:node:4",
+      "source_id": "node:5",
+      "coordinates": [
+        1,
+        0,
+        3
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "generated_for_member": null,
+      "rigid_reference_node_id": null
+    },
+    {
+      "node_id": "node:6",
+      "analysis_id": "an:node:5",
+      "source_id": "node:6",
+      "coordinates": [
+        4,
+        0,
+        3
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "generated_for_member": null,
+      "rigid_reference_node_id": null
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "analysis_id": "an:node:6",
+      "source_id": "rigidface:e16f4c568191133556d3a388:i",
+      "coordinates": [
+        2,
+        0,
+        3
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "generated_for_member": "frame:1",
+      "rigid_reference_node_id": "node:5"
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:j",
+      "analysis_id": "an:node:7",
+      "source_id": "rigidface:e16f4c568191133556d3a388:j",
+      "coordinates": [
+        4,
+        0,
+        3
+      ],
+      "dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "generated_for_member": "frame:1",
+      "rigid_reference_node_id": "node:6"
+    }
+  ],
+  "elements": [
+    {
+      "analysis_id": "an:element:0",
+      "input_id": "frame:1",
+      "source_id": "frame:1",
+      "kind": "frame3d",
+      "node_ids": [
+        "rigidface:e16f4c568191133556d3a388:i",
+        "rigidface:e16f4c568191133556d3a388:j"
+      ]
+    },
+    {
+      "analysis_id": "an:element:1",
+      "input_id": "shell:1",
+      "source_id": "shell:1",
+      "kind": "shell4",
+      "node_ids": [
+        "node:1",
+        "node:2",
+        "node:3",
+        "node:4"
+      ]
+    }
+  ],
+  "rigidLinks": [
+    [
+      "node:5",
+      "rigidface:e16f4c568191133556d3a388:i"
+    ],
+    [
+      "node:6",
+      "rigidface:e16f4c568191133556d3a388:j"
+    ]
+  ],
+  "display_pose": {
+    "origin": [
+      2,
+      0,
+      3
+    ],
+    "translation": [
+      -5.427286168390946e-05,
+      -8.458539916878935e-21,
+      4.329816237215988e-05
+    ],
+    "span": 4,
+    "positive": [
+      1.9999565817106528,
+      -6.766831933503148e-21,
+      3.0000346385298977
+    ],
+    "negative": [
+      2.000043418289347,
+      6.766831933503148e-21,
+      2.9999653614701023
+    ]
+  },
+  "playback": true,
+  "probeNode": "rigidface:e16f4c568191133556d3a388:i",
+  "compiled_probe_pose": [
+    2,
+    0,
+    3
+  ],
+  "sdk_exact_probe": true,
+  "probeRows": [
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "dof": "UX",
+      "unit": "1",
+      "index": 32,
+      "amplitude": -4.729136737745931e-21
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "dof": "UY",
+      "unit": "1",
+      "index": 33,
+      "amplitude": 0.027364621931827336
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "dof": "UZ",
+      "unit": "1",
+      "index": 34,
+      "amplitude": -1.263981634691232e-19
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "dof": "RX",
+      "unit": "1/m",
+      "index": 35,
+      "amplitude": -0.017869262563131445
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "dof": "RY",
+      "unit": "1/m",
+      "index": 36,
+      "amplitude": -5.9736738211076856e-21
+    },
+    {
+      "node_id": "rigidface:e16f4c568191133556d3a388:i",
+      "dof": "RZ",
+      "unit": "1/m",
+      "index": 37,
+      "amplitude": 0.00043342722401172346
+    }
+  ],
+  "sdkPackage": "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Lib\\site-packages\\fea_backend\\__init__.py",
+  "panel_close_pauses": true,
+  "reload_and_job_restore": true,
+  "frozen_geometry": true,
+  "cancelled_read": true,
+  "deleted_probe_clears_geometry": true,
+  "worker_cli": {
+    "exit_code": 0,
+    "status": "processed",
+    "job_id": "a9692c2e-3cfc-49ab-a93b-fe4665248ae3"
+  }
+}

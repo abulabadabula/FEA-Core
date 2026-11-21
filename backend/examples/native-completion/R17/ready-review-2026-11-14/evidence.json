@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-14",
+  "assessment": "READY_FOR_REVIEW",
+  "scope": "Bounded Windows/local fixed-geometry canonical axial-only model",
+  "schema_head": "0026_axial_diagnostics",
+  "web_types": 476,
+  "backend_source_matches_previous_diagnostics_qualification": true,
+  "passed": {
+    "browser": 2,
+    "cancellation_resource_distinct": 5,
+    "genuine_cycle": 1,
+    "frontend": 12
+  },
+  "limits_runs": {
+    "initial": {
+      "passed": 4,
+      "failed": 1,
+      "seconds": 178.05
+    },
+    "focused_admission": {
+      "passed": 1,
+      "failed": 0,
+      "seconds": 34.73
+    }
+  },
+  "browser_seconds": 168.07,
+  "cycle_seconds": 3.57,
+  "local_frontend_build": "passed",
+  "screenshots_inspected": [
+    "success/browser.png",
+    "mechanism/browser.png"
+  ],
+  "wheel": {
+    "path": "backend\\.tools\\r17-review-2026-11-14\\wheels\\fea_backend-0.1.0-py3-none-any.whl",
+    "checksum": "sha256:6b3c74479b75654aefb4d53d029ee9564625254bbe1edb05c2be5a53f1d73d31",
+    "package_source_files_audited": 385,
+    "migrations_byte_identical": true,
+    "built_offline": true,
+    "installed_or_runtime_qualified": false
+  },
+  "files_sha256": {
+    "frontend/src/features/fea/shared/useFEAAnalysis.ts": "5f55d1a4776064900f26a188f9a18220289bcec2d396003d6a0352246bbf9ebc",
+    "frontend/src/features/fea/shared/AnalysisPanel.tsx": "8697de388c5213c851df8a52035c678a255ea41dd04aa63a372d95857907de44",
+    "frontend/src/features/fea/shared/AxialControls.tsx": "828524ad60e9c46bb19e8290eb1d492b48d6117b5eb11a64053931ef794354ca",
+    "backend/scripts/browser_axial_acceptance.mjs": "205d35c3689380f6ba52ffe0570dccf45ad5d0e939bacc7a534b3d14636ca147",
+    "backend/tests/integration/db/test_r17_browser.py": "63dc268f4317caf1ba5a3b716457b90f5407cd02374de0bec4d11ea3a18501cc",
+    "backend/tests/integration/db/test_r17_limits.py": "65f776b26ab500ce6cf965572e2f3a6d4fb270a8a561d02a0d829424e63cdd74",
+    "backend/tests/fixtures/unilateral-cycle.json": "4dc9b2a46a0db1aa2df94e56e86f43f5bf1e2bce0d988b2a3772d9570767ad42",
+    "backend/tests/numerical/native3d/test_unilateral_qualification.py": "7706d10d2abb3fde744c911b0c1805a954d7f710ce3be527c381293559431ccc",
+    "frontend/dist/index.html": "72e440c31894730eb6fc35a8f1a00e285552294aefc35b9b5cd12ebdce7a42a1"
+  },
+  "initial_failure": "DOF fixture initially expected generic resource code; service correctly returned UNILATERAL_DOF_LIMIT. Process had loaded initial assertion; focused rerun passes. No product guard or tolerance changed.",
+  "numerical_cycle": "Independent seeded3x3 reference gives four-state cycle starting at3, repeating at7; native refuses without a successful response. Two-dimensional search found no witness and is not a proof.",
+  "excluded_scope": [
+    "P-Delta coupling",
+    "one-way beam bending or shells",
+    "cables/contact/large deformation",
+    "all-platform/max-capacity/global branch uniqueness"
+  ],
+  "not_run": [
+    "full repository",
+    "current-wheel installed Worker/backup restore",
+    "new revocation/fencing races (existing shared mechanisms unchanged)"
+  ],
+  "user_database_changed": false,
+  "main_installed_runtime_changed": false,
+  "user_acceptance": false
+}

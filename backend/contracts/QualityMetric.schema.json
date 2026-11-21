@@ -1,0 +1,75 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "case_id": {
+      "anyOf": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Case Id"
+    },
+    "unit": {
+      "enum": [
+        "N",
+        "N*m",
+        "m",
+        "rad",
+        "J",
+        "relative"
+      ],
+      "title": "Unit",
+      "type": "string"
+    },
+    "error": {
+      "title": "Error",
+      "type": "number"
+    },
+    "scale": {
+      "title": "Scale",
+      "type": "number"
+    },
+    "warning_limit": {
+      "title": "Warning Limit",
+      "type": "number"
+    },
+    "failure_limit": {
+      "title": "Failure Limit",
+      "type": "number"
+    },
+    "status": {
+      "enum": [
+        "passed",
+        "warning",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "basis": {
+      "title": "Basis",
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "unit",
+    "error",
+    "scale",
+    "warning_limit",
+    "failure_limit",
+    "status",
+    "basis"
+  ],
+  "title": "QualityMetric",
+  "type": "object"
+}

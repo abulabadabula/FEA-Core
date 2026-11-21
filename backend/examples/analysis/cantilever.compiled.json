@@ -1,0 +1,292 @@
+{
+  "report": {
+    "revision_hash": "sha256:af4201830559c587feb1e826e18a1d1e4fcfad59fb8b47abd6fbc3ea896edcd3",
+    "validator_version": "fea-validator/1",
+    "settings_hash": "sha256:293a1ebfbb9275474de9056cf4fb39799565b3004230a1e41554d166bc08d4b9",
+    "issues": [
+      {
+        "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+        "message": "No stiffness rank, conditioning or solver capability certification in M07",
+        "pointer": "",
+        "entity_ids": [],
+        "stage": "numerical",
+        "severity": "warning",
+        "retryable": false
+      }
+    ],
+    "compilation_ready": true,
+    "analysis_ready": false,
+    "stability_checked": false
+  },
+  "model": {
+    "settings": {
+      "length_tolerance": 1e-09,
+      "jacobian_tolerance": 1e-14,
+      "reference_axis": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "coordinate_limit": 1000000000000.0,
+      "max_nodes": 10000,
+      "max_elements": 10000,
+      "max_cases": 1000,
+      "max_loads": 50000,
+      "topology_check_budget": 100000,
+      "prescribed_displacements": [
+        {
+          "node_id": "node:1",
+          "dof": "UY",
+          "value": -0.002
+        },
+        {
+          "node_id": "node:1",
+          "dof": "RZ",
+          "value": 0.01
+        }
+      ]
+    },
+    "settings_hash": "sha256:293a1ebfbb9275474de9056cf4fb39799565b3004230a1e41554d166bc08d4b9",
+    "compiled_hash": "sha256:cc431369da503d9731bf753456aaab21814ca7303cd91685a189d64278b5ee3c",
+    "canonical_snapshot": "{\"canonicalizer\":\"fea-canonical-json/1\",\"model\":{\"constraints\":[],\"coordinate_system\":{\"handedness\":\"right\",\"plane\":\"XY\",\"up_axis\":\"Y\"},\"dimension\":2,\"elements\":[{\"formulation\":\"euler_bernoulli\",\"id\":\"frame:1\",\"kind\":\"frame2d\",\"node_ids\":[\"node:1\",\"node:2\"],\"section_id\":\"sec:1\"}],\"functions\":[],\"gravity\":[0.0,-9.80665,0.0],\"groups\":[],\"load_cases\":[{\"id\":\"case:1\",\"kind\":\"linear_static\",\"patterns\":[{\"factor\":1.0,\"pattern_id\":\"pattern:1\"}]}],\"load_combinations\":[],\"load_patterns\":[{\"id\":\"pattern:1\",\"name\":\"Tip load\",\"self_weight_multiplier\":0.0}],\"loads\":[{\"coordinate_system\":\"global\",\"force\":[0.0,-1000.0,0.0],\"id\":\"load:1\",\"kind\":\"nodal\",\"moment\":[0.0,0.0,0.0],\"pattern_id\":\"pattern:1\",\"target_id\":\"node:2\"}],\"mass_sources\":[],\"materials\":[{\"E\":200000000000.0,\"G\":null,\"id\":\"mat:steel\",\"kind\":\"isotropic_elastic\",\"mass_density\":7850.0,\"nu\":0.3}],\"metadata\":{\"name\":\"3 m cantilever\"},\"nodes\":[{\"coordinates\":[0.0,0.0,0.0],\"id\":\"node:1\"},{\"coordinates\":[3.0,0.0,0.0],\"id\":\"node:2\"}],\"schema_version\":\"fea-model/1.0\",\"sections\":[{\"A\":0.01,\"Iz\":8.33e-06,\"id\":\"sec:1\",\"kind\":\"frame2d\",\"material_id\":\"mat:steel\"}],\"supports\":[{\"coordinate_system\":\"global\",\"fixed_dofs\":[\"UX\",\"UY\",\"RZ\"],\"node_id\":\"node:1\"}],\"units\":{\"angle\":\"rad\",\"force\":\"N\",\"length\":\"m\",\"mass\":\"kg\",\"time\":\"s\"}}}",
+    "dof_map": {
+      "entries": [
+        {
+          "index": 0,
+          "node_id": "node:1",
+          "analysis_node_id": "an:node:0",
+          "dof": "UX",
+          "prescribed_value": 0.0
+        },
+        {
+          "index": 1,
+          "node_id": "node:1",
+          "analysis_node_id": "an:node:0",
+          "dof": "UY",
+          "prescribed_value": -0.002
+        },
+        {
+          "index": 2,
+          "node_id": "node:1",
+          "analysis_node_id": "an:node:0",
+          "dof": "RZ",
+          "prescribed_value": 0.01
+        },
+        {
+          "index": 3,
+          "node_id": "node:2",
+          "analysis_node_id": "an:node:1",
+          "dof": "UX",
+          "prescribed_value": null
+        },
+        {
+          "index": 4,
+          "node_id": "node:2",
+          "analysis_node_id": "an:node:1",
+          "dof": "UY",
+          "prescribed_value": null
+        },
+        {
+          "index": 5,
+          "node_id": "node:2",
+          "analysis_node_id": "an:node:1",
+          "dof": "RZ",
+          "prescribed_value": null
+        }
+      ],
+      "free_indices": [
+        3,
+        4,
+        5
+      ],
+      "constrained_indices": [
+        0,
+        1,
+        2
+      ]
+    },
+    "nodes": [
+      {
+        "analysis_id": "an:node:0",
+        "source_id": "node:1",
+        "solver_index": 0,
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dof_indices": [
+          0,
+          1,
+          2
+        ]
+      },
+      {
+        "analysis_id": "an:node:1",
+        "source_id": "node:2",
+        "solver_index": 1,
+        "coordinates": [
+          3.0,
+          0.0,
+          0.0
+        ],
+        "dof_indices": [
+          3,
+          4,
+          5
+        ]
+      }
+    ],
+    "elements": [
+      {
+        "analysis_id": "an:element:0",
+        "source_id": "frame:1",
+        "solver_index": 0,
+        "kind": "frame2d",
+        "formulation": "euler_bernoulli",
+        "node_indices": [
+          0,
+          1
+        ],
+        "dof_indices": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "local_axes": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            -0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "measure": 3.0,
+        "jacobians": [],
+        "section": {
+          "id": "sec:1",
+          "kind": "frame2d",
+          "material_id": "mat:steel",
+          "A": 0.01,
+          "Iz": 8.33e-06
+        },
+        "releases_i": [],
+        "releases_j": []
+      }
+    ],
+    "materials": [
+      {
+        "id": "mat:steel",
+        "kind": "isotropic_elastic",
+        "E": 200000000000.0,
+        "nu": 0.3,
+        "mass_density": 7850.0,
+        "G": null
+      }
+    ],
+    "patterns": [
+      {
+        "id": "pattern:1",
+        "name": "Tip load",
+        "self_weight_multiplier": 0.0
+      }
+    ],
+    "loads": [
+      {
+        "source_id": "load:1",
+        "pattern_id": "pattern:1",
+        "target_analysis_id": "an:node:1",
+        "kind": "nodal",
+        "origin": "explicit",
+        "coordinate_system": "global",
+        "values": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "nodal_values": [
+          [
+            4,
+            -1000.0
+          ]
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "id": "case:1",
+        "kind": "linear_static",
+        "dependencies": [],
+        "patterns": [
+          {
+            "pattern_id": "pattern:1",
+            "factor": 1.0
+          }
+        ],
+        "cases": []
+      }
+    ],
+    "plugin_provenance": [],
+    "revision_id": "00000000-0000-0000-0000-000000000007",
+    "revision_hash": "sha256:af4201830559c587feb1e826e18a1d1e4fcfad59fb8b47abd6fbc3ea896edcd3",
+    "compiler_version": "fea-compiler/1",
+    "dofs": [
+      [
+        "node:1",
+        "UX"
+      ],
+      [
+        "node:1",
+        "UY"
+      ],
+      [
+        "node:1",
+        "RZ"
+      ],
+      [
+        "node:2",
+        "UX"
+      ],
+      [
+        "node:2",
+        "UY"
+      ],
+      [
+        "node:2",
+        "RZ"
+      ]
+    ],
+    "entity_map": [
+      {
+        "analysis_entity_id": "an:node:0",
+        "source_entity_id": "node:1",
+        "entity_kind": "node",
+        "solver_index": 0
+      },
+      {
+        "analysis_entity_id": "an:node:1",
+        "source_entity_id": "node:2",
+        "entity_kind": "node",
+        "solver_index": 1
+      },
+      {
+        "analysis_entity_id": "an:element:0",
+        "source_entity_id": "frame:1",
+        "entity_kind": "element",
+        "solver_index": 0
+      }
+    ]
+  }
+}

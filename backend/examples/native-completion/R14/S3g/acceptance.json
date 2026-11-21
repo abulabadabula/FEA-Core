@@ -1,0 +1,129 @@
+{
+  "step": "R14",
+  "increment": "S3g",
+  "date": "2026-11-09",
+  "status": "READY_FOR_REVIEW for bounded Windows/local spectrum CSV; overall R14 PARTIAL",
+  "source_count": 328,
+  "schema_revision": "0015_spectrum_exports",
+  "contract_checks": {
+    "passed": 38,
+    "seconds": 11.74,
+    "manifest": "S3g-contract-native-final.json"
+  },
+  "frontend_checks": {
+    "passed": 14,
+    "log": "S3g-web-tests-final.log",
+    "local_build": "S3g-web-build-local.log",
+    "generated_contract_types": 340
+  },
+  "strict_typing": "328 source files passed",
+  "ruff": "passed",
+  "real_profiles": {
+    "queue": {
+      "passed": true,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 71.24,
+      "result": "backend\\.pg-test\\run-69d72c99e9774b5fadadaf249828ff25\\result.json",
+      "native_manifest": "backend\\.pg-test\\run-69d72c99e9774b5fadadaf249828ff25\\native-profile.json",
+      "database_data_cleanup": "removed_after_success"
+    },
+    "static_regression": {
+      "passed": true,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 30.77,
+      "result": "backend\\.pg-test\\run-e46ee2832d9d4210bc76775337e40ff1\\result.json",
+      "native_manifest": "backend\\.pg-test\\run-e46ee2832d9d4210bc76775337e40ff1\\native-profile.json",
+      "database_data_cleanup": "removed_after_success"
+    },
+    "browser": {
+      "passed": true,
+      "tests": {
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "seconds": 69.5,
+      "result": "backend\\.pg-test\\run-450d0555a2264851b0d51cc9d0aff596\\result.json",
+      "native_manifest": "backend\\.pg-test\\run-450d0555a2264851b0d51cc9d0aff596\\native-profile.json",
+      "database_data_cleanup": "removed_after_success"
+    }
+  },
+  "csv_audit": {
+    "rows": 54,
+    "checksum": "sha256:ea837fb6cbe3924cb2fd75b2b526449623b718e969b0d99e7a9bdfeb74cb743b",
+    "bytes": 20867,
+    "export_job_id": "a696763e-cfba-45d6-861d-ed82e686985b",
+    "export_attempt_id": "73e9bdc9-e5e9-4110-9364-fc52b023926b",
+    "source_receipt_checksum": "sha256:b9525549dc368b9d89bff7320423af027ebcdbaa493f6ad81a648dd7392b0268",
+    "dtype": "float64",
+    "simultaneous_signed_vector": false,
+    "independent_expected_FY_N": 2000,
+    "actual_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "directions": [
+      {
+        "direction": "UY",
+        "mass_ratio": 1.0
+      }
+    ]
+  },
+  "browser_receipt": "S3g-browser-verified/browser-spectrum.json",
+  "lock_sha256": "962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "artifact_sha256": {
+    "backend/migrations/versions/0015_spectrum_exports.py": "50eb158d2ad4114a58319df038396d37c363f51226ff3ed743d9e21197bdf4cd",
+    "backend/contracts/openapi.json": "c3d3bcc1f9b159a4ebed31053cdc02a9ebb217e814ddd7b5438843b9a492ad1c",
+    "backend/contracts/SpectrumCSVRequest.schema.json": "377fd490201305f1b62085b9feb7095d393caf59db8143a05863f3dba8ce3252",
+    "backend/contracts/FrozenSpectrumExport.schema.json": "fc20449f0205daa909a39dc5a9aab57ff711c72442fc7d6d0319790b861b9f01",
+    "backend/contracts/SpectrumExportOutput.schema.json": "be49ec5934a614aea557ce5f5e18b2b7ab785ebe258819a78441f5e47c90c2b8",
+    "backend/contracts/SpectrumExportStatus.schema.json": "5fa6e113ac451abaf4bd6e28463ac544d53488ca7f835b120c6ada9cc3769b92",
+    "frontend/src/features/fea/shared/SpectrumCSVControls.tsx": "e55fcbcf86e16f1942cae042d612dd7b81331151c635ae7d9cfdba01119e65bf",
+    "frontend/src/features/fea/shared/SpectrumControls.tsx": "a12c81a5278784fc3f4bca2d2e1061f8951e8f8f93c0afe81afc0071ca6b1ad4",
+    "frontend/src/lib/backend/api.ts": "12599776ad7f86ec0714259fb43085e72bc0c7b751225e29141bf9d9074d14f0",
+    "frontend/src/lib/backend/contracts.ts": "d7ec30d23e0311d0eea312f4b0bafa359914f1da9b400f36f3480aac14549922",
+    "backend/scripts/browser_spectrum_csv_acceptance.mjs": "28c09c7f0bfcd25ed55782f24fbef1b64521f6179aafb7c204b75756e09b46e7",
+    "backend/tests/integration/db/test_r14_csv.py": "876f812815f7fc9ddf5570b9eb78e14ec2c890230b134b1daca1e3ac8600f20b",
+    "backend/tests/integration/db/test_r14_browser.py": "01928fc640590f62f733dba2f479d575587670208fe1794e10ee46d2746219b4"
+  },
+  "source_manifest": "S3g/source.json",
+  "commands": "S3g/commands.json",
+  "caps": {
+    "wall_seconds": 30,
+    "memory_mib": 256,
+    "max_attempts": 1,
+    "csv_bytes": 16777216,
+    "scalar_rows": 100000
+  },
+  "not_run": [
+    "fresh noneditable installed-wheel audit",
+    "persistent database migration",
+    "complete native release suite",
+    "general scale and other platforms",
+    "full backup/restore drill for new task kind"
+  ],
+  "remaining": [
+    "statistical contours",
+    "unfinished-modal dependency waiting",
+    "release/lifecycle/install qualification"
+  ],
+  "failed_harness_runs_retained": [
+    "S3g-postgres.log",
+    "S3g-final-postgres.log",
+    "S3g-verified-postgres.log",
+    "S3g-browser-postgres.log",
+    "S3g-browser-final-postgres.log",
+    "S3g-browser-configured-postgres.log",
+    "S3g-browser-local-postgres.log",
+    "S3g-browser-reconnect-postgres.log"
+  ]
+}

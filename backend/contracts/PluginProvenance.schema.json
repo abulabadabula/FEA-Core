@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "kind": {
+      "enum": [
+        "mesh",
+        "mpc",
+        "mass"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    },
+    "input_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Input Hash",
+      "type": "string"
+    },
+    "output_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Output Hash",
+      "type": "string"
+    }
+  },
+  "required": [
+    "kind",
+    "version",
+    "input_hash",
+    "output_hash"
+  ],
+  "title": "PluginProvenance",
+  "type": "object"
+}

@@ -1,0 +1,742 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="16" skipped="0" tests="21" time="11.860" timestamp="2026-11-04T23:10:10.875648+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[plane-stress]" time="4.178"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plane-stress'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...4444416, -166666.66666666666, 488888.8888888889))), members=())), equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-plane-2d/1+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...ex=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='area:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('11ab8b42-7ae8-46f3-9ca7-420a9bbc8064'), revision_id=UUID('00000000-0000-0000-0000-000000000...eptance/3', evidence_hash='sha256:c54015887ae82385978b6fc198087f9636e31714df1227e95d65b8bc85dae18d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[plane-strain]" time="0.087"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plane-strain'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...66666.66666666666, -200000.0, 533333.3333333333))), members=())), equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-plane-2d/1+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...ex=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='area:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('1eb23833-0ad4-489e-baf3-858f7169d00a'), revision_id=UUID('00000000-0000-0000-0000-000000000...eptance/3', evidence_hash='sha256:c54015887ae82385978b6fc198087f9636e31714df1227e95d65b8bc85dae18d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[membrane]" time="0.060"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'membrane'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE..._estimate=11.999999999999996, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('313c4e89-a26c-4bd8-92c2-2b0cb97b992e'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[plate-thin]" time="0.099"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plate-thin'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...n_estimate=41.81043534315811, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('30365e3a-0294-4043-b772-bdefb36116ef'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[shell-thin]" time="0.096"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'shell-thin'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...n_estimate=41.81043534315811, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('0b44915b-ba91-4040-a96c-54d6c5d5ed18'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[shell-thick]" time="0.081"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'shell-thick'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE..._estimate=1242.2704348809561, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('79cb5d59-1a6f-4369-9cd9-b4538bdfc190'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_source_builder_physics_sampling_and_actual_dof_masks[mixed]" time="0.100"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'mixed'
+
+    @pytest.mark.parametrize("kind", KINDS)
+    def test_r06_source_builder_physics_sampling_and_actual_dof_masks(cases, kind):
+        registry, models, requests = cases
+        index = KINDS.index(kind)
+&gt;       bundle, compiled, plan = solve(registry, models[index], requests[index])
+                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:115: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE..._estimate=37.773591088972765, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=1), EntityMap(analysis_entity_id='an:element:2', source_entity_id='shell:1', entity_kind='element', solver_index=2)))
+plan = AnalysisPlan(plan_id=UUID('cc1819c4-4ae0-4657-92e5-3e1424640829'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_actual_source_cst_topology[plane-stress]" time="0.263"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plane-stress'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_actual_source_cst_top0')
+
+    @pytest.mark.parametrize("kind", ["plane-stress", "plane-strain", "membrane"])
+    def test_r06_actual_source_cst_topology(cases, kind, tmp_path):
+        registry = cases[0]
+        model = imported(kind, triangle=True)
+        if kind == "membrane":
+            # Constant uniaxial patch on two CST cells, loads from boundary traction integral.
+            value = document(kind, triangle=True)
+            value["model"]["loads"] = [
+                dict(id=i, patternId=1, target=f"node:{i}", values=[0.0005, 0, 0, 0, 0, 0])
+                for i in (2, 3)
+            ]
+            model = import_document(json.dumps(value).encode(), source_profile(kind)).canonical_model
+            expected = 1 / (E * T)
+        else:
+            expected = expected_tip(kind)[1]
+        request = frontend_requests([model], registry, tmp_path / "cst.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...200000.0, -333333.3333333333, 733333.3333333334))), members=())), equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-plane-2d/1+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...ex=0), EntityMap(analysis_entity_id='an:element:1', source_entity_id='area:2', entity_kind='element', solver_index=1)))
+plan = AnalysisPlan(plan_id=UUID('620124a5-11d6-48a8-9e21-906488b4c4d6'), revision_id=UUID('00000000-0000-0000-0000-000000000...eptance/3', evidence_hash='sha256:c54015887ae82385978b6fc198087f9636e31714df1227e95d65b8bc85dae18d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_actual_source_cst_topology[plane-strain]" time="0.358"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plane-strain'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_actual_source_cst_top1')
+
+    @pytest.mark.parametrize("kind", ["plane-stress", "plane-strain", "membrane"])
+    def test_r06_actual_source_cst_topology(cases, kind, tmp_path):
+        registry = cases[0]
+        model = imported(kind, triangle=True)
+        if kind == "membrane":
+            # Constant uniaxial patch on two CST cells, loads from boundary traction integral.
+            value = document(kind, triangle=True)
+            value["model"]["loads"] = [
+                dict(id=i, patternId=1, target=f"node:{i}", values=[0.0005, 0, 0, 0, 0, 0])
+                for i in (2, 3)
+            ]
+            model = import_document(json.dumps(value).encode(), source_profile(kind)).canonical_model
+            expected = 1 / (E * T)
+        else:
+            expected = expected_tip(kind)[1]
+        request = frontend_requests([model], registry, tmp_path / "cst.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...000.0, 200000.0, -200000.0, -400000.0, 800000.0))), members=())), equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-plane-2d/1+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...ex=0), EntityMap(analysis_entity_id='an:element:1', source_entity_id='area:2', entity_kind='element', solver_index=1)))
+plan = AnalysisPlan(plan_id=UUID('49a003d0-84b2-4309-88db-38c6af928a3e'), revision_id=UUID('00000000-0000-0000-0000-000000000...eptance/3', evidence_hash='sha256:c54015887ae82385978b6fc198087f9636e31714df1227e95d65b8bc85dae18d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_actual_source_cst_topology[membrane]" time="0.340"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'membrane'
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_actual_source_cst_top2')
+
+    @pytest.mark.parametrize("kind", ["plane-stress", "plane-strain", "membrane"])
+    def test_r06_actual_source_cst_topology(cases, kind, tmp_path):
+        registry = cases[0]
+        model = imported(kind, triangle=True)
+        if kind == "membrane":
+            # Constant uniaxial patch on two CST cells, loads from boundary traction integral.
+            value = document(kind, triangle=True)
+            value["model"]["loads"] = [
+                dict(id=i, patternId=1, target=f"node:{i}", values=[0.0005, 0, 0, 0, 0, 0])
+                for i in (2, 3)
+            ]
+            model = import_document(json.dumps(value).encode(), source_profile(kind)).canonical_model
+            expected = 1 / (E * T)
+        else:
+            expected = expected_tip(kind)[1]
+        request = frontend_requests([model], registry, tmp_path / "cst.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:180: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE..._estimate=12.999999999999995, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=0), EntityMap(analysis_entity_id='an:element:1', source_entity_id='shell:2', entity_kind='element', solver_index=1)))
+plan = AnalysisPlan(plan_id=UUID('fead6ff8-692a-4a99-8386-3f4941760f5e'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_pressure_global_resultant_and_independent_strip_tip[False-plate-thin]" time="0.350"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plate-thin', reversed_normal = False
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_pressure_global_resul0')
+
+    @pytest.mark.parametrize("kind", ["plate-thin", "shell-thin", "shell-thick"])
+    @pytest.mark.parametrize("reversed_normal", [False, True])
+    def test_r06_pressure_global_resultant_and_independent_strip_tip(
+        cases, kind, reversed_normal, tmp_path
+    ):
+        registry = cases[0]
+        model = imported(kind, pressure=True, reversed_normal=reversed_normal)
+        request = frontend_requests([model], registry, tmp_path / "pressure.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...n_estimate=41.81043534315811, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('b2ec43ec-e5e8-4d2a-bb8a-23da6a9230b6'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_pressure_global_resultant_and_independent_strip_tip[False-shell-thin]" time="0.378"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'shell-thin', reversed_normal = False
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_pressure_global_resul1')
+
+    @pytest.mark.parametrize("kind", ["plate-thin", "shell-thin", "shell-thick"])
+    @pytest.mark.parametrize("reversed_normal", [False, True])
+    def test_r06_pressure_global_resultant_and_independent_strip_tip(
+        cases, kind, reversed_normal, tmp_path
+    ):
+        registry = cases[0]
+        model = imported(kind, pressure=True, reversed_normal=reversed_normal)
+        request = frontend_requests([model], registry, tmp_path / "pressure.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...n_estimate=41.81043534315811, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('1b44fbdf-419d-48aa-b8af-bde445eb38e7'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_pressure_global_resultant_and_independent_strip_tip[False-shell-thick]" time="0.369"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'shell-thick', reversed_normal = False
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_pressure_global_resul2')
+
+    @pytest.mark.parametrize("kind", ["plate-thin", "shell-thin", "shell-thick"])
+    @pytest.mark.parametrize("reversed_normal", [False, True])
+    def test_r06_pressure_global_resultant_and_independent_strip_tip(
+        cases, kind, reversed_normal, tmp_path
+    ):
+        registry = cases[0]
+        model = imported(kind, pressure=True, reversed_normal=reversed_normal)
+        request = frontend_requests([model], registry, tmp_path / "pressure.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE..._estimate=1242.2704348809561, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('a1655608-af80-409e-832a-9930079ae013'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_pressure_global_resultant_and_independent_strip_tip[True-plate-thin]" time="0.388"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'plate-thin', reversed_normal = True
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_pressure_global_resul3')
+
+    @pytest.mark.parametrize("kind", ["plate-thin", "shell-thin", "shell-thick"])
+    @pytest.mark.parametrize("reversed_normal", [False, True])
+    def test_r06_pressure_global_resultant_and_independent_strip_tip(
+        cases, kind, reversed_normal, tmp_path
+    ):
+        registry = cases[0]
+        model = imported(kind, pressure=True, reversed_normal=reversed_normal)
+        request = frontend_requests([model], registry, tmp_path / "pressure.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...n_estimate=41.81043534315806, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('feaa8079-a93c-4a13-99e4-6e88c829ca12'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_pressure_global_resultant_and_independent_strip_tip[True-shell-thin]" time="0.365"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'shell-thin', reversed_normal = True
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_pressure_global_resul4')
+
+    @pytest.mark.parametrize("kind", ["plate-thin", "shell-thin", "shell-thick"])
+    @pytest.mark.parametrize("reversed_normal", [False, True])
+    def test_r06_pressure_global_resultant_and_independent_strip_tip(
+        cases, kind, reversed_normal, tmp_path
+    ):
+        registry = cases[0]
+        model = imported(kind, pressure=True, reversed_normal=reversed_normal)
+        request = frontend_requests([model], registry, tmp_path / "pressure.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE...n_estimate=41.81043534315806, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('c08bfa98-1818-4bd8-b442-b69e2972676f'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_pressure_global_resultant_and_independent_strip_tip[True-shell-thick]" time="0.420"><failure message="fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required">cases = (&lt;fea_backend.solvers.registry.SolverRegistry object at 0x000001F9CC6D0800&gt;, [CanonicalModel(building=None, schema_ver...logy_check_budget=100000, prescribed_displacements=()), solver_options=(), max_dofs=50000, postprocessing=None)), ...])
+kind = 'shell-thick', reversed_normal = True
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-385/test_r06_pressure_global_resul5')
+
+    @pytest.mark.parametrize("kind", ["plate-thin", "shell-thin", "shell-thick"])
+    @pytest.mark.parametrize("reversed_normal", [False, True])
+    def test_r06_pressure_global_resultant_and_independent_strip_tip(
+        cases, kind, reversed_normal, tmp_path
+    ):
+        registry = cases[0]
+        model = imported(kind, pressure=True, reversed_normal=reversed_normal)
+        request = frontend_requests([model], registry, tmp_path / "pressure.json")[0]
+&gt;       bundle, _, _ = solve(registry, model, request)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\contracts\test_r06_surfaces.py:198: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\contracts\test_r06_surfaces.py:92: in solve
+    bundle = normalize(
+src\fea_backend\postprocessing\processor.py:271: in normalize
+    return _normalize(raw, manifest, model=model, plan=plan)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+raw = RawResult(attempt_id=UUID('00000000-0000-0000-0000-00000000003d'), fields=(), diagnostics=(Issue(code='RAW_RESULT_UNCE..._estimate=1242.2704348809511, factorizations=1), plane_data=None, equal_data=None, body_data=None, diaphragm_data=None)
+manifest = ResultManifest(schema_version='fea-result/1.0', result_id=UUID('00000000-0000-0000-0000-00000000003e'), revision_id=UU....0', adapter_version='native-surfaces/3+np2.5.4.sp1.18.1', artifacts=(), postprocessor_version=None, raw_checksum=None)
+model = AnalysisModel(spatial_reduction=None, body_reduction=None, diaphragm_reduction=None, equal_reduction=None, settings=Co...x=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell:1', entity_kind='element', solver_index=0)))
+plan = AnalysisPlan(plan_id=UUID('3f51a332-bd86-4e2a-b16d-85fcecada228'), revision_id=UUID('00000000-0000-0000-0000-000000000...lytical/3', evidence_hash='sha256:a41937cbac3acd66dd51a56c09c51b100ea894f2feae06b0e29953d61565c50d'), test_only=False))
+
+    def _normalize(
+        raw: RawResult,
+        manifest: ResultManifest,
+        *,
+        model: AnalysisModel | None = None,
+        plan: AnalysisPlan | None = None,
+    ) -&gt; ResultBundle:
+        if (
+            model is None
+            or plan is None
+            or plan.execution is None
+            or plan.execution.settings.postprocessing is None
+        ):
+&gt;           raise BackendError(
+                "POSTPROCESSOR_CONTEXT_REQUIRED", "Frozen model/plan and postprocessing policy required"
+            )
+E           fea_backend.errors.BackendError: Frozen model/plan and postprocessing policy required
+
+src\fea_backend\postprocessing\processor.py:46: BackendError</failure></testcase><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_importer_rejects_ambiguous_surface_options[global-pressure]" time="0.004" /><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_importer_rejects_ambiguous_surface_options[extra-pressure]" time="0.005" /><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_importer_rejects_ambiguous_surface_options[bad-axis]" time="0.005" /><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_importer_rejects_ambiguous_surface_options[bad-kind]" time="0.005" /><testcase classname="tests.contracts.test_r06_surfaces" name="test_r06_importer_rejects_ambiguous_surface_options[nodal-options]" time="0.005" /></testsuite></testsuites>

@@ -1,0 +1,433 @@
+{
+  "suite_version": "native-xy-diaphragm-analytic-acceptance/1",
+  "solver_implementation_hash": "sha256:b88f87e10a6a4fd881a1b1a5dc526c472490d4890bc9d6ab11b724fe88104aa7",
+  "checker_implementation_hash": "sha256:c2bf755452c9b85fa29bfc4902701a7cd7cca0f7e3e0cc04f6ca2d6362efaebb",
+  "postprocessor_implementation_hash": "sha256:446fd6a8a0590f521b94627d8251b111d1158dc95b326a5ae458ddf37e07347d",
+  "observations": [
+    {
+      "name": "eccentric/c/r/RZ",
+      "observed": 0.005555555555555554,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "eccentric/c/s/UX",
+      "observed": -0.011111111111111108,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "eccentric/c/s/UY",
+      "observed": 0.005555555555555555,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "lambda-X",
+      "observed": -33.333333333333314,
+      "expected": -33.333333333333336
+    },
+    {
+      "name": "reference-constraint-moment",
+      "observed": -77.77777777777774,
+      "expected": -77.77777777777777
+    },
+    {
+      "name": "aligned/c/r/RZ",
+      "observed": 0.02777777777777778,
+      "expected": 0.027777777777777776
+    },
+    {
+      "name": "aligned/c/s/UX",
+      "observed": -0.01111111111111111,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "aligned/c/s/UY",
+      "observed": 0.02777777777777778,
+      "expected": 0.027777777777777776
+    },
+    {
+      "name": "settlement/c/r/RZ",
+      "observed": 0.006999999999999997,
+      "expected": 0.007
+    },
+    {
+      "name": "settlement/c/s/UX",
+      "observed": -0.013999999999999993,
+      "expected": -0.014
+    },
+    {
+      "name": "settlement/c/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "settlement/reverse/r/RZ",
+      "observed": -0.0004999999999999999,
+      "expected": -0.0005
+    },
+    {
+      "name": "settlement/reverse/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "rotation/c/r/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "rotation/c/s/UX",
+      "observed": -0.02,
+      "expected": -0.02
+    },
+    {
+      "name": "rotation/c/s/UY",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "reference-support-moment",
+      "observed": 80.0,
+      "expected": 80
+    },
+    {
+      "name": "fixed/c/r/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "fixed/c/s/UX",
+      "observed": -0.015,
+      "expected": -0.015
+    },
+    {
+      "name": "fixed/c/s/UY",
+      "observed": 0.04,
+      "expected": 0.04
+    },
+    {
+      "name": "released/c/r/RZ",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "released/c/s/UX",
+      "observed": -0.011111111111111113,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "released/c/s/UY",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "released-internal-theta",
+      "observed": 0.01666666666666667,
+      "expected": 0.016666666666666666
+    },
+    {
+      "name": "released-end-moment",
+      "observed": 5.995204332975845e-15,
+      "expected": 0
+    },
+    {
+      "name": "mixed/c/r/RZ",
+      "observed": 0.03333333333333334,
+      "expected": 0.03333333333333333
+    },
+    {
+      "name": "mixed/c/s/UX",
+      "observed": -0.08333333333333334,
+      "expected": -0.08333333333333333
+    },
+    {
+      "name": "mixed/c/s/UY",
+      "observed": 0.03333333333333334,
+      "expected": 0.03333333333333333
+    },
+    {
+      "name": "support-couple/c/r/RZ",
+      "observed": -0.005,
+      "expected": -0.005
+    },
+    {
+      "name": "support-couple/c/s/UX",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "support-couple/c/s/UY",
+      "observed": -0.005,
+      "expected": -0.005
+    },
+    {
+      "name": "groups/c/r/RZ",
+      "observed": 0.0055555555555555506,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "groups/c/s/UX",
+      "observed": -0.011111111111111101,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "groups/c/s/UY",
+      "observed": 0.00555555555555555,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "groups/c/g2:r/RZ",
+      "observed": 0.027777777777777773,
+      "expected": 0.027777777777777776
+    },
+    {
+      "name": "uniform-local/c/r/RZ",
+      "observed": 0.005277777777777776,
+      "expected": 0.005277777777777778
+    },
+    {
+      "name": "uniform-local/c/s/UX",
+      "observed": -0.010555555555555552,
+      "expected": -0.010555555555555556
+    },
+    {
+      "name": "uniform-local/c/s/UY",
+      "observed": 0.0027777777777777757,
+      "expected": 0.002777777777777778
+    },
+    {
+      "name": "uniform-global/c/r/RZ",
+      "observed": 0.005277777777777776,
+      "expected": 0.005277777777777778
+    },
+    {
+      "name": "uniform-global/c/s/UX",
+      "observed": -0.010555555555555552,
+      "expected": -0.010555555555555556
+    },
+    {
+      "name": "uniform-global/c/s/UY",
+      "observed": 0.0027777777777777757,
+      "expected": 0.002777777777777778
+    },
+    {
+      "name": "self-weight/c/r/RZ",
+      "observed": 0.005555555555555554,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "self-weight/c/s/UX",
+      "observed": -0.011111111111111108,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "self-weight/c/s/UY",
+      "observed": 0.0005555555555555539,
+      "expected": 0.0005555555555555556
+    },
+    {
+      "name": "normalized/eccentric/c/r/RZ",
+      "observed": 0.005555555555555554,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/eccentric/c/s/UX",
+      "observed": -0.011111111111111108,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "normalized/eccentric/c/s/UY",
+      "observed": 0.005555555555555555,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized-reference-moment",
+      "observed": -77.77777777777774,
+      "expected": -77.77777777777777
+    },
+    {
+      "name": "normalized/aligned/c/r/RZ",
+      "observed": 0.02777777777777778,
+      "expected": 0.027777777777777776
+    },
+    {
+      "name": "normalized/aligned/c/s/UX",
+      "observed": -0.01111111111111111,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "normalized/aligned/c/s/UY",
+      "observed": 0.02777777777777778,
+      "expected": 0.027777777777777776
+    },
+    {
+      "name": "normalized/settlement/c/r/RZ",
+      "observed": 0.006999999999999997,
+      "expected": 0.007
+    },
+    {
+      "name": "normalized/settlement/c/s/UX",
+      "observed": -0.013999999999999993,
+      "expected": -0.014
+    },
+    {
+      "name": "normalized/settlement/c/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "normalized/settlement/reverse/r/RZ",
+      "observed": -0.0004999999999999999,
+      "expected": -0.0005
+    },
+    {
+      "name": "normalized/settlement/reverse/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "normalized/rotation/c/r/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/rotation/c/s/UX",
+      "observed": -0.02,
+      "expected": -0.02
+    },
+    {
+      "name": "normalized/rotation/c/s/UY",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/fixed/c/r/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/fixed/c/s/UX",
+      "observed": -0.015,
+      "expected": -0.015
+    },
+    {
+      "name": "normalized/fixed/c/s/UY",
+      "observed": 0.04,
+      "expected": 0.04
+    },
+    {
+      "name": "normalized/released/c/r/RZ",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/released/c/s/UX",
+      "observed": -0.011111111111111113,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "normalized/released/c/s/UY",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/mixed/c/r/RZ",
+      "observed": 0.03333333333333334,
+      "expected": 0.03333333333333333
+    },
+    {
+      "name": "normalized/mixed/c/s/UX",
+      "observed": -0.08333333333333334,
+      "expected": -0.08333333333333333
+    },
+    {
+      "name": "normalized/mixed/c/s/UY",
+      "observed": 0.03333333333333334,
+      "expected": 0.03333333333333333
+    },
+    {
+      "name": "normalized/support-couple/c/r/RZ",
+      "observed": -0.005,
+      "expected": -0.005
+    },
+    {
+      "name": "normalized/support-couple/c/s/UX",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/support-couple/c/s/UY",
+      "observed": -0.005,
+      "expected": -0.005
+    },
+    {
+      "name": "normalized/groups/c/r/RZ",
+      "observed": 0.0055555555555555506,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/groups/c/s/UX",
+      "observed": -0.011111111111111101,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "normalized/groups/c/s/UY",
+      "observed": 0.00555555555555555,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/groups/c/g2:r/RZ",
+      "observed": 0.027777777777777773,
+      "expected": 0.027777777777777776
+    },
+    {
+      "name": "normalized/uniform-local/c/r/RZ",
+      "observed": 0.005277777777777776,
+      "expected": 0.005277777777777778
+    },
+    {
+      "name": "normalized/uniform-local/c/s/UX",
+      "observed": -0.010555555555555552,
+      "expected": -0.010555555555555556
+    },
+    {
+      "name": "normalized/uniform-local/c/s/UY",
+      "observed": 0.0027777777777777757,
+      "expected": 0.002777777777777778
+    },
+    {
+      "name": "normalized/uniform-global/c/r/RZ",
+      "observed": 0.005277777777777776,
+      "expected": 0.005277777777777778
+    },
+    {
+      "name": "normalized/uniform-global/c/s/UX",
+      "observed": -0.010555555555555552,
+      "expected": -0.010555555555555556
+    },
+    {
+      "name": "normalized/uniform-global/c/s/UY",
+      "observed": 0.0027777777777777757,
+      "expected": 0.002777777777777778
+    },
+    {
+      "name": "normalized/self-weight/c/r/RZ",
+      "observed": 0.005555555555555554,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/self-weight/c/s/UX",
+      "observed": -0.011111111111111108,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "normalized/self-weight/c/s/UY",
+      "observed": 0.0005555555555555539,
+      "expected": 0.0005555555555555556
+    }
+  ],
+  "source_hashes": {
+    "solvers/native/diaphragm_adapter.py": "sha256:bd3d4a6e29e11f42b752e474602f840613da9c8c25537c0ceca420163e90f65c",
+    "solvers/native/diaphragm_verification.py": "sha256:53aa7a0615d18ef09e17da67636045f1def495dcc8bcf9cfdecd1cf34f839c54",
+    "postprocessing/diaphragm_bundle.py": "sha256:4b8d3585ad66d962e79ebf38d072670550d41fb281a7c262dc75d739b5b4ad36"
+  }
+}

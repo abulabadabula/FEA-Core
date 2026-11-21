@@ -1,0 +1,95 @@
+{
+  "plan": null,
+  "code": "PLAN_MODEL_INVALID",
+  "requirements": {
+    "dimension": 3,
+    "elements": [
+      "frame3d:euler_bernoulli",
+      "surface:Shell-Thin"
+    ],
+    "materials": [
+      "isotropic_elastic"
+    ],
+    "constraints": [
+      "global_fixed"
+    ],
+    "loads": [
+      "nodal:global"
+    ],
+    "analyses": [
+      "linear_static"
+    ],
+    "mass": [],
+    "outputs": [
+      "member_displacement",
+      "member_force",
+      "nodal_rotation",
+      "nodal_translation",
+      "support_force",
+      "support_moment"
+    ]
+  },
+  "candidates": [
+    {
+      "engine": "pynite-3d",
+      "engine_version": "3.2.0",
+      "adapter_version": "pynite-adapter/1",
+      "code": "CAPABILITY_MISMATCH",
+      "reasons": [
+        "pynite-spatial-linear/1:elements:surface:Shell-Thin"
+      ],
+      "matching_rule": null
+    }
+  ],
+  "issues": [
+    {
+      "code": "UNSUPPORTED_FEATURE",
+      "message": "Shell/plate/membrane compilation requires a later verified plugin",
+      "pointer": "/elements/2/formulation",
+      "entity_ids": [
+        "shell-element"
+      ],
+      "stage": "capability",
+      "severity": "error",
+      "retryable": false
+    },
+    {
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "pointer": "/nodes/3",
+      "entity_ids": [
+        "d"
+      ],
+      "stage": "geometry",
+      "severity": "warning",
+      "retryable": false
+    },
+    {
+      "code": "UNUSED_NODE",
+      "message": "No connected supported element activates DOFs",
+      "pointer": "/nodes/4",
+      "entity_ids": [
+        "e"
+      ],
+      "stage": "geometry",
+      "severity": "warning",
+      "retryable": false
+    },
+    {
+      "code": "STIFFNESS_STABILITY_NOT_CHECKED",
+      "message": "No stiffness rank, conditioning or solver capability certification in M07",
+      "pointer": "",
+      "entity_ids": [],
+      "stage": "numerical",
+      "severity": "warning",
+      "retryable": false
+    }
+  ],
+  "resource_estimate": {
+    "dofs": null,
+    "wall_time_seconds": null,
+    "memory_mib": null,
+    "basis": "unknown_no_measured_profile"
+  },
+  "persisted": false
+}

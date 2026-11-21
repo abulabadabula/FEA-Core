@@ -1,0 +1,348 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.46",
+  "revisionId": "0f61f903-6006-4497-8e1b-8a7d42f57b05",
+  "settings": {
+    "material_policy": "fixed_geometry_bilinear_hinges",
+    "hinge_sources": [
+      {
+        "hinge_id": "hinge:RZ",
+        "stiffness_basis": "Explicit synthetic series spring k",
+        "yield_basis": "Explicit synthetic yield moment My",
+        "hardening_basis": "Explicit bilinear benchmark ratio"
+      }
+    ],
+    "settings": {
+      "id": "hinge:path",
+      "case_id": "combination:1",
+      "control": "load",
+      "targets": [
+        100,
+        400,
+        0,
+        -400
+      ],
+      "constitutive": {
+        "hinges": [
+          {
+            "id": "hinge:RZ",
+            "element_id": "frame:1",
+            "end": "I",
+            "axis": "RZ",
+            "stiffness_nm_rad": 10000000,
+            "yield_moment_nm": 1000,
+            "hardening_ratio": 0.02
+          }
+        ],
+        "shells": [],
+        "max_dofs": 300
+      },
+      "control_node": null,
+      "control_dof": null,
+      "preload_case_id": null,
+      "preload_steps": 5,
+      "newton": {
+        "max_iterations": 30,
+        "force_tolerance": 1e-08,
+        "displacement_tolerance": 1e-09
+      }
+    }
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "jobId": "3680b0cc-2b28-4003-af16-679f6227e798",
+  "path": {
+    "job_id": "3680b0cc-2b28-4003-af16-679f6227e798",
+    "artifact_checksum": "sha256:225c3fd885061990c7b4dd3c33127cebac70125e3972dec56af7836c03d9edf9",
+    "definition": {
+      "material_policy": "fixed_geometry_bilinear_hinges",
+      "settings": {
+        "id": "hinge:path",
+        "constitutive": {
+          "hinges": [
+            {
+              "id": "hinge:RZ",
+              "element_id": "frame:1",
+              "end": "I",
+              "axis": "RZ",
+              "stiffness_nm_rad": 10000000,
+              "yield_moment_nm": 1000,
+              "hardening_ratio": 0.02
+            }
+          ],
+          "shells": [],
+          "max_dofs": 300
+        },
+        "case_id": "combination:1",
+        "control": "load",
+        "targets": [
+          100,
+          400,
+          0,
+          -400
+        ],
+        "control_node": null,
+        "control_dof": null,
+        "preload_case_id": null,
+        "preload_steps": 5,
+        "newton": {
+          "max_iterations": 30,
+          "force_tolerance": 1e-08,
+          "displacement_tolerance": 1e-09
+        }
+      },
+      "hinge_sources": [
+        {
+          "hinge_id": "hinge:RZ",
+          "stiffness_basis": "Explicit synthetic series spring k",
+          "yield_basis": "Explicit synthetic yield moment My",
+          "hardening_basis": "Explicit bilinear benchmark ratio"
+        }
+      ]
+    },
+    "monitor_node": "node:2",
+    "monitor_dof": "UY",
+    "rows": [
+      {
+        "step": 0,
+        "phase": "path",
+        "target": 100,
+        "load_factor": 100,
+        "control_displacement": null,
+        "monitor_displacement": -0.0010067324722093174,
+        "base_wrench_global_origin": [
+          0,
+          99.99999999999997,
+          0,
+          0,
+          0,
+          300
+        ],
+        "residual": 8.038873388460928e-16
+      },
+      {
+        "step": 1,
+        "phase": "path",
+        "target": 400,
+        "load_factor": 400,
+        "control_displacement": null,
+        "monitor_displacement": -0.006966929888837281,
+        "base_wrench_global_origin": [
+          0,
+          400.0000000000007,
+          0,
+          0,
+          0,
+          1200.0000000000018
+        ],
+        "residual": 3.4106051316484733e-15
+      },
+      {
+        "step": 2,
+        "phase": "path",
+        "target": 0,
+        "load_factor": 0,
+        "control_displacement": null,
+        "monitor_displacement": -0.002940000000000008,
+        "base_wrench_global_origin": [
+          0,
+          -1.1368683772161603e-13,
+          0,
+          0,
+          0,
+          0
+        ],
+        "residual": 2.2737367544323206e-13
+      },
+      {
+        "step": 3,
+        "phase": "path",
+        "target": -400,
+        "load_factor": -400,
+        "control_displacement": null,
+        "monitor_displacement": 0.006966929888837279,
+        "base_wrench_global_origin": [
+          0,
+          -400.00000000000034,
+          0,
+          0,
+          0,
+          -1200
+        ],
+        "residual": 4.687428401686766e-15
+      }
+    ],
+    "next_offset": null
+  },
+  "hinges": {
+    "job_id": "3680b0cc-2b28-4003-af16-679f6227e798",
+    "artifact_checksum": "sha256:225c3fd885061990c7b4dd3c33127cebac70125e3972dec56af7836c03d9edf9",
+    "step": 3,
+    "rows": [
+      {
+        "id": "hinge:RZ",
+        "kind": "hinge",
+        "element_id": "frame:1",
+        "end": "I",
+        "axis": "RZ",
+        "constitutive": "bilinear_kinematic_hardening/1",
+        "rotation": -0.0011000000000000018,
+        "moment": -1200,
+        "plastic_rotation": -0.0009800000000000021,
+        "backstress": -200.00000000000048,
+        "accumulated_rotation": 0.0029400000000000073
+      }
+    ],
+    "next_offset": null
+  },
+  "dofs": {
+    "job_id": "3680b0cc-2b28-4003-af16-679f6227e798",
+    "artifact_checksum": "sha256:225c3fd885061990c7b4dd3c33127cebac70125e3972dec56af7836c03d9edf9",
+    "step": 3,
+    "rows": [
+      {
+        "index": 0,
+        "node_id": "node:1",
+        "dof": "UX",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 1,
+        "node_id": "node:1",
+        "dof": "UY",
+        "displacement": 0,
+        "support_action": -400.00000000000034,
+        "constraint_action": 0
+      },
+      {
+        "index": 2,
+        "node_id": "node:1",
+        "dof": "UZ",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 3,
+        "node_id": "node:1",
+        "dof": "RX",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 4,
+        "node_id": "node:1",
+        "dof": "RY",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 5,
+        "node_id": "node:1",
+        "dof": "RZ",
+        "displacement": 0,
+        "support_action": -1200,
+        "constraint_action": 0
+      },
+      {
+        "index": 6,
+        "node_id": "node:2",
+        "dof": "UX",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 7,
+        "node_id": "node:2",
+        "dof": "UY",
+        "displacement": 0.006966929888837279,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 8,
+        "node_id": "node:2",
+        "dof": "UZ",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 9,
+        "node_id": "node:2",
+        "dof": "RX",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 10,
+        "node_id": "node:2",
+        "dof": "RY",
+        "displacement": 0,
+        "support_action": 0,
+        "constraint_action": 0
+      },
+      {
+        "index": 11,
+        "node_id": "node:2",
+        "dof": "RZ",
+        "displacement": 0.0029334649444186386,
+        "support_action": 0,
+        "constraint_action": 0
+      }
+    ],
+    "next_offset": null
+  },
+  "iterations": {
+    "job_id": "3680b0cc-2b28-4003-af16-679f6227e798",
+    "artifact_checksum": "sha256:225c3fd885061990c7b4dd3c33127cebac70125e3972dec56af7836c03d9edf9",
+    "step": 3,
+    "rows": [
+      {
+        "step": 3,
+        "iteration": 0,
+        "residual": 1,
+        "control_error": 0,
+        "displacement_change": null,
+        "accepted_fraction": 1
+      },
+      {
+        "step": 3,
+        "iteration": 1,
+        "residual": 0.699928582359657,
+        "control_error": 0,
+        "displacement_change": 2.643512838996285,
+        "accepted_fraction": 1
+      },
+      {
+        "step": 3,
+        "iteration": 2,
+        "residual": 4.099037227506402e-15,
+        "control_error": 0,
+        "displacement_change": 0.8509804768449544,
+        "accepted_fraction": 1
+      },
+      {
+        "step": 3,
+        "iteration": 3,
+        "residual": 4.687428401686766e-15,
+        "control_error": 0,
+        "displacement_change": 4.133101584014926e-15,
+        "accepted_fraction": null
+      }
+    ],
+    "next_offset": null
+  },
+  "curveAndExactValues": true,
+  "originalModelPreserved": true,
+  "noDuplicateJobs": true,
+  "dispatcher": "Actual Worker.tick and OS-limited native material-static child"
+}

@@ -1,0 +1,62 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "source_entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Source Entity Id",
+      "type": "string"
+    },
+    "analysis_entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Entity Id",
+      "type": "string"
+    },
+    "area_m2": {
+      "exclusiveMinimum": 0,
+      "title": "Area M2",
+      "type": "number"
+    },
+    "minimum_edge_m": {
+      "exclusiveMinimum": 0,
+      "title": "Minimum Edge M",
+      "type": "number"
+    },
+    "maximum_edge_m": {
+      "exclusiveMinimum": 0,
+      "title": "Maximum Edge M",
+      "type": "number"
+    },
+    "aspect_ratio": {
+      "exclusiveMinimum": 0,
+      "title": "Aspect Ratio",
+      "type": "number"
+    },
+    "minimum_scaled_jacobian": {
+      "title": "Minimum Scaled Jacobian",
+      "type": "number"
+    },
+    "jacobian_basis": {
+      "const": "min_detJ_over_Lmax_squared",
+      "default": "min_detJ_over_Lmax_squared",
+      "title": "Jacobian Basis",
+      "type": "string"
+    },
+    "aspect_basis": {
+      "const": "max_Lmax_over_Lmin_and_Lmax_squared_over_area",
+      "default": "max_Lmax_over_Lmin_and_Lmax_squared_over_area",
+      "title": "Aspect Basis",
+      "type": "string"
+    }
+  },
+  "required": [
+    "source_entity_id",
+    "analysis_entity_id",
+    "area_m2",
+    "minimum_edge_m",
+    "maximum_edge_m",
+    "aspect_ratio",
+    "minimum_scaled_jacobian"
+  ],
+  "title": "MeshCellQuality",
+  "type": "object"
+}

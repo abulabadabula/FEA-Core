@@ -1,0 +1,40 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "error": {
+      "minimum": 0,
+      "title": "Error",
+      "type": "number"
+    },
+    "limit": {
+      "exclusiveMinimum": 0,
+      "title": "Limit",
+      "type": "number"
+    },
+    "mode_index": {
+      "anyOf": [
+        {
+          "maximum": 256,
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Mode Index"
+    }
+  },
+  "required": [
+    "name",
+    "error",
+    "limit"
+  ],
+  "title": "ModalQualityMetric",
+  "type": "object"
+}

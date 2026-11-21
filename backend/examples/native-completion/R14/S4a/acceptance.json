@@ -1,0 +1,108 @@
+{
+  "step": "R14",
+  "increment": "S4a",
+  "date": "2026-11-09",
+  "status": "READY_FOR_REVIEW for bounded Windows/local backend modal-dependency waiting; R14 PARTIAL",
+  "schema_revision": "0016_spectrum_waiting",
+  "source_count": 331,
+  "source_manifest": "S4a/source.json",
+  "features": [
+    "reserve child wall/memory/open-job budgets at admission; no active memory, charge or attempt while waiting",
+    "immutable selected modal job/plan/query/settings/resources; scoped parent-job FK",
+    "scheduler blocks all claim paths until parent terminal",
+    "one live-fenced binding to actual published modal result/raw/manifest; real coverage/reference review before binding",
+    "existing isolated spectrum runner, quality, protected reads and atomic fenced publisher",
+    "queued cancellation/refunds; parent failed/cancelled dependency failure; revocation cancellation before attempt",
+    "parent retention before result ID binding; reference inventory for bound/unbound/terminal dependencies",
+    "private HTTP routes and Python SDK with namespaced idempotency"
+  ],
+  "checks": {
+    "contract_tests": 57,
+    "contract_seconds": 18.23,
+    "contract_manifest": "S4a-contracts-native.json",
+    "strict_typing": "331 source files passed",
+    "ruff": "passed",
+    "generated_types": 343,
+    "frontend_types": "tsc -b passed; behavior unchanged",
+    "postgres_profiles": {
+      "waiting": {
+        "passed": true,
+        "totals": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 57.52,
+        "result": "backend\\.pg-test\\run-71dcbe76325344fabb66e5501d3b6932\\result.json",
+        "native_manifest": "backend\\.pg-test\\run-71dcbe76325344fabb66e5501d3b6932\\native-profile.json",
+        "cleanup": "removed_after_success"
+      },
+      "queue_regression": {
+        "passed": true,
+        "totals": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 8.7,
+        "result": "backend\\.pg-test\\run-bed71e5dfe3c4e3ea092c98d599e58d4\\result.json",
+        "native_manifest": "backend\\.pg-test\\run-bed71e5dfe3c4e3ea092c98d599e58d4\\native-profile.json",
+        "cleanup": "removed_after_success"
+      },
+      "csv_regression": {
+        "passed": true,
+        "totals": {
+          "tests": 1,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "seconds": 54.33,
+        "result": "backend\\.pg-test\\run-615f6d9b5b484a77bb1b8e634ae5266b\\result.json",
+        "native_manifest": "backend\\.pg-test\\run-615f6d9b5b484a77bb1b8e634ae5266b\\native-profile.json",
+        "cleanup": "removed_after_success"
+      }
+    }
+  },
+  "independent_expected": {
+    "base_FY_N": 2000,
+    "derivation": "1000kg mass times constant pseudo acceleration 2m/s\u00b2, applied once",
+    "relative_tolerance": 1e-10
+  },
+  "waiting_receipt": "S4a-waiting-final/waiting-completed.json",
+  "reference_inventory": "S4a-waiting-final/references.json",
+  "lock_sha256": "962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "files_sha256": {
+    "backend/migrations/versions/0016_spectrum_waiting.py": "81e2109599ad03fa2350a5f319249a6a5b7bdf832f10717cca9d6867cfe1b733",
+    "backend/contracts/openapi.json": "b250d2ac428ede363e29245b7cb16052725edcd1fa689e7f0cfcc385e62ee906",
+    "backend/contracts/FrozenSpectrumDependency.schema.json": "f0bec5943e966a438207059fc71337592ae00a40f2fb15471f95e0c47e2ad3c1",
+    "backend/contracts/SpectrumWaitingSubmission.schema.json": "86f48dacade570cf766e324332e8d7d9157b232d1bf1c13589fb1fce19bed93d",
+    "backend/contracts/SpectrumWaitingStatus.schema.json": "4e1845eccfd242b21172957dfb903e6f4bad15db61109fb51b3bc19e7cc645a8",
+    "backend/src/fea_backend/infrastructure/db/queue.py": "93777c72f5496f33fb7b06d89f3f733aa97e50fbe3201f3ccc17427f959789d5",
+    "backend/src/fea_backend/infrastructure/db/jobs.py": "4d05cc0f1739a163086709983e4f00411cf57f71f4e637e347886a906ac250f2",
+    "backend/src/fea_backend/infrastructure/db/job_mappings.py": "cd71435363c3b52482b522abbf48071bc9363ba2d87468b17ecd0f3527cda667",
+    "backend/src/fea_backend/workers/runner/spectrum_dependency.py": "f48413e74eae0ab96429c22a567ed30ffa04072c08c01a61ea56ba7c984278d8",
+    "backend/src/fea_backend/workers/runner/spectrum_task.py": "87f9ab6c23720d8c67b78baebcb2aad1471567f287159830148ecbf919d17216",
+    "backend/src/fea_backend/application/result_queries/spectrum_waiting.py": "d905a0b2c4f36a4c1367d55f3c98a61df0a815f28dc9a4b119cec075daf9210f",
+    "backend/tests/integration/db/test_r14_waiting.py": "deeb70d72513a6dbc1515474c1fca84642db369879f2c88cfc764f1adf4d78e9",
+    "frontend/src/lib/backend/contracts.ts": "a2fc7979ff3720dc7e253066442607e8837a4dee31cf5d439983b3236013480c"
+  },
+  "failed_runs_retained": {
+    "S4a-waiting-postgres.log": "new JSONB column initially stored JSON null rather than SQL NULL; corrected none_as_null mapping",
+    "S4a-waiting-fixed-postgres.log": "test helper reused a modal idempotency key for different parent plans; assigned distinct fixture keys"
+  },
+  "not_run": [
+    "waiting frontend/browser workflow (not implemented in this increment)",
+    "fresh noneditable installed-runtime audit",
+    "persistent database migration",
+    "full release native/restore/concurrency/scale/platform qualification",
+    "additional forced corruption/expiry races specific to deferred binding"
+  ],
+  "remaining": [
+    "waiting frontend with explicit modal-plan review, recovery and status",
+    "broader statistical fields/filled contours/scale qualification",
+    "current installed runtime and full release qualification"
+  ]
+}

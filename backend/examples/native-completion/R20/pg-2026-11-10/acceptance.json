@@ -1,0 +1,248 @@
+{
+  "date": "2026-11-10",
+  "timezone": "Pacific/Auckland",
+  "status": "PARTIAL",
+  "schema_revision": "0024_task_guard_precedence",
+  "persistent_database_modified": false,
+  "installed_noneditable_runtime_modified": false,
+  "current_editable_runtime_used": true,
+  "profiles": [
+    {
+      "label": "fixture-envelope",
+      "original_run": "run-6739984104ad44b281ca16d55d6533e4",
+      "result": {
+        "exit_code": 1,
+        "timed_out": false,
+        "test_timeout_seconds": 300,
+        "periodic_traceback_seconds": 0,
+        "periodic_traceback_mode": "disabled",
+        "database": "fea_test_e7b68cff2dd54721b6729e51aa1e447c",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 3,
+          "failures": 3,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selected_test_paths": [
+          "tests/integration/db/test_r20_direct.py"
+        ],
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "native_totals": {
+        "passed": 0,
+        "failed": 3,
+        "error": 0,
+        "skipped": 0
+      },
+      "source_frozen": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "label": "fixture-dimension",
+      "original_run": "run-06b748af27fa48e6b66e4cb878ba3c00",
+      "result": {
+        "exit_code": 1,
+        "timed_out": false,
+        "test_timeout_seconds": 300,
+        "periodic_traceback_seconds": 0,
+        "periodic_traceback_mode": "disabled",
+        "database": "fea_test_122f8153eb7f4f35b78fd42a3d0d59e6",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 3,
+          "failures": 3,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selected_test_paths": [
+          "tests/integration/db/test_r20_direct.py"
+        ],
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "native_totals": {
+        "passed": 0,
+        "failed": 3,
+        "error": 0,
+        "skipped": 0
+      },
+      "source_frozen": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "label": "guard-precedence-failure",
+      "original_run": "run-0bb50760fc124bec9978f4bc0a38cbad",
+      "result": {
+        "exit_code": 1,
+        "timed_out": false,
+        "test_timeout_seconds": 300,
+        "periodic_traceback_seconds": 0,
+        "periodic_traceback_mode": "disabled",
+        "database": "fea_test_65dc007eeb454052b4274190dd52f1b7",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 3,
+          "failures": 3,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selected_test_paths": [
+          "tests/integration/db/test_r20_direct.py"
+        ],
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "native_totals": {
+        "passed": 0,
+        "failed": 3,
+        "error": 0,
+        "skipped": 0
+      },
+      "source_frozen": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "label": "fixture-store-isolation",
+      "original_run": "run-f649886f4f2b4da39bb63224e53193c0",
+      "result": {
+        "exit_code": 1,
+        "timed_out": false,
+        "test_timeout_seconds": 300,
+        "periodic_traceback_seconds": 0,
+        "periodic_traceback_mode": "disabled",
+        "database": "fea_test_40244a56b2af421aa1e3077d4a6cdb8d",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 3,
+          "failures": 2,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selected_test_paths": [
+          "tests/integration/db/test_r20_direct.py"
+        ],
+        "database_data_cleanup": "retained_failed_or_incomplete",
+        "database_data_retained": true
+      },
+      "native_totals": {
+        "passed": 1,
+        "failed": 2,
+        "error": 0,
+        "skipped": 0
+      },
+      "source_frozen": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "label": "direct-production",
+      "original_run": "run-543f3af79d524071b57b5e8b4a9620a9",
+      "result": {
+        "exit_code": 0,
+        "timed_out": false,
+        "test_timeout_seconds": 300,
+        "periodic_traceback_seconds": 0,
+        "periodic_traceback_mode": "disabled",
+        "database": "fea_test_a97b7efa39b643328c1c2450ab997296",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 3,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selected_test_paths": [
+          "tests/integration/db/test_r20_direct.py"
+        ],
+        "database_data_cleanup": "removed_after_success",
+        "database_data_retained": false
+      },
+      "native_totals": {
+        "passed": 3,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "source_frozen": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "label": "repaired-admission",
+      "original_run": "run-191e4be3adf34b98b428e02381b1f0b2",
+      "result": {
+        "exit_code": 0,
+        "timed_out": false,
+        "test_timeout_seconds": 240,
+        "periodic_traceback_seconds": 0,
+        "periodic_traceback_mode": "disabled",
+        "database": "fea_test_adde8eee934d43cea50cd104a949f8fa",
+        "runtime": "postgres (PostgreSQL) 17.11",
+        "stopped_after_tests": true,
+        "test_totals": {
+          "tests": 2,
+          "failures": 0,
+          "errors": 0,
+          "skipped": 0
+        },
+        "selected_test_paths": [
+          "tests/integration/db/test_r20_direct.py::test_repaired_original_task_guards_allow_reviewed_cases_only"
+        ],
+        "database_data_cleanup": "removed_after_success",
+        "database_data_retained": false
+      },
+      "native_totals": {
+        "passed": 2,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "source_frozen": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    }
+  ],
+  "final_profiles": [
+    "direct-production",
+    "repaired-admission"
+  ],
+  "final_profiles_are_separate_runs": true,
+  "frontend_typecheck": "passed after contract refresh",
+  "generated_web_types": 460,
+  "verified": [
+    "Fresh disposable PostgreSQL migrations through0024",
+    "Authenticated HTTP create3D/revision/plan/review/idempotent direct admission",
+    "Actual Worker dispatch and Windows Job Object numerical child",
+    "One atomic indexed direct artifact with source-bound scalar/motion/hinge readback",
+    "Constant-acceleration SDOF series-flexibility reference at relative1e-10/absolute1e-13 assertion bounds",
+    "Exact internal-step peak not present in output-stride3 sampled rows",
+    "Numerical failure trace bound to failed attempt, no successful output, immutable terminal diagnostic",
+    "Queued cancellation has zero attempts and no publication",
+    "Reservation released at terminal state",
+    "Cross-tenant read refusal and actual lifecycle reference inventory",
+    "R16/R17 positive HTTP admission after SQL repair plus unreviewed-case refusal"
+  ],
+  "not_run": [
+    "Active-child cancellation and concurrent publication races for R20",
+    "Browser timeline/recovery and UI qualification",
+    "Noneditable installed runtime refresh and installed Worker CLI",
+    "Backup archive/restore of new direct tasks",
+    "Complete R15-R20 release/platform/scale qualification"
+  ],
+  "artifacts_sha256": {
+    "backend/migrations/versions/0024_task_guard_precedence.py": "fa14ca6d50ce62a397efbe5c8ba6b632fa7656564e095067816e721ac819b483",
+    "backend/tests/integration/db/test_r20_direct.py": "0bae0159222ccb149cf4a53b7d9c53c39e8f4d6c327202bfe8095ba217b6210d",
+    "backend/contracts/openapi.json": "509c71fc41a1fdfe74cbc84ae5500fcbb77abb1d9452eca262dc97c9ba6faba0",
+    "frontend/src/lib/backend/contracts.ts": "f3d38f648e051da65ed830900b905d3e0726f325735a5dc5171991b550214e11"
+  }
+}

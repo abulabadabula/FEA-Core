@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="4" time="36.169" timestamp="2026-11-08T08:39:42.360824+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r13_bending" name="test_installed_bending_rotation_and_refusal[8-sparse_inertia/1-None]" time="14.398"><failure message="AssertionError: {&quot;code&quot;:&quot;REVISION_INPUT_INVALID&quot;,&quot;message&quot;:&quot;Complete structural input required; draft retained&quot;,&quot;trace_id&quot;:&quot;a62c4e6be59d45289e2e582ff0fe5021&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[{&quot;pointer&quot;:&quot;/schema_version&quot;,&quot;code&quot;:&quot;SCHEMA_VERSION_UNSUPPORTED&quot;,&quot;message&quot;:&quot;No migration for this schema version&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;},{&quot;pointer&quot;:&quot;&quot;,&quot;code&quot;:&quot;ANALYSIS_NOT_READY&quot;,&quot;message&quot;:&quot;Publication does not authorize analysis; M07/M08 checks required&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;}]}&#10;assert 422 == 201&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x000001E5ACC4DFD0&gt;, [{'Authorization': 'Bearer fea_knGRvwNMlBVgswaGRVfPjJ...orkers.runner.worker.Worker object at 0x000001E5ACC4E570&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5AC4AC9B0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5A61D26C0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5A81F3420&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:57302/fea_test_e369e83af3274ec4a03e84dad8dc960b)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E5ACBDB0B0&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+count = 8, verification = 'sparse_inertia/1', expected_error = None
+
+    @pytest.mark.parametrize(
+        "count,verification,expected_error",
+        [
+            (8, "sparse_inertia/1", None),
+            (32, "dense_spectral/1", None),
+            (16, "sparse_inertia/1", "MODAL_SPARSE_REFERENCE_UNRESOLVED"),
+            (64, "sparse_inertia/1", "SPARSE_ADMISSION_UNRESOLVED"),
+        ],
+    )
+    def test_installed_bending_rotation_and_refusal(
+        http,
+        pipeline,
+        admin_engine,
+        monkeypatch,
+        installed_runtime,
+        count,
+        verification,
+        expected_error,
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+    
+        client, headers, worker, _ = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"].update(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification=verification
+        )
+        request["settings"]["modal"]["mass"] = mass(count)
+&gt;       prefix, revision = save(http, pipeline, document(count))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r13_bending.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x000001E5ACC4DFD0&gt;, [{'Authorization': 'Bearer fea_knGRvwNMlBVgswaGRVfPjJ...orkers.runner.worker.Worker object at 0x000001E5ACC4E570&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5AC4AC9B0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5A61D26C0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5A81F3420&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0.0, 0,...ates': [1.875, 0, 0]}, ...], 'materials': [{'id': 'mat:1', 'E': 200000000000.0, 'nu': 0.3, 'mass_density': 7850}], ...}
+
+    def save(http, pipeline, document):
+        client, headers, _, _ = http
+        prefix = f"/api/v1/projects/{pipeline[3][0].project_id}"
+        created = client.post(
+            prefix + "/models",
+            headers=headers[0],
+            json={"name": "Synthetic HTTP model", "dimension": document["dimension"]},
+        )
+        assert created.status_code == 201, created.text
+        branch = created.json()["branch"]["branch_id"]
+        source = {
+            "source_document": json.dumps(document),
+            "source_profile": "canonical-si/1",
+            "base_revision_id": None,
+        }
+        draft = client.post(prefix + f"/branches/{branch}/drafts", headers=headers[0], json=source)
+        assert draft.status_code == 201, draft.text
+        published = client.post(
+            prefix + f"/branches/{branch}/revisions",
+            headers={**headers[0], "If-Match": created.headers["ETag"]},
+            json={
+                **source,
+                "draft_id": draft.json()["draft"]["draft_id"],
+                "draft_etag": draft.headers["ETag"],
+            },
+        )
+&gt;       assert published.status_code == 201, published.text
+E       AssertionError: {"code":"REVISION_INPUT_INVALID","message":"Complete structural input required; draft retained","trace_id":"a62c4e6be59d45289e2e582ff0fe5021","retryable":false,"issues":[{"pointer":"/schema_version","code":"SCHEMA_VERSION_UNSUPPORTED","message":"No migration for this schema version","entity_ids":[],"severity":"error"},{"pointer":"","code":"ANALYSIS_NOT_READY","message":"Publication does not authorize analysis; M07/M08 checks required","entity_ids":[],"severity":"error"}]}
+E       assert 422 == 201
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+tests\integration\db\test_http_jobs.py:585: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r13_bending" name="test_installed_bending_rotation_and_refusal[32-dense_spectral/1-None]" time="7.015"><failure message="AssertionError: {&quot;code&quot;:&quot;REVISION_INPUT_INVALID&quot;,&quot;message&quot;:&quot;Complete structural input required; draft retained&quot;,&quot;trace_id&quot;:&quot;6cfa3d5e5e124b7883c2d8112a6385ef&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[{&quot;pointer&quot;:&quot;/schema_version&quot;,&quot;code&quot;:&quot;SCHEMA_VERSION_UNSUPPORTED&quot;,&quot;message&quot;:&quot;No migration for this schema version&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;},{&quot;pointer&quot;:&quot;&quot;,&quot;code&quot;:&quot;ANALYSIS_NOT_READY&quot;,&quot;message&quot;:&quot;Publication does not authorize analysis; M07/M08 checks required&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;}]}&#10;assert 422 == 201&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x000001E5AD243080&gt;, [{'Authorization': 'Bearer fea_clMRsCwOrDJpbo7QutcQ9f...orkers.runner.worker.Worker object at 0x000001E5AD627F80&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5AD192F60&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5ACBB6870&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5ACDA53A0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:57302/fea_test_e369e83af3274ec4a03e84dad8dc960b)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E5AD626570&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+count = 32, verification = 'dense_spectral/1', expected_error = None
+
+    @pytest.mark.parametrize(
+        "count,verification,expected_error",
+        [
+            (8, "sparse_inertia/1", None),
+            (32, "dense_spectral/1", None),
+            (16, "sparse_inertia/1", "MODAL_SPARSE_REFERENCE_UNRESOLVED"),
+            (64, "sparse_inertia/1", "SPARSE_ADMISSION_UNRESOLVED"),
+        ],
+    )
+    def test_installed_bending_rotation_and_refusal(
+        http,
+        pipeline,
+        admin_engine,
+        monkeypatch,
+        installed_runtime,
+        count,
+        verification,
+        expected_error,
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+    
+        client, headers, worker, _ = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"].update(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification=verification
+        )
+        request["settings"]["modal"]["mass"] = mass(count)
+&gt;       prefix, revision = save(http, pipeline, document(count))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r13_bending.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x000001E5AD243080&gt;, [{'Authorization': 'Bearer fea_clMRsCwOrDJpbo7QutcQ9f...orkers.runner.worker.Worker object at 0x000001E5AD627F80&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5AD192F60&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5ACBB6870&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5ACDA53A0&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0.0, 0,...es': [0.46875, 0, 0]}, ...], 'materials': [{'id': 'mat:1', 'E': 200000000000.0, 'nu': 0.3, 'mass_density': 7850}], ...}
+
+    def save(http, pipeline, document):
+        client, headers, _, _ = http
+        prefix = f"/api/v1/projects/{pipeline[3][0].project_id}"
+        created = client.post(
+            prefix + "/models",
+            headers=headers[0],
+            json={"name": "Synthetic HTTP model", "dimension": document["dimension"]},
+        )
+        assert created.status_code == 201, created.text
+        branch = created.json()["branch"]["branch_id"]
+        source = {
+            "source_document": json.dumps(document),
+            "source_profile": "canonical-si/1",
+            "base_revision_id": None,
+        }
+        draft = client.post(prefix + f"/branches/{branch}/drafts", headers=headers[0], json=source)
+        assert draft.status_code == 201, draft.text
+        published = client.post(
+            prefix + f"/branches/{branch}/revisions",
+            headers={**headers[0], "If-Match": created.headers["ETag"]},
+            json={
+                **source,
+                "draft_id": draft.json()["draft"]["draft_id"],
+                "draft_etag": draft.headers["ETag"],
+            },
+        )
+&gt;       assert published.status_code == 201, published.text
+E       AssertionError: {"code":"REVISION_INPUT_INVALID","message":"Complete structural input required; draft retained","trace_id":"6cfa3d5e5e124b7883c2d8112a6385ef","retryable":false,"issues":[{"pointer":"/schema_version","code":"SCHEMA_VERSION_UNSUPPORTED","message":"No migration for this schema version","entity_ids":[],"severity":"error"},{"pointer":"","code":"ANALYSIS_NOT_READY","message":"Publication does not authorize analysis; M07/M08 checks required","entity_ids":[],"severity":"error"}]}
+E       assert 422 == 201
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+tests\integration\db\test_http_jobs.py:585: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r13_bending" name="test_installed_bending_rotation_and_refusal[16-sparse_inertia/1-MODAL_SPARSE_REFERENCE_UNRESOLVED]" time="6.299"><failure message="AssertionError: {&quot;code&quot;:&quot;REVISION_INPUT_INVALID&quot;,&quot;message&quot;:&quot;Complete structural input required; draft retained&quot;,&quot;trace_id&quot;:&quot;fcf8b400e73449bbbc0674f32680ba8c&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[{&quot;pointer&quot;:&quot;/schema_version&quot;,&quot;code&quot;:&quot;SCHEMA_VERSION_UNSUPPORTED&quot;,&quot;message&quot;:&quot;No migration for this schema version&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;},{&quot;pointer&quot;:&quot;&quot;,&quot;code&quot;:&quot;ANALYSIS_NOT_READY&quot;,&quot;message&quot;:&quot;Publication does not authorize analysis; M07/M08 checks required&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;}]}&#10;assert 422 == 201&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x000001E5AC4563C0&gt;, [{'Authorization': 'Bearer fea_jIPvqymve4dpWB1q6yQ3fQ...orkers.runner.worker.Worker object at 0x000001E5ACA25B80&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5ACBC5490&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5ACD28A40&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5ACDA5620&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:57302/fea_test_e369e83af3274ec4a03e84dad8dc960b)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E5AD07B740&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+count = 16, verification = 'sparse_inertia/1'
+expected_error = 'MODAL_SPARSE_REFERENCE_UNRESOLVED'
+
+    @pytest.mark.parametrize(
+        "count,verification,expected_error",
+        [
+            (8, "sparse_inertia/1", None),
+            (32, "dense_spectral/1", None),
+            (16, "sparse_inertia/1", "MODAL_SPARSE_REFERENCE_UNRESOLVED"),
+            (64, "sparse_inertia/1", "SPARSE_ADMISSION_UNRESOLVED"),
+        ],
+    )
+    def test_installed_bending_rotation_and_refusal(
+        http,
+        pipeline,
+        admin_engine,
+        monkeypatch,
+        installed_runtime,
+        count,
+        verification,
+        expected_error,
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+    
+        client, headers, worker, _ = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"].update(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification=verification
+        )
+        request["settings"]["modal"]["mass"] = mass(count)
+&gt;       prefix, revision = save(http, pipeline, document(count))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r13_bending.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x000001E5AC4563C0&gt;, [{'Authorization': 'Bearer fea_jIPvqymve4dpWB1q6yQ3fQ...orkers.runner.worker.Worker object at 0x000001E5ACA25B80&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5ACBC5490&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5ACD28A40&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5ACDA5620&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0.0, 0,...tes': [0.9375, 0, 0]}, ...], 'materials': [{'id': 'mat:1', 'E': 200000000000.0, 'nu': 0.3, 'mass_density': 7850}], ...}
+
+    def save(http, pipeline, document):
+        client, headers, _, _ = http
+        prefix = f"/api/v1/projects/{pipeline[3][0].project_id}"
+        created = client.post(
+            prefix + "/models",
+            headers=headers[0],
+            json={"name": "Synthetic HTTP model", "dimension": document["dimension"]},
+        )
+        assert created.status_code == 201, created.text
+        branch = created.json()["branch"]["branch_id"]
+        source = {
+            "source_document": json.dumps(document),
+            "source_profile": "canonical-si/1",
+            "base_revision_id": None,
+        }
+        draft = client.post(prefix + f"/branches/{branch}/drafts", headers=headers[0], json=source)
+        assert draft.status_code == 201, draft.text
+        published = client.post(
+            prefix + f"/branches/{branch}/revisions",
+            headers={**headers[0], "If-Match": created.headers["ETag"]},
+            json={
+                **source,
+                "draft_id": draft.json()["draft"]["draft_id"],
+                "draft_etag": draft.headers["ETag"],
+            },
+        )
+&gt;       assert published.status_code == 201, published.text
+E       AssertionError: {"code":"REVISION_INPUT_INVALID","message":"Complete structural input required; draft retained","trace_id":"fcf8b400e73449bbbc0674f32680ba8c","retryable":false,"issues":[{"pointer":"/schema_version","code":"SCHEMA_VERSION_UNSUPPORTED","message":"No migration for this schema version","entity_ids":[],"severity":"error"},{"pointer":"","code":"ANALYSIS_NOT_READY","message":"Publication does not authorize analysis; M07/M08 checks required","entity_ids":[],"severity":"error"}]}
+E       assert 422 == 201
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+tests\integration\db\test_http_jobs.py:585: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r13_bending" name="test_installed_bending_rotation_and_refusal[64-sparse_inertia/1-SPARSE_ADMISSION_UNRESOLVED]" time="6.337"><failure message="AssertionError: {&quot;code&quot;:&quot;REVISION_INPUT_INVALID&quot;,&quot;message&quot;:&quot;Complete structural input required; draft retained&quot;,&quot;trace_id&quot;:&quot;1205436f00294155ac0b6956f7044648&quot;,&quot;retryable&quot;:false,&quot;issues&quot;:[{&quot;pointer&quot;:&quot;/schema_version&quot;,&quot;code&quot;:&quot;SCHEMA_VERSION_UNSUPPORTED&quot;,&quot;message&quot;:&quot;No migration for this schema version&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;},{&quot;pointer&quot;:&quot;&quot;,&quot;code&quot;:&quot;ANALYSIS_NOT_READY&quot;,&quot;message&quot;:&quot;Publication does not authorize analysis; M07/M08 checks required&quot;,&quot;entity_ids&quot;:[],&quot;severity&quot;:&quot;error&quot;}]}&#10;assert 422 == 201&#10; +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code">http = (&lt;starlette.testclient.TestClient object at 0x000001E5ACC9D640&gt;, [{'Authorization': 'Bearer fea_tnEMpNB3u0rO7jjAM5B_7k...orkers.runner.worker.Worker object at 0x000001E5ACC9C350&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5ACC9C170&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5AD6261E0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5A81F19E0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:57302/fea_test_e369e83af3274ec4a03e84dad8dc960b)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E5AD4DE630&gt;
+installed_runtime = 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Scripts\\python.exe'
+count = 64, verification = 'sparse_inertia/1'
+expected_error = 'SPARSE_ADMISSION_UNRESOLVED'
+
+    @pytest.mark.parametrize(
+        "count,verification,expected_error",
+        [
+            (8, "sparse_inertia/1", None),
+            (32, "dense_spectral/1", None),
+            (16, "sparse_inertia/1", "MODAL_SPARSE_REFERENCE_UNRESOLVED"),
+            (64, "sparse_inertia/1", "SPARSE_ADMISSION_UNRESOLVED"),
+        ],
+    )
+    def test_installed_bending_rotation_and_refusal(
+        http,
+        pipeline,
+        admin_engine,
+        monkeypatch,
+        installed_runtime,
+        count,
+        verification,
+        expected_error,
+    ):
+        import fea_backend.workers.runner.numerical as numerical
+    
+        client, headers, worker, _ = http
+        request = modal_request().model_dump(mode="json")
+        request["settings"]["modal"]["settings"].update(
+            modes=3, method="reciprocal_sparse_coordinate/1", verification=verification
+        )
+        request["settings"]["modal"]["mass"] = mass(count)
+&gt;       prefix, revision = save(http, pipeline, document(count))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\integration\db\test_r13_bending.py:63: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x000001E5ACC9D640&gt;, [{'Authorization': 'Bearer fea_tnEMpNB3u0rO7jjAM5B_7k...orkers.runner.worker.Worker object at 0x000001E5ACC9C350&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E5ACC9C170&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E5AD6261E0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5A81F19E0&gt;)
+document = {'dimension': 3, 'coordinate_system': {'plane': 'XYZ', 'up_axis': 'Z'}, 'nodes': [{'id': 'n0', 'coordinates': [0.0, 0,...s': [0.234375, 0, 0]}, ...], 'materials': [{'id': 'mat:1', 'E': 200000000000.0, 'nu': 0.3, 'mass_density': 7850}], ...}
+
+    def save(http, pipeline, document):
+        client, headers, _, _ = http
+        prefix = f"/api/v1/projects/{pipeline[3][0].project_id}"
+        created = client.post(
+            prefix + "/models",
+            headers=headers[0],
+            json={"name": "Synthetic HTTP model", "dimension": document["dimension"]},
+        )
+        assert created.status_code == 201, created.text
+        branch = created.json()["branch"]["branch_id"]
+        source = {
+            "source_document": json.dumps(document),
+            "source_profile": "canonical-si/1",
+            "base_revision_id": None,
+        }
+        draft = client.post(prefix + f"/branches/{branch}/drafts", headers=headers[0], json=source)
+        assert draft.status_code == 201, draft.text
+        published = client.post(
+            prefix + f"/branches/{branch}/revisions",
+            headers={**headers[0], "If-Match": created.headers["ETag"]},
+            json={
+                **source,
+                "draft_id": draft.json()["draft"]["draft_id"],
+                "draft_etag": draft.headers["ETag"],
+            },
+        )
+&gt;       assert published.status_code == 201, published.text
+E       AssertionError: {"code":"REVISION_INPUT_INVALID","message":"Complete structural input required; draft retained","trace_id":"1205436f00294155ac0b6956f7044648","retryable":false,"issues":[{"pointer":"/schema_version","code":"SCHEMA_VERSION_UNSUPPORTED","message":"No migration for this schema version","entity_ids":[],"severity":"error"},{"pointer":"","code":"ANALYSIS_NOT_READY","message":"Publication does not authorize analysis; M07/M08 checks required","entity_ids":[],"severity":"error"}]}
+E       assert 422 == 201
+E        +  where 422 = &lt;Response [422 Unprocessable Entity]&gt;.status_code
+
+tests\integration\db\test_http_jobs.py:585: AssertionError</failure></testcase></testsuite></testsuites>

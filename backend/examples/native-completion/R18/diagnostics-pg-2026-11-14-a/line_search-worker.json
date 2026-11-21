@@ -1,0 +1,138 @@
+{
+  "status": {
+    "job": {
+      "kind": "material_static",
+      "job_id": "683c69ff-cddf-40b8-bd39-df8367280e3c",
+      "tenant_id": "772f2fa8-885e-4637-b804-df29e69f8e83",
+      "project_id": "ea0396df-0120-4724-a5f0-0c9ea6d9b7c7",
+      "created_by": "519311c1-33cc-428d-a150-25051236456b",
+      "revision_id": "ac26cb24-e2d1-4e4b-83a6-a65278bb52ad",
+      "plan_id": "4fa2a6f6-bea6-427e-af9f-20b5f2dea4e4",
+      "plan_hash": "sha256:60b1c53b863c23264e1b172ac16c72b85b03c40902d810663498d00f0d8bea28",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 6465,
+      "created_at": "2026-11-14T17:01:34.456200+13:00",
+      "available_at": "2026-11-14T17:01:34.456200+13:00",
+      "finished_at": "2026-11-14T17:01:42.055843+13:00",
+      "error_code": "NONLINEAR_LINE_SEARCH"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinges",
+        "settings": {
+          "id": "hinge:path",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge:RY",
+                "element_id": "member:1",
+                "end": "I",
+                "axis": "RY",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              },
+              {
+                "id": "hinge:RZ",
+                "element_id": "member:1",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 300
+          },
+          "case_id": "case:1",
+          "control": "displacement",
+          "targets": [
+            0.01
+          ],
+          "control_node": "node:j",
+          "control_dof": "UY",
+          "preload_case_id": null,
+          "preload_steps": 5,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          },
+          "line_search_reductions": 1
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge:RY",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment My",
+            "hardening_basis": "Explicit bilinear benchmark ratio"
+          },
+          {
+            "hinge_id": "hinge:RZ",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment My",
+            "hardening_basis": "Explicit bilinear benchmark ratio"
+          }
+        ]
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-material-static-task/1",
+      "source_plan_id": "4fa2a6f6-bea6-427e-af9f-20b5f2dea4e4",
+      "source_plan_hash": "sha256:60b1c53b863c23264e1b172ac16c72b85b03c40902d810663498d00f0d8bea28",
+      "revision_id": "ac26cb24-e2d1-4e4b-83a6-a65278bb52ad",
+      "compiled_hash": "sha256:941eca29ace8fca36d3f6704264b0a100c649dc8e18279ff340fb9070cabfdfd",
+      "runtime_source_hash": "sha256:ce5cf9e499dd36c696611a179af0d954b1af114a98c7b59155eda952d35319cc"
+    },
+    "output": null,
+    "diagnostic": {
+      "attempt_id": "442ee935-93ea-4bc4-babb-2d27a8d697fa",
+      "report": {
+        "version": "fea-material-static-failure/1",
+        "context_hash": "sha256:013dbfea2d5d80da110b5867101925a6317b3054050c8fb16f4d3675c7fefa3f",
+        "task_hash": "sha256:84374fc05b52701f36525351b977b7c47ca16566659d73d511d6da5a428a524e",
+        "revision_id": "ac26cb24-e2d1-4e4b-83a6-a65278bb52ad",
+        "compiled_hash": "sha256:941eca29ace8fca36d3f6704264b0a100c649dc8e18279ff340fb9070cabfdfd",
+        "runtime_source_hash": "sha256:ce5cf9e499dd36c696611a179af0d954b1af114a98c7b59155eda952d35319cc",
+        "diagnostic": {
+          "error_code": "NONLINEAR_LINE_SEARCH",
+          "case_id": "case:1",
+          "phase": "path",
+          "target": 0.01,
+          "failed_step": 0,
+          "last_committed_step": -1,
+          "failed_iteration": 0,
+          "recorded_iterations": 1,
+          "iterations": [
+            {
+              "step": 0,
+              "iteration": 0,
+              "residual": 1.0,
+              "control_error": 0.0,
+              "displacement_change": null,
+              "accepted_fraction": null
+            }
+          ],
+          "hinge_count": 2,
+          "hinge_ids": [
+            "hinge:RY",
+            "hinge:RZ"
+          ],
+          "state_policy": "uncommitted_trial_discarded"
+        }
+      }
+    }
+  },
+  "sdk_exact_readback": true,
+  "no_fallback": true
+}

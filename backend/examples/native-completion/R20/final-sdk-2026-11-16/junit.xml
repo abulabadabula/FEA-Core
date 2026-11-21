@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="2" time="86.718" timestamp="2026-11-16T11:12:37.919481+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r20_sdk" name="test_nonlinear_sdk_exact_multiblock_channels_motion_and_unsampled_peak" time="57.304" /><testcase classname="tests.integration.db.test_r20_sdk" name="test_large_numeric_revision_is_readable_but_changed_jsonb_mirror_is_refused" time="18.963"><failure message="sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation &quot;model_revisions&quot; violates check constraint &quot;ck_model_revisions_canonical_bytes&quot;&#10;DETAIL:  Failing row contains (b888a4bf-c2ed-4566-bc3e-7569152381e4, 82891da6-7ff6-4054-b8c6-399fc5e8c516, 2518ca30-f750-466a-9003-bad55c87e713, null, 3, 47ef8f76-447c-4e11-80b8-4fde6f0af59c, 2026-11-16 11:14:01.377037+13, canonical-si/1, fea-model/1.0, fea-canonical-json/1, sha256:496d3dea8edb2f06a379925e26e6b5ab9c2223c0fb6fc5245aa168e66..., sha256:1e77bda4020b91fe9b0070670c83e9f0826fc00c47ab9107376418957..., {&quot;loads&quot;: [{&quot;id&quot;: &quot;load:1&quot;, &quot;kind&quot;: &quot;nodal&quot;, &quot;force&quot;: [0.0, -100..., {&quot;loads&quot;: [{&quot;id&quot;: &quot;load:1&quot;, &quot;kind&quot;: &quot;nodal&quot;, &quot;force&quot;: [0.0, -100..., {}, \x7b22736368656d615f76657273696f6e223a20226665612d6d6f64656c2f31..., \x7b2263616e6f6e6963616c697a6572223a226665612d63616e6f6e6963616c..., 6c2afbe7-e9d3-4b40-90b1-15e9ac802e6f, 674a0ef8-7652-44ef-abeb-f866e498ab68, {&quot;mapping&quot;: [], &quot;provenance&quot;: {&quot;draft_id&quot;: &quot;b723aaaa-cb0e-4146-9...).&#10;[SQL: UPDATE fea.model_revisions SET canonical_json=%(canonical_json)s::JSONB WHERE fea.model_revisions.id = %(id_1)s::UUID]&#10;[SQL parameters hidden due to hide_parameters=True]&#10;(Background on this error at: https://sqlalche.me/e/20/gkpj)">self = &lt;sqlalchemy.engine.base.Connection object at 0x00000196AC118B00&gt;
+dialect = &lt;sqlalchemy.dialects.postgresql.psycopg.PGDialect_psycopg object at 0x00000196A569D040&gt;
+context = &lt;sqlalchemy.dialects.postgresql.psycopg.PGExecutionContext_psycopg object at 0x00000196AC0C86B0&gt;
+statement = &lt;sqlalchemy.dialects.postgresql.psycopg.PGCompiler_psycopg object at 0x00000196AC0C8EF0&gt;
+parameters = [{'canonical_json': Jsonb({'loads': [{'id': 'load:1', 'kind': ... (2801 chars)), 'id_1': 'b888a4bf-c2ed-4566-bc3e-7569152381e4'}]
+
+    def _exec_single_context(
+        self,
+        dialect: Dialect,
+        context: ExecutionContext,
+        statement: Union[str, Compiled],
+        parameters: Optional[_AnyMultiExecuteParams],
+    ) -&gt; CursorResult[Any]:
+        """continue the _execute_context() method for a single DBAPI
+        cursor.execute() or cursor.executemany() call.
+    
+        """
+        if dialect.bind_typing is BindTyping.SETINPUTSIZES:
+            generic_setinputsizes = context._prepare_set_input_sizes()
+    
+            if generic_setinputsizes:
+                try:
+                    dialect.do_set_input_sizes(
+                        context.cursor, generic_setinputsizes, context
+                    )
+                except BaseException as e:
+                    self._handle_dbapi_exception(
+                        e, str(statement), parameters, None, context
+                    )
+    
+        cursor, str_statement, parameters = (
+            context.cursor,
+            context.statement,
+            context.parameters,
+        )
+    
+        effective_parameters: Optional[_AnyExecuteParams]
+    
+        if not context.executemany:
+            effective_parameters = parameters[0]
+        else:
+            effective_parameters = parameters
+    
+        if self._has_events or self.engine._has_events:
+            for fn in self.dispatch.before_cursor_execute:
+                str_statement, effective_parameters = fn(
+                    self,
+                    cursor,
+                    str_statement,
+                    effective_parameters,
+                    context,
+                    context.executemany,
+                )
+    
+        if self._echo:
+            self._log_info(str_statement)
+    
+            stats = context._get_cache_stats()
+    
+            if not self.engine.hide_parameters:
+                self._log_info(
+                    "[%s] %r",
+                    stats,
+                    sql_util._repr_params(
+                        effective_parameters,
+                        batches=10,
+                        ismulti=context.executemany,
+                    ),
+                )
+            else:
+                self._log_info(
+                    "[%s] [SQL parameters hidden due to hide_parameters=True]",
+                    stats,
+                )
+    
+        evt_handled: bool = False
+        try:
+            if context.execute_style is ExecuteStyle.EXECUTEMANY:
+                effective_parameters = cast(
+                    "_CoreMultiExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_executemany:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_executemany(
+                        cursor,
+                        str_statement,
+                        effective_parameters,
+                        context,
+                    )
+            elif not effective_parameters and context.no_parameters:
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute_no_params:
+                        if fn(cursor, str_statement, context):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+                    self.dialect.do_execute_no_params(
+                        cursor, str_statement, context
+                    )
+            else:
+                effective_parameters = cast(
+                    "_CoreSingleExecuteParams", effective_parameters
+                )
+                if self.dialect._has_events:
+                    for fn in self.dialect.dispatch.do_execute:
+                        if fn(
+                            cursor,
+                            str_statement,
+                            effective_parameters,
+                            context,
+                        ):
+                            evt_handled = True
+                            break
+                if not evt_handled:
+&gt;                   self.dialect.do_execute(
+                        cursor, str_statement, effective_parameters, context
+                    )
+
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1976: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 port=54874 user=fea_test_admin database=fea_test_41877804869947618e60c4e50a450651) at 0x196a3a36e10&gt;
+query = 'UPDATE fea.model_revisions SET canonical_json=%(canonical_json)s::JSONB WHERE fea.model_revisions.id = %(id_1)s::UUID'
+params = {'canonical_json': Jsonb({'loads': [{'id': 'load:1', 'kind': ... (2801 chars)), 'id_1': 'b888a4bf-c2ed-4566-bc3e-7569152381e4'}
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -&gt; Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+&gt;           raise ex.with_traceback(None)
+E           psycopg.errors.CheckViolation: new row for relation "model_revisions" violates check constraint "ck_model_revisions_canonical_bytes"
+E           DETAIL:  Failing row contains (b888a4bf-c2ed-4566-bc3e-7569152381e4, 82891da6-7ff6-4054-b8c6-399fc5e8c516, 2518ca30-f750-466a-9003-bad55c87e713, null, 3, 47ef8f76-447c-4e11-80b8-4fde6f0af59c, 2026-11-16 11:14:01.377037+13, canonical-si/1, fea-model/1.0, fea-canonical-json/1, sha256:496d3dea8edb2f06a379925e26e6b5ab9c2223c0fb6fc5245aa168e66..., sha256:1e77bda4020b91fe9b0070670c83e9f0826fc00c47ab9107376418957..., {"loads": [{"id": "load:1", "kind": "nodal", "force": [0.0, -100..., {"loads": [{"id": "load:1", "kind": "nodal", "force": [0.0, -100..., {}, \x7b22736368656d615f76657273696f6e223a20226665612d6d6f64656c2f31..., \x7b2263616e6f6e6963616c697a6572223a226665612d63616e6f6e6963616c..., 6c2afbe7-e9d3-4b40-90b1-15e9ac802e6f, 674a0ef8-7652-44ef-abeb-f866e498ab68, {"mapping": [], "provenance": {"draft_id": "b723aaaa-cb0e-4146-9...).
+
+.venv\Lib\site-packages\psycopg\cursor.py:117: CheckViolation
+
+The above exception was the direct cause of the following exception:
+
+direct_http = (&lt;starlette.testclient.TestClient object at 0x00000196ABF3B2F0&gt;, [{'Authorization': 'Bearer fea_S2ZoiGWYPC-iF0h-fDo3Jb...orkers.runner.worker.Worker object at 0x00000196ABF3B290&gt;, &lt;fastapi.applications.FastAPI object at 0x00000196AA7D3FB0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x00000196A9DAAF00&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000196971F4040&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54874/fea_test_41877804869947618e60c4e50a450651)
+
+    def test_large_numeric_revision_is_readable_but_changed_jsonb_mirror_is_refused(direct_http,pipeline,admin_engine):
+        client,headers,_,_=direct_http
+        doc=benchmark_model();source=definition(settings()).model_dump(mode='json')
+        source['settings']['constitutive']['hinges'][0]['yield_moment_nm']=1e30
+        doc['metadata']={'direct_history':source}
+        prefix,revision=save(direct_http,pipeline,CanonicalModel.model_validate(doc).model_dump(mode='json'))
+        endpoint=prefix+'/revisions/'+revision
+        response=client.get(endpoint,headers=headers[0]);assert response.status_code==200,response.text
+        with admin_engine.connect() as conn:original=conn.scalar(select(RevisionRow.canonical_json).where(RevisionRow.id==revision))
+        changed=copy.deepcopy(original)
+        changed['metadata']['direct_history']['settings']['constitutive']['hinges'][0]['yield_moment_nm']+=1
+        try:
+            # Deliberate storage-corruption probe in this disposable test DB only.
+            with admin_engine.begin() as conn:
+                conn.execute(text("SET LOCAL session_replication_role='replica'"))
+&gt;               conn.execute(update(RevisionRow).where(RevisionRow.id==revision).values(canonical_json=changed))
+
+tests\integration\db\test_r20_sdk.py:71: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1428: in execute
+    return meth(
+.venv\Lib\site-packages\sqlalchemy\sql\elements.py:526: in _execute_on_connection
+    return connection._execute_clauseelement(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1650: in _execute_clauseelement
+    ret = self._execute_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1855: in _execute_context
+    return self._exec_single_context(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1995: in _exec_single_context
+    self._handle_dbapi_exception(
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:2372: in _handle_dbapi_exception
+    raise sqlalchemy_exception.with_traceback(exc_info[2]) from e
+.venv\Lib\site-packages\sqlalchemy\engine\base.py:1976: in _exec_single_context
+    self.dialect.do_execute(
+.venv\Lib\site-packages\sqlalchemy\engine\default.py:964: in do_execute
+    cursor.execute(statement, parameters)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = &lt;psycopg.Cursor [closed] [IDLE] (host=127.0.0.1 port=54874 user=fea_test_admin database=fea_test_41877804869947618e60c4e50a450651) at 0x196a3a36e10&gt;
+query = 'UPDATE fea.model_revisions SET canonical_json=%(canonical_json)s::JSONB WHERE fea.model_revisions.id = %(id_1)s::UUID'
+params = {'canonical_json': Jsonb({'loads': [{'id': 'load:1', 'kind': ... (2801 chars)), 'id_1': 'b888a4bf-c2ed-4566-bc3e-7569152381e4'}
+prepare = None, binary = None
+
+    def execute(
+        self,
+        query: Query,
+        params: Params | None = None,
+        *,
+        prepare: bool | None = None,
+        binary: bool | None = None,
+    ) -&gt; Self:
+        """
+        Execute a query or command to the database.
+        """
+        try:
+            with self._conn.lock:
+                self._conn.wait(
+                    self._execute_gen(query, params, prepare=prepare, binary=binary)
+                )
+        except e._NO_TRACEBACK as ex:
+&gt;           raise ex.with_traceback(None)
+E           sqlalchemy.exc.IntegrityError: (psycopg.errors.CheckViolation) new row for relation "model_revisions" violates check constraint "ck_model_revisions_canonical_bytes"
+E           DETAIL:  Failing row contains (b888a4bf-c2ed-4566-bc3e-7569152381e4, 82891da6-7ff6-4054-b8c6-399fc5e8c516, 2518ca30-f750-466a-9003-bad55c87e713, null, 3, 47ef8f76-447c-4e11-80b8-4fde6f0af59c, 2026-11-16 11:14:01.377037+13, canonical-si/1, fea-model/1.0, fea-canonical-json/1, sha256:496d3dea8edb2f06a379925e26e6b5ab9c2223c0fb6fc5245aa168e66..., sha256:1e77bda4020b91fe9b0070670c83e9f0826fc00c47ab9107376418957..., {"loads": [{"id": "load:1", "kind": "nodal", "force": [0.0, -100..., {"loads": [{"id": "load:1", "kind": "nodal", "force": [0.0, -100..., {}, \x7b22736368656d615f76657273696f6e223a20226665612d6d6f64656c2f31..., \x7b2263616e6f6e6963616c697a6572223a226665612d63616e6f6e6963616c..., 6c2afbe7-e9d3-4b40-90b1-15e9ac802e6f, 674a0ef8-7652-44ef-abeb-f866e498ab68, {"mapping": [], "provenance": {"draft_id": "b723aaaa-cb0e-4146-9...).
+E           [SQL: UPDATE fea.model_revisions SET canonical_json=%(canonical_json)s::JSONB WHERE fea.model_revisions.id = %(id_1)s::UUID]
+E           [SQL parameters hidden due to hide_parameters=True]
+E           (Background on this error at: https://sqlalche.me/e/20/gkpj)
+
+.venv\Lib\site-packages\psycopg\cursor.py:117: IntegrityError</failure></testcase></testsuite></testsuites>

@@ -1,0 +1,455 @@
+{
+  "$defs": {
+    "DynamicFunction": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "response_spectrum",
+            "time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "damping": {
+          "exclusiveMaximum": 1,
+          "minimum": 0,
+          "title": "Damping",
+          "type": "number"
+        },
+        "points": {
+          "items": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array"
+          },
+          "minItems": 2,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "damping",
+        "points"
+      ],
+      "title": "DynamicFunction",
+      "type": "object"
+    },
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "ModalSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "reciprocal_symmetric_dense/1",
+                "reciprocal_sparse_coordinate/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "enum": [
+                "dense_spectral/1",
+                "sparse_inertia/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "orthogonality_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Orthogonality Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modes"
+      ],
+      "title": "ModalSettings",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "PDeltaSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "case_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "formulation": {
+          "const": "iterated_initial_force_eb/1",
+          "default": "iterated_initial_force_eb/1",
+          "title": "Formulation",
+          "type": "string"
+        },
+        "load_steps": {
+          "default": 4,
+          "maximum": 100,
+          "minimum": 1,
+          "title": "Load Steps",
+          "type": "integer"
+        },
+        "max_iterations": {
+          "default": 30,
+          "maximum": 100,
+          "minimum": 2,
+          "title": "Max Iterations",
+          "type": "integer"
+        },
+        "displacement_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Displacement Tolerance",
+          "type": "number"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "case_ids"
+      ],
+      "title": "PDeltaSettings",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "SpectrumExcitation": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "function": {
+          "$ref": "#/$defs/DynamicFunction"
+        },
+        "scale_m_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Scale M S2",
+          "type": "number"
+        },
+        "ordinate": {
+          "const": "dimensionless_pseudo_acceleration",
+          "default": "dimensionless_pseudo_acceleration",
+          "title": "Ordinate",
+          "type": "string"
+        },
+        "interpolation": {
+          "const": "linear_period",
+          "default": "linear_period",
+          "title": "Interpolation",
+          "type": "string"
+        },
+        "extrapolation": {
+          "enum": [
+            "reject",
+            "constant"
+          ],
+          "title": "Extrapolation",
+          "type": "string"
+        }
+      },
+      "required": [
+        "direction",
+        "function",
+        "scale_m_s2",
+        "extrapolation"
+      ],
+      "title": "SpectrumExcitation",
+      "type": "object"
+    },
+    "SpectrumSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "excitations": {
+          "items": {
+            "$ref": "#/$defs/SpectrumExcitation"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Excitations",
+          "type": "array"
+        },
+        "modal_combination": {
+          "enum": [
+            "SRSS",
+            "CQC"
+          ],
+          "title": "Modal Combination",
+          "type": "string"
+        },
+        "direction_combination": {
+          "enum": [
+            "SRSS",
+            "ABS"
+          ],
+          "title": "Direction Combination",
+          "type": "string"
+        },
+        "minimum_mass_ratio": {
+          "default": 0.9,
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Mass Ratio",
+          "type": "number"
+        },
+        "insufficient_mass": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "warn"
+          ],
+          "title": "Insufficient Mass",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "excitations",
+        "modal_combination",
+        "direction_combination"
+      ],
+      "title": "SpectrumSettings",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "mass": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "modal": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModalSettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "spectra": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SpectrumSettings"
+      },
+      "maxItems": 32,
+      "title": "Spectra",
+      "type": "array"
+    },
+    "p_delta": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PDeltaSettings"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "AdvancedRequest",
+  "type": "object"
+}

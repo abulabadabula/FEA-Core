@@ -1,0 +1,287 @@
+{
+  "$defs": {
+    "SpatialMemberCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_joint_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "Local Joint Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "End Actions",
+          "type": "array"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/SpatialSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_joint_displacements",
+        "end_actions",
+        "samples"
+      ],
+      "title": "SpatialMemberCase",
+      "type": "object"
+    },
+    "SpatialSample": {
+      "additionalProperties": false,
+      "properties": {
+        "station": {
+          "title": "Station",
+          "type": "number"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "local_translation": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Translation",
+          "type": "array"
+        },
+        "local_force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Force",
+          "type": "array"
+        },
+        "local_moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Moment",
+          "type": "array"
+        }
+      },
+      "required": [
+        "station",
+        "coordinates",
+        "local_translation",
+        "local_force",
+        "local_moment"
+      ],
+      "title": "SpatialSample",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "entity_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "analysis_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Analysis Id",
+      "type": "string"
+    },
+    "engine_member_id": {
+      "title": "Engine Member Id",
+      "type": "string"
+    },
+    "engine_submember_id": {
+      "title": "Engine Submember Id",
+      "type": "string"
+    },
+    "node_ids": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        }
+      ],
+      "title": "Node Ids",
+      "type": "array"
+    },
+    "station_start": {
+      "title": "Station Start",
+      "type": "number"
+    },
+    "station_end": {
+      "exclusiveMinimum": 0,
+      "title": "Station End",
+      "type": "number"
+    },
+    "local_axes": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        }
+      ],
+      "title": "Local Axes",
+      "type": "array"
+    },
+    "releases_i": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Releases I",
+      "type": "array"
+    },
+    "releases_j": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Releases J",
+      "type": "array"
+    },
+    "cases": {
+      "items": {
+        "$ref": "#/$defs/SpatialMemberCase"
+      },
+      "title": "Cases",
+      "type": "array"
+    }
+  },
+  "required": [
+    "entity_id",
+    "analysis_id",
+    "engine_member_id",
+    "engine_submember_id",
+    "node_ids",
+    "station_start",
+    "station_end",
+    "local_axes",
+    "releases_i",
+    "releases_j",
+    "cases"
+  ],
+  "title": "SpatialSubmember",
+  "type": "object"
+}

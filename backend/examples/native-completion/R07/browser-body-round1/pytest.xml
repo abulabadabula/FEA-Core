@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="88.289" timestamp="2026-11-05T08:29:30.481577+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r07_connected_browser" name="test_r07_real_connected_building_ui_and_frozen_result[body]" time="83.259"><failure message="AssertionError: node:internal/modules/run_main:107&#10;      triggerUncaughtException(&#10;      ^&#10;  &#10;  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:&#10;  &#10;  422 !== 200&#10;  &#10;      at slice (file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:119:412)&#10;      at async file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:127:89 {&#10;    generatedMessage: true,&#10;    code: 'ERR_ASSERTION',&#10;    actual: 422,&#10;    expected: 200,&#10;    operator: 'strictEqual',&#10;    diff: 'simple'&#10;  }&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs'], returncode=1, stdout='', stderr=&quot;node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n422 !== 200\n\n    at slice (file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:119:412)\n    at async file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:127:89 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 422,\n  expected: 200,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n&quot;).returncode">http = (&lt;starlette.testclient.TestClient object at 0x000002985591F020&gt;, [{'Authorization': 'Bearer fea_XqX0P4HHOlttU539Urt2xI...orkers.runner.worker.Worker object at 0x00000298555D09B0&gt;, &lt;fastapi.applications.FastAPI object at 0x00000298555FA630&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002985006B590&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x00000298500436A0&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-411/test_r07_real_connected_buildi0')
+app_url = 'postgresql://fea_test_app_db7a7be08479:QV42dz3KFv6PTvEddNgckzCkZsd1V7O16SCRBItJ_aI@127.0.0.1:61870/fea_test_5ace29e529894a7daa75b605a37e3f76'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_78194d9afa:***@127.0.0.1:61870/fea_test_5ace29e529894a7daa75b605a37e3f76)
+kind = 'body'
+
+    @pytest.mark.parametrize("kind", ("floor", "body", "building"))
+    def test_r07_real_connected_building_ui_and_frozen_result(
+        http, pipeline, tmp_path, app_url, queue_engine, kind
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        server_thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+        worker_evidence = {}
+        worker_env = {
+            **os.environ,
+            "FEA_DATABASE_URL": app_url,
+            "FEA_WORKER_DATABASE_URL": queue_engine.url.render_as_string(hide_password=False),
+            "FEA_SOLVER_ALLOWLIST": '["native-connected-3d"]',
+            "FEA_DATA_DIR": str(http[3].state.settings.data_dir),
+            "FEA_ARTIFACT_BACKEND": "local",
+            "FEA_QUEUE_POLICY": http[3].state.settings.queue_policy.model_dump_json(),
+            "FEA_WORKER_PROCESSES": "1",
+            "FEA_BLAS_THREADS": "1",
+        }
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        result = subprocess.run(
+                            [sys.executable, "-I", "-m", "fea_backend.workers", "--once"],
+                            env=worker_env,
+                            capture_output=True,
+                            text=True,
+                            timeout=45,
+                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                        )
+                        worker_evidence["exit_code"] = result.returncode
+                        if result.returncode:
+                            failures.append("WORKER_CLI_FAILED")
+                        else:
+                            worker_evidence.update(json.loads(result.stdout))
+                        return
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = "R07 synthetic browser " + kind
+        prefix = f"/api/v1/projects/{project}"
+        assert http[0].patch(prefix, headers=http[1][0], json=dict(name=name)).status_code == 200
+        receipt = tmp_path / "browser.json"
+        screenshot = tmp_path / "browser.png"
+        if kind == "floor":
+            field, entity, component, expected = (
+                "nodal_rotation",
+                f"node:{document(kind)['model']['constraints'][0]['referenceNodeId']}",
+                "RZ",
+                float(floor_expected()[2]),
+            )
+        elif kind == "body":
+            # Equilibrium on the 2m wall top: F3+F4=-1000N, F3-F4=-3000N.
+            field, entity, component, expected = "constraint_force", "node:3", "FZ", -2000.0
+        else:
+            field, entity, component, expected = "story_force", "story2", "FX", 5000.0
+        token = http[1][0]["Authorization"].removeprefix("Bearer ")
+        env = {
+            **os.environ,
+            "FEA_BROWSER_ORIGIN": origin,
+            "FEA_BROWSER_CONNECTED_KIND": kind,
+            "FEA_BROWSER_FIELD": field,
+            "FEA_BROWSER_ENTITY": entity,
+            "FEA_BROWSER_COMPONENT": component,
+            "FEA_BROWSER_EXPECTED": str(expected),
+            "FEA_BROWSER_PROJECT": str(project),
+            "FEA_BROWSER_PROJECT_NAME": name,
+            "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+            "FEA_BROWSER_TOKEN": token,
+            "FEA_BROWSER_FIXTURE": str(BACKEND / f"examples/native-completion/R07/{kind}.json"),
+            "FEA_BROWSER_START_WORKER": str(start),
+            "FEA_BROWSER_RECEIPT": str(receipt),
+            "FEA_BROWSER_SCREENSHOT": str(screenshot),
+        }
+        server_thread.start()
+        worker.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(
+                ["node", str(BACKEND / "scripts/browser_connected_acceptance.mjs")],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: node:internal/modules/run_main:107
+E                 triggerUncaughtException(
+E                 ^
+E             
+E             AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+E             
+E             422 !== 200
+E             
+E                 at slice (file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:119:412)
+E                 at async file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:127:89 {
+E               generatedMessage: true,
+E               code: 'ERR_ASSERTION',
+E               actual: 422,
+E               expected: 200,
+E               operator: 'strictEqual',
+E               diff: 'simple'
+E             }
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs'], returncode=1, stdout='', stderr="node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nAssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n\n422 !== 200\n\n    at slice (file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:119:412)\n    at async file:///C:/Users/CSEen/Downloads/Code/Test-PDF-main/backend/scripts/browser_connected_acceptance.mjs:127:89 {\n  generatedMessage: true,\n  code: 'ERR_ASSERTION',\n  actual: 422,\n  expected: 200,\n  operator: 'strictEqual',\n  diff: 'simple'\n}\n\nNode.js v24.19.0\n").returncode
+
+tests\integration\db\test_r07_connected_browser.py:147: AssertionError</failure></testcase></testsuite></testsuites>

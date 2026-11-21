@@ -1,0 +1,174 @@
+{
+  "schema_version": "fea-release-evidence/1",
+  "status": "LOCAL_CHECKS_PASSED",
+  "scope": "Windows local",
+  "source_tree_hash": "sha256:e8c65a12d7193e3efdb8d3049da7dfc150fe230f73212cdfdb4e9316d6fc59e1",
+  "checks": {
+    "ordinary": {
+      "tests": 646,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:7951228b5081d2ff1fd32d44e160422494b17ac817ceeedf81235addf164fceb",
+      "groups": [
+        "isolation",
+        "log_security",
+        "numerical_native",
+        "numerical_spatial"
+      ],
+      "elapsed_seconds": 161.834,
+      "elapsed_seconds_source": "JUnit testsuite.time"
+    },
+    "database": {
+      "tests": 224,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "evidence_hash": "sha256:57d694732e864bdb033a5a4af1e52caa5c9d2496b639d2ad0e34bebcb41a1186",
+      "groups": [
+        "browser",
+        "durability",
+        "lifecycle",
+        "publication",
+        "recovery",
+        "scope",
+        "sdk",
+        "services",
+        "trace_chain"
+      ],
+      "elapsed_seconds": 1192.92,
+      "elapsed_seconds_source": "JUnit testsuite.time"
+    }
+  },
+  "benchmark": null,
+  "browser_verified_in_this_run": true,
+  "g1_release_allowed": false,
+  "unverified_g1": [
+    "M14 Linux numerical isolation",
+    "M17 clean Windows/Linux VM installation",
+    "M12 target S3 permissions",
+    "M17 real TLS/proxy and cloud/OIDC target",
+    "M15 large asynchronous query/export execution",
+    "M36 cloud/untracked-temp retention and real-user migration acceptance",
+    "project acceptance review"
+  ],
+  "later_capabilities": "remain disabled until their own numerical/security acceptance",
+  "module": "M36",
+  "module_status": "PARTIAL",
+  "local_substage_status": "READY_FOR_REVIEW",
+  "platform": "Windows",
+  "python": "3.12.10",
+  "postgres": "postgres (PostgreSQL) 17.11",
+  "database_stopped_after_tests": true,
+  "source_file_count": 148,
+  "schema_count": 111,
+  "http_path_count": 36,
+  "installed_wheel_checks": {
+    "base": {
+      "installed_sources_equal": 148,
+      "packaged_migration_head": "0010_lifecycle",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 36,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": null
+    },
+    "full": {
+      "installed_sources_equal": 148,
+      "packaged_migration_head": "0010_lifecycle",
+      "packaged_migrations_without_checkout": true,
+      "compiled_dofs": 6,
+      "production_plan_code": "SOLVER_CAPABILITY_UNSUPPORTED",
+      "test_adapters_packaged": false,
+      "native_result_stage": "raw",
+      "native_tip_uy": -0.005402160864345739,
+      "native_normalized_quality": "passed",
+      "local_artifact_roundtrip": true,
+      "isolated_native_child": true,
+      "http_paths": 36,
+      "authenticated_job_result_stream_contracts": true,
+      "spatial_tip_uy": -0.005625000000000001
+    }
+  },
+  "installed_runtime_metadata": {
+    "editable": false,
+    "test_files": 0,
+    "bytecode_files": 0,
+    "source_files_equal": 148,
+    "pynite": "3.2.0"
+  },
+  "recovery_cases": [
+    {
+      "dimension": 2,
+      "backup_seconds": 1.558523099985905,
+      "restore_seconds": 3.078598599997349,
+      "preserved_job": "bf84e486-1b03-4a8a-8c46-d37ae95373cc",
+      "recomputed_job": "cf1c8a68-679a-46e2-8dff-81f36ef4bd6d",
+      "objects": 3,
+      "old_token_rejected": true,
+      "independent_tip_uy": -0.005402160864345739,
+      "historical_spent_ms": 6038
+    },
+    {
+      "dimension": 3,
+      "backup_seconds": 1.5839785999851301,
+      "restore_seconds": 3.2408684999973048,
+      "preserved_job": "1a33e858-3ed1-48b6-bfba-ca58bdad22fb",
+      "recomputed_job": "f7487a4b-bca3-440d-b320-76a26883335a",
+      "objects": 3,
+      "old_token_rejected": true,
+      "independent_tip_uy": -0.005625000000000001,
+      "historical_spent_ms": 8836
+    }
+  ],
+  "unchanged_numerical_source_files": 27,
+  "pynite_kernel_hash": "sha256:7b050c07d18cb63c3ed6e6fcc3b7e833233a12e5b9465a9e47d0b73b224176f4",
+  "postprocessor_implementation_hash": "sha256:ee5259229f77436ce0d60a5e871b8e165ee2be87fef7a9aa857bb7af7fd863b4",
+  "openapi_hash": "sha256:ec19c3582e6aa3689195794fb6d488a88e89477751eae3e3834a1f8c6c038f6a",
+  "migration_hash": "sha256:0591ce7a40d45553bc626fce56780b72902f30280778801d97d8b22bc7df45d7",
+  "lock_hash": "sha256:962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "test_harness_hash": "sha256:15aa2e67bb49334a51671093bba0b1d43ecae592e2092bebd0b9c3de3b79484a",
+  "frontend_checks": {
+    "tests": 70,
+    "failures": 0,
+    "skipped": 0,
+    "evidence_hash": "sha256:5ee737e1bedf15567d8755d5d6ff5b49c79984e4b3e421e79751bb314d3daf9f"
+  },
+  "api_example_checks": {
+    "tests": 5,
+    "failures": 0,
+    "skipped": 0,
+    "evidence_hash": "sha256:f679c2690d745f3db37299476e5f2842dbbcc068ea5f9b5f5846ee01a4d4374f"
+  },
+  "frontend_build_hashes": {
+    "assets/index-DmB4StMO.js": "sha256:4fc0b281a3012394ef348e2ca1f6e93d9bda24fa19fd3afb0453118d4c764c72",
+    "assets/index-QlTbMIK6.css": "sha256:16e84bd4b647fbf6d155da99cbb495b4db6e240f9f7ae0696afc2a8b1cea632b",
+    "assets/index-u4ACPwmW.js": "sha256:787f371db766e3750557ebe02091c78aa811679e78aa30a5520037c88220fa9c",
+    "assets/LoadValueLabel-CFWW2S_3.js": "sha256:35c7ce98b7ccb2aa495e20d5265f7dbeb1384664ed2887dd9b205860f3dde350",
+    "assets/pdf.worker.min-yatZIOMy.mjs": "sha256:1baa1844c89c80a5b2797c916e75ab29254be46d8e9cb53cb6364d7aad84be36",
+    "assets/ThreeWorkspace-D0XjhQ6Z.js": "sha256:2c7168829c0971056c6fcf5ecda2938460cbc321594f17284d9f16ba0963d218",
+    "assets/TwoWorkspace-B8y0sboT.js": "sha256:0e83d960ff0ef2a7470a3b73d2afe397df13ae2fbaeacc53a958d81e53bf84db",
+    "index.html": "sha256:1e541c21dbc58f40c894e871909ff574261aca868130b9da726ef3c43b4efb19"
+  },
+  "rpo_target_seconds": null,
+  "rto_target_seconds": null,
+  "timing_scope": "synthetic small-model preparation; excludes startup, review and reanalysis",
+  "ci_remote_run": false,
+  "evidence_uploaded": false,
+  "local_database_receipt": ".pg-test/run-52f4c611289b4bfd9e583f817e1e4393/result.json",
+  "remaining_lifecycle_scope": [
+    "target S3/cloud and Linux recovery",
+    "untracked upload/work files and future study/cache retention",
+    "real-user Supabase/JSON cutover rehearsal",
+    "large datasets and operator RPO/RTO targets",
+    "WAL/PITR, encryption/signatures, off-site custody and automatic backup rotation"
+  ],
+  "known_runtime_observation": "An earlier full attempt ended with Windows 0xc0000005 in python312.dll; root cause remains unconfirmed. A successful rerun does not identify the cause. See implementation-notes/M36.md; the incomplete run is not passing evidence."
+}

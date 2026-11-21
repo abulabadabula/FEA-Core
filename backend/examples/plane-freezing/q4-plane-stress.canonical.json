@@ -1,0 +1,141 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 2,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XY",
+    "up_axis": "Y",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:a",
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:b",
+      "coordinates": [
+        1.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:c",
+      "coordinates": [
+        1.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:d",
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:elastic",
+      "kind": "isotropic_elastic",
+      "E": 200000000000.0,
+      "nu": 0.3,
+      "mass_density": 1000.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:plane",
+      "kind": "surface",
+      "material_id": "mat:elastic",
+      "thickness": 0.1,
+      "behavior": "plane-stress"
+    }
+  ],
+  "elements": [
+    {
+      "id": "cell:0",
+      "kind": "surface",
+      "formulation": "plane-stress",
+      "node_ids": [
+        "node:a",
+        "node:b",
+        "node:c",
+        "node:d"
+      ],
+      "section_id": "sec:plane"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:a",
+      "fixed_dofs": [
+        "UX",
+        "UY"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:d",
+      "fixed_dofs": [
+        "UX"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "Explicit synthetic benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "traction:right",
+      "kind": "edge_traction",
+      "pattern_id": "pattern:1",
+      "target_id": "cell:0",
+      "coordinate_system": "global",
+      "value": [
+        1200.0,
+        0.0,
+        0.0
+      ],
+      "edge": 1
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {}
+}

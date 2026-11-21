@@ -1,0 +1,62 @@
+{
+  "status": "INSTALLED_PENDING_RUNTIME_SMOKE",
+  "clean_os_or_vm": false,
+  "registry_distributions": 33,
+  "copied_site_packages": false,
+  "commands": [
+    {
+      "argv": [
+        "C:\\Program Files\\Python312\\python.exe",
+        "-m",
+        "venv",
+        "--without-pip",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\registry-smoke-2026-11-16-a\\runtime"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\Python312\\python.exe",
+        "-m",
+        "pip",
+        "--python",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\registry-smoke-2026-11-16-a\\runtime\\Scripts\\python.exe",
+        "--disable-pip-version-check",
+        "install",
+        "--no-cache-dir",
+        "--index-url",
+        "https://pypi.org/simple",
+        "--only-binary=:all:",
+        "--require-hashes",
+        "--retries",
+        "1",
+        "--timeout",
+        "15",
+        "--report",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\registry-smoke-2026-11-16-a\\dependencies-pip-report.json",
+        "-r",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\delivery\\base-sdk-requirements.txt"
+      ],
+      "exit_code": 0
+    },
+    {
+      "argv": [
+        "C:\\Program Files\\Python312\\python.exe",
+        "-m",
+        "pip",
+        "--python",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.tools\\registry-smoke-2026-11-16-a\\runtime\\Scripts\\python.exe",
+        "--disable-pip-version-check",
+        "install",
+        "--no-cache-dir",
+        "--no-index",
+        "--no-deps",
+        "--report",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\registry-smoke-2026-11-16-a\\application-pip-report.json",
+        "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\examples\\native-completion\\R30\\spectrum-release-2026-11-16\\delivery\\fea_backend-0.1.0-py3-none-any.whl"
+      ],
+      "exit_code": 0
+    }
+  ],
+  "source_or_pins_changed": false
+}

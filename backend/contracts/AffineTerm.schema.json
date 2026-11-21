@@ -1,0 +1,20 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "column": {
+      "minimum": 0,
+      "title": "Column",
+      "type": "integer"
+    },
+    "coefficient": {
+      "title": "Coefficient",
+      "type": "number"
+    }
+  },
+  "required": [
+    "column",
+    "coefficient"
+  ],
+  "title": "AffineTerm",
+  "type": "object"
+}

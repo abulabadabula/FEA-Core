@@ -1,0 +1,21 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "offset": {
+      "default": 0,
+      "maximum": 100000,
+      "minimum": 0,
+      "title": "Offset",
+      "type": "integer"
+    },
+    "limit": {
+      "default": 100,
+      "maximum": 200,
+      "minimum": 1,
+      "title": "Limit",
+      "type": "integer"
+    }
+  },
+  "title": "ModalContributionQuery",
+  "type": "object"
+}

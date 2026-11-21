@@ -1,0 +1,22 @@
+{
+  "initial": {
+    "observed_shell_exit_code": 1,
+    "tests_started": false,
+    "error": "native options unrecognized outside tests conftest; no capability test ran"
+  },
+  "corrected": {
+    "command": [
+      ".venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "-p",
+      "tests.conftest",
+      "--native-only",
+      "scripts/operator_checks/test_spectrum_milestone_gate.py",
+      "-q"
+    ],
+    "exit_code": 0,
+    "passed": 9,
+    "seconds": 0.42
+  }
+}

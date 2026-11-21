@@ -1,0 +1,126 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 3,
+    "coordinate_system": {
+      "plane": "XYZ",
+      "up_axis": "Z"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "coordinates": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "b",
+        "coordinates": [
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "end",
+        "coordinates": [
+          2,
+          0,
+          0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "m",
+        "E": 1000,
+        "nu": 0,
+        "mass_density": 1
+      }
+    ],
+    "sections": [
+      {
+        "id": "f",
+        "kind": "frame3d",
+        "material_id": "m",
+        "A": 1,
+        "Iy": 1,
+        "Iz": 1,
+        "J": 1
+      }
+    ],
+    "elements": [
+      {
+        "id": "frame1",
+        "kind": "frame3d",
+        "node_ids": [
+          "a",
+          "b"
+        ],
+        "section_id": "f"
+      },
+      {
+        "id": "frame2",
+        "kind": "frame3d",
+        "node_ids": [
+          "b",
+          "end"
+        ],
+        "section_id": "f"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "a",
+        "fixed_dofs": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ]
+      }
+    ],
+    "load_patterns": [
+      {
+        "id": "p",
+        "name": "Synthetic",
+        "self_weight_multiplier": 0
+      }
+    ],
+    "loads": [
+      {
+        "id": "load",
+        "kind": "nodal",
+        "pattern_id": "p",
+        "target_id": "end",
+        "force": [
+          0,
+          -100,
+          0
+        ],
+        "moment": [
+          0,
+          0,
+          0
+        ]
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "c",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "p",
+            "factor": 1
+          }
+        ]
+      }
+    ]
+  },
+  "revision_id": "00000000-0000-0000-0000-0000000008fd"
+}

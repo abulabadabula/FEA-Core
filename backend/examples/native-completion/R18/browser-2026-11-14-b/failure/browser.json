@@ -1,0 +1,92 @@
+{
+  "status": "passed",
+  "pageErrors": [],
+  "external": [],
+  "browserVersion": "157.0.4341.46",
+  "revisionId": "989810be-23dc-4db1-ab87-a730913bc7bc",
+  "settings": {
+    "material_policy": "fixed_geometry_bilinear_hinges",
+    "hinge_sources": [
+      {
+        "hinge_id": "hinge:RZ",
+        "stiffness_basis": "Explicit synthetic series spring k",
+        "yield_basis": "Explicit synthetic yield moment My",
+        "hardening_basis": "Explicit bilinear benchmark ratio"
+      }
+    ],
+    "settings": {
+      "id": "hinge:path",
+      "case_id": "case:1",
+      "control": "load",
+      "targets": [
+        100,
+        400
+      ],
+      "constitutive": {
+        "hinges": [
+          {
+            "id": "hinge:RZ",
+            "element_id": "frame:1",
+            "end": "I",
+            "axis": "RZ",
+            "stiffness_nm_rad": 10000000,
+            "yield_moment_nm": 1000,
+            "hardening_ratio": 0.02
+          }
+        ],
+        "shells": [],
+        "max_dofs": 300
+      },
+      "control_node": null,
+      "control_dof": null,
+      "preload_case_id": null,
+      "preload_steps": 5,
+      "newton": {
+        "max_iterations": 2,
+        "force_tolerance": 1e-08,
+        "displacement_tolerance": 1e-09
+      }
+    }
+  },
+  "undoRedoAndJson": true,
+  "projectReload": true,
+  "jobId": "ceff462a-37b2-4721-b377-64c337593bc2",
+  "diagnostic": {
+    "error_code": "NONLINEAR_NONCONVERGENCE",
+    "case_id": "case:1",
+    "phase": "path",
+    "target": 100,
+    "failed_step": 0,
+    "last_committed_step": -1,
+    "failed_iteration": 1,
+    "recorded_iterations": 2,
+    "iterations": [
+      {
+        "step": 0,
+        "iteration": 0,
+        "residual": 1,
+        "control_error": 0,
+        "displacement_change": null,
+        "accepted_fraction": 1
+      },
+      {
+        "step": 0,
+        "iteration": 1,
+        "residual": 8.038873388460928e-16,
+        "control_error": 0,
+        "displacement_change": 1,
+        "accepted_fraction": 1
+      }
+    ],
+    "hinge_count": 1,
+    "hinge_ids": [
+      "hinge:RZ"
+    ],
+    "state_policy": "uncommitted_trial_discarded"
+  },
+  "sourceInspected": true,
+  "safeSourceInspection": true,
+  "originalModelPreserved": true,
+  "noDuplicateJobs": true,
+  "dispatcher": "Actual Worker.tick and OS-limited native material-static child"
+}

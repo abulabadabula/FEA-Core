@@ -1,0 +1,16 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "output_topology": {
+      "default": "plane4",
+      "enum": [
+        "plane3",
+        "plane4"
+      ],
+      "title": "Output Topology",
+      "type": "string"
+    }
+  },
+  "title": "MeshGenerationSettings",
+  "type": "object"
+}

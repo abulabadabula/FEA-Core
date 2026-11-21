@@ -1,0 +1,31 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "artifact_id": {
+      "format": "uuid",
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "checksum": {
+      "title": "Checksum",
+      "type": "string"
+    },
+    "byte_length": {
+      "minimum": 0,
+      "title": "Byte Length",
+      "type": "integer"
+    },
+    "media_type": {
+      "title": "Media Type",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "checksum",
+    "byte_length",
+    "media_type"
+  ],
+  "title": "ArtifactRef",
+  "type": "object"
+}

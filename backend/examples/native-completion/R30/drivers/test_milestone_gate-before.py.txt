@@ -1,0 +1,103 @@
+"""Synthetic parser boundary checks; these fixtures certify no FEA/runtime capability."""
+
+import json
+
+import pytest
+
+from scripts.check_milestone import GATES, local, verify_native, verify_profile, verify_run
+
+
+def scope():
+    return dict(
+        version="fea-milestone-profile/1",
+        milestone="S1-Windows-local-static",
+        platform="win32",
+        deployment="local",
+        analyses=["linear_static"],
+        engines=["native-2d"],
+        required_nodes={gate: ["test_x"] for gate in GATES},
+        limits={"scale": "synthetic only"},
+        excluded=["other platforms"],
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("platform", "linux"),
+        ("deployment", "cloud"),
+        ("analyses", ["modal"]),
+        ("engines", ["foreign-solver"]),
+        ("engines", ["native-2d", "native-2d"]),
+        ("required_nodes", {}),
+        ("excluded", []),
+    ],
+)
+def test_milestone_scope_refuses_unsupported_or_undeclared_claims(field, value):
+    profile = scope()
+    verify_profile(profile)
+    profile[field] = value
+    with pytest.raises(ValueError):
+        verify_profile(profile)
+
+
+def test_milestone_paths_cannot_escape_workspace(tmp_path):
+    (tmp_path / "evidence").write_text("local")
+    assert local(tmp_path, "evidence") == tmp_path / "evidence"
+    for name in ("../evidence", str((tmp_path / "evidence").absolute())):
+        with pytest.raises(ValueError):
+            local(tmp_path, name)
+
+
+def native():
+    return dict(
+        profile="native-only",
+        platform="win32",
+        exit_code=0,
+        native_policy_gate_passed=True,
+        frozen_source=True,
+        vendor_modules_imported=[],
+        collection_errors=[],
+        source_sha256={},
+        source_sha256_at_end={},
+        lock_sha256="lock",
+        selected=["tests/example.py::test_x"],
+        outcomes={"tests/example.py::test_x": "passed"},
+        not_run=[],
+        totals=dict(passed=1, failed=0, error=0, skipped=0),
+    )
+
+
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("frozen_source", False),
+        ("source_sha256_at_end", {"changed": "hash"}),
+        ("not_run", ["test_x"]),
+        ("outcomes", {}),
+        ("selected", []),
+    ],
+)
+def test_milestone_rejects_stale_or_partial_native_execution(field, value):
+    report = native()
+    verify_native(report, {}, "lock")
+    report[field] = value
+    with pytest.raises(ValueError):
+        verify_native(report, {}, "lock")
+
+
+def test_milestone_rejects_junit_native_mismatch_and_failed_runner(tmp_path):
+    (tmp_path / "report.xml").write_text(
+        '<testsuite tests="1"><testcase name="test_y"/></testsuite>'
+    )
+    (tmp_path / "native.json").write_text(json.dumps(native()))
+    (tmp_path / "runner.json").write_text(json.dumps(dict(exit_code=0, timed_out=False)))
+    spec = dict(junit="report.xml", native="native.json", runner="runner.json", kind="ordinary")
+    with pytest.raises(ValueError, match="selection differ"):
+        verify_run(tmp_path, spec, {}, "lock")
+    (tmp_path / "report.xml").write_text(
+        '<testsuite tests="1"><testcase name="test_x"/></testsuite>'
+    )
+    (tmp_path / "runner.json").write_text(json.dumps(dict(exit_code=1, timed_out=False)))
+    with pytest.raises(ValueError, match="Failed runner"):
+        verify_run(tmp_path, spec, {}, "lock")

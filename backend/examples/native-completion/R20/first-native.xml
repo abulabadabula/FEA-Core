@@ -1,0 +1,549 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="69" time="61.310" timestamp="2026-11-09T21:43:57.012912+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_modal_free_vibration_and_newmark_convergence[0.01]" time="0.609" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_modal_free_vibration_and_newmark_convergence[0.005]" time="0.503" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_modal_free_vibration_and_newmark_convergence[0.0025]" time="0.453" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_modal_step_ground_acceleration_absolute_and_sampling" time="0.843" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_history_initial_velocity_damping_and_record_range" time="0.741" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_hinge_yield_unload_reverse_and_trial_does_not_mutate" time="0.002" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_plane_stress_consistent_tangent_and_rollback[strain0]" time="0.028" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_plane_stress_consistent_tangent_and_rollback[strain1]" time="0.010" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_plane_stress_consistent_tangent_and_rollback[strain2]" time="0.009" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_j2_perfect_plastic_pure_shear_analytic" time="0.003" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_series_hinge_pushover_analytical_and_cyclic_path[load]" time="0.071"><failure message="fea_backend.errors.BackendError: Static trial at step 3 failed to reduce equilibrium/control residual">control = 'load'
+
+    @pytest.mark.parametrize("control", ["load", "displacement"])
+    def test_series_hinge_pushover_analytical_and_cyclic_path(control):
+        m = frame()
+        forces = [100.0, 400.0, 800.0, 0.0, -800.0]
+        L, EI, k, b, My = 3.0, 200e9 * 8e-6, 1e7, 0.02, 1000.0
+        if control == "load":
+            settings = dict(control="load", targets=forces)
+        else:
+            forces = forces[:3]
+            targets = [
+                F * L**3 / (3 * EI)
+                + L * (F * L / k if abs(F * L) &lt;= My else My / k + (F * L - My) / (k * b))
+                for F in forces
+            ]
+            settings = dict(
+                control="displacement", targets=targets, control_node="node:j", control_dof="UY"
+            )
+&gt;       result = static_path(
+            m,
+            StaticPathSettings.model_validate(
+                dict(id="push", case_id="case:1", constitutive=dict(hinges=[hinge()]), **settings)
+            ),
+        )
+
+tests\numerical\native3d\test_inelastic3d.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = AnalysisModel(spatial_reduction=SpatialReduction(version='spatial-rigid-reduction/1', application='native_transform_on...=1), EntityMap(analysis_entity_id='an:element:0', source_entity_id='member:1', entity_kind='element', solver_index=0)))
+settings = StaticPathSettings(id='push', constitutive=InelasticModel(hinges=(BilinearHinge(id='hinge', element_id='member:1', end...ewton=NewtonSettings(max_iterations=30, force_tolerance=1e-08, displacement_tolerance=1e-09), line_search_reductions=8)
+cancelled = None
+
+    def static_path(
+        model: AnalysisModel, settings: StaticPathSettings, *, cancelled: Any = None
+    ) -&gt; dict[str, Any]:
+        if (len(settings.targets) + settings.preload_steps) * settings.newton.max_iterations &gt; 100000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Static iteration-history budget exceeded")
+        system = InelasticAssembly(model, settings.constitutive)
+        if (len(settings.targets) + settings.preload_steps) * (
+            system.nphysical + 6 * len(system.points)
+        ) &gt; 2_000_000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Nonlinear history output budget exceeded")
+        P = system.load(settings.case_id)
+        physical_P = system.physical_load(settings.case_id)
+        physical_gravity = (
+            system.physical_load(settings.preload_case_id)
+            if settings.preload_case_id
+            else np.zeros(system.nphysical)
+        )
+        gravity = (
+            system.load(settings.preload_case_id) if settings.preload_case_id else np.zeros(system.size)
+        )
+        if np.linalg.norm(P) == 0:
+            raise BackendError("PUSHOVER_ZERO_PATTERN", "Control pattern has no generalized load")
+        control = None
+        if settings.control == "displacement":
+            entry = next(
+                (
+                    e
+                    for e in model.dof_map.entries
+                    if e.node_id == settings.control_node and e.dof == settings.control_dof
+                ),
+                None,
+            )
+            if entry is None or not np.any(system.T[entry.index]):
+                raise BackendError(
+                    "PUSHOVER_CONTROL_FIXED", "Control DOF is absent or fully restrained"
+                )
+            control = system.T[entry.index]
+        state = system.initial
+        q = np.zeros(system.size)
+        load_factor = 0.0
+        records, iterations = [], []
+        schedule = (
+            [("preload", i / settings.preload_steps) for i in range(1, settings.preload_steps + 1)]
+            if settings.preload_case_id
+            else []
+        ) + [("path", t) for t in settings.targets]
+        for step, (phase, target) in enumerate(schedule):
+            fixed = target * gravity if phase == "preload" else gravity
+            displacement_control = phase == "path" and control is not None
+            if not displacement_control:
+                load_factor = 0.0 if phase == "preload" else target
+            change = float("inf")
+            for iteration in range(settings.newton.max_iterations):
+                check_cancel(cancelled)
+                force, K, trial, observations = system.trial(q, state)
+                external = fixed + load_factor * P
+                residual = external - force
+                error = float(
+                    np.linalg.norm(residual) / max(np.linalg.norm(force), np.linalg.norm(external), 1.0)
+                )
+                control_error = float(target - control @ q) if displacement_control else 0.0
+                iterations.append(
+                    dict(step=step, iteration=iteration, residual=error, control_error=control_error,
+                         displacement_change=change if np.isfinite(change) else None,
+                         accepted_fraction=None)
+                )
+                if (
+                    error &lt;= settings.newton.force_tolerance
+                    and change &lt;= settings.newton.displacement_tolerance
+                    and abs(control_error)
+                    &lt;= settings.newton.displacement_tolerance * max(abs(target), 1.0)
+                ):
+                    state = trial
+                    break
+                if displacement_control:
+                    assert control is not None
+                    matrix = np.block([[K, -P[:, None]], [control[None, :], np.zeros((1, 1))]])
+                    increment = linear_solve(matrix, np.r_[residual, control_error])
+                    delta_factor = float(increment[-1])
+                    delta = increment[:-1]
+                else:
+                    delta = linear_solve(K, residual)
+                    delta_factor = 0.0
+                force_scale = max(float(np.linalg.norm(force)), float(np.linalg.norm(external)), 1.0)
+                control_scale = max(abs(target), abs(float(control @ q)) if displacement_control else 0.0, 1e-12)
+                merit = float(np.linalg.norm(residual)) / force_scale + abs(control_error) / control_scale
+                for reduction in range(settings.line_search_reductions):
+                    check_cancel(cancelled)
+                    fraction = 0.5 ** reduction
+                    candidate = q + fraction * delta
+                    candidate_factor = load_factor + fraction * delta_factor
+                    candidate_force = system.trial(candidate, state)[0]
+                    candidate_error = fixed + candidate_factor * P - candidate_force
+                    candidate_control = float(target - control @ candidate) if displacement_control else 0.0
+                    candidate_merit = float(np.linalg.norm(candidate_error)) / force_scale + abs(candidate_control) / control_scale
+                    if np.isfinite(candidate_merit) and candidate_merit &lt;= (1 - 1e-4 * fraction) * merit + 1e-12:
+                        q, load_factor = candidate, candidate_factor
+                        delta = fraction * delta
+                        iterations[-1]["accepted_fraction"] = fraction
+                        break
+                else:
+&gt;                   raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E                   fea_backend.errors.BackendError: Static trial at step 3 failed to reduce equilibrium/control residual
+
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_series_hinge_pushover_analytical_and_cyclic_path[displacement]" time="0.071"><failure message="fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual">control = 'displacement'
+
+    @pytest.mark.parametrize("control", ["load", "displacement"])
+    def test_series_hinge_pushover_analytical_and_cyclic_path(control):
+        m = frame()
+        forces = [100.0, 400.0, 800.0, 0.0, -800.0]
+        L, EI, k, b, My = 3.0, 200e9 * 8e-6, 1e7, 0.02, 1000.0
+        if control == "load":
+            settings = dict(control="load", targets=forces)
+        else:
+            forces = forces[:3]
+            targets = [
+                F * L**3 / (3 * EI)
+                + L * (F * L / k if abs(F * L) &lt;= My else My / k + (F * L - My) / (k * b))
+                for F in forces
+            ]
+            settings = dict(
+                control="displacement", targets=targets, control_node="node:j", control_dof="UY"
+            )
+&gt;       result = static_path(
+            m,
+            StaticPathSettings.model_validate(
+                dict(id="push", case_id="case:1", constitutive=dict(hinges=[hinge()]), **settings)
+            ),
+        )
+
+tests\numerical\native3d\test_inelastic3d.py:205: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = AnalysisModel(spatial_reduction=SpatialReduction(version='spatial-rigid-reduction/1', application='native_transform_on...=1), EntityMap(analysis_entity_id='an:element:0', source_entity_id='member:1', entity_kind='element', solver_index=0)))
+settings = StaticPathSettings(id='push', constitutive=InelasticModel(hinges=(BilinearHinge(id='hinge', element_id='member:1', end...ewton=NewtonSettings(max_iterations=30, force_tolerance=1e-08, displacement_tolerance=1e-09), line_search_reductions=8)
+cancelled = None
+
+    def static_path(
+        model: AnalysisModel, settings: StaticPathSettings, *, cancelled: Any = None
+    ) -&gt; dict[str, Any]:
+        if (len(settings.targets) + settings.preload_steps) * settings.newton.max_iterations &gt; 100000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Static iteration-history budget exceeded")
+        system = InelasticAssembly(model, settings.constitutive)
+        if (len(settings.targets) + settings.preload_steps) * (
+            system.nphysical + 6 * len(system.points)
+        ) &gt; 2_000_000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Nonlinear history output budget exceeded")
+        P = system.load(settings.case_id)
+        physical_P = system.physical_load(settings.case_id)
+        physical_gravity = (
+            system.physical_load(settings.preload_case_id)
+            if settings.preload_case_id
+            else np.zeros(system.nphysical)
+        )
+        gravity = (
+            system.load(settings.preload_case_id) if settings.preload_case_id else np.zeros(system.size)
+        )
+        if np.linalg.norm(P) == 0:
+            raise BackendError("PUSHOVER_ZERO_PATTERN", "Control pattern has no generalized load")
+        control = None
+        if settings.control == "displacement":
+            entry = next(
+                (
+                    e
+                    for e in model.dof_map.entries
+                    if e.node_id == settings.control_node and e.dof == settings.control_dof
+                ),
+                None,
+            )
+            if entry is None or not np.any(system.T[entry.index]):
+                raise BackendError(
+                    "PUSHOVER_CONTROL_FIXED", "Control DOF is absent or fully restrained"
+                )
+            control = system.T[entry.index]
+        state = system.initial
+        q = np.zeros(system.size)
+        load_factor = 0.0
+        records, iterations = [], []
+        schedule = (
+            [("preload", i / settings.preload_steps) for i in range(1, settings.preload_steps + 1)]
+            if settings.preload_case_id
+            else []
+        ) + [("path", t) for t in settings.targets]
+        for step, (phase, target) in enumerate(schedule):
+            fixed = target * gravity if phase == "preload" else gravity
+            displacement_control = phase == "path" and control is not None
+            if not displacement_control:
+                load_factor = 0.0 if phase == "preload" else target
+            change = float("inf")
+            for iteration in range(settings.newton.max_iterations):
+                check_cancel(cancelled)
+                force, K, trial, observations = system.trial(q, state)
+                external = fixed + load_factor * P
+                residual = external - force
+                error = float(
+                    np.linalg.norm(residual) / max(np.linalg.norm(force), np.linalg.norm(external), 1.0)
+                )
+                control_error = float(target - control @ q) if displacement_control else 0.0
+                iterations.append(
+                    dict(step=step, iteration=iteration, residual=error, control_error=control_error,
+                         displacement_change=change if np.isfinite(change) else None,
+                         accepted_fraction=None)
+                )
+                if (
+                    error &lt;= settings.newton.force_tolerance
+                    and change &lt;= settings.newton.displacement_tolerance
+                    and abs(control_error)
+                    &lt;= settings.newton.displacement_tolerance * max(abs(target), 1.0)
+                ):
+                    state = trial
+                    break
+                if displacement_control:
+                    assert control is not None
+                    matrix = np.block([[K, -P[:, None]], [control[None, :], np.zeros((1, 1))]])
+                    increment = linear_solve(matrix, np.r_[residual, control_error])
+                    delta_factor = float(increment[-1])
+                    delta = increment[:-1]
+                else:
+                    delta = linear_solve(K, residual)
+                    delta_factor = 0.0
+                force_scale = max(float(np.linalg.norm(force)), float(np.linalg.norm(external)), 1.0)
+                control_scale = max(abs(target), abs(float(control @ q)) if displacement_control else 0.0, 1e-12)
+                merit = float(np.linalg.norm(residual)) / force_scale + abs(control_error) / control_scale
+                for reduction in range(settings.line_search_reductions):
+                    check_cancel(cancelled)
+                    fraction = 0.5 ** reduction
+                    candidate = q + fraction * delta
+                    candidate_factor = load_factor + fraction * delta_factor
+                    candidate_force = system.trial(candidate, state)[0]
+                    candidate_error = fixed + candidate_factor * P - candidate_force
+                    candidate_control = float(target - control @ candidate) if displacement_control else 0.0
+                    candidate_merit = float(np.linalg.norm(candidate_error)) / force_scale + abs(candidate_control) / control_scale
+                    if np.isfinite(candidate_merit) and candidate_merit &lt;= (1 - 1e-4 * fraction) * merit + 1e-12:
+                        q, load_factor = candidate, candidate_factor
+                        delta = fraction * delta
+                        iterations[-1]["accepted_fraction"] = fraction
+                        break
+                else:
+&gt;                   raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E                   fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual
+
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_shell_elastic_limit_and_thickness_validation" time="0.240" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_unsymmetric_laminate_extension_bending_coupling" time="0.108" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_nonlinear_direct_history_elastic_limit_against_modal_and_yield" time="1.554" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_state_independence_failure_and_cancellation" time="0.081" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_perfect_hinge_displacement_plateau_and_base_equilibrium" time="0.030"><failure message="fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual">def test_perfect_hinge_displacement_plateau_and_base_equilibrium():
+        h = hinge()
+        h["hardening_ratio"] = 0.0
+        settings = StaticPathSettings.model_validate(
+            dict(
+                id="push",
+                case_id="case:1",
+                control="displacement",
+                control_node="node:j",
+                control_dof="UY",
+                targets=[0.001, 0.01, 0.02],
+                constitutive=dict(hinges=[h]),
+            )
+        )
+&gt;       result = static_path(frame(), settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_inelastic3d.py:343: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = AnalysisModel(spatial_reduction=SpatialReduction(version='spatial-rigid-reduction/1', application='native_transform_on...=1), EntityMap(analysis_entity_id='an:element:0', source_entity_id='member:1', entity_kind='element', solver_index=0)))
+settings = StaticPathSettings(id='push', constitutive=InelasticModel(hinges=(BilinearHinge(id='hinge', element_id='member:1', end...ewton=NewtonSettings(max_iterations=30, force_tolerance=1e-08, displacement_tolerance=1e-09), line_search_reductions=8)
+cancelled = None
+
+    def static_path(
+        model: AnalysisModel, settings: StaticPathSettings, *, cancelled: Any = None
+    ) -&gt; dict[str, Any]:
+        if (len(settings.targets) + settings.preload_steps) * settings.newton.max_iterations &gt; 100000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Static iteration-history budget exceeded")
+        system = InelasticAssembly(model, settings.constitutive)
+        if (len(settings.targets) + settings.preload_steps) * (
+            system.nphysical + 6 * len(system.points)
+        ) &gt; 2_000_000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Nonlinear history output budget exceeded")
+        P = system.load(settings.case_id)
+        physical_P = system.physical_load(settings.case_id)
+        physical_gravity = (
+            system.physical_load(settings.preload_case_id)
+            if settings.preload_case_id
+            else np.zeros(system.nphysical)
+        )
+        gravity = (
+            system.load(settings.preload_case_id) if settings.preload_case_id else np.zeros(system.size)
+        )
+        if np.linalg.norm(P) == 0:
+            raise BackendError("PUSHOVER_ZERO_PATTERN", "Control pattern has no generalized load")
+        control = None
+        if settings.control == "displacement":
+            entry = next(
+                (
+                    e
+                    for e in model.dof_map.entries
+                    if e.node_id == settings.control_node and e.dof == settings.control_dof
+                ),
+                None,
+            )
+            if entry is None or not np.any(system.T[entry.index]):
+                raise BackendError(
+                    "PUSHOVER_CONTROL_FIXED", "Control DOF is absent or fully restrained"
+                )
+            control = system.T[entry.index]
+        state = system.initial
+        q = np.zeros(system.size)
+        load_factor = 0.0
+        records, iterations = [], []
+        schedule = (
+            [("preload", i / settings.preload_steps) for i in range(1, settings.preload_steps + 1)]
+            if settings.preload_case_id
+            else []
+        ) + [("path", t) for t in settings.targets]
+        for step, (phase, target) in enumerate(schedule):
+            fixed = target * gravity if phase == "preload" else gravity
+            displacement_control = phase == "path" and control is not None
+            if not displacement_control:
+                load_factor = 0.0 if phase == "preload" else target
+            change = float("inf")
+            for iteration in range(settings.newton.max_iterations):
+                check_cancel(cancelled)
+                force, K, trial, observations = system.trial(q, state)
+                external = fixed + load_factor * P
+                residual = external - force
+                error = float(
+                    np.linalg.norm(residual) / max(np.linalg.norm(force), np.linalg.norm(external), 1.0)
+                )
+                control_error = float(target - control @ q) if displacement_control else 0.0
+                iterations.append(
+                    dict(step=step, iteration=iteration, residual=error, control_error=control_error,
+                         displacement_change=change if np.isfinite(change) else None,
+                         accepted_fraction=None)
+                )
+                if (
+                    error &lt;= settings.newton.force_tolerance
+                    and change &lt;= settings.newton.displacement_tolerance
+                    and abs(control_error)
+                    &lt;= settings.newton.displacement_tolerance * max(abs(target), 1.0)
+                ):
+                    state = trial
+                    break
+                if displacement_control:
+                    assert control is not None
+                    matrix = np.block([[K, -P[:, None]], [control[None, :], np.zeros((1, 1))]])
+                    increment = linear_solve(matrix, np.r_[residual, control_error])
+                    delta_factor = float(increment[-1])
+                    delta = increment[:-1]
+                else:
+                    delta = linear_solve(K, residual)
+                    delta_factor = 0.0
+                force_scale = max(float(np.linalg.norm(force)), float(np.linalg.norm(external)), 1.0)
+                control_scale = max(abs(target), abs(float(control @ q)) if displacement_control else 0.0, 1e-12)
+                merit = float(np.linalg.norm(residual)) / force_scale + abs(control_error) / control_scale
+                for reduction in range(settings.line_search_reductions):
+                    check_cancel(cancelled)
+                    fraction = 0.5 ** reduction
+                    candidate = q + fraction * delta
+                    candidate_factor = load_factor + fraction * delta_factor
+                    candidate_force = system.trial(candidate, state)[0]
+                    candidate_error = fixed + candidate_factor * P - candidate_force
+                    candidate_control = float(target - control @ candidate) if displacement_control else 0.0
+                    candidate_merit = float(np.linalg.norm(candidate_error)) / force_scale + abs(candidate_control) / control_scale
+                    if np.isfinite(candidate_merit) and candidate_merit &lt;= (1 - 1e-4 * fraction) * merit + 1e-12:
+                        q, load_factor = candidate, candidate_factor
+                        delta = fraction * delta
+                        iterations[-1]["accepted_fraction"] = fraction
+                        break
+                else:
+&gt;                   raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E                   fea_backend.errors.BackendError: Static trial at step 1 failed to reduce equilibrium/control residual
+
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_layered_shell_uniaxial_yield_curve_and_reaction" time="0.964"><failure message="fea_backend.errors.BackendError: Static trial at step 2 failed to reduce equilibrium/control residual">def test_layered_shell_uniaxial_yield_curve_and_reaction():
+        doc = surface_benchmark("Shell-Thick")
+        doc["supports"] = [
+            dict(
+                node_id=f"n{i}",
+                fixed_dofs=["UZ", "RX", "RY"] + (["UX", "UY"] if i == 0 else ["UX"] if i == 3 else []),
+            )
+            for i in range(4)
+        ]
+        doc["loads"] = [
+            dict(
+                id=f"load{i}",
+                kind="nodal",
+                pattern_id="pattern",
+                target_id=f"n{i}",
+                force=[0.5, 0, 0],
+                moment=[0, 0, 0],
+            )
+            for i in (1, 2)
+        ]
+        material = dict(thickness=0.05, E=1e7, nu=0.0, yield_stress=100.0, hardening_pa=1e5)
+        settings = StaticPathSettings.model_validate(
+            dict(
+                id="wall",
+                case_id="case",
+                control="displacement",
+                control_node="n1",
+                control_dof="UX",
+                targets=[1e-6, 1e-4, 2e-4],
+                constitutive=dict(shells=[dict(element_id="shell", layers=[material, material])]),
+            )
+        )
+&gt;       result = static_path(compiled(doc, POLICY), settings)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\numerical\native3d\test_inelastic3d.py:382: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+model = AnalysisModel(spatial_reduction=SpatialReduction(version='spatial-rigid-reduction/1', application='native_transform_on...dex=3), EntityMap(analysis_entity_id='an:element:0', source_entity_id='shell', entity_kind='element', solver_index=0)))
+settings = StaticPathSettings(id='wall', constitutive=InelasticModel(hinges=(), shells=(LayeredShell(element_id='shell', layers=(...ewton=NewtonSettings(max_iterations=30, force_tolerance=1e-08, displacement_tolerance=1e-09), line_search_reductions=8)
+cancelled = None
+
+    def static_path(
+        model: AnalysisModel, settings: StaticPathSettings, *, cancelled: Any = None
+    ) -&gt; dict[str, Any]:
+        if (len(settings.targets) + settings.preload_steps) * settings.newton.max_iterations &gt; 100000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Static iteration-history budget exceeded")
+        system = InelasticAssembly(model, settings.constitutive)
+        if (len(settings.targets) + settings.preload_steps) * (
+            system.nphysical + 6 * len(system.points)
+        ) &gt; 2_000_000:
+            raise BackendError("INELASTIC_RESOURCE_LIMIT", "Nonlinear history output budget exceeded")
+        P = system.load(settings.case_id)
+        physical_P = system.physical_load(settings.case_id)
+        physical_gravity = (
+            system.physical_load(settings.preload_case_id)
+            if settings.preload_case_id
+            else np.zeros(system.nphysical)
+        )
+        gravity = (
+            system.load(settings.preload_case_id) if settings.preload_case_id else np.zeros(system.size)
+        )
+        if np.linalg.norm(P) == 0:
+            raise BackendError("PUSHOVER_ZERO_PATTERN", "Control pattern has no generalized load")
+        control = None
+        if settings.control == "displacement":
+            entry = next(
+                (
+                    e
+                    for e in model.dof_map.entries
+                    if e.node_id == settings.control_node and e.dof == settings.control_dof
+                ),
+                None,
+            )
+            if entry is None or not np.any(system.T[entry.index]):
+                raise BackendError(
+                    "PUSHOVER_CONTROL_FIXED", "Control DOF is absent or fully restrained"
+                )
+            control = system.T[entry.index]
+        state = system.initial
+        q = np.zeros(system.size)
+        load_factor = 0.0
+        records, iterations = [], []
+        schedule = (
+            [("preload", i / settings.preload_steps) for i in range(1, settings.preload_steps + 1)]
+            if settings.preload_case_id
+            else []
+        ) + [("path", t) for t in settings.targets]
+        for step, (phase, target) in enumerate(schedule):
+            fixed = target * gravity if phase == "preload" else gravity
+            displacement_control = phase == "path" and control is not None
+            if not displacement_control:
+                load_factor = 0.0 if phase == "preload" else target
+            change = float("inf")
+            for iteration in range(settings.newton.max_iterations):
+                check_cancel(cancelled)
+                force, K, trial, observations = system.trial(q, state)
+                external = fixed + load_factor * P
+                residual = external - force
+                error = float(
+                    np.linalg.norm(residual) / max(np.linalg.norm(force), np.linalg.norm(external), 1.0)
+                )
+                control_error = float(target - control @ q) if displacement_control else 0.0
+                iterations.append(
+                    dict(step=step, iteration=iteration, residual=error, control_error=control_error,
+                         displacement_change=change if np.isfinite(change) else None,
+                         accepted_fraction=None)
+                )
+                if (
+                    error &lt;= settings.newton.force_tolerance
+                    and change &lt;= settings.newton.displacement_tolerance
+                    and abs(control_error)
+                    &lt;= settings.newton.displacement_tolerance * max(abs(target), 1.0)
+                ):
+                    state = trial
+                    break
+                if displacement_control:
+                    assert control is not None
+                    matrix = np.block([[K, -P[:, None]], [control[None, :], np.zeros((1, 1))]])
+                    increment = linear_solve(matrix, np.r_[residual, control_error])
+                    delta_factor = float(increment[-1])
+                    delta = increment[:-1]
+                else:
+                    delta = linear_solve(K, residual)
+                    delta_factor = 0.0
+                force_scale = max(float(np.linalg.norm(force)), float(np.linalg.norm(external)), 1.0)
+                control_scale = max(abs(target), abs(float(control @ q)) if displacement_control else 0.0, 1e-12)
+                merit = float(np.linalg.norm(residual)) / force_scale + abs(control_error) / control_scale
+                for reduction in range(settings.line_search_reductions):
+                    check_cancel(cancelled)
+                    fraction = 0.5 ** reduction
+                    candidate = q + fraction * delta
+                    candidate_factor = load_factor + fraction * delta_factor
+                    candidate_force = system.trial(candidate, state)[0]
+                    candidate_error = fixed + candidate_factor * P - candidate_force
+                    candidate_control = float(target - control @ candidate) if displacement_control else 0.0
+                    candidate_merit = float(np.linalg.norm(candidate_error)) / force_scale + abs(candidate_control) / control_scale
+                    if np.isfinite(candidate_merit) and candidate_merit &lt;= (1 - 1e-4 * fraction) * merit + 1e-12:
+                        q, load_factor = candidate, candidate_factor
+                        delta = fraction * delta
+                        iterations[-1]["accepted_fraction"] = fraction
+                        break
+                else:
+&gt;                   raise BackendError("NONLINEAR_LINE_SEARCH", f"Static trial at step {step} failed to reduce equilibrium/control residual")
+E                   fea_backend.errors.BackendError: Static trial at step 2 failed to reduce equilibrium/control residual
+
+src\fea_backend\solvers\native\advanced3d\nonlinear.py:173: BackendError</failure></testcase><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_preload_and_independent_nonproportional_path" time="0.055" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_direct_history_output_sampling_keeps_internal_extrema" time="1.231" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_material_closed_cycle_has_nonnegative_work_and_admissible_stress" time="0.071" /><testcase classname="tests.numerical.native3d.test_inelastic3d" name="test_actual_json_cli_all_analysis_types_and_schema" time="7.224" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_tip_mass_cantilever_frequencies_participation_and_massless_rotations[1-1]" time="0.288" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_tip_mass_cantilever_frequencies_participation_and_massless_rotations[4-1]" time="0.294" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_tip_mass_cantilever_frequencies_participation_and_massless_rotations[1-9]" time="0.312" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_lumped_self_mass_retains_supported_mass_separately" time="0.281" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_rigid_line_mass_and_eccentric_kinetic_energy" time="0.010" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_load_derived_mass_projection_and_selfweight_duplicate" time="0.011" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_invalid_mass_definition[changes0]" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_invalid_mass_definition[changes1]" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_invalid_mass_definition[changes2]" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_invalid_mass_definition[changes3]" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_invalid_mass_definition[changes4]" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_invalid_mass_definition[changes5]" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_missing_density_moment_unknown_node_and_budget" time="0.021" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_diaphragm_mass_eccentricity_congruent_transform" time="0.262" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_multistory_shell_mass_and_modal_residual" time="0.464" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_sdof_spectrum_displacement_base_shear_and_no_extra_g[SRSS]" time="0.567" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_sdof_spectrum_displacement_base_shear_and_no_extra_g[CQC]" time="0.683" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_cqc_against_stationary_covariance_not_same_formula" time="0.003" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_near_roots_zero_damping_and_srss_limit" time="0.002" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_repeated_subspace_complete_and_spectrum_rotation_invariant" time="0.551" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_spectrum_mass_coverage_period_and_dependency_guards" time="1.381" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_geometric_stiffness_closed_form_and_double_hinge[-1000]" time="0.041" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_geometric_stiffness_closed_form_and_double_hinge[0]" time="0.003" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_geometric_stiffness_closed_form_and_double_hinge[1000]" time="0.003" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_cantilever_analytical_beam_column[1]" time="0.082" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_cantilever_analytical_beam_column[4]" time="0.121" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_cantilever_analytical_beam_column[8]" time="0.156" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_zero_load_linear_limit_independent_combo_and_no_state_leak" time="0.500" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_buckling_no_fallback_unsupported_shell_cancellation" time="0.285" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_local_cli_json_roundtrip_and_no_overwrite" time="17.921" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_planar_mass_first_moment_and_modal_scaling[triangle-membrane]" time="0.517" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_planar_mass_first_moment_and_modal_scaling[quad-membrane]" time="0.419" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_planar_mass_first_moment_and_modal_scaling[quad-shell]" time="0.756" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_surface_modal_spectrum_shapes_and_physical_subspace[Membrane]" time="0.687" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_surface_modal_spectrum_shapes_and_physical_subspace[Plate-Thin]" time="0.622" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_surface_modal_spectrum_shapes_and_physical_subspace[Shell-Thin]" time="0.561" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_surface_modal_spectrum_shapes_and_physical_subspace[Shell-Thick]" time="0.477" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_timoshenko_effective_stiffness_modal_compliance" time="0.238" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_mass_load_rigid_ends_matches_density_without_double_counting" time="0.012" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_modal_mechanism_and_nonzero_support_rejected" time="0.008" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_nonconvergence_retains_diagnostic_history_only" time="0.016" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_rigid_floor_and_end_offsets_linear_limit" time="0.161" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_pdelta_distributed_load_with_end_release_linear_limit" time="0.088" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_direction_combination_uses_scalar_peaks[SRSS]" time="0.624" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_direction_combination_uses_scalar_peaks[ABS]" time="0.566" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_two_story_cantilever_two_mass_closed_form" time="0.262" /><testcase classname="tests.numerical.native3d.test_advanced3d" name="test_stiffness_modifiers_change_frequency_without_changing_mass" time="0.840" /></testsuite></testsuites>

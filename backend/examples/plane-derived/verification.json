@@ -1,0 +1,1298 @@
+{
+  "suite_version": "native-plane-analytic-acceptance/3",
+  "capabilities_hash": "sha256:6af0eafdc5a88eee44ec9a6cb9c031bee854fb54eeabbd5555b373792c458fae",
+  "solver_implementation_hash": "sha256:33ed7ab262631f1feef87455212b4d9380416bd19d5c8bec336eb8a73f7103d2",
+  "checker_implementation_hash": "sha256:1e882216f5b488570d2d12a5d27680187fd1477345931e8634956f436d955109",
+  "source_hashes": {
+    "plane_adapter.py": "sha256:7ff51372f80eae92cfa854d8ca80f73afdac7d7a6140ee0d6789e77bbff7fc68",
+    "plane_verification.py": "sha256:5c63a1279f862b1f6c1052d690454a982de3019c4380a75411074275e26f2ada",
+    "plane_mixed_verification.py": "sha256:f0486a8488072ee50a606f27dcf808d53dc041dfd7078ce56505b716988790d5",
+    "plane_post_verification.py": "sha256:ba2032d356e0ae7793beca35994d207d4206992d708db6c8122ca955e9df29d3"
+  },
+  "observations": [
+    {
+      "name": "cst/plane-stress/e:0/0/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:0/0/syy",
+      "observed": -8.012093192206305e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:0/0/txy",
+      "observed": -6.362927788869443e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:0/0/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:1/0/sxx",
+      "observed": 1199.9999999999998,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:1/0/syy",
+      "observed": -7.781689410870741e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:1/0/txy",
+      "observed": -1.5907319472173608e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/e:1/0/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/tip_ux",
+      "observed": 6e-09,
+      "expected": 6e-09,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-stress/reaction",
+      "observed": -120.0,
+      "expected": -120,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:0/0/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:0/0/syy",
+      "observed": -2.9733561404534824e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:0/0/txy",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:0/0/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:1/0/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:1/0/syy",
+      "observed": -1.6540585543515783e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:1/0/txy",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/e:1/0/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/tip_ux",
+      "observed": 5.460000000000002e-09,
+      "expected": 5.46e-09,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/plane-strain/reaction",
+      "observed": -120.00000000000006,
+      "expected": -120,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "cst/body_resultant",
+      "observed": 200.00000000000003,
+      "expected": 200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/0/sxx",
+      "observed": 1200.0000000000007,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/0/syy",
+      "observed": -3.2493664314677605e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/0/txy",
+      "observed": 1.1532806617325865e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/0/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/1/sxx",
+      "observed": 1200.0000000000007,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/1/syy",
+      "observed": -3.2493664314677605e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/1/txy",
+      "observed": -7.555976749282464e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/1/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/2/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/2/syy",
+      "observed": -1.9611180745703473e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/2/txy",
+      "observed": -9.544391683304166e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/2/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/3/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/3/syy",
+      "observed": -1.9611180745703473e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/3/txy",
+      "observed": 9.544391683304166e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/e:0/3/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/tip_ux",
+      "observed": 6.000000000000004e-09,
+      "expected": 6e-09,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-stress/reaction",
+      "observed": -120.0,
+      "expected": -120,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/0/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/0/syy",
+      "observed": -3.347609682496743e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/0/txy",
+      "observed": -1.6702685445782288e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/0/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/1/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/1/syy",
+      "observed": -1.4716293454658346e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/1/txy",
+      "observed": -7.158293762478124e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/1/szz",
+      "observed": 359.99999999999994,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/2/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/2/syy",
+      "observed": 4.372489911949985e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/2/txy",
+      "observed": -9.544391683304166e-14,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/2/szz",
+      "observed": 360.0000000000001,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/3/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/3/syy",
+      "observed": 1.5741173684111588e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/3/txy",
+      "observed": -1.9088783366608331e-13,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/e:0/3/szz",
+      "observed": 360.00000000000017,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/tip_ux",
+      "observed": 5.4600000000000006e-09,
+      "expected": 5.46e-09,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/plane-strain/reaction",
+      "observed": -119.99999999999999,
+      "expected": -120,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "q4/body_resultant",
+      "observed": 200.0,
+      "expected": 200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/sxx",
+      "observed": 1199.9999999999995,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/frame2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/axial",
+      "observed": 12.0,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/sxx",
+      "observed": 1199.9999999999998,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-stress/truss2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/frame2d/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/szz",
+      "observed": 359.99999999999994,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/plane-strain/truss2d/szz",
+      "observed": 360.00000000000006,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/one/midspan",
+      "observed": -2.604166666666666e-06,
+      "expected": -2.604166666666666e-06,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/one/hinge_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/both/midspan",
+      "observed": -6.510416666666665e-06,
+      "expected": -6.510416666666665e-06,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/both/hinge_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/cst/both/root_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/frame2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/axial",
+      "observed": 12.000000000000005,
+      "expected": 12,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-stress/truss2d/szz",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/axial",
+      "observed": 10.92,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/axial",
+      "observed": 10.92,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/axial",
+      "observed": 10.92,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/axial",
+      "observed": 10.92,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/axial",
+      "observed": 10.92,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/sxx",
+      "observed": 1199.9999999999998,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/szz",
+      "observed": 359.99999999999983,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/szz",
+      "observed": 360.00000000000017,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/frame2d/szz",
+      "observed": 360.00000000000006,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/axial",
+      "observed": 10.920000000000002,
+      "expected": 10.92,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/sxx",
+      "observed": 1200.0,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/szz",
+      "observed": 360.0,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/szz",
+      "observed": 360.00000000000006,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/sxx",
+      "observed": 1200.0000000000005,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/szz",
+      "observed": 360.00000000000017,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/sxx",
+      "observed": 1200.0000000000002,
+      "expected": 1200,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/plane-strain/truss2d/szz",
+      "observed": 360.00000000000006,
+      "expected": 360,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/one/midspan",
+      "observed": -2.604166666666666e-06,
+      "expected": -2.604166666666666e-06,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/one/hinge_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/both/midspan",
+      "observed": -6.510416666666665e-06,
+      "expected": -6.510416666666665e-06,
+      "absolute_tolerance": 1e-12,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/both/hinge_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "mixed/q4/both/root_moment",
+      "observed": 0.0,
+      "expected": 0,
+      "absolute_tolerance": 1e-07,
+      "relative_tolerance": 3e-11
+    },
+    {
+      "name": "post/cst/plane-stress///plane_stress",
+      "observed": 4800.0,
+      "expected": 4800
+    },
+    {
+      "name": "post/cst/plane-stress///plane_stress",
+      "observed": 4799.999999999999,
+      "expected": 4800
+    },
+    {
+      "name": "post/cst/plane-stress///envelope_points",
+      "observed": 2,
+      "expected": 2
+    },
+    {
+      "name": "post/q4/plane-strain///plane_stress",
+      "observed": 4800.0,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-strain///plane_stress",
+      "observed": 4800.0,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-strain///plane_stress",
+      "observed": 4800.000000000002,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-strain///plane_stress",
+      "observed": 4800.000000000002,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-strain///envelope_points",
+      "observed": 4,
+      "expected": 4
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//plane_stress",
+      "observed": 4800.0,
+      "expected": 4800
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//plane_stress",
+      "observed": 4800.000000000002,
+      "expected": 4800
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//member_force",
+      "observed": 43.68000000000001,
+      "expected": 43.68
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//member_force",
+      "observed": 43.68000000000001,
+      "expected": 43.68
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//member_force",
+      "observed": 43.68000000000001,
+      "expected": 43.68
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//member_force",
+      "observed": 43.68000000000001,
+      "expected": 43.68
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//member_force",
+      "observed": 43.68000000000001,
+      "expected": 43.68
+    },
+    {
+      "name": "post/cst/plane-strain/truss2d//envelope_points",
+      "observed": 2,
+      "expected": 2
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//plane_stress",
+      "observed": 4800.000000000002,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//plane_stress",
+      "observed": 4800.000000000002,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//plane_stress",
+      "observed": 4800.000000000001,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//plane_stress",
+      "observed": 4800.000000000001,
+      "expected": 4800
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//member_force",
+      "observed": 48.00000000000002,
+      "expected": 48
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//member_force",
+      "observed": 48.00000000000002,
+      "expected": 48
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//member_force",
+      "observed": 48.00000000000002,
+      "expected": 48
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//member_force",
+      "observed": 48.00000000000002,
+      "expected": 48
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//member_force",
+      "observed": 48.00000000000002,
+      "expected": 48
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d//envelope_points",
+      "observed": 4,
+      "expected": 4
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/one/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/one/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/one/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/one/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/one/member_displacement",
+      "observed": -1.0416666666666665e-05,
+      "expected": -1.0416666666666665e-05
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/one/envelope_points",
+      "observed": 4,
+      "expected": 4
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/both/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/both/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/both/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/both/plane_stress",
+      "observed": 0.0,
+      "expected": 0
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/both/member_displacement",
+      "observed": -2.6041666666666682e-05,
+      "expected": -2.604166666666666e-05
+    },
+    {
+      "name": "post/q4/plane-stress/frame2d/both/envelope_points",
+      "observed": 4,
+      "expected": 4
+    }
+  ],
+  "result_stage": "raw",
+  "quality_certified": false
+}

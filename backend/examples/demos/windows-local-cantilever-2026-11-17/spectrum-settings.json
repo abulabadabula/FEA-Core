@@ -1,0 +1,31 @@
+{
+  "id": "EQ:1",
+  "excitations": [
+    {
+      "direction": "UY",
+      "function": {
+        "id": "S:1",
+        "kind": "response_spectrum",
+        "damping": 0.05,
+        "points": [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            100.0,
+            1.0
+          ]
+        ]
+      },
+      "scale_m_s2": 2.0,
+      "ordinate": "dimensionless_pseudo_acceleration",
+      "interpolation": "linear_period",
+      "extrapolation": "reject"
+    }
+  ],
+  "modal_combination": "CQC",
+  "direction_combination": "SRSS",
+  "minimum_mass_ratio": 0.9,
+  "insufficient_mass": "reject"
+}

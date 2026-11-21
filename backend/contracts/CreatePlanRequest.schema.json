@@ -1,0 +1,932 @@
+{
+  "$defs": {
+    "AnalysisRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "linear_static",
+            "modal",
+            "response_spectrum",
+            "modal_time_history"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "case_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "title": "Case Ids",
+          "type": "array"
+        },
+        "output_fields": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Output Fields",
+          "type": "array"
+        },
+        "wall_time_seconds": {
+          "exclusiveMinimum": 0,
+          "title": "Wall Time Seconds",
+          "type": "number"
+        },
+        "memory_mib": {
+          "exclusiveMinimum": 0,
+          "title": "Memory Mib",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "case_ids",
+        "output_fields",
+        "wall_time_seconds",
+        "memory_mib"
+      ],
+      "title": "AnalysisRequest",
+      "type": "object"
+    },
+    "CaseFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "factor"
+      ],
+      "title": "CaseFactor",
+      "type": "object"
+    },
+    "CompileSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "shell_policy": {
+          "default": "reject",
+          "enum": [
+            "reject",
+            "mitc4_rectangular_cartesian",
+            "rectangular_surface_cartesian",
+            "planar_surface_cartesian"
+          ],
+          "title": "Shell Policy",
+          "type": "string"
+        },
+        "constraint_policy": {
+          "default": "reject",
+          "enum": [
+            "body_rigid_offline",
+            "body_rigid_2d",
+            "reject",
+            "equal_2d_offline",
+            "equal_2d",
+            "diaphragm_xy_2d_offline",
+            "diaphragm_xy_2d",
+            "spatial_rigid_3d"
+          ],
+          "title": "Constraint Policy",
+          "type": "string"
+        },
+        "length_tolerance": {
+          "default": 1e-09,
+          "maximum": 1.0,
+          "minimum": 1e-15,
+          "title": "Length Tolerance",
+          "type": "number"
+        },
+        "jacobian_tolerance": {
+          "default": 1e-14,
+          "maximum": 10000.0,
+          "minimum": 1e-30,
+          "title": "Jacobian Tolerance",
+          "type": "number"
+        },
+        "reference_axis": {
+          "default": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Reference Axis",
+          "type": "array"
+        },
+        "coordinate_limit": {
+          "default": 1000000000000.0,
+          "maximum": 1000000000000000.0,
+          "minimum": 1.0,
+          "title": "Coordinate Limit",
+          "type": "number"
+        },
+        "max_nodes": {
+          "default": 10000,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Max Nodes",
+          "type": "integer"
+        },
+        "max_elements": {
+          "default": 10000,
+          "maximum": 50000,
+          "minimum": 1,
+          "title": "Max Elements",
+          "type": "integer"
+        },
+        "max_cases": {
+          "default": 1000,
+          "maximum": 10000,
+          "minimum": 1,
+          "title": "Max Cases",
+          "type": "integer"
+        },
+        "max_loads": {
+          "default": 50000,
+          "maximum": 100000,
+          "minimum": 1,
+          "title": "Max Loads",
+          "type": "integer"
+        },
+        "topology_check_budget": {
+          "default": 100000,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Topology Check Budget",
+          "type": "integer"
+        },
+        "prescribed_displacements": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PrescribedDisplacement"
+          },
+          "title": "Prescribed Displacements",
+          "type": "array"
+        }
+      },
+      "title": "CompileSettings",
+      "type": "object"
+    },
+    "DerivedStaticCase": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "const": "linear_add",
+          "default": "linear_add",
+          "title": "Kind",
+          "type": "string"
+        },
+        "terms": {
+          "items": {
+            "$ref": "#/$defs/CaseFactor"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "title": "Terms",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "terms"
+      ],
+      "title": "DerivedStaticCase",
+      "type": "object"
+    },
+    "EnvelopeSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "case_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 128,
+          "minItems": 1,
+          "title": "Case Ids",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "case_ids"
+      ],
+      "title": "EnvelopeSpec",
+      "type": "object"
+    },
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "MeshSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_id": {
+          "format": "uuid",
+          "title": "Artifact Id",
+          "type": "string"
+        },
+        "mesh_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Mesh Hash",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_id",
+        "mesh_hash"
+      ],
+      "title": "MeshSelection",
+      "type": "object"
+    },
+    "ModalCoveragePolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "directions": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ"
+            ],
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Directions",
+          "type": "array"
+        },
+        "minimum_ratio": {
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Minimum Ratio",
+          "type": "number"
+        },
+        "insufficient": {
+          "enum": [
+            "warn",
+            "reject"
+          ],
+          "title": "Insufficient",
+          "type": "string"
+        }
+      },
+      "required": [
+        "directions",
+        "minimum_ratio",
+        "insufficient"
+      ],
+      "title": "ModalCoveragePolicy",
+      "type": "object"
+    },
+    "ModalInput": {
+      "additionalProperties": false,
+      "description": "Explicit plan-side mapping; never infer mass from a static case.",
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "mass": {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        "settings": {
+          "$ref": "#/$defs/ModalSettings"
+        },
+        "coverage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModalCoveragePolicy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "case_id",
+        "mass",
+        "settings"
+      ],
+      "title": "ModalInput",
+      "type": "object"
+    },
+    "ModalSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "reciprocal_symmetric_dense/1",
+                "reciprocal_sparse_coordinate/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "enum": [
+                "dense_spectral/1",
+                "sparse_inertia/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "orthogonality_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Orthogonality Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modes"
+      ],
+      "title": "ModalSettings",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "PlanInput": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis": {
+          "$ref": "#/$defs/AnalysisRequest"
+        },
+        "solver": {
+          "$ref": "#/$defs/SolverSelection",
+          "default": {
+            "mode": "auto",
+            "engine": null,
+            "engine_version": null,
+            "adapter_version": null,
+            "allowed_engines": []
+          }
+        },
+        "settings": {
+          "$ref": "#/$defs/PlanSettings",
+          "default": {
+            "compiler": {
+              "coordinate_limit": 1000000000000.0,
+              "jacobian_tolerance": 1e-14,
+              "length_tolerance": 1e-09,
+              "max_cases": 1000,
+              "max_elements": 10000,
+              "max_loads": 50000,
+              "max_nodes": 10000,
+              "prescribed_displacements": [],
+              "reference_axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "topology_check_budget": 100000
+            },
+            "solver_options": [],
+            "max_dofs": 50000
+          }
+        }
+      },
+      "required": [
+        "analysis"
+      ],
+      "title": "PlanInput",
+      "type": "object"
+    },
+    "PlanSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "modal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModalInput"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "mesh": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MeshSelection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "compiler": {
+          "$ref": "#/$defs/CompileSettings",
+          "default": {
+            "length_tolerance": 1e-09,
+            "jacobian_tolerance": 1e-14,
+            "reference_axis": [
+              0.0,
+              1.0,
+              0.0
+            ],
+            "coordinate_limit": 1000000000000.0,
+            "max_nodes": 10000,
+            "max_elements": 10000,
+            "max_cases": 1000,
+            "max_loads": 50000,
+            "topology_check_budget": 100000,
+            "prescribed_displacements": []
+          }
+        },
+        "solver_options": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SolverOption"
+          },
+          "title": "Solver Options",
+          "type": "array"
+        },
+        "max_dofs": {
+          "default": 50000,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Dofs",
+          "type": "integer"
+        },
+        "postprocessing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PostprocessSettings"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "PlanSettings",
+      "type": "object"
+    },
+    "PostprocessSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "fea-post/1",
+          "default": "fea-post/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "anyOf": [
+            {
+              "pattern": "^sha256:[0-9a-f]{64}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Implementation Hash"
+        },
+        "policy": {
+          "$ref": "#/$defs/QualityPolicy",
+          "default": {
+            "version": "static-quality/1",
+            "warning_relative": 1e-10,
+            "failure_relative": 1e-08,
+            "force_absolute": 1e-07,
+            "moment_absolute": 1e-07,
+            "translation_absolute": 1e-12,
+            "rotation_absolute": 1e-12,
+            "energy_absolute": 1e-09
+          }
+        },
+        "combinations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DerivedStaticCase"
+          },
+          "maxItems": 32,
+          "title": "Combinations",
+          "type": "array"
+        },
+        "envelopes": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EnvelopeSpec"
+          },
+          "maxItems": 32,
+          "title": "Envelopes",
+          "type": "array"
+        },
+        "max_field_rows": {
+          "default": 200000,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Max Field Rows",
+          "type": "integer"
+        }
+      },
+      "title": "PostprocessSettings",
+      "type": "object"
+    },
+    "PrescribedDisplacement": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "dof",
+        "value"
+      ],
+      "title": "PrescribedDisplacement",
+      "type": "object"
+    },
+    "QualityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "static-quality/1",
+          "default": "static-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "warning_relative": {
+          "default": 1e-10,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-08,
+          "title": "Warning Relative",
+          "type": "number"
+        },
+        "failure_relative": {
+          "default": 1e-08,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-06,
+          "title": "Failure Relative",
+          "type": "number"
+        },
+        "force_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Force Absolute",
+          "type": "number"
+        },
+        "moment_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Moment Absolute",
+          "type": "number"
+        },
+        "translation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Translation Absolute",
+          "type": "number"
+        },
+        "rotation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Rotation Absolute",
+          "type": "number"
+        },
+        "energy_absolute": {
+          "default": 1e-09,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-07,
+          "title": "Energy Absolute",
+          "type": "number"
+        }
+      },
+      "title": "QualityPolicy",
+      "type": "object"
+    },
+    "SolverOption": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "maxLength": 128,
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "SolverOption",
+      "type": "object"
+    },
+    "SolverSelection": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "auto",
+          "enum": [
+            "auto",
+            "explicit"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "engine": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine"
+        },
+        "engine_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Version"
+        },
+        "adapter_version": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Adapter Version"
+        },
+        "allowed_engines": {
+          "default": [],
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.:/+\\-]+$",
+            "type": "string"
+          },
+          "title": "Allowed Engines",
+          "type": "array"
+        }
+      },
+      "title": "SolverSelection",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "request": {
+      "$ref": "#/$defs/PlanInput"
+    }
+  },
+  "required": [
+    "revision_id",
+    "request"
+  ],
+  "title": "CreatePlanRequest",
+  "type": "object"
+}

@@ -1,0 +1,97 @@
+{
+  "status": {
+    "job": {
+      "kind": "direct_history",
+      "job_id": "bd9f00e8-7cab-4775-8aac-63ed0485a295",
+      "tenant_id": "b8b53d68-1814-4772-a0a6-330965bd9d9c",
+      "project_id": "7c500167-53fa-4027-a5b5-00ab08d99bd1",
+      "created_by": "4ae12df7-a6a6-47a0-960f-35da019bbb90",
+      "revision_id": "5f949bcb-36cf-4a27-a7b9-643969c200c8",
+      "plan_id": "905d0a0d-2775-4421-b5c9-059735d18870",
+      "plan_hash": "sha256:622854a182b9c869330b77656d6af9cff4536b647ec592a1546b202dff465483",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 5142,
+      "created_at": "2026-11-16T11:15:30.422954+13:00",
+      "available_at": "2026-11-16T11:15:30.422954+13:00",
+      "finished_at": "2026-11-16T11:15:36.505006+13:00",
+      "error_code": "HISTORY_RESOURCE_LIMIT"
+    },
+    "source": {
+      "definition": {
+        "material_policy": "fixed_geometry_bilinear_hinge_dynamics",
+        "settings": {
+          "id": "direct:qualification",
+          "constitutive": {
+            "hinges": [
+              {
+                "id": "hinge",
+                "element_id": "e0",
+                "end": "I",
+                "axis": "RZ",
+                "stiffness_nm_rad": 10000000.0,
+                "yield_moment_nm": 1000.0,
+                "hardening_ratio": 0.02
+              }
+            ],
+            "shells": [],
+            "max_dofs": 300
+          },
+          "mass": {
+            "model": "lumped_translation_with_rigid_line_inertia/1",
+            "element_self_mass": false,
+            "nodal": [
+              {
+                "node_id": "n40",
+                "mass_kg": 1000.0
+              }
+            ],
+            "load_patterns": [],
+            "projection": null,
+            "gravity_m_s2": null
+          },
+          "grid": {
+            "dt": 0.005,
+            "steps": 3000,
+            "output_stride": 20,
+            "excitations": []
+          },
+          "damping_mass_per_s": 0.4,
+          "newton": {
+            "max_iterations": 30,
+            "force_tolerance": 1e-08,
+            "displacement_tolerance": 1e-09
+          }
+        },
+        "hinge_sources": [
+          {
+            "hinge_id": "hinge",
+            "stiffness_basis": "Explicit synthetic series spring k",
+            "yield_basis": "Explicit synthetic yield moment, not section-derived",
+            "hardening_basis": "Explicit bilinear kinematic ratio"
+          }
+        ],
+        "initial_state": "zero_displacement_zero_velocity_unstrained",
+        "line_search": "armijo_20_halvings_fixed_time_step"
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512,
+      "version": "fea-direct-task/1",
+      "source_plan_id": "905d0a0d-2775-4421-b5c9-059735d18870",
+      "source_plan_hash": "sha256:622854a182b9c869330b77656d6af9cff4536b647ec592a1546b202dff465483",
+      "revision_id": "5f949bcb-36cf-4a27-a7b9-643969c200c8",
+      "compiled_hash": "sha256:8b682ba6a6ae748ed26aeaa2351c0663170e6da80350f863b179cc1c6f7ba4ea",
+      "runtime_source_hash": "sha256:6f72a8732e4efed84256459944b12efc6d9ea90f44cc097269bed09957734a79"
+    },
+    "output": null
+  },
+  "no_published_result": true
+}

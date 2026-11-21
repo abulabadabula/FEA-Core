@@ -1,0 +1,36 @@
+{
+  "installed_package": "C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\.venv-native\\Lib\\site-packages\\fea_backend\\__init__.py",
+  "cli": [
+    {
+      "kind": "plane-stress",
+      "engine": "native-plane-2d",
+      "component": "UX",
+      "expected": 1e-06,
+      "actual": 1e-06,
+      "absolute_error": 0.0,
+      "quality": "passed",
+      "samples": 4
+    },
+    {
+      "kind": "shell-thick",
+      "engine": "native-shell-3d",
+      "component": "UZ",
+      "expected": -0.00015119999999999996,
+      "actual": -0.00015120000000000067,
+      "absolute_error": 7.047314121155779e-19,
+      "quality": "passed",
+      "samples": 8
+    },
+    {
+      "kind": "mixed",
+      "engine": "native-shell-3d",
+      "component": "UZ",
+      "expected": -0.00048387096774193543,
+      "actual": -0.0004838709677419354,
+      "absolute_error": 5.421010862427522e-20,
+      "quality": "passed",
+      "samples": 18
+    }
+  ],
+  "vendor_modules_imported": []
+}

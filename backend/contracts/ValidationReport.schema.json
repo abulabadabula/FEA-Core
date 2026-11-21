@@ -1,0 +1,113 @@
+{
+  "$defs": {
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "pointer": {
+          "default": "",
+          "title": "Pointer",
+          "type": "string"
+        },
+        "entity_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "stage": {
+          "enum": [
+            "input",
+            "reference",
+            "geometry",
+            "physical",
+            "capability",
+            "numerical"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "severity": {
+          "default": "error",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "stage"
+      ],
+      "title": "Issue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "revision_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Revision Hash",
+      "type": "string"
+    },
+    "validator_version": {
+      "title": "Validator Version",
+      "type": "string"
+    },
+    "settings_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Settings Hash",
+      "type": "string"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "compilation_ready": {
+      "title": "Compilation Ready",
+      "type": "boolean"
+    },
+    "analysis_ready": {
+      "const": false,
+      "default": false,
+      "title": "Analysis Ready",
+      "type": "boolean"
+    },
+    "stability_checked": {
+      "const": false,
+      "default": false,
+      "title": "Stability Checked",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "revision_hash",
+    "validator_version",
+    "settings_hash",
+    "issues",
+    "compilation_ready"
+  ],
+  "title": "ValidationReport",
+  "type": "object"
+}

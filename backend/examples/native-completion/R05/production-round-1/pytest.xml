@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="4" time="65.487" timestamp="2026-11-04T21:03:13.775906+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r05_frame_production" name="test_r05_frontend_multicase_frozen_child_formal_results[2-0]" time="17.713" /><testcase classname="tests.integration.db.test_r05_frame_production" name="test_r05_frontend_multicase_frozen_child_formal_results[3-37]" time="15.738" /><testcase classname="tests.integration.db.test_r05_frame_production" name="test_r05_frontend_releases_real_child_and_internal_quartic_field[2]" time="13.740"><failure message="IndexError: list index out of range">http = (&lt;starlette.testclient.TestClient object at 0x0000016CA9ED7860&gt;, [{'Authorization': 'Bearer fea_I7ktKwWdBa81ZohAGGpysv...orkers.runner.worker.Worker object at 0x0000016CA93EF6E0&gt;, &lt;fastapi.applications.FastAPI object at 0x0000016CA9D77920&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000016CA98F8260&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000016CA950FF60&gt;)
+dimension = 2
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_r05_frontend_releases_real_child_and_internal_quartic_field(http, pipeline, dimension):
+        client, headers, worker, _ = http
+        prefix, frozen = save_source(http, pipeline, dimension, scenario="release")
+        created = review(http, prefix, frozen, dimension)
+        assert created.status_code == 201, created.text
+        submitted, _ = submit(http, prefix, created.json()["plan"], f"r05-release-{dimension}")
+        result = worker.tick()
+        assert isinstance(result, PublishedResult), result
+        response = client.post(
+            prefix + f"/results/{result.result_id}/queries",
+            headers=headers[0],
+            json=dict(
+                field="member_displacement",
+                entity_ids=["frame:1"],
+                station_min=L / 2,
+                station_max=L / 2,
+                components=["UY"],
+            ),
+        )
+        assert response.status_code == 200, response.text
+&gt;       actual = response.json()["rows"][0]["components"][0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\integration\db\test_r05_frame_production.py:136: IndexError</failure></testcase><testcase classname="tests.integration.db.test_r05_frame_production" name="test_r05_frontend_releases_real_child_and_internal_quartic_field[3]" time="13.483"><failure message="IndexError: list index out of range">http = (&lt;starlette.testclient.TestClient object at 0x0000016CA96DE240&gt;, [{'Authorization': 'Bearer fea_KlfscNIhy_hkj_XMs-PPcP...orkers.runner.worker.Worker object at 0x0000016CA963D550&gt;, &lt;fastapi.applications.FastAPI object at 0x0000016CA9D75FA0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x0000016CA9E42DE0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x0000016CA9A3CE00&gt;)
+dimension = 3
+
+    @pytest.mark.parametrize("dimension", [2, 3])
+    def test_r05_frontend_releases_real_child_and_internal_quartic_field(http, pipeline, dimension):
+        client, headers, worker, _ = http
+        prefix, frozen = save_source(http, pipeline, dimension, scenario="release")
+        created = review(http, prefix, frozen, dimension)
+        assert created.status_code == 201, created.text
+        submitted, _ = submit(http, prefix, created.json()["plan"], f"r05-release-{dimension}")
+        result = worker.tick()
+        assert isinstance(result, PublishedResult), result
+        response = client.post(
+            prefix + f"/results/{result.result_id}/queries",
+            headers=headers[0],
+            json=dict(
+                field="member_displacement",
+                entity_ids=["frame:1"],
+                station_min=L / 2,
+                station_max=L / 2,
+                components=["UY"],
+            ),
+        )
+        assert response.status_code == 200, response.text
+&gt;       actual = response.json()["rows"][0]["components"][0]
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       IndexError: list index out of range
+
+tests\integration\db\test_r05_frame_production.py:136: IndexError</failure></testcase></testsuite></testsuites>

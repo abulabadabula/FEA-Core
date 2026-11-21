@@ -1,0 +1,118 @@
+{
+  "model": {
+    "schema_version": "fea-model/1.0",
+    "dimension": 2,
+    "coordinate_system": {
+      "plane": "XY",
+      "up_axis": "Y"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "coordinates": [
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "id": "b",
+        "coordinates": [
+          1,
+          0,
+          0
+        ]
+      }
+    ],
+    "materials": [
+      {
+        "id": "m",
+        "E": 1000,
+        "nu": 0
+      }
+    ],
+    "sections": [
+      {
+        "id": "f",
+        "kind": "frame2d",
+        "material_id": "m",
+        "A": 1,
+        "Iz": 1
+      },
+      {
+        "id": "t",
+        "kind": "truss2d",
+        "material_id": "m",
+        "A": 2
+      }
+    ],
+    "elements": [
+      {
+        "id": "frame",
+        "kind": "frame2d",
+        "node_ids": [
+          "a",
+          "b"
+        ],
+        "section_id": "f"
+      },
+      {
+        "id": "truss",
+        "kind": "truss2d",
+        "node_ids": [
+          "a",
+          "b"
+        ],
+        "section_id": "t"
+      }
+    ],
+    "supports": [
+      {
+        "node_id": "a",
+        "fixed_dofs": [
+          "UX",
+          "UY",
+          "RZ"
+        ]
+      }
+    ],
+    "load_patterns": [
+      {
+        "id": "p",
+        "name": "Synthetic",
+        "self_weight_multiplier": 0
+      }
+    ],
+    "loads": [
+      {
+        "id": "load",
+        "kind": "nodal",
+        "pattern_id": "p",
+        "target_id": "b",
+        "force": [
+          0,
+          0,
+          0
+        ],
+        "moment": [
+          0,
+          0,
+          100
+        ]
+      }
+    ],
+    "load_cases": [
+      {
+        "id": "c",
+        "kind": "linear_static",
+        "patterns": [
+          {
+            "pattern_id": "p",
+            "factor": 1
+          }
+        ]
+      }
+    ]
+  },
+  "revision_id": "00000000-0000-0000-0000-0000000008fd"
+}

@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="1" time="51.893" timestamp="2026-11-05T12:36:28.463442+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r08_indexed_browser" name="test_r08_built_binary_worker_and_authorized_cache" time="49.441"><failure message="AssertionError: node:internal/modules/run_main:107&#10;      triggerUncaughtException(&#10;      ^&#10;  &#10;  locator.fill: Timeout 30000ms exceeded.&#10;  Call log:&#10;  #x1B[2m  - waiting for getByLabel('Tenant ID', { exact: true })#x1B[22m&#10;  &#10;      at login (C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_connected_acceptance.mjs:34:53)&#10;      at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_connected_acceptance.mjs:46:42 {&#10;    log: [ &quot;  - waiting for getByLabel('Tenant ID', { exact: true })&quot; ],&#10;    name: 'TimeoutError'&#10;  }&#10;  &#10;  Node.js v24.19.0&#10;  []&#10;assert 1 == 0&#10; +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs'], returncode=1, stdout='', stderr='node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.fill: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByLabel(\'Tenant ID\', { exact: true })\x1b[22m\n\n    at login (C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs:34:53)\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs:46:42 {\n  log: [ &quot;  - waiting for getByLabel(\'Tenant ID\', { exact: true })&quot; ],\n  name: \'TimeoutError\'\n}\n\nNode.js v24.19.0\n').returncode">http = (&lt;starlette.testclient.TestClient object at 0x000001E5597D0A10&gt;, [{'Authorization': 'Bearer fea_7V-RGG_gKA4jhnRxD0wncW...orkers.runner.worker.Worker object at 0x000001E5597D1700&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E559A8C260&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E55A02A2A0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5544E32E0&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-435/test_r08_built_binary_worker_a0')
+app_url = 'postgresql://fea_test_app_94d5e6c05e4a:AdLZ7kCkrOELHuTxuEHVY17HzpKecSDILacWU0fKr-w@127.0.0.1:51247/fea_test_8b936c3a7839416faad06d903b0ea22c'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_cc157d75c1:***@127.0.0.1:51247/fea_test_8b936c3a7839416faad06d903b0ea22c)
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001E5598E2000&gt;
+
+    def test_r08_built_binary_worker_and_authorized_cache(
+        http, pipeline, tmp_path, app_url, queue_engine, monkeypatch
+    ):
+        monkeypatch.setenv("FEA_BROWSER_R08", "1")
+&gt;       run_connected(http, pipeline, tmp_path, app_url, queue_engine, "building")
+
+tests\integration\db\test_r08_indexed_browser.py:28: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+http = (&lt;starlette.testclient.TestClient object at 0x000001E5597D0A10&gt;, [{'Authorization': 'Bearer fea_7V-RGG_gKA4jhnRxD0wncW...orkers.runner.worker.Worker object at 0x000001E5597D1700&gt;, &lt;fastapi.applications.FastAPI object at 0x000001E559A8C260&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001E55A02A2A0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001E5544E32E0&gt;)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-435/test_r08_built_binary_worker_a0')
+app_url = 'postgresql://fea_test_app_94d5e6c05e4a:AdLZ7kCkrOELHuTxuEHVY17HzpKecSDILacWU0fKr-w@127.0.0.1:51247/fea_test_8b936c3a7839416faad06d903b0ea22c'
+queue_engine = Engine(postgresql+psycopg://fea_test_queue_cc157d75c1:***@127.0.0.1:51247/fea_test_8b936c3a7839416faad06d903b0ea22c)
+kind = 'building'
+
+    @pytest.mark.parametrize("kind", ("floor", "body", "building"))
+    def test_r07_real_connected_building_ui_and_frozen_result(
+        http, pipeline, tmp_path, app_url, queue_engine, kind
+    ):
+        dist = BACKEND.parent / "frontend/dist"
+        assert (dist / "index.html").is_file()
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(32)
+        port = listener.getsockname()[1]
+        origin = f"http://127.0.0.1:{port}"
+        app = create_app(http[3].state.settings.model_copy(update={"allowed_origins": (origin,)}))
+        app.mount("/", TestOnlySPA(directory=dist, html=True))
+        server = uvicorn.Server(
+            uvicorn.Config(
+                app,
+                host="127.0.0.1",
+                port=port,
+                http="h11",
+                ws="none",
+                log_config=None,
+                access_log=False,
+                timeout_graceful_shutdown=1,
+            )
+        )
+        server_thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
+        stop = threading.Event()
+        start = tmp_path / "start-worker"
+        failures = []
+        worker_evidence = {}
+        worker_env = {
+            **os.environ,
+            "FEA_DATABASE_URL": app_url,
+            "FEA_WORKER_DATABASE_URL": queue_engine.url.render_as_string(hide_password=False),
+            "FEA_SOLVER_ALLOWLIST": '["native-connected-3d"]',
+            "FEA_DATA_DIR": str(http[3].state.settings.data_dir),
+            "FEA_ARTIFACT_BACKEND": "local",
+            "FEA_QUEUE_POLICY": http[3].state.settings.queue_policy.model_dump_json(),
+            "FEA_WORKER_PROCESSES": "1",
+            "FEA_BLAS_THREADS": "1",
+        }
+    
+        def work():
+            try:
+                while not stop.wait(0.05):
+                    if start.exists():
+                        result = subprocess.run(
+                            [sys.executable, "-I", "-m", "fea_backend.workers", "--once"],
+                            env=worker_env,
+                            capture_output=True,
+                            text=True,
+                            timeout=45,
+                            creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+                        )
+                        worker_evidence["exit_code"] = result.returncode
+                        if result.returncode:
+                            failures.append("WORKER_CLI_FAILED")
+                        else:
+                            worker_evidence.update(json.loads(result.stdout))
+                        return
+            except BaseException as exc:
+                failures.append(getattr(exc, "code", type(exc).__name__))
+    
+        worker = threading.Thread(target=work, daemon=True)
+        project = pipeline[3][0].project_id
+        name = "R07 synthetic browser " + kind
+        prefix = f"/api/v1/projects/{project}"
+        assert http[0].patch(prefix, headers=http[1][0], json=dict(name=name)).status_code == 200
+        receipt = tmp_path / "browser.json"
+        screenshot = tmp_path / "browser.png"
+        if kind == "floor":
+            field, entity, component, expected = (
+                "nodal_rotation",
+                f"node:{document(kind)['model']['constraints'][0]['referenceNodeId']}",
+                "RZ",
+                float(floor_expected()[2]),
+            )
+        elif kind == "body":
+            # Equilibrium on the 2m wall top: F3+F4=-1000N, F3-F4=-3000N.
+            field, entity, component, expected = "constraint_force", "node:3", "FZ", -2000.0
+        else:
+            field, entity, component, expected = "story_force", "story2", "FX", 5000.0
+        token = http[1][0]["Authorization"].removeprefix("Bearer ")
+        env = {
+            **os.environ,
+            "FEA_BROWSER_ORIGIN": origin,
+            "FEA_BROWSER_CONNECTED_KIND": kind,
+            "FEA_BROWSER_FIELD": field,
+            "FEA_BROWSER_ENTITY": entity,
+            "FEA_BROWSER_COMPONENT": component,
+            "FEA_BROWSER_EXPECTED": str(expected),
+            "FEA_BROWSER_PROJECT": str(project),
+            "FEA_BROWSER_PROJECT_NAME": name,
+            "FEA_BROWSER_TENANT": str(pipeline[3][0].tenant_id),
+            "FEA_BROWSER_TOKEN": token,
+            "FEA_BROWSER_FIXTURE": str(BACKEND / f"examples/native-completion/R07/{kind}.json"),
+            "FEA_BROWSER_START_WORKER": str(start),
+            "FEA_BROWSER_RECEIPT": str(receipt),
+            "FEA_BROWSER_SCREENSHOT": str(screenshot),
+        }
+        server_thread.start()
+        worker.start()
+        try:
+            until = time.monotonic() + 10
+            while not server.started and server_thread.is_alive() and time.monotonic() &lt; until:
+                time.sleep(0.01)
+            assert server.started
+            result = subprocess.run(
+                ["node", str(BACKEND / "scripts/browser_connected_acceptance.mjs")],
+                env=env,
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                timeout=180,
+                creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
+            )
+&gt;           assert result.returncode == 0, result.stdout + result.stderr + str(failures)
+E           AssertionError: node:internal/modules/run_main:107
+E                 triggerUncaughtException(
+E                 ^
+E             
+E             locator.fill: Timeout 30000ms exceeded.
+E             Call log:
+E             #x1B[2m  - waiting for getByLabel('Tenant ID', { exact: true })#x1B[22m
+E             
+E                 at login (C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_connected_acceptance.mjs:34:53)
+E                 at C:\Users\CSEen\Downloads\Code\Test-PDF-main\backend\scripts\browser_connected_acceptance.mjs:46:42 {
+E               log: [ "  - waiting for getByLabel('Tenant ID', { exact: true })" ],
+E               name: 'TimeoutError'
+E             }
+E             
+E             Node.js v24.19.0
+E             []
+E           assert 1 == 0
+E            +  where 1 = CompletedProcess(args=['node', 'C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs'], returncode=1, stdout='', stderr='node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nlocator.fill: Timeout 30000ms exceeded.\nCall log:\n\x1b[2m  - waiting for getByLabel(\'Tenant ID\', { exact: true })\x1b[22m\n\n    at login (C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs:34:53)\n    at C:\\Users\\CSEen\\Downloads\\Code\\Test-PDF-main\\backend\\scripts\\browser_connected_acceptance.mjs:46:42 {\n  log: [ "  - waiting for getByLabel(\'Tenant ID\', { exact: true })" ],\n  name: \'TimeoutError\'\n}\n\nNode.js v24.19.0\n').returncode
+
+tests\integration\db\test_r07_connected_browser.py:147: AssertionError</failure></testcase></testsuite></testsuites>

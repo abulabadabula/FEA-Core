@@ -1,0 +1,110 @@
+{
+  "status": "PARTIAL",
+  "generation_scope": "bounded fixed-geometry EB pure-hinge R20 profile",
+  "schema_revision": "0023_direct_diagnostics",
+  "migration_applied": false,
+  "persistent_database_modified": false,
+  "installed_runtime_refreshed": false,
+  "profiles": [
+    {
+      "path": "first-native-profile.json",
+      "totals": {
+        "passed": 65,
+        "failed": 4,
+        "error": 0,
+        "skipped": 0
+      },
+      "exit_code": 1,
+      "frozen_source": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "path": "static-fix-profile.json",
+      "totals": {
+        "passed": 1,
+        "failed": 3,
+        "error": 0,
+        "skipped": 0
+      },
+      "exit_code": 1,
+      "frozen_source": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "path": "static-predictor-profile.json",
+      "totals": {
+        "passed": 4,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "frozen_source": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "path": "final-native-profile.json",
+      "totals": {
+        "passed": 72,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "frozen_source": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "path": "checked-static-profile.json",
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "exit_code": 0,
+      "frozen_source": true,
+      "native_policy_gate_passed": true,
+      "vendor_modules_imported": []
+    }
+  ],
+  "final_native_profiles": [
+    "final-native-profile.json",
+    "checked-static-profile.json"
+  ],
+  "final_profiles_are_separate_runs": true,
+  "frontend_typecheck": "passed after final contract refresh",
+  "frontend_build": "passed; emitted large-chunk advisory; before final type-only static algorithm enum refresh",
+  "generated_web_types": 460,
+  "native_profile_source_map_sha256": "83975c9c2d5f047961b7e906c6030ef08edd984d33d83be961764dcdf951b610",
+  "lock_sha256": "962677ea5f7d9b77603fdf539fccff136ef2d55616db8c89889202b4af9bde9e",
+  "artifacts_sha256": {
+    "backend/contracts/openapi.json": "509c71fc41a1fdfe74cbc84ae5500fcbb77abb1d9452eca262dc97c9ba6faba0",
+    "frontend/src/lib/backend/contracts.ts": "06cfe188907ef7f1796d6ad29f97bcb5b29bebebdb37bbe5a0c49a2ec38b683c",
+    "backend/migrations/versions/0023_direct_diagnostics.py": "d4c20f02ea7211679e63bfae785acf6866b638403affcecdf09d3239e3d1c6b8"
+  },
+  "independent_expected": [
+    "EB beam plus series hinge compliance L^3/(3EI)+L^2/k",
+    "Newmark SDOF phase 2*atan(omega*dt/2) under constant base acceleration",
+    "Uniaxial J2 E*H/(E+H) plastic tangent at nu=0",
+    "Exact internal-step extrema checked against every independent SDOF time sample"
+  ],
+  "not_run": [
+    "actual PostgreSQL migrations/queue/fenced diagnostic settlement",
+    "actual OS child and production Worker for new direct profile",
+    "browser timeline/recovery/authorization checks",
+    "installed noneditable runtime refresh/audit",
+    "complete R15-R20 integration/release qualification",
+    "other platforms"
+  ],
+  "scientific_limits": [
+    "fixed geometry; no P-Delta coupling",
+    "production dynamic J2 gated pending R19 qualification",
+    "displayed deformation is sampled nodal chords, not curved member interpolation",
+    "failure traces cover captured numerical-step failures; OS kill/initialization failures may only have stable error codes"
+  ]
+}

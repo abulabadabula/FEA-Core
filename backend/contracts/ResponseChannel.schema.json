@@ -1,0 +1,41 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "analysis_entity_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Analysis Entity Id"
+    },
+    "entity_id": {
+      "title": "Entity Id",
+      "type": "string"
+    },
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "component": {
+      "title": "Component",
+      "type": "string"
+    },
+    "unit": {
+      "title": "Unit",
+      "type": "string"
+    }
+  },
+  "required": [
+    "entity_id",
+    "field",
+    "component",
+    "unit"
+  ],
+  "title": "ResponseChannel",
+  "type": "object"
+}

@@ -1,0 +1,115 @@
+{
+  "$defs": {
+    "ProjectScope": {
+      "additionalProperties": false,
+      "properties": {
+        "tenant_id": {
+          "format": "uuid",
+          "title": "Tenant Id",
+          "type": "string"
+        },
+        "project_id": {
+          "format": "uuid",
+          "title": "Project Id",
+          "type": "string"
+        },
+        "principal_id": {
+          "format": "uuid",
+          "title": "Principal Id",
+          "type": "string"
+        },
+        "credential_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Credential Id"
+        },
+        "identity_binding_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identity Binding Id"
+        },
+        "identity_expires_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Identity Expires At"
+        }
+      },
+      "required": [
+        "tenant_id",
+        "project_id",
+        "principal_id"
+      ],
+      "title": "ProjectScope",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "fea-model/1.0",
+      "default": "fea-model/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "project": {
+      "$ref": "#/$defs/ProjectScope"
+    },
+    "source_hash": {
+      "title": "Source Hash",
+      "type": "string"
+    },
+    "content_hash": {
+      "title": "Content Hash",
+      "type": "string"
+    },
+    "canonical_json": {
+      "format": "binary",
+      "title": "Canonical Json",
+      "type": "string"
+    },
+    "source_json": {
+      "format": "binary",
+      "title": "Source Json",
+      "type": "string"
+    }
+  },
+  "required": [
+    "revision_id",
+    "project",
+    "source_hash",
+    "content_hash",
+    "canonical_json",
+    "source_json"
+  ],
+  "title": "ModelRevisionSnapshot",
+  "type": "object"
+}

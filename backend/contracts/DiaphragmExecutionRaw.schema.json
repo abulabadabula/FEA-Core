@@ -1,0 +1,1034 @@
+{
+  "$defs": {
+    "AffineTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minimum": 0,
+          "title": "Column",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "coefficient"
+      ],
+      "title": "AffineTerm",
+      "type": "object"
+    },
+    "CompiledNode": {
+      "additionalProperties": false,
+      "properties": {
+        "generated_for_member": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated For Member"
+        },
+        "rigid_reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rigid Reference Node Id"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "solver_index": {
+          "title": "Solver Index",
+          "type": "integer"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "dof_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Dof Indices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "source_id",
+        "solver_index",
+        "coordinates",
+        "dof_indices"
+      ],
+      "title": "CompiledNode",
+      "type": "object"
+    },
+    "DiaphragmCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "reduced_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reduced Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "support_reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Support Reactions",
+          "type": "array"
+        },
+        "constraint_forces": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Constraint Forces",
+          "type": "array"
+        },
+        "equation_multipliers": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Equation Multipliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "reduced_displacements",
+        "applied_loads",
+        "support_reactions",
+        "constraint_forces",
+        "equation_multipliers"
+      ],
+      "title": "DiaphragmCaseResult",
+      "type": "object"
+    },
+    "DiaphragmEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "slave_index": {
+          "minimum": 0,
+          "title": "Slave Index",
+          "type": "integer"
+        },
+        "reference_index": {
+          "minimum": 0,
+          "title": "Reference Index",
+          "type": "integer"
+        },
+        "rotation_index": {
+          "minimum": 0,
+          "title": "Rotation Index",
+          "type": "integer"
+        },
+        "rotation_coefficient": {
+          "title": "Rotation Coefficient",
+          "type": "number"
+        },
+        "convention": {
+          "const": "u_slave-u_reference-arm*theta_reference=0",
+          "default": "u_slave-u_reference-arm*theta_reference=0",
+          "title": "Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "dof",
+        "slave_index",
+        "reference_index",
+        "rotation_index",
+        "rotation_coefficient"
+      ],
+      "title": "DiaphragmEquation",
+      "type": "object"
+    },
+    "DiaphragmGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "plane": {
+          "const": "XY",
+          "default": "XY",
+          "title": "Plane",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        },
+        "reference_coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Reference Coordinates",
+          "type": "array"
+        },
+        "reference_indices": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Reference Indices",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "support_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Support Indices",
+          "type": "array"
+        },
+        "length_scale": {
+          "exclusiveMinimum": 0,
+          "title": "Length Scale",
+          "type": "number"
+        },
+        "slave_rotations": {
+          "const": "independent_original_dofs",
+          "default": "independent_original_dofs",
+          "title": "Slave Rotations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "reference_node_id",
+        "reference_coordinates",
+        "reference_indices",
+        "nodes",
+        "support_indices",
+        "length_scale"
+      ],
+      "title": "DiaphragmGroup",
+      "type": "object"
+    },
+    "DiaphragmNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "ux_index": {
+          "minimum": 0,
+          "title": "Ux Index",
+          "type": "integer"
+        },
+        "uy_index": {
+          "minimum": 0,
+          "title": "Uy Index",
+          "type": "integer"
+        },
+        "delta_xy": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Delta Xy",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "ux_index",
+        "uy_index",
+        "delta_xy"
+      ],
+      "title": "DiaphragmNode",
+      "type": "object"
+    },
+    "DiaphragmReduction": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "xy-diaphragm-reduction/1",
+          "default": "xy-diaphragm-reduction/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "application": {
+          "default": "offline_native_transform_once",
+          "enum": [
+            "offline_native_transform_once",
+            "native_transform_once"
+          ],
+          "title": "Application",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/AffineTerm"
+            },
+            "type": "array"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "offsets": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Offsets",
+          "type": "array"
+        },
+        "representatives": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Representatives",
+          "type": "array"
+        },
+        "equations": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmEquation"
+          },
+          "maxItems": 50000,
+          "minItems": 2,
+          "title": "Equations",
+          "type": "array"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmGroup"
+          },
+          "minItems": 1,
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows",
+        "offsets",
+        "representatives",
+        "equations",
+        "groups"
+      ],
+      "title": "DiaphragmReduction",
+      "type": "object"
+    },
+    "DiaphragmSolveResult": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "const": "offline_diaphragm_raw",
+          "default": "offline_diaphragm_raw",
+          "title": "Stage",
+          "type": "string"
+        },
+        "version": {
+          "const": "offline-xy-diaphragm-2d/1",
+          "default": "offline-xy-diaphragm-2d/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "request_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Request Hash",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "reduction": {
+          "$ref": "#/$defs/DiaphragmReduction"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "reduced_stiffness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SparseMatrix"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmCaseResult"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Cases",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberResult"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "exclusiveMinimum": 0,
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "condition_estimate_kind": {
+          "const": "scaled_one_norm_lower_estimate",
+          "default": "scaled_one_norm_lower_estimate",
+          "title": "Condition Estimate Kind",
+          "type": "string"
+        },
+        "factorizations": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Factorizations",
+          "type": "integer"
+        },
+        "factorization_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Factorization Key",
+          "type": "string"
+        },
+        "force_convention": {
+          "const": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "default": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "title": "Force Convention",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "publication_ready": {
+          "const": false,
+          "default": false,
+          "title": "Publication Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "implementation_hash",
+        "request_hash",
+        "revision_hash",
+        "compiled_hash",
+        "reduction",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "reduced_stiffness",
+        "cases",
+        "members",
+        "condition_estimate",
+        "factorizations",
+        "factorization_key"
+      ],
+      "title": "DiaphragmSolveResult",
+      "type": "object"
+    },
+    "DofEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "analysis_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "prescribed_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prescribed Value"
+        }
+      },
+      "required": [
+        "index",
+        "node_id",
+        "analysis_node_id",
+        "dof",
+        "prescribed_value"
+      ],
+      "title": "DofEntry",
+      "type": "object"
+    },
+    "DofMap": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DofEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "free_indices": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Free Indices",
+          "type": "array"
+        },
+        "constrained_indices": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Constrained Indices",
+          "type": "array"
+        }
+      },
+      "title": "DofMap",
+      "type": "object"
+    },
+    "MemberSample": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "axial_force": {
+          "title": "Axial Force",
+          "type": "number"
+        },
+        "shear_force": {
+          "title": "Shear Force",
+          "type": "number"
+        },
+        "bending_moment": {
+          "title": "Bending Moment",
+          "type": "number"
+        },
+        "axial_displacement": {
+          "title": "Axial Displacement",
+          "type": "number"
+        },
+        "transverse_displacement": {
+          "title": "Transverse Displacement",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "axial_force",
+        "shear_force",
+        "bending_moment",
+        "axial_displacement",
+        "transverse_displacement"
+      ],
+      "title": "MemberSample",
+      "type": "object"
+    },
+    "NativeMemberCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Local Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "End Actions",
+          "type": "array"
+        },
+        "consistent_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Consistent Loads",
+          "type": "array"
+        },
+        "effective_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Effective Loads",
+          "type": "array"
+        },
+        "distributed": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Distributed",
+          "type": "array"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/MemberSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_displacements",
+        "end_actions",
+        "consistent_loads",
+        "effective_loads",
+        "distributed",
+        "samples"
+      ],
+      "title": "NativeMemberCase",
+      "type": "object"
+    },
+    "NativeMemberResult": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "frame2d",
+            "truss2d"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "length": {
+          "exclusiveMinimum": 0,
+          "title": "Length",
+          "type": "number"
+        },
+        "axial_rigidity": {
+          "exclusiveMinimum": 0,
+          "title": "Axial Rigidity",
+          "type": "number"
+        },
+        "bending_rigidity": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bending Rigidity"
+        },
+        "local_axes": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Local Axes",
+          "type": "array"
+        },
+        "releases_i": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        },
+        "original_stiffness": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Original Stiffness",
+          "type": "array"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberCase"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "analysis_id",
+        "kind",
+        "node_ids",
+        "length",
+        "axial_rigidity",
+        "bending_rigidity",
+        "local_axes",
+        "releases_i",
+        "releases_j",
+        "original_stiffness",
+        "cases"
+      ],
+      "title": "NativeMemberResult",
+      "type": "object"
+    },
+    "SparseMatrix": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "csr",
+          "default": "csr",
+          "title": "Format",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        },
+        "indptr": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indptr",
+          "type": "array"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "data": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Data",
+          "type": "array"
+        }
+      },
+      "required": [
+        "size",
+        "indptr",
+        "indices",
+        "data"
+      ],
+      "title": "SparseMatrix",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Frozen production identity around the unchanged uncertified numerical payload.",
+  "properties": {
+    "schema_version": {
+      "const": "fea-diaphragm-execution/1.0",
+      "default": "fea-diaphragm-execution/1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "revision_id": {
+      "format": "uuid",
+      "title": "Revision Id",
+      "type": "string"
+    },
+    "plan_id": {
+      "format": "uuid",
+      "title": "Plan Id",
+      "type": "string"
+    },
+    "plan_hash": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "title": "Plan Hash",
+      "type": "string"
+    },
+    "engine": {
+      "const": "native-diaphragm-2d",
+      "default": "native-diaphragm-2d",
+      "title": "Engine",
+      "type": "string"
+    },
+    "engine_version": {
+      "title": "Engine Version",
+      "type": "string"
+    },
+    "adapter_version": {
+      "title": "Adapter Version",
+      "type": "string"
+    },
+    "recovery_version": {
+      "title": "Recovery Version",
+      "type": "string"
+    },
+    "result": {
+      "$ref": "#/$defs/DiaphragmSolveResult"
+    }
+  },
+  "required": [
+    "revision_id",
+    "plan_id",
+    "plan_hash",
+    "engine_version",
+    "adapter_version",
+    "recovery_version",
+    "result"
+  ],
+  "title": "DiaphragmExecutionRaw",
+  "type": "object"
+}

@@ -1,0 +1,103 @@
+{
+  "$defs": {
+    "QualityPolicy": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "static-quality/1",
+          "default": "static-quality/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "warning_relative": {
+          "default": 1e-10,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-08,
+          "title": "Warning Relative",
+          "type": "number"
+        },
+        "failure_relative": {
+          "default": 1e-08,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-06,
+          "title": "Failure Relative",
+          "type": "number"
+        },
+        "force_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Force Absolute",
+          "type": "number"
+        },
+        "moment_absolute": {
+          "default": 1e-07,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-05,
+          "title": "Moment Absolute",
+          "type": "number"
+        },
+        "translation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Translation Absolute",
+          "type": "number"
+        },
+        "rotation_absolute": {
+          "default": 1e-12,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-10,
+          "title": "Rotation Absolute",
+          "type": "number"
+        },
+        "energy_absolute": {
+          "default": 1e-09,
+          "exclusiveMinimum": 0,
+          "maximum": 1e-07,
+          "title": "Energy Absolute",
+          "type": "number"
+        }
+      },
+      "title": "QualityPolicy",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "policy": {
+      "$ref": "#/$defs/QualityPolicy",
+      "default": {
+        "version": "static-quality/1",
+        "warning_relative": 1e-10,
+        "failure_relative": 1e-08,
+        "force_absolute": 1e-07,
+        "moment_absolute": 1e-07,
+        "translation_absolute": 1e-12,
+        "rotation_absolute": 1e-12,
+        "energy_absolute": 1e-09
+      }
+    },
+    "stress_absolute": {
+      "default": 0.0001,
+      "exclusiveMinimum": 0,
+      "maximum": 0.001,
+      "title": "Stress Absolute",
+      "type": "number"
+    },
+    "strain_absolute": {
+      "default": 1e-12,
+      "exclusiveMinimum": 0,
+      "maximum": 1e-10,
+      "title": "Strain Absolute",
+      "type": "number"
+    },
+    "allow_mixed": {
+      "default": false,
+      "title": "Allow Mixed",
+      "type": "boolean"
+    }
+  },
+  "title": "PlaneCheckSettings",
+  "type": "object"
+}

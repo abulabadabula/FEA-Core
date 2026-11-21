@@ -1,0 +1,124 @@
+{
+  "$defs": {
+    "BodyNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "delta_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Delta Xyz",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "indices",
+        "delta_xyz"
+      ],
+      "title": "BodyNode",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "reference_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Reference Node Id",
+      "type": "string"
+    },
+    "reference_coordinates": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Reference Coordinates",
+      "type": "array"
+    },
+    "reference_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Reference Indices",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/BodyNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "support_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Support Indices",
+      "type": "array"
+    },
+    "length_scale": {
+      "exclusiveMinimum": 0,
+      "title": "Length Scale",
+      "type": "number"
+    },
+    "kinematics": {
+      "const": "linearized_rigid_body",
+      "default": "linearized_rigid_body",
+      "title": "Kinematics",
+      "type": "string"
+    },
+    "rotations": {
+      "const": "same_as_reference",
+      "default": "same_as_reference",
+      "title": "Rotations",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "reference_node_id",
+    "reference_coordinates",
+    "reference_indices",
+    "nodes",
+    "support_indices",
+    "length_scale"
+  ],
+  "title": "BodyGroup",
+  "type": "object"
+}

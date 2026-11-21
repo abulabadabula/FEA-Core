@@ -1,0 +1,45 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "csr",
+      "default": "csr",
+      "title": "Format",
+      "type": "string"
+    },
+    "size": {
+      "minimum": 1,
+      "title": "Size",
+      "type": "integer"
+    },
+    "indptr": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Indptr",
+      "type": "array"
+    },
+    "indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Indices",
+      "type": "array"
+    },
+    "data": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Data",
+      "type": "array"
+    }
+  },
+  "required": [
+    "size",
+    "indptr",
+    "indices",
+    "data"
+  ],
+  "title": "SparseMatrix",
+  "type": "object"
+}

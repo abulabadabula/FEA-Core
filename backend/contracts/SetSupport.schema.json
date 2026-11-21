@@ -1,0 +1,82 @@
+{
+  "$defs": {
+    "Support": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "fixed_dofs": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Fixed Dofs",
+          "type": "array"
+        },
+        "coordinate_system": {
+          "const": "global",
+          "default": "global",
+          "title": "Coordinate System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_id",
+        "fixed_dofs"
+      ],
+      "title": "Support",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "const": "SetSupport",
+      "title": "Op",
+      "type": "string"
+    },
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "expected": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Support"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "support": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Support"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "required": [
+    "op",
+    "node_id",
+    "expected",
+    "support"
+  ],
+  "title": "SetSupport",
+  "type": "object"
+}

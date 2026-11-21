@@ -1,0 +1,43 @@
+{
+  "environment": {
+    "PYTHONUTF8": "1",
+    "FEA_NATIVE_EVIDENCE_STEP": "R13",
+    "FEA_NATIVE_EVIDENCE_RUN": "S10",
+    "FEA_TEST_RUNTIME_PYTHON": "backend/.venv-native/Scripts/python.exe"
+  },
+  "commands": [
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/ruff.exe check tests/r13_scale_cases.py tests/numerical/native3d/test_scale_expectations.py tests/integration/db/test_r13_scale.py scripts/probe_r13_reference_uncertainty.py"
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe -m pytest tests/numerical/native3d/test_scale_expectations.py tests/numerical/native3d/test_sparse_reference.py tests/numerical/native3d/test_sparse_quality_gate.py tests/contracts/test_sparse_quality_pipeline.py -q --native-report=examples/native-completion/R13/S10/native-focused.json --junitxml=examples/native-completion/R13/S10/native-focused.xml"
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_scale.py --timeout-seconds 900",
+      "scope": "Initial5-case profile 4passed/1failed; corrected final profile retained separately; job caps remain60s, wall probe30s."
+    },
+    {
+      "cwd": ".",
+      "command": "backend/.venv-native/Scripts/python.exe -I backend/scripts/probe_r13_reference_uncertainty.py backend/examples/native-completion/R13/S10/initial-pg/scale-480-capacity.json backend/examples/native-completion/R13/S10/uncertainty-480.json",
+      "scope": "Read-only actual reference trace in geometric and frozen-DOF order; diagnostic timings excluded from resource evidence."
+    },
+    {
+      "cwd": ".",
+      "command": "Isolated installed runtime byte/version/wheel check against R13/S9/installed-audit.json",
+      "scope": "Exact application/migration/resource bytes and34 distribution versions match; no rebuild/install performed."
+    },
+    {
+      "cwd": "backend",
+      "command": ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r13_scale.py --timeout-seconds 900",
+      "scope": "Third full profile after explicit child-OS versus parent-frozen-deadline distinction; logs postgres-scale-complete.log. Final outcome recorded separately."
+    }
+  ],
+  "initial_failures": [
+    "One new oracle assertion required an exact floating-point mass sum at seven stations; corrected to one ULP, FE tolerances unchanged. Initial1failed/50passed retained; pre-boundary51pass and final52pass separately retained.",
+    "Initial480 capacity assertion allowed only wall exhaustion; actual independent reference refused inertia uncertainty. InitialPG4pass/1fail retained, including stopped failed database. Capacity assertion now verifies explicit numerical refusal/no publication without qualifying480; final profile rerun in full.",
+    "Second full PG profile4passed/1failed: child completed inside its process cap, but the frozen job publication deadline expired. Real queue reaper refused publication; old harness wrongly required an OS timeout. Corrected harness requires actual reaped job and zero-exit completed/known-refusal child for this distinct deadline path, and permits fully verified success within budget. No process/job limit changed."
+  ]
+}

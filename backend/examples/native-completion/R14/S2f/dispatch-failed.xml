@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="3" time="74.934" timestamp="2026-11-08T21:53:41.688873+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r14_queue" name="test_durable_spectrum_parent_reserve_claim_cancel[cancel]" time="25.160" /><testcase classname="tests.integration.db.test_r14_queue" name="test_durable_spectrum_parent_reserve_claim_cancel[publish]" time="27.706" /><testcase classname="tests.integration.db.test_r14_queue" name="test_durable_spectrum_parent_reserve_claim_cancel[dispatch]" time="20.269"><failure message="AttributeError: 'AnalysisJob' object has no attribute 'memory_mib'">http = (&lt;starlette.testclient.TestClient object at 0x000001CC081B5310&gt;, [{'Authorization': 'Bearer fea_FkJQ1z9zCoK3Enqc_0V0GL...orkers.runner.worker.Worker object at 0x000001CC0404D4C0&gt;, &lt;fastapi.applications.FastAPI object at 0x000001CC08C50980&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001CC0901D4F0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001CC093080E0&gt;)
+jobs = (&lt;fea_backend.application.jobs.service.JobService object at 0x000001CC091D0DD0&gt;, &lt;fea_backend.infrastructure.db.queue.PostgresWorkerQueue object at 0x000001CC091D0860&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:53657/fea_test_91ed44eafced41d38086e45a7b18a34b)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-661/test_durable_spectrum_parent_r2')
+finish = 'dispatch'
+
+    @pytest.mark.parametrize("finish", ["cancel", "publish", "dispatch"])
+    def test_durable_spectrum_parent_reserve_claim_cancel(
+        http, pipeline, jobs, admin_engine, tmp_path, finish
+    ):
+        _, _, worker, app = http
+        _, _, payload, _ = submit(http, pipeline)
+        parent = worker.tick()
+        assert isinstance(parent, PublishedModalResult)
+        plan = AnalysisPlan.model_validate(payload)
+        frozen = plan.execution.modal
+        query = SpectrumDependencyQuery(
+            settings=spectrum(),
+            modal=ModalReferenceQuery(
+                revision_id=parent.revision_id,
+                input=frozen.analysis,
+                input_hash=contract_hash(frozen),
+                mass_hash=frozen.mass_hash,
+                dependency_hash=frozen.modal_dependency_hash,
+                compiled_hash=frozen.compiled_hash,
+                mesh_hash=None,
+                implementation_hash=frozen.runtime_source_hash,
+            ),
+        )
+        task = FrozenSpectrumTask(
+            source_result_id=parent.result_id,
+            source_manifest_checksum=parent.manifest_artifact.checksum,
+            source_raw_checksum=parent.raw_artifact.checksum,
+            query=query,
+            wall_time_seconds=30,
+            memory_mib=512,
+        )
+        identity, project = pipeline[2][0], pipeline[3][0].project_id
+        scope = app.state.jobs.authorization.revalidate(identity, project, "analysis:submit")[1]
+        key = digest(b"r14-durable-spectrum-task")
+        request = contract_hash(task)
+        with app.state.jobs.work(scope) as uow:
+            job = uow.jobs.submit(
+                plan, identity, key, request, JobOptions(max_attempts=1), jobs[0].policy, spectrum=task
+            )
+            uow.commit()
+        assert job.kind == "response_spectrum" and job.reserved_ms == 30000
+        with app.state.jobs.work(scope) as uow:
+            same = uow.jobs.submit(
+                plan, identity, key, request, JobOptions(max_attempts=1), jobs[0].policy, spectrum=task
+            )
+            assert same.job_id == job.job_id
+            uow.commit()
+        with admin_engine.connect() as conn:
+            row = conn.execute(
+                select(JobRow.source_result_id, JobRow.task_payload).where(JobRow.id == job.job_id)
+            ).one()
+            assert row.source_result_id == parent.result_id and row.task_payload == task.model_dump(
+                mode="json"
+            )
+            assert inventory(conn, app.state.artifacts.store.store_id, code="BACKUP_INVALID").jobs &gt;= 2
+        with pytest.raises(BackendError):
+            app.state.results.delete(identity, project, parent.result_id)
+        if finish == "dispatch":
+            from threading import Event
+    
+            from fea_backend.workers.runner.spectrum_task import SpectrumRunner
+    
+            worker.spectrum_runner = SpectrumRunner(
+                jobs[1],
+                app.state.jobs,
+                app.state.artifacts,
+                ModalQueries(app.state.results, app.state.artifacts),
+                PostgresSpectrumPublisher(jobs[1]),
+                tmp_path / "worker",
+                Event(),
+            )
+&gt;           assert worker.tick().state == "succeeded"
+                   ^^^^^^^^^^^^^
+
+tests\integration\db\test_r14_queue.py:111: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+src\fea_backend\workers\runner\worker.py:82: in tick
+    return self._attempt(lease)
+           ^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\workers\runner\worker.py:95: in _attempt
+    result = self.run(lease)
+             ^^^^^^^^^^^^^^^
+src\fea_backend\workers\runner\worker.py:157: in run
+    return self.spectrum_runner.run(lease)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src\fea_backend\workers\runner\spectrum_task.py:62: in run
+    lease.job.memory_mib &gt; policy.memory_mib
+    ^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = AnalysisJob(kind='response_spectrum', job_id=UUID('25683de9-292e-43d7-a406-5fef0db57459'), tenant_id=UUID('3a1143eb-fc...(2026, 11, 8, 21, 54, 55, 278705, tzinfo=zoneinfo.ZoneInfo(key='Pacific/Auckland')), finished_at=None, error_code=None)
+item = 'memory_mib'
+
+    def __getattr__(self, item: str) -&gt; Any:
+        private_attributes = object.__getattribute__(self, '__private_attributes__')
+        if item in private_attributes:
+            attribute = private_attributes[item]
+            if hasattr(attribute, '__get__'):
+                return attribute.__get__(self, type(self))  # type: ignore
+    
+            try:
+                # Note: self.__pydantic_private__ cannot be None if self.__private_attributes__ has items
+                return self.__pydantic_private__[item]  # type: ignore
+            except KeyError as exc:
+                raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}') from exc
+        else:
+            # `__pydantic_extra__` can fail to be set if the model is not yet fully initialized.
+            # See `BaseModel.__repr_args__` for more details
+            try:
+                pydantic_extra = object.__getattribute__(self, '__pydantic_extra__')
+            except AttributeError:
+                pydantic_extra = None
+    
+            if pydantic_extra and item in pydantic_extra:
+                return pydantic_extra[item]
+            else:
+                if hasattr(self.__class__, item):
+                    return super().__getattribute__(item)  # Raises AttributeError if appropriate
+                else:
+                    # this is the current error
+&gt;                   raise AttributeError(f'{type(self).__name__!r} object has no attribute {item!r}')
+E                   AttributeError: 'AnalysisJob' object has no attribute 'memory_mib'
+
+.venv\Lib\site-packages\pydantic\main.py:1105: AttributeError</failure></testcase></testsuite></testsuites>

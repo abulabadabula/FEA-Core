@@ -1,0 +1,746 @@
+{
+  "stage": "offline_diaphragm_raw",
+  "version": "offline-xy-diaphragm-2d/1",
+  "implementation_hash": "sha256:2cdc0646aaa7c5560b79d8fc60b3ed63a5ccc8948d5827e0c0bc626a34038347",
+  "request_hash": "sha256:38a923063968cad9535e81dbc7a5cf128b4b93ed9da7082c081ddbb2dff06531",
+  "revision_hash": "sha256:1967a3c781a6087360b007e93c7c817d97a34849c2422a924ed78b837de08fe4",
+  "compiled_hash": "sha256:b0aa2ca2036ef943a386676285c606458acebd6fcd57631c9a200b041769b1aa",
+  "reduction": {
+    "version": "xy-diaphragm-reduction/1",
+    "application": "offline_native_transform_once",
+    "rows": [
+      [],
+      [],
+      [],
+      [],
+      [],
+      [
+        {
+          "column": 0,
+          "coefficient": 1.0
+        }
+      ],
+      [
+        {
+          "column": 1,
+          "coefficient": 1.0
+        }
+      ],
+      [
+        {
+          "column": 2,
+          "coefficient": 1.0
+        }
+      ],
+      [
+        {
+          "column": 0,
+          "coefficient": 1.0
+        },
+        {
+          "column": 2,
+          "coefficient": -2.0
+        }
+      ],
+      [
+        {
+          "column": 1,
+          "coefficient": 1.0
+        },
+        {
+          "column": 2,
+          "coefficient": 2.0
+        }
+      ]
+    ],
+    "offsets": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "representatives": [
+      5,
+      6,
+      7
+    ],
+    "equations": [
+      {
+        "constraint_id": "floor",
+        "dof": "UX",
+        "slave_index": 8,
+        "reference_index": 5,
+        "rotation_index": 7,
+        "rotation_coefficient": -2.0,
+        "convention": "u_slave-u_reference-arm*theta_reference=0"
+      },
+      {
+        "constraint_id": "floor",
+        "dof": "UY",
+        "slave_index": 9,
+        "reference_index": 6,
+        "rotation_index": 7,
+        "rotation_coefficient": 2.0,
+        "convention": "u_slave-u_reference-arm*theta_reference=0"
+      }
+    ],
+    "groups": [
+      {
+        "constraint_id": "floor",
+        "plane": "XY",
+        "reference_node_id": "r",
+        "reference_coordinates": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "reference_indices": [
+          5,
+          6,
+          7
+        ],
+        "nodes": [
+          {
+            "node_id": "r",
+            "ux_index": 5,
+            "uy_index": 6,
+            "delta_xy": [
+              0.0,
+              0.0
+            ]
+          },
+          {
+            "node_id": "s",
+            "ux_index": 8,
+            "uy_index": 9,
+            "delta_xy": [
+              2.0,
+              2.0
+            ]
+          }
+        ],
+        "support_indices": [],
+        "length_scale": 2.0,
+        "slave_rotations": "independent_original_dofs"
+      }
+    ]
+  },
+  "dof_map": {
+    "entries": [
+      {
+        "index": 0,
+        "node_id": "a0",
+        "analysis_node_id": "an:node:0",
+        "dof": "UX",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 1,
+        "node_id": "a0",
+        "analysis_node_id": "an:node:0",
+        "dof": "UY",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 2,
+        "node_id": "a0",
+        "analysis_node_id": "an:node:0",
+        "dof": "RZ",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 3,
+        "node_id": "a1",
+        "analysis_node_id": "an:node:1",
+        "dof": "UX",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 4,
+        "node_id": "a1",
+        "analysis_node_id": "an:node:1",
+        "dof": "UY",
+        "prescribed_value": 0.0
+      },
+      {
+        "index": 5,
+        "node_id": "r",
+        "analysis_node_id": "an:node:2",
+        "dof": "UX",
+        "prescribed_value": null
+      },
+      {
+        "index": 6,
+        "node_id": "r",
+        "analysis_node_id": "an:node:2",
+        "dof": "UY",
+        "prescribed_value": null
+      },
+      {
+        "index": 7,
+        "node_id": "r",
+        "analysis_node_id": "an:node:2",
+        "dof": "RZ",
+        "prescribed_value": null
+      },
+      {
+        "index": 8,
+        "node_id": "s",
+        "analysis_node_id": "an:node:3",
+        "dof": "UX",
+        "prescribed_value": null
+      },
+      {
+        "index": 9,
+        "node_id": "s",
+        "analysis_node_id": "an:node:3",
+        "dof": "UY",
+        "prescribed_value": null
+      }
+    ],
+    "free_indices": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "constrained_indices": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "nodes": [
+    {
+      "analysis_id": "an:node:0",
+      "source_id": "a0",
+      "solver_index": 0,
+      "coordinates": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "dof_indices": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "analysis_id": "an:node:1",
+      "source_id": "a1",
+      "solver_index": 1,
+      "coordinates": [
+        2.0,
+        2.0,
+        0.0
+      ],
+      "dof_indices": [
+        3,
+        4
+      ]
+    },
+    {
+      "analysis_id": "an:node:2",
+      "source_id": "r",
+      "solver_index": 2,
+      "coordinates": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "dof_indices": [
+        5,
+        6,
+        7
+      ]
+    },
+    {
+      "analysis_id": "an:node:3",
+      "source_id": "s",
+      "solver_index": 3,
+      "coordinates": [
+        2.0,
+        3.0,
+        0.0
+      ],
+      "dof_indices": [
+        8,
+        9
+      ]
+    }
+  ],
+  "stiffness": {
+    "format": "csr",
+    "size": 10,
+    "indptr": [
+      0,
+      4,
+      6,
+      10,
+      10,
+      12,
+      16,
+      18,
+      22,
+      22,
+      24
+    ],
+    "indices": [
+      0,
+      2,
+      5,
+      7,
+      1,
+      6,
+      0,
+      2,
+      5,
+      7,
+      4,
+      9,
+      0,
+      2,
+      5,
+      7,
+      1,
+      6,
+      0,
+      2,
+      5,
+      7,
+      4,
+      9
+    ],
+    "data": [
+      12000.0,
+      -6000.0,
+      -12000.0,
+      -6000.0,
+      1000.0,
+      -1000.0,
+      -6000.0,
+      4000.0,
+      6000.0,
+      2000.0,
+      1000.0,
+      -1000.0,
+      -12000.0,
+      6000.0,
+      12000.0,
+      6000.0,
+      -1000.0,
+      1000.0,
+      -6000.0,
+      2000.0,
+      6000.0,
+      4000.0,
+      -1000.0,
+      1000.0
+    ]
+  },
+  "reduced_stiffness": {
+    "format": "csr",
+    "size": 3,
+    "indptr": [
+      0,
+      2,
+      4,
+      7
+    ],
+    "indices": [
+      0,
+      2,
+      1,
+      2,
+      0,
+      1,
+      2
+    ],
+    "data": [
+      12000.0,
+      6000.0,
+      2000.0,
+      2000.0,
+      6000.0,
+      2000.0,
+      8000.0
+    ]
+  },
+  "cases": [
+    {
+      "case_id": "c",
+      "displacements": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -0.01666666666666667,
+        -0.03333333333333334,
+        0.03333333333333334,
+        -0.08333333333333334,
+        0.03333333333333334
+      ],
+      "reduced_displacements": [
+        -0.01666666666666667,
+        -0.03333333333333334,
+        0.03333333333333334
+      ],
+      "applied_loads": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        100.0,
+        0.0,
+        0.0
+      ],
+      "support_reactions": [
+        0.0,
+        33.33333333333334,
+        -33.33333333333333,
+        0.0,
+        -33.33333333333334,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "constraint_forces": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        -33.33333333333334,
+        -66.66666666666669,
+        0.0,
+        33.33333333333334
+      ],
+      "equation_multipliers": [
+        0.0,
+        33.33333333333334
+      ]
+    }
+  ],
+  "members": [
+    {
+      "entity_id": "e0",
+      "analysis_id": "an:element:0",
+      "kind": "frame2d",
+      "node_ids": [
+        "a0",
+        "r"
+      ],
+      "length": 1.0,
+      "axial_rigidity": 1000.0,
+      "bending_rigidity": 1000.0,
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "releases_i": [],
+      "releases_j": [],
+      "original_stiffness": [
+        [
+          1000.0,
+          0.0,
+          0.0,
+          -1000.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          12000.0,
+          6000.0,
+          0.0,
+          -12000.0,
+          6000.0
+        ],
+        [
+          0.0,
+          6000.0,
+          4000.0,
+          0.0,
+          -6000.0,
+          2000.0
+        ],
+        [
+          -1000.0,
+          0.0,
+          0.0,
+          1000.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          -12000.0,
+          -6000.0,
+          0.0,
+          12000.0,
+          -6000.0
+        ],
+        [
+          0.0,
+          6000.0,
+          2000.0,
+          0.0,
+          -6000.0,
+          4000.0
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "c",
+          "local_displacements": [
+            0.0,
+            0.0,
+            0.0,
+            -0.03333333333333334,
+            0.01666666666666667,
+            0.03333333333333334
+          ],
+          "end_actions": [
+            33.33333333333334,
+            -1.0436096431476471e-14,
+            -33.333333333333336,
+            -33.33333333333334,
+            1.0436096431476471e-14,
+            33.33333333333335
+          ],
+          "consistent_loads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "effective_loads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            -0.0
+          ],
+          "distributed": [
+            0.0,
+            0.0
+          ],
+          "samples": [
+            {
+              "x": 0.0,
+              "axial_force": -33.33333333333334,
+              "shear_force": -1.0436096431476471e-14,
+              "bending_moment": 33.333333333333336,
+              "axial_displacement": 0.0,
+              "transverse_displacement": 0.0
+            },
+            {
+              "x": 0.25,
+              "axial_force": -33.33333333333334,
+              "shear_force": -1.0436096431476471e-14,
+              "bending_moment": 33.333333333333336,
+              "axial_displacement": -0.008333333333333335,
+              "transverse_displacement": 0.0010416666666666667
+            },
+            {
+              "x": 0.5,
+              "axial_force": -33.33333333333334,
+              "shear_force": -1.0436096431476471e-14,
+              "bending_moment": 33.33333333333333,
+              "axial_displacement": -0.01666666666666667,
+              "transverse_displacement": 0.0041666666666666675
+            },
+            {
+              "x": 0.75,
+              "axial_force": -33.33333333333334,
+              "shear_force": -1.0436096431476471e-14,
+              "bending_moment": 33.33333333333333,
+              "axial_displacement": -0.025000000000000005,
+              "transverse_displacement": 0.009375000000000001
+            },
+            {
+              "x": 1.0,
+              "axial_force": -33.33333333333334,
+              "shear_force": -1.0436096431476471e-14,
+              "bending_moment": 33.33333333333333,
+              "axial_displacement": -0.03333333333333334,
+              "transverse_displacement": 0.01666666666666667
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "entity_id": "e1",
+      "analysis_id": "an:element:1",
+      "kind": "truss2d",
+      "node_ids": [
+        "a1",
+        "s"
+      ],
+      "length": 1.0,
+      "axial_rigidity": 1000.0,
+      "bending_rigidity": null,
+      "local_axes": [
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "releases_i": [],
+      "releases_j": [],
+      "original_stiffness": [
+        [
+          1000.0,
+          0.0,
+          -1000.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          -1000.0,
+          0.0,
+          1000.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      ],
+      "cases": [
+        {
+          "case_id": "c",
+          "local_displacements": [
+            0.0,
+            0.0,
+            0.03333333333333334,
+            0.08333333333333334
+          ],
+          "end_actions": [
+            -33.33333333333334,
+            0.0,
+            33.33333333333334,
+            0.0
+          ],
+          "consistent_loads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "effective_loads": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "distributed": [
+            0.0,
+            0.0
+          ],
+          "samples": [
+            {
+              "x": 0.0,
+              "axial_force": 33.33333333333334,
+              "shear_force": 0.0,
+              "bending_moment": 0.0,
+              "axial_displacement": 0.0,
+              "transverse_displacement": 0.0
+            },
+            {
+              "x": 0.25,
+              "axial_force": 33.33333333333334,
+              "shear_force": 0.0,
+              "bending_moment": 0.0,
+              "axial_displacement": 0.008333333333333335,
+              "transverse_displacement": 0.020833333333333336
+            },
+            {
+              "x": 0.5,
+              "axial_force": 33.33333333333334,
+              "shear_force": 0.0,
+              "bending_moment": 0.0,
+              "axial_displacement": 0.01666666666666667,
+              "transverse_displacement": 0.04166666666666667
+            },
+            {
+              "x": 0.75,
+              "axial_force": 33.33333333333334,
+              "shear_force": 0.0,
+              "bending_moment": 0.0,
+              "axial_displacement": 0.025000000000000005,
+              "transverse_displacement": 0.0625
+            },
+            {
+              "x": 1.0,
+              "axial_force": 33.33333333333334,
+              "shear_force": 0.0,
+              "bending_moment": 0.0,
+              "axial_displacement": 0.03333333333333334,
+              "transverse_displacement": 0.08333333333333334
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "condition_estimate": 11.898979485566358,
+  "condition_estimate_kind": "scaled_one_norm_lower_estimate",
+  "factorizations": 1,
+  "factorization_key": "sha256:18eef40d4c28908f62a3120131e892a3874d1ea5f52283ce786e3758eb1f76b3",
+  "force_convention": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+  "quality_certified": false,
+  "publication_ready": false
+}

@@ -1,0 +1,56 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "node_ids": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        }
+      ],
+      "title": "Node Ids",
+      "type": "array"
+    },
+    "distance": {
+      "minimum": 0,
+      "title": "Distance",
+      "type": "number"
+    },
+    "common_element_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Common Element Ids",
+      "type": "array"
+    },
+    "declared_constraint_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Declared Constraint Ids",
+      "type": "array"
+    },
+    "automatically_merged": {
+      "const": false,
+      "default": false,
+      "title": "Automatically Merged",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "node_ids",
+    "distance",
+    "common_element_ids",
+    "declared_constraint_ids"
+  ],
+  "title": "CoincidentConnectionPair",
+  "type": "object"
+}

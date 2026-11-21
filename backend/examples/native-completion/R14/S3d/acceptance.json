@@ -1,0 +1,72 @@
+{
+  "step": "R14",
+  "increment": "S3d",
+  "date": "2026-11-09",
+  "status": "PARTIAL",
+  "implemented": "Optional bounded project spectrum definitions, strict source import to canonical revision metadata, shared Apply/Remove/undo/redo/JSON/reload controls, explicit loading into separately reviewed requests",
+  "backend_contract_tests": {
+    "passed": 39,
+    "seconds": 5.37,
+    "files": [
+      "test_r14_project_spectra.py",
+      "test_r11_frontend_modal.py",
+      "test_importers.py"
+    ]
+  },
+  "frontend_tests": {
+    "passed": 25,
+    "seconds": 0.91,
+    "files": [
+      "fea-spectrum-project.test.mjs",
+      "fea-spectrum.test.mjs",
+      "fea-spectrum-session.test.mjs",
+      "fea-modal-plan.test.mjs"
+    ]
+  },
+  "typing_sources": 320,
+  "lint": "Ruff and browser node syntax passed",
+  "build": {
+    "profile": "local",
+    "typescript": "passed",
+    "vite_seconds": 21.32
+  },
+  "browser": {
+    "distinct_scenarios": 1,
+    "seconds": 138.5,
+    "dispatcher": "Worker.tick fixture with real bounded native subprocesses",
+    "apply_remove_undo_redo": true,
+    "project_json_roundtrip": true,
+    "reload": true,
+    "saved_revision_metadata_checked": true,
+    "load_definition_into_request": true,
+    "actual_sql_spectrum_job_count": 1,
+    "expected_base_FY_N": 2000,
+    "actual_base_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "relative_tolerance": 1e-10,
+    "page_errors": [],
+    "external_requests": [],
+    "project_screenshot_inspected": true
+  },
+  "source_change": "Existing backend source importer changed; total320 source files/schema0014 unchanged. Current source hashes in native manifests; old installed runtime not upgraded.",
+  "native_policy_gate_passed": true,
+  "frozen_backend_source": true,
+  "earlier_profile": {
+    "status": "failed",
+    "seconds": 88.49,
+    "reason": "Harness tried Remove without reselecting after Undo/Redo cleared selection. Corrected explicit saved-definition selection and editor wait; no app/limit/tolerance change."
+  },
+  "not_run_or_remaining": [
+    "spectrum statistical result exports and contours",
+    "unfinished-modal waiting",
+    "full cancellation/revocation/restore/concurrency/large-model browser matrix",
+    "production CLI/fresh noneditable installation/current migration qualification",
+    "broad numerical suite (numerical kernel unchanged)",
+    "Linux/cloud qualification"
+  ],
+  "evidence_profiles": {
+    "round1-failed": "run-812b8f30c2224859876e698baaab351a",
+    "final": "run-011c6b77a94645e786d31419ac7f7277"
+  },
+  "persistent_user_database_changed": false
+}

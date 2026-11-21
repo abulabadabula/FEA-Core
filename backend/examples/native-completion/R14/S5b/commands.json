@@ -1,0 +1,5 @@
+[
+  ".venv/Scripts/python.exe -m ruff check scripts/qualify_r14_restore.py tests/integration/db/test_r14_installed_restore.py tests/integration/db/test_r14_installed_failures.py (cwd backend)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_installed_failures.py --timeout-seconds 240 --no-periodic-traceback (cwd backend; FEA_NATIVE_EVIDENCE_STEP=R14 FEA_NATIVE_EVIDENCE_RUN=S5b-failures FEA_TEST_RUNTIME_PYTHON=absolute .venv-native/Scripts/python.exe)",
+  ".venv/Scripts/python.exe scripts/run_postgres_tests.py --test-path tests/integration/db/test_r14_installed_restore.py --timeout-seconds 240 --no-periodic-traceback (cwd backend; same installed runtime; evidence run S5b-restore)"
+]

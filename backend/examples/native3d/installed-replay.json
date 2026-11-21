@@ -1,0 +1,232 @@
+{
+  "suite_version": "native3d-installed-replay/1",
+  "python": "3.12.10",
+  "distribution_version": "0.1.0",
+  "numpy_version": "2.5.4",
+  "scipy_version": "1.18.1",
+  "pynite_installed": false,
+  "non_editable_install": true,
+  "installed_source_files": 216,
+  "installed_source_matches": true,
+  "cli_quality": "passed",
+  "isolated_worker_quality": "passed",
+  "measurements": {
+    "isolation": "windows-job-object/1",
+    "pid": 6280,
+    "exit_code": 0,
+    "elapsed_ms": 4264,
+    "cpu_ms": 2359,
+    "peak_memory_bytes": 130363392,
+    "log_bytes": 0,
+    "output_bytes": 48810,
+    "error_code": null
+  },
+  "tip_uy": -0.005625000000000001,
+  "expected_tip_uy": -0.005625,
+  "raw_checksum": "sha256:2657e8d68d5dc5dd845006208aebd82f98f83edc208eed67d8b0d603caf382ff",
+  "fields_checksum": "sha256:c1120d0ce56186dde544acd4fc6357b18a0bff635e878cc647bd59135b6a002b",
+  "canonical_hash": "sha256:e4dca8a2eba682ae799cf57ef352449637e8fdb27ec74d97a0b67f204578be9c",
+  "request_hash": "sha256:7cf610d897dc0ec08126deb33db71e7d398a68bb46f4f43f5cf4fd7a5bcbe6ce",
+  "analytic": {
+    "suite_version": "native-spatial-analytical/1",
+    "capabilities_hash": "sha256:9d87d3637ce13a416d9efccdf3e12b8a7bca7fe01e5380e6ba1bbb74e09749b5",
+    "source_hashes": {
+      "solvers\\native\\frame3d\\elements.py": "sha256:1a4a3dcabdd87d0fe613eb42b0fedbd9b1fbd3de6d63a9ba04c07aa5c438a421",
+      "solvers\\native\\frame3d\\kernel.py": "sha256:9d396d1bbff443981f027d7b706a1789313d40b84c840708435a253395a024f7",
+      "solvers\\native\\frame3d\\adapter.py": "sha256:8ca5c2ed5f7de941b9118f01e160271966ba6c131e235a470c637c98d4128814",
+      "solvers\\native\\frame3d\\version.py": "sha256:f367b7d953ee901da9e35e070ed13ae2469ec3021bb2cb4cbca9adb5d9463d32",
+      "solvers\\native\\frame3d\\verification.py": "sha256:d0bc2cd6a133c8f73a9b0e1ec700c12508ad93e5744da3ec8e660ffaf58f3720",
+      "solvers\\native\\elements.py": "sha256:42151e7b76c6b3511becc3e414add66c79b558d8260168f9c78ada937a9f29d3",
+      "solvers\\native\\kernel.py": "sha256:501c4ade3df82580d1fa6982ec0fbecc638506b6676f5a612d7c64164a2df7cf",
+      "domain\\spatial_results.py": "sha256:f4363da8632eafb1b6c3861e040adfbc5e4f2d800112ec2ab743f2ea70b620c5"
+    },
+    "observations": [
+      {
+        "name": "tip_action_0",
+        "observed": 1.5000000000000005e-06,
+        "expected": 1.5e-06,
+        "absolute_error": 4.235164736271502e-22,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "root_action_0",
+        "observed": -1000.0000000000002,
+        "expected": -1000,
+        "absolute_error": 2.2737367544323206e-13,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "tip_action_1",
+        "observed": 0.005625000000000001,
+        "expected": 0.005625,
+        "absolute_error": 8.673617379884035e-19,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "root_action_1",
+        "observed": -999.9999999999995,
+        "expected": -1000,
+        "absolute_error": 4.547473508864641e-13,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "tip_action_2",
+        "observed": 0.011249999999999993,
+        "expected": 0.01125,
+        "absolute_error": 6.938893903907228e-18,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "root_action_2",
+        "observed": -999.9999999999995,
+        "expected": -1000,
+        "absolute_error": 4.547473508864641e-13,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "tip_action_3",
+        "observed": 0.0039,
+        "expected": 0.0039,
+        "absolute_error": 0.0,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "root_action_3",
+        "observed": -999.9999999999999,
+        "expected": -1000,
+        "absolute_error": 1.1368683772161603e-13,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "tip_action_4",
+        "observed": 0.0037499999999999977,
+        "expected": 0.00375,
+        "absolute_error": 2.168404344971009e-18,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "root_action_4",
+        "observed": -999.9999999999989,
+        "expected": -1000,
+        "absolute_error": 1.1368683772161603e-12,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "tip_action_5",
+        "observed": 0.0018750000000000001,
+        "expected": 0.001875,
+        "absolute_error": 2.168404344971009e-19,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "root_action_5",
+        "observed": -999.9999999999998,
+        "expected": -1000,
+        "absolute_error": 2.2737367544323206e-13,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "udl_tip_1",
+        "observed": -0.0031640625000000006,
+        "expected": -0.0031640625,
+        "absolute_error": 4.336808689942018e-19,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "udl_mid_1",
+        "observed": -0.00112060546875,
+        "expected": -0.00112060546875,
+        "absolute_error": 0.0,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "udl_tip_2",
+        "observed": -0.006328124999999995,
+        "expected": -0.006328125,
+        "absolute_error": 5.204170427930421e-18,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "udl_mid_2",
+        "observed": -0.002241210937499999,
+        "expected": -0.0022412109375,
+        "absolute_error": 8.673617379884035e-19,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "self_weight",
+        "observed": -0.009935156249999993,
+        "expected": -0.00993515625,
+        "absolute_error": 6.938893903907228e-18,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      },
+      {
+        "name": "release_settlement_1",
+        "observed": 355.5555555555555,
+        "expected": 355.55555555555554,
+        "absolute_error": 5.684341886080802e-14,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "released_moment_1",
+        "observed": -4.804689979209798e-14,
+        "expected": 0,
+        "absolute_error": 4.804689979209798e-14,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "release_settlement_2",
+        "observed": 177.77777777777774,
+        "expected": 177.77777777777777,
+        "absolute_error": 2.842170943040401e-14,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "released_moment_2",
+        "observed": 0.0,
+        "expected": 0,
+        "absolute_error": 0.0,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-07
+      },
+      {
+        "name": "two_member_chain",
+        "observed": -0.005624999999999978,
+        "expected": -0.005625,
+        "absolute_error": 2.168404344971009e-17,
+        "relative_tolerance": 2e-10,
+        "absolute_tolerance": 1e-12
+      }
+    ],
+    "result_stage": "raw",
+    "quality_certified": false
+  },
+  "receipt": {
+    "capabilities_hash": "sha256:9d87d3637ce13a416d9efccdf3e12b8a7bca7fe01e5380e6ba1bbb74e09749b5",
+    "rule_ids": [
+      "native-spatial-eb-linear/1"
+    ],
+    "suite_version": "native-spatial-analytical/1",
+    "evidence_hash": "sha256:34caad457de2863a6143c1a15bea753a362cf6008701fc4fa85882a4b4e094eb"
+  }
+}

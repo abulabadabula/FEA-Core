@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="108.322" timestamp="2026-11-14T17:30:17.505504+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_cancellation[solving]" time="48.964"><failure message="AssertionError: assert (1 == 1 and None == 'CANCELLED')&#10; +  where 1 = len([ProcessMeasurements(isolation='windows-job-object/1', pid=8740, exit_code=0, elapsed_ms=7578, cpu_ms=4343, peak_memory_bytes=116510720, log_bytes=0, output_bytes=964, error_code=None)])&#10; +  and   None = ProcessMeasurements(isolation='windows-job-object/1', pid=8740, exit_code=0, elapsed_ms=7578, cpu_ms=4343, peak_memory_bytes=116510720, log_bytes=0, output_bytes=964, error_code=None).error_code">direct_http = (&lt;starlette.testclient.TestClient object at 0x000001824A2E30B0&gt;, [{'Authorization': 'Bearer fea_d4ggTrwLOWqAqjGGGkMQ0r...orkers.runner.worker.Worker object at 0x000001824A69B830&gt;, &lt;fastapi.applications.FastAPI object at 0x000001824A2C9CD0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001824BD75C70&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001824624B1A0&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54536/fea_test_6fe25ee8463c4dc3b35307b469ee3407)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-760/test_active_material_cancellat0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001824C259CD0&gt;
+boundary = 'solving'
+
+    @pytest.mark.parametrize('boundary',['solving','publication'])
+    def test_active_material_cancellation(direct_http,pipeline,admin_engine,tmp_path,monkeypatch,boundary):
+        entered,release = threading.Event(),threading.Event()
+        measurements,_ = observe_process(monkeypatch,entered if boundary == 'solving' else None)
+        document,settings = definition(40 if boundary == 'solving' else 1,many=boundary == 'solving')
+        prefix,url,job,body,auth = admit(direct_http,pipeline,document,settings)
+        publisher = PostgresMaterialStaticPublisher(direct_http[2].queue)
+        class PublicationGate:
+            def publish(self,*args):
+                entered.set(); assert release.wait(15),'Cancellation did not release publication gate'
+                return publisher.publish(*args)
+        worker = runner(direct_http,tmp_path,PublicationGate() if boundary == 'publication' else None)
+        results,errors = [],[]
+        def work():
+            try: results.append(worker.tick())
+            except BaseException as error: errors.append(error)
+        thread = threading.Thread(target=work,daemon=True);thread.start()
+        client,headers,_,_ = direct_http
+        try:
+            assert entered.wait(40),'Native child/publication boundary not reached'
+            response = client.post(prefix+f'/analysis-jobs/{job}/cancel',headers=headers[0])
+            assert response.status_code == 200 and response.json()['state'] == 'cancel_requested',response.text
+        finally:
+            release.set();thread.join(timeout=45)
+            if thread.is_alive(): worker.shutdown.set();thread.join(timeout=10)
+        assert not thread.is_alive() and not errors,errors
+        assert results and results[0] is not None and str(results[0].job_id) == job
+        status = terminal(direct_http,admin_engine,prefix,job,'cancelled',staged=boundary == 'publication')
+        assert status['job']['error_code'] == 'CANCELLED'
+&gt;       assert len(measurements) == 1 and measurements[0].error_code == ('CANCELLED' if boundary == 'solving' else None)
+E       AssertionError: assert (1 == 1 and None == 'CANCELLED')
+E        +  where 1 = len([ProcessMeasurements(isolation='windows-job-object/1', pid=8740, exit_code=0, elapsed_ms=7578, cpu_ms=4343, peak_memory_bytes=116510720, log_bytes=0, output_bytes=964, error_code=None)])
+E        +  and   None = ProcessMeasurements(isolation='windows-job-object/1', pid=8740, exit_code=0, elapsed_ms=7578, cpu_ms=4343, peak_memory_bytes=116510720, log_bytes=0, output_bytes=964, error_code=None).error_code
+
+tests\integration\db\test_r18_limits.py:103: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_revocation[solving-membership]" time="27.449"><failure message="AssertionError: assert ('failed' == 'cancelled'&#10;  &#10;  - cancelled&#10;  + failed)">direct_http = (&lt;starlette.testclient.TestClient object at 0x000001824CFE8710&gt;, [{'Authorization': 'Bearer fea_oJI9OXlhowCJVSLZ0Kufm_...orkers.runner.worker.Worker object at 0x000001824CFE8B60&gt;, &lt;fastapi.applications.FastAPI object at 0x000001824A69B2C0&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000001824BB9FDD0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000001824BD6A020&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:54536/fea_test_6fe25ee8463c4dc3b35307b469ee3407)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-760/test_active_material_revocatio0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000001824CE5A660&gt;
+kind = 'membership', boundary = 'solving'
+
+    @pytest.mark.parametrize('kind', ['credential', 'membership'])
+    @pytest.mark.parametrize('boundary', ['solving', 'publication_authorization'])
+    def test_active_material_revocation(direct_http, pipeline, admin_engine, tmp_path, monkeypatch, kind, boundary):
+        client, headers, _, _ = direct_http
+        entered, release = threading.Event(), threading.Event()
+        observations, _ = observe_process(monkeypatch, entered if boundary == 'solving' else None)
+        document, settings = definition(40 if boundary == 'solving' else 1, many=boundary == 'solving')
+        prefix, url, job_id, body, auth = admit(direct_http, pipeline, document, settings)
+        with admin_engine.connect() as conn:
+            identity = conn.scalar(select(JobRow.identity).where(JobRow.id == job_id))
+        credential_id = UUID(identity['credential_id'])
+        principal_id = UUID(identity['principal_id'])
+        tenant = pipeline[3][0].tenant_id
+        publisher = PostgresMaterialStaticPublisher(direct_http[2].queue)
+        denials = []
+    
+        class AuthorizationGate:
+            def publish(self, token, check, artifact, output, receipt):
+                def authorized(value):
+                    entered.set()
+                    assert release.wait(15), 'Revocation did not release authorization check'
+                    try: return check(value)
+                    except BackendError as error:
+                        denials.append(error.code)
+                        raise
+                return publisher.publish(token, authorized, artifact, output, receipt)
+    
+        worker = runner(direct_http, tmp_path, AuthorizationGate() if boundary != 'solving' else None)
+        thread, values, errors = start_worker(worker)
+        revoked = False
+        try:
+            assert entered.wait(40), 'Native solving/publication authorization boundary not reached'
+            with admin_engine.begin() as conn:
+                if kind == 'credential':
+                    conn.execute(update(CredentialRow).where(CredentialRow.id == credential_id).values(revoked_at=datetime.now(UTC)))
+                else:
+                    conn.execute(update(MembershipRow).where(MembershipRow.tenant_id == tenant,
+                        MembershipRow.user_id == principal_id).values(active=False))
+            revoked = True
+            for suffix in ['', '/path', '/hinges']:
+                endpoint = prefix + f'/material-static-jobs/{job_id}' + suffix
+                response = client.get(endpoint, headers=headers[0]) if not suffix else client.post(endpoint, headers=headers[0], json={'step':0} if suffix=='/hinges' else {})
+                assert response.status_code in {401, 403, 404}, response.text
+            release.set()
+            join_worker(thread, worker)
+            assert not errors and values, errors
+            with admin_engine.connect() as conn:
+                state = conn.scalar(select(JobRow.state).where(JobRow.id == job_id))
+                codes = list(conn.scalars(select(EventRow.code).where(EventRow.job_id == job_id)))
+            if boundary == 'solving':
+&gt;               assert state == 'cancelled' and 'AUTHORIZATION_REVOKED' in codes
+E               AssertionError: assert ('failed' == 'cancelled'
+E                 
+E                 - cancelled
+E                 + failed)
+
+tests\integration\db\test_r18_limits.py:205: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r18_limits" name="test_active_material_revocation[publication_authorization-membership]" time="28.084" /></testsuite></testsuites>

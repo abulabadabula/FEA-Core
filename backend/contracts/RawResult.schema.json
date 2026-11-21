@@ -1,0 +1,5256 @@
+{
+  "$defs": {
+    "AffineTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "minimum": 0,
+          "title": "Column",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "column",
+        "coefficient"
+      ],
+      "title": "AffineTerm",
+      "type": "object"
+    },
+    "BodyCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "reduced_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reduced Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "support_reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Support Reactions",
+          "type": "array"
+        },
+        "constraint_forces": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Constraint Forces",
+          "type": "array"
+        },
+        "equation_multipliers": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Equation Multipliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "reduced_displacements",
+        "applied_loads",
+        "support_reactions",
+        "constraint_forces",
+        "equation_multipliers"
+      ],
+      "title": "BodyCaseResult",
+      "type": "object"
+    },
+    "BodyEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "slave_index": {
+          "minimum": 0,
+          "title": "Slave Index",
+          "type": "integer"
+        },
+        "reference_terms": {
+          "items": {
+            "$ref": "#/$defs/BodyTerm"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "title": "Reference Terms",
+          "type": "array"
+        },
+        "convention": {
+          "const": "u_slave-sum(reference_terms)=0",
+          "default": "u_slave-sum(reference_terms)=0",
+          "title": "Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "dof",
+        "slave_index",
+        "reference_terms"
+      ],
+      "title": "BodyEquation",
+      "type": "object"
+    },
+    "BodyExecutionRaw": {
+      "additionalProperties": false,
+      "description": "Frozen production identity around uncertified planar rigid Body numerics.",
+      "properties": {
+        "schema_version": {
+          "const": "fea-body-execution/1.0",
+          "default": "fea-body-execution/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "engine": {
+          "const": "native-body-2d",
+          "default": "native-body-2d",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/BodySolveResult"
+        }
+      },
+      "required": [
+        "revision_id",
+        "plan_id",
+        "plan_hash",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "result"
+      ],
+      "title": "BodyExecutionRaw",
+      "type": "object"
+    },
+    "BodyGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        },
+        "reference_coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Reference Coordinates",
+          "type": "array"
+        },
+        "reference_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Reference Indices",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/BodyNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "support_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Support Indices",
+          "type": "array"
+        },
+        "length_scale": {
+          "exclusiveMinimum": 0,
+          "title": "Length Scale",
+          "type": "number"
+        },
+        "kinematics": {
+          "const": "linearized_rigid_body",
+          "default": "linearized_rigid_body",
+          "title": "Kinematics",
+          "type": "string"
+        },
+        "rotations": {
+          "const": "same_as_reference",
+          "default": "same_as_reference",
+          "title": "Rotations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "reference_node_id",
+        "reference_coordinates",
+        "reference_indices",
+        "nodes",
+        "support_indices",
+        "length_scale"
+      ],
+      "title": "BodyGroup",
+      "type": "object"
+    },
+    "BodyNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "delta_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Delta Xyz",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "indices",
+        "delta_xyz"
+      ],
+      "title": "BodyNode",
+      "type": "object"
+    },
+    "BodyReduction": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "rigid-body-reduction/1",
+          "default": "rigid-body-reduction/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "application": {
+          "default": "offline_transform_once",
+          "enum": [
+            "offline_transform_once",
+            "native_transform_once"
+          ],
+          "title": "Application",
+          "type": "string"
+        },
+        "dimension": {
+          "enum": [
+            2,
+            3
+          ],
+          "title": "Dimension",
+          "type": "integer"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/AffineTerm"
+            },
+            "type": "array"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "offsets": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Offsets",
+          "type": "array"
+        },
+        "representatives": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Representatives",
+          "type": "array"
+        },
+        "equations": {
+          "items": {
+            "$ref": "#/$defs/BodyEquation"
+          },
+          "maxItems": 50000,
+          "minItems": 3,
+          "title": "Equations",
+          "type": "array"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/BodyGroup"
+          },
+          "minItems": 1,
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dimension",
+        "rows",
+        "offsets",
+        "representatives",
+        "equations",
+        "groups"
+      ],
+      "title": "BodyReduction",
+      "type": "object"
+    },
+    "BodySolveResult": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "const": "offline_body_raw",
+          "default": "offline_body_raw",
+          "title": "Stage",
+          "type": "string"
+        },
+        "version": {
+          "const": "offline-rigid-body-2d/1",
+          "default": "offline-rigid-body-2d/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "request_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Request Hash",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "reduction": {
+          "$ref": "#/$defs/BodyReduction"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "reduced_stiffness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SparseMatrix"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/BodyCaseResult"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Cases",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberResult"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "exclusiveMinimum": 0,
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "condition_estimate_kind": {
+          "const": "scaled_one_norm_lower_estimate",
+          "default": "scaled_one_norm_lower_estimate",
+          "title": "Condition Estimate Kind",
+          "type": "string"
+        },
+        "factorizations": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Factorizations",
+          "type": "integer"
+        },
+        "factorization_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Factorization Key",
+          "type": "string"
+        },
+        "force_convention": {
+          "const": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "default": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "title": "Force Convention",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "publication_ready": {
+          "const": false,
+          "default": false,
+          "title": "Publication Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "implementation_hash",
+        "request_hash",
+        "revision_hash",
+        "compiled_hash",
+        "reduction",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "reduced_stiffness",
+        "cases",
+        "members",
+        "condition_estimate",
+        "factorizations",
+        "factorization_key"
+      ],
+      "title": "BodySolveResult",
+      "type": "object"
+    },
+    "BodyTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient"
+      ],
+      "title": "BodyTerm",
+      "type": "object"
+    },
+    "BuildingComponentControl": {
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "enum": [
+            "DX",
+            "DY"
+          ],
+          "title": "Component",
+          "type": "string"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "location": {
+          "$ref": "#/$defs/BuildingResultLocation"
+        }
+      },
+      "required": [
+        "component",
+        "coordinates",
+        "location"
+      ],
+      "title": "BuildingComponentControl",
+      "type": "object"
+    },
+    "BuildingResultLocation": {
+      "additionalProperties": false,
+      "properties": {
+        "building_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Building Id",
+          "type": "string"
+        },
+        "story_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Story Id",
+          "type": "string"
+        },
+        "definition_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Definition Id",
+          "type": "string"
+        },
+        "elevation": {
+          "title": "Elevation",
+          "type": "number"
+        },
+        "story_height": {
+          "exclusiveMinimum": 0,
+          "title": "Story Height",
+          "type": "number"
+        },
+        "basis": {
+          "enum": [
+            "declared_rigid_floor_reference",
+            "paired_physical_nodes",
+            "maximum_absolute_monitor_drift",
+            "componentwise_monitor_extrema",
+            "mesh_aligned_upper_assembly",
+            "mesh_aligned_pier_interface"
+          ],
+          "title": "Basis",
+          "type": "string"
+        },
+        "interface": {
+          "enum": [
+            "level",
+            "monitor",
+            "bottom",
+            "top"
+          ],
+          "title": "Interface",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Reference Node Id"
+        },
+        "monitor_pair_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Monitor Pair Id"
+        },
+        "top_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Top Node Id"
+        },
+        "bottom_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bottom Node Id"
+        }
+      },
+      "required": [
+        "building_id",
+        "story_id",
+        "definition_id",
+        "elevation",
+        "story_height",
+        "basis",
+        "interface"
+      ],
+      "title": "BuildingResultLocation",
+      "type": "object"
+    },
+    "CompiledNode": {
+      "additionalProperties": false,
+      "properties": {
+        "generated_for_member": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated For Member"
+        },
+        "rigid_reference_node_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rigid Reference Node Id"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "source_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Source Id",
+          "type": "string"
+        },
+        "solver_index": {
+          "title": "Solver Index",
+          "type": "integer"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "dof_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Dof Indices",
+          "type": "array"
+        }
+      },
+      "required": [
+        "analysis_id",
+        "source_id",
+        "solver_index",
+        "coordinates",
+        "dof_indices"
+      ],
+      "title": "CompiledNode",
+      "type": "object"
+    },
+    "DiaphragmCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "reduced_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reduced Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "support_reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Support Reactions",
+          "type": "array"
+        },
+        "constraint_forces": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Constraint Forces",
+          "type": "array"
+        },
+        "equation_multipliers": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Equation Multipliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "reduced_displacements",
+        "applied_loads",
+        "support_reactions",
+        "constraint_forces",
+        "equation_multipliers"
+      ],
+      "title": "DiaphragmCaseResult",
+      "type": "object"
+    },
+    "DiaphragmEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "slave_index": {
+          "minimum": 0,
+          "title": "Slave Index",
+          "type": "integer"
+        },
+        "reference_index": {
+          "minimum": 0,
+          "title": "Reference Index",
+          "type": "integer"
+        },
+        "rotation_index": {
+          "minimum": 0,
+          "title": "Rotation Index",
+          "type": "integer"
+        },
+        "rotation_coefficient": {
+          "title": "Rotation Coefficient",
+          "type": "number"
+        },
+        "convention": {
+          "const": "u_slave-u_reference-arm*theta_reference=0",
+          "default": "u_slave-u_reference-arm*theta_reference=0",
+          "title": "Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "dof",
+        "slave_index",
+        "reference_index",
+        "rotation_index",
+        "rotation_coefficient"
+      ],
+      "title": "DiaphragmEquation",
+      "type": "object"
+    },
+    "DiaphragmExecutionRaw": {
+      "additionalProperties": false,
+      "description": "Frozen production identity around the unchanged uncertified numerical payload.",
+      "properties": {
+        "schema_version": {
+          "const": "fea-diaphragm-execution/1.0",
+          "default": "fea-diaphragm-execution/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "engine": {
+          "const": "native-diaphragm-2d",
+          "default": "native-diaphragm-2d",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/DiaphragmSolveResult"
+        }
+      },
+      "required": [
+        "revision_id",
+        "plan_id",
+        "plan_hash",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "result"
+      ],
+      "title": "DiaphragmExecutionRaw",
+      "type": "object"
+    },
+    "DiaphragmGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "plane": {
+          "const": "XY",
+          "default": "XY",
+          "title": "Plane",
+          "type": "string"
+        },
+        "reference_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Reference Node Id",
+          "type": "string"
+        },
+        "reference_coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Reference Coordinates",
+          "type": "array"
+        },
+        "reference_indices": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "title": "Reference Indices",
+          "type": "array"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "support_indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Support Indices",
+          "type": "array"
+        },
+        "length_scale": {
+          "exclusiveMinimum": 0,
+          "title": "Length Scale",
+          "type": "number"
+        },
+        "slave_rotations": {
+          "const": "independent_original_dofs",
+          "default": "independent_original_dofs",
+          "title": "Slave Rotations",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "reference_node_id",
+        "reference_coordinates",
+        "reference_indices",
+        "nodes",
+        "support_indices",
+        "length_scale"
+      ],
+      "title": "DiaphragmGroup",
+      "type": "object"
+    },
+    "DiaphragmNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "ux_index": {
+          "minimum": 0,
+          "title": "Ux Index",
+          "type": "integer"
+        },
+        "uy_index": {
+          "minimum": 0,
+          "title": "Uy Index",
+          "type": "integer"
+        },
+        "delta_xy": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Delta Xy",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "ux_index",
+        "uy_index",
+        "delta_xy"
+      ],
+      "title": "DiaphragmNode",
+      "type": "object"
+    },
+    "DiaphragmReduction": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "xy-diaphragm-reduction/1",
+          "default": "xy-diaphragm-reduction/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "application": {
+          "default": "offline_native_transform_once",
+          "enum": [
+            "offline_native_transform_once",
+            "native_transform_once"
+          ],
+          "title": "Application",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/AffineTerm"
+            },
+            "type": "array"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "offsets": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Offsets",
+          "type": "array"
+        },
+        "representatives": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Representatives",
+          "type": "array"
+        },
+        "equations": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmEquation"
+          },
+          "maxItems": 50000,
+          "minItems": 2,
+          "title": "Equations",
+          "type": "array"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmGroup"
+          },
+          "minItems": 1,
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rows",
+        "offsets",
+        "representatives",
+        "equations",
+        "groups"
+      ],
+      "title": "DiaphragmReduction",
+      "type": "object"
+    },
+    "DiaphragmSolveResult": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "const": "offline_diaphragm_raw",
+          "default": "offline_diaphragm_raw",
+          "title": "Stage",
+          "type": "string"
+        },
+        "version": {
+          "const": "offline-xy-diaphragm-2d/1",
+          "default": "offline-xy-diaphragm-2d/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "request_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Request Hash",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "reduction": {
+          "$ref": "#/$defs/DiaphragmReduction"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "reduced_stiffness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SparseMatrix"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/DiaphragmCaseResult"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Cases",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberResult"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "exclusiveMinimum": 0,
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "condition_estimate_kind": {
+          "const": "scaled_one_norm_lower_estimate",
+          "default": "scaled_one_norm_lower_estimate",
+          "title": "Condition Estimate Kind",
+          "type": "string"
+        },
+        "factorizations": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Factorizations",
+          "type": "integer"
+        },
+        "factorization_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Factorization Key",
+          "type": "string"
+        },
+        "force_convention": {
+          "const": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "default": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "title": "Force Convention",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "publication_ready": {
+          "const": false,
+          "default": false,
+          "title": "Publication Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "implementation_hash",
+        "request_hash",
+        "revision_hash",
+        "compiled_hash",
+        "reduction",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "reduced_stiffness",
+        "cases",
+        "members",
+        "condition_estimate",
+        "factorizations",
+        "factorization_key"
+      ],
+      "title": "DiaphragmSolveResult",
+      "type": "object"
+    },
+    "DirectionMass": {
+      "additionalProperties": false,
+      "properties": {
+        "direction": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ"
+          ],
+          "title": "Direction",
+          "type": "string"
+        },
+        "represented_mass_kg": {
+          "title": "Represented Mass Kg",
+          "type": "number"
+        },
+        "accessible_mass_kg": {
+          "title": "Accessible Mass Kg",
+          "type": "number"
+        },
+        "captured_mass_kg": {
+          "title": "Captured Mass Kg",
+          "type": "number"
+        },
+        "accessible_ratio": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Accessible Ratio"
+        }
+      },
+      "required": [
+        "direction",
+        "represented_mass_kg",
+        "accessible_mass_kg",
+        "captured_mass_kg",
+        "accessible_ratio"
+      ],
+      "title": "DirectionMass",
+      "type": "object"
+    },
+    "DofEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "analysis_node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "prescribed_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Prescribed Value"
+        }
+      },
+      "required": [
+        "index",
+        "node_id",
+        "analysis_node_id",
+        "dof",
+        "prescribed_value"
+      ],
+      "title": "DofEntry",
+      "type": "object"
+    },
+    "DofMap": {
+      "additionalProperties": false,
+      "properties": {
+        "entries": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/DofEntry"
+          },
+          "title": "Entries",
+          "type": "array"
+        },
+        "free_indices": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Free Indices",
+          "type": "array"
+        },
+        "constrained_indices": {
+          "default": [],
+          "items": {
+            "type": "integer"
+          },
+          "title": "Constrained Indices",
+          "type": "array"
+        }
+      },
+      "title": "DofMap",
+      "type": "object"
+    },
+    "EqualCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "reduced_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reduced Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "support_reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Support Reactions",
+          "type": "array"
+        },
+        "constraint_forces": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Constraint Forces",
+          "type": "array"
+        },
+        "equation_multipliers": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Equation Multipliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "reduced_displacements",
+        "applied_loads",
+        "support_reactions",
+        "constraint_forces",
+        "equation_multipliers"
+      ],
+      "title": "EqualCaseResult",
+      "type": "object"
+    },
+    "EqualEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "primary_index": {
+          "minimum": 0,
+          "title": "Primary Index",
+          "type": "integer"
+        },
+        "secondary_index": {
+          "minimum": 0,
+          "title": "Secondary Index",
+          "type": "integer"
+        },
+        "sign_convention": {
+          "const": "u_secondary_minus_u_primary_equals_zero",
+          "default": "u_secondary_minus_u_primary_equals_zero",
+          "title": "Sign Convention",
+          "type": "string"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "dof",
+        "primary_index",
+        "secondary_index"
+      ],
+      "title": "EqualEquation",
+      "type": "object"
+    },
+    "EqualExecutionRaw": {
+      "additionalProperties": false,
+      "description": "Frozen production identity around the unchanged uncertified numerical payload.",
+      "properties": {
+        "schema_version": {
+          "const": "fea-equal-execution/1.0",
+          "default": "fea-equal-execution/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "engine": {
+          "const": "native-equal-2d",
+          "default": "native-equal-2d",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/EqualSolveResult"
+        }
+      },
+      "required": [
+        "revision_id",
+        "plan_id",
+        "plan_hash",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "result"
+      ],
+      "title": "EqualExecutionRaw",
+      "type": "object"
+    },
+    "EqualReduction": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "equal-reduction/1",
+          "default": "equal-reduction/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "application": {
+          "default": "offline_native_transform_once",
+          "enum": [
+            "offline_native_transform_once",
+            "native_transform_once"
+          ],
+          "title": "Application",
+          "type": "string"
+        },
+        "column_map": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Column Map",
+          "type": "array"
+        },
+        "offsets": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Offsets",
+          "type": "array"
+        },
+        "representatives": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Representatives",
+          "type": "array"
+        },
+        "equations": {
+          "items": {
+            "$ref": "#/$defs/EqualEquation"
+          },
+          "maxItems": 50000,
+          "minItems": 1,
+          "title": "Equations",
+          "type": "array"
+        }
+      },
+      "required": [
+        "column_map",
+        "offsets",
+        "representatives",
+        "equations"
+      ],
+      "title": "EqualReduction",
+      "type": "object"
+    },
+    "EqualSolveResult": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "const": "offline_equal_raw",
+          "default": "offline_equal_raw",
+          "title": "Stage",
+          "type": "string"
+        },
+        "version": {
+          "const": "offline-equal-2d/1",
+          "default": "offline-equal-2d/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "request_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Request Hash",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "reduction": {
+          "$ref": "#/$defs/EqualReduction"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "reduced_stiffness": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SparseMatrix"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/EqualCaseResult"
+          },
+          "maxItems": 32,
+          "minItems": 1,
+          "title": "Cases",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberResult"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "exclusiveMinimum": 0,
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "condition_estimate_kind": {
+          "const": "scaled_one_norm_lower_estimate",
+          "default": "scaled_one_norm_lower_estimate",
+          "title": "Condition Estimate Kind",
+          "type": "string"
+        },
+        "factorizations": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Factorizations",
+          "type": "integer"
+        },
+        "factorization_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Factorization Key",
+          "type": "string"
+        },
+        "force_convention": {
+          "const": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "default": "K_u_equals_f_plus_support_plus_C_transpose_lambda",
+          "title": "Force Convention",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "publication_ready": {
+          "const": false,
+          "default": false,
+          "title": "Publication Ready",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "implementation_hash",
+        "request_hash",
+        "revision_hash",
+        "compiled_hash",
+        "reduction",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "reduced_stiffness",
+        "cases",
+        "members",
+        "condition_estimate",
+        "factorizations",
+        "factorization_key"
+      ],
+      "title": "EqualSolveResult",
+      "type": "object"
+    },
+    "Issue": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "pointer": {
+          "default": "",
+          "title": "Pointer",
+          "type": "string"
+        },
+        "entity_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Entity Ids",
+          "type": "array"
+        },
+        "stage": {
+          "enum": [
+            "input",
+            "reference",
+            "geometry",
+            "physical",
+            "capability",
+            "numerical"
+          ],
+          "title": "Stage",
+          "type": "string"
+        },
+        "severity": {
+          "default": "error",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "stage"
+      ],
+      "title": "Issue",
+      "type": "object"
+    },
+    "MassContribution": {
+      "additionalProperties": false,
+      "properties": {
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "target_id": {
+          "title": "Target Id",
+          "type": "string"
+        },
+        "origin": {
+          "enum": [
+            "density",
+            "nodal",
+            "load"
+          ],
+          "title": "Origin",
+          "type": "string"
+        },
+        "mass_kg": {
+          "title": "Mass Kg",
+          "type": "number"
+        },
+        "distribution": {
+          "enum": [
+            "nodal_translation",
+            "elastic_end_lumps",
+            "surface_shape_lumps",
+            "rigid_line"
+          ],
+          "title": "Distribution",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "target_id",
+        "origin",
+        "mass_kg",
+        "distribution"
+      ],
+      "title": "MassContribution",
+      "type": "object"
+    },
+    "MassDefinition": {
+      "additionalProperties": false,
+      "properties": {
+        "model": {
+          "const": "lumped_translation_with_rigid_line_inertia/1",
+          "default": "lumped_translation_with_rigid_line_inertia/1",
+          "title": "Model",
+          "type": "string"
+        },
+        "element_self_mass": {
+          "default": false,
+          "title": "Element Self Mass",
+          "type": "boolean"
+        },
+        "nodal": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NodalMass"
+          },
+          "maxItems": 6000,
+          "title": "Nodal",
+          "type": "array"
+        },
+        "load_patterns": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/PatternFactor"
+          },
+          "maxItems": 32,
+          "title": "Load Patterns",
+          "type": "array"
+        },
+        "projection": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Projection"
+        },
+        "gravity_m_s2": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Gravity M S2"
+        }
+      },
+      "title": "MassDefinition",
+      "type": "object"
+    },
+    "MemberSample": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "axial_force": {
+          "title": "Axial Force",
+          "type": "number"
+        },
+        "shear_force": {
+          "title": "Shear Force",
+          "type": "number"
+        },
+        "bending_moment": {
+          "title": "Bending Moment",
+          "type": "number"
+        },
+        "axial_displacement": {
+          "title": "Axial Displacement",
+          "type": "number"
+        },
+        "transverse_displacement": {
+          "title": "Transverse Displacement",
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "axial_force",
+        "shear_force",
+        "bending_moment",
+        "axial_displacement",
+        "transverse_displacement"
+      ],
+      "title": "MemberSample",
+      "type": "object"
+    },
+    "ModalAdmissionBound": {
+      "additionalProperties": false,
+      "properties": {
+        "lower": {
+          "exclusiveMinimum": 0,
+          "title": "Lower",
+          "type": "number"
+        },
+        "upper": {
+          "exclusiveMinimum": 0,
+          "title": "Upper",
+          "type": "number"
+        },
+        "reconstruction_error": {
+          "minimum": 0,
+          "title": "Reconstruction Error",
+          "type": "number"
+        },
+        "factor_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Factor Nnz",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "lower",
+        "upper",
+        "reconstruction_error",
+        "factor_nnz"
+      ],
+      "title": "ModalAdmissionBound",
+      "type": "object"
+    },
+    "ModalRawResult": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "fea-modal-raw/1",
+          "default": "fea-modal-raw/1",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "input_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/ModalResult"
+        }
+      },
+      "required": [
+        "input_hash",
+        "result"
+      ],
+      "title": "ModalRawResult",
+      "type": "object"
+    },
+    "ModalResult": {
+      "additionalProperties": false,
+      "properties": {
+        "solver_diagnostics": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ModalSparseDiagnostics"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "analysis": {
+          "const": "modal",
+          "default": "modal",
+          "title": "Analysis",
+          "type": "string"
+        },
+        "dependency_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Dependency Hash",
+          "type": "string"
+        },
+        "runtime_source_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Runtime Source Hash",
+          "type": "string"
+        },
+        "mass_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Mass Hash",
+          "type": "string"
+        },
+        "mass_definition": {
+          "$ref": "#/$defs/MassDefinition"
+        },
+        "settings": {
+          "$ref": "#/$defs/ModalSettings"
+        },
+        "method": {
+          "default": "reciprocal_symmetric_dense/1",
+          "enum": [
+            "reciprocal_symmetric_dense/1",
+            "reciprocal_sparse_coordinate/1"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "normalization": {
+          "const": "max_translation_one; translation=1,rotation=1/m",
+          "default": "max_translation_one; translation=1,rotation=1/m",
+          "title": "Normalization",
+          "type": "string"
+        },
+        "shape_is_physical_displacement": {
+          "const": false,
+          "default": false,
+          "title": "Shape Is Physical Displacement",
+          "type": "boolean"
+        },
+        "modes": {
+          "items": {
+            "$ref": "#/$defs/Mode"
+          },
+          "title": "Modes",
+          "type": "array"
+        },
+        "direction_mass": {
+          "items": {
+            "$ref": "#/$defs/DirectionMass"
+          },
+          "title": "Direction Mass",
+          "type": "array"
+        },
+        "mass_contributions": {
+          "items": {
+            "$ref": "#/$defs/MassContribution"
+          },
+          "title": "Mass Contributions",
+          "type": "array"
+        },
+        "reduced_dofs": {
+          "title": "Reduced Dofs",
+          "type": "integer"
+        },
+        "resolved_finite_modes": {
+          "title": "Resolved Finite Modes",
+          "type": "integer"
+        },
+        "orthogonality_error": {
+          "title": "Orthogonality Error",
+          "type": "number"
+        }
+      },
+      "required": [
+        "dependency_hash",
+        "runtime_source_hash",
+        "mass_hash",
+        "mass_definition",
+        "settings",
+        "modes",
+        "direction_mass",
+        "mass_contributions",
+        "reduced_dofs",
+        "resolved_finite_modes",
+        "orthogonality_error"
+      ],
+      "title": "ModalResult",
+      "type": "object"
+    },
+    "ModalSettings": {
+      "additionalProperties": false,
+      "properties": {
+        "method": {
+          "anyOf": [
+            {
+              "enum": [
+                "reciprocal_symmetric_dense/1",
+                "reciprocal_sparse_coordinate/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Method"
+        },
+        "verification": {
+          "anyOf": [
+            {
+              "enum": [
+                "dense_spectral/1",
+                "sparse_inertia/1"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Verification"
+        },
+        "modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Modes",
+          "type": "integer"
+        },
+        "max_reduced_dofs": {
+          "default": 600,
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Max Reduced Dofs",
+          "type": "integer"
+        },
+        "residual_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Residual Tolerance",
+          "type": "number"
+        },
+        "orthogonality_tolerance": {
+          "default": 1e-08,
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Orthogonality Tolerance",
+          "type": "number"
+        }
+      },
+      "required": [
+        "modes"
+      ],
+      "title": "ModalSettings",
+      "type": "object"
+    },
+    "ModalSparseDiagnostics": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "native-modal-sparse-diagnostics/1",
+          "default": "native-modal-sparse-diagnostics/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "reduced_dofs": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Reduced Dofs",
+          "type": "integer"
+        },
+        "finite_modes": {
+          "maximum": 1200,
+          "minimum": 1,
+          "title": "Finite Modes",
+          "type": "integer"
+        },
+        "massless_dofs": {
+          "maximum": 1200,
+          "minimum": 0,
+          "title": "Massless Dofs",
+          "type": "integer"
+        },
+        "requested_modes": {
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Requested Modes",
+          "type": "integer"
+        },
+        "matrix_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Matrix Nnz",
+          "type": "integer"
+        },
+        "pair_factor_nnz": {
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Pair Factor Nnz",
+          "type": "integer"
+        },
+        "mass_factor_columns": {
+          "maximum": 2400,
+          "minimum": 1,
+          "title": "Mass Factor Columns",
+          "type": "integer"
+        },
+        "mass_factor_nnz": {
+          "maximum": 200000,
+          "minimum": 1,
+          "title": "Mass Factor Nnz",
+          "type": "integer"
+        },
+        "arpack_inverse_applications": {
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Arpack Inverse Applications",
+          "type": "integer"
+        },
+        "refinement_inverse_applications": {
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Refinement Inverse Applications",
+          "type": "integer"
+        },
+        "inverse_applications": {
+          "maximum": 2000000,
+          "minimum": 1,
+          "title": "Inverse Applications",
+          "type": "integer"
+        },
+        "refinement_steps": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Refinement Steps",
+          "type": "integer"
+        },
+        "projected_modes": {
+          "maximum": 256,
+          "minimum": 0,
+          "title": "Projected Modes",
+          "type": "integer"
+        },
+        "arpack_iteration_limit": {
+          "const": 1000,
+          "default": 1000,
+          "title": "Arpack Iteration Limit",
+          "type": "integer"
+        },
+        "eigenpair_tolerance": {
+          "maximum": 1e-05,
+          "minimum": 1e-12,
+          "title": "Eigenpair Tolerance",
+          "type": "number"
+        },
+        "eigenpair_elapsed_seconds": {
+          "minimum": 0,
+          "title": "Eigenpair Elapsed Seconds",
+          "type": "number"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/ModalAdmissionBound"
+        },
+        "active_mass": {
+          "$ref": "#/$defs/ModalAdmissionBound"
+        },
+        "reciprocal_lower": {
+          "exclusiveMinimum": 0,
+          "title": "Reciprocal Lower",
+          "type": "number"
+        },
+        "reciprocal_upper": {
+          "exclusiveMinimum": 0,
+          "title": "Reciprocal Upper",
+          "type": "number"
+        },
+        "range_iteration_limit": {
+          "const": 1000,
+          "default": 1000,
+          "title": "Range Iteration Limit",
+          "type": "integer"
+        },
+        "range_iterations_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "integer"
+            }
+          ],
+          "title": "Range Iterations Xyz",
+          "type": "array"
+        },
+        "range_residuals_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Range Residuals Xyz",
+          "type": "array"
+        },
+        "range_condition_estimates_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Range Condition Estimates Xyz",
+          "type": "array"
+        }
+      },
+      "required": [
+        "reduced_dofs",
+        "finite_modes",
+        "massless_dofs",
+        "requested_modes",
+        "matrix_nnz",
+        "pair_factor_nnz",
+        "mass_factor_columns",
+        "mass_factor_nnz",
+        "arpack_inverse_applications",
+        "refinement_inverse_applications",
+        "inverse_applications",
+        "refinement_steps",
+        "projected_modes",
+        "eigenpair_tolerance",
+        "eigenpair_elapsed_seconds",
+        "stiffness",
+        "active_mass",
+        "reciprocal_lower",
+        "reciprocal_upper",
+        "range_iterations_xyz",
+        "range_residuals_xyz",
+        "range_condition_estimates_xyz"
+      ],
+      "title": "ModalSparseDiagnostics",
+      "type": "object"
+    },
+    "Mode": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "frequency_hz": {
+          "exclusiveMinimum": 0,
+          "title": "Frequency Hz",
+          "type": "number"
+        },
+        "period_s": {
+          "exclusiveMinimum": 0,
+          "title": "Period S",
+          "type": "number"
+        },
+        "eigenvalue_rad2_s2": {
+          "exclusiveMinimum": 0,
+          "title": "Eigenvalue Rad2 S2",
+          "type": "number"
+        },
+        "shape": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Shape",
+          "type": "array"
+        },
+        "modal_mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Modal Mass Kg",
+          "type": "number"
+        },
+        "participation_xyz": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Participation Xyz",
+          "type": "array"
+        },
+        "effective_mass_xyz_kg": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Effective Mass Xyz Kg",
+          "type": "array"
+        },
+        "residual_relative": {
+          "title": "Residual Relative",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "frequency_hz",
+        "period_s",
+        "eigenvalue_rad2_s2",
+        "shape",
+        "modal_mass_kg",
+        "participation_xyz",
+        "effective_mass_xyz_kg",
+        "residual_relative"
+      ],
+      "title": "Mode",
+      "type": "object"
+    },
+    "NativeCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reactions",
+          "type": "array"
+        },
+        "measurements": {
+          "$ref": "#/$defs/NumericalMeasurements"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "applied_loads",
+        "reactions",
+        "measurements"
+      ],
+      "title": "NativeCaseResult",
+      "type": "object"
+    },
+    "NativeMemberCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Local Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "End Actions",
+          "type": "array"
+        },
+        "consistent_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Consistent Loads",
+          "type": "array"
+        },
+        "effective_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Effective Loads",
+          "type": "array"
+        },
+        "distributed": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Distributed",
+          "type": "array"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/MemberSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_displacements",
+        "end_actions",
+        "consistent_loads",
+        "effective_loads",
+        "distributed",
+        "samples"
+      ],
+      "title": "NativeMemberCase",
+      "type": "object"
+    },
+    "NativeMemberResult": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "frame2d",
+            "truss2d"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "length": {
+          "exclusiveMinimum": 0,
+          "title": "Length",
+          "type": "number"
+        },
+        "axial_rigidity": {
+          "exclusiveMinimum": 0,
+          "title": "Axial Rigidity",
+          "type": "number"
+        },
+        "bending_rigidity": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Bending Rigidity"
+        },
+        "local_axes": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Local Axes",
+          "type": "array"
+        },
+        "releases_i": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        },
+        "original_stiffness": {
+          "items": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          },
+          "title": "Original Stiffness",
+          "type": "array"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberCase"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "analysis_id",
+        "kind",
+        "node_ids",
+        "length",
+        "axial_rigidity",
+        "bending_rigidity",
+        "local_axes",
+        "releases_i",
+        "releases_j",
+        "original_stiffness",
+        "cases"
+      ],
+      "title": "NativeMemberResult",
+      "type": "object"
+    },
+    "NativeRawData": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "fea-native-raw/1.0",
+          "default": "fea-native-raw/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "result_stage": {
+          "const": "raw",
+          "default": "raw",
+          "title": "Result Stage",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "engine": {
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/NativeCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        },
+        "members": {
+          "items": {
+            "$ref": "#/$defs/NativeMemberResult"
+          },
+          "title": "Members",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "condition_estimate_kind": {
+          "const": "scaled_one_norm_lower_estimate",
+          "default": "scaled_one_norm_lower_estimate",
+          "title": "Condition Estimate Kind",
+          "type": "string"
+        },
+        "factorization_key": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Factorization Key",
+          "type": "string"
+        },
+        "factorizations": {
+          "title": "Factorizations",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision_id",
+        "plan_id",
+        "revision_hash",
+        "plan_hash",
+        "compiled_hash",
+        "engine",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "cases",
+        "members",
+        "condition_estimate",
+        "factorization_key",
+        "factorizations"
+      ],
+      "title": "NativeRawData",
+      "type": "object"
+    },
+    "NodalMass": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "mass_kg": {
+          "exclusiveMinimum": 0,
+          "title": "Mass Kg",
+          "type": "number"
+        }
+      },
+      "required": [
+        "node_id",
+        "mass_kg"
+      ],
+      "title": "NodalMass",
+      "type": "object"
+    },
+    "NumericalMeasurements": {
+      "additionalProperties": false,
+      "properties": {
+        "free_residual": {
+          "title": "Free Residual",
+          "type": "number"
+        },
+        "equilibrium": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Equilibrium",
+          "type": "array"
+        },
+        "equilibrium_relative": {
+          "title": "Equilibrium Relative",
+          "type": "number"
+        },
+        "energy_basis": {
+          "const": "condensed_nodal",
+          "default": "condensed_nodal",
+          "title": "Energy Basis",
+          "type": "string"
+        },
+        "discrete_strain_energy": {
+          "title": "Discrete Strain Energy",
+          "type": "number"
+        },
+        "load_work": {
+          "title": "Load Work",
+          "type": "number"
+        },
+        "prescribed_work": {
+          "title": "Prescribed Work",
+          "type": "number"
+        },
+        "energy_relative": {
+          "title": "Energy Relative",
+          "type": "number"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "free_residual",
+        "equilibrium",
+        "equilibrium_relative",
+        "discrete_strain_energy",
+        "load_work",
+        "prescribed_work",
+        "energy_relative"
+      ],
+      "title": "NumericalMeasurements",
+      "type": "object"
+    },
+    "PatternFactor": {
+      "additionalProperties": false,
+      "properties": {
+        "pattern_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Pattern Id",
+          "type": "string"
+        },
+        "factor": {
+          "title": "Factor",
+          "type": "number"
+        }
+      },
+      "required": [
+        "pattern_id",
+        "factor"
+      ],
+      "title": "PatternFactor",
+      "type": "object"
+    },
+    "PlaneElementResult": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "topology": {
+          "enum": [
+            "plane3",
+            "plane4"
+          ],
+          "title": "Topology",
+          "type": "string"
+        },
+        "formulation": {
+          "enum": [
+            "plane-stress",
+            "plane-strain"
+          ],
+          "title": "Formulation",
+          "type": "string"
+        },
+        "basis": {
+          "const": "raw_integration_points_global_XY",
+          "default": "raw_integration_points_global_XY",
+          "title": "Basis",
+          "type": "string"
+        },
+        "smoothed": {
+          "const": false,
+          "default": false,
+          "title": "Smoothed",
+          "type": "boolean"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/PlaneIntegrationPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "case_id",
+        "topology",
+        "formulation",
+        "points"
+      ],
+      "title": "PlaneElementResult",
+      "type": "object"
+    },
+    "PlaneExecutionRaw": {
+      "additionalProperties": false,
+      "description": "Frozen production identity around an unchanged portable mathematical payload.",
+      "properties": {
+        "schema_version": {
+          "const": "fea-plane-execution/1.0",
+          "default": "fea-plane-execution/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "engine": {
+          "const": "native-plane-2d",
+          "default": "native-plane-2d",
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "result": {
+          "$ref": "#/$defs/PlaneSolveResult"
+        }
+      },
+      "required": [
+        "revision_id",
+        "plan_id",
+        "plan_hash",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "result"
+      ],
+      "title": "PlaneExecutionRaw",
+      "type": "object"
+    },
+    "PlaneIntegrationPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "natural_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Natural Coordinates",
+          "type": "array"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "integration_measure": {
+          "exclusiveMinimum": 0,
+          "title": "Integration Measure",
+          "type": "number"
+        },
+        "strain": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Strain",
+          "type": "array"
+        },
+        "stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Stress",
+          "type": "array"
+        },
+        "epsilon_zz": {
+          "title": "Epsilon Zz",
+          "type": "number"
+        },
+        "sigma_zz": {
+          "title": "Sigma Zz",
+          "type": "number"
+        }
+      },
+      "required": [
+        "natural_coordinates",
+        "coordinates",
+        "integration_measure",
+        "strain",
+        "stress",
+        "epsilon_zz",
+        "sigma_zz"
+      ],
+      "title": "PlaneIntegrationPoint",
+      "type": "object"
+    },
+    "PlaneSolveResult": {
+      "additionalProperties": false,
+      "properties": {
+        "stage": {
+          "const": "offline_plane_raw",
+          "default": "offline_plane_raw",
+          "title": "Stage",
+          "type": "string"
+        },
+        "implementation_version": {
+          "const": "native-plane/1",
+          "default": "native-plane/1",
+          "title": "Implementation Version",
+          "type": "string"
+        },
+        "implementation_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Implementation Hash",
+          "type": "string"
+        },
+        "request_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Request Hash",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/NativeCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        },
+        "plane_elements": {
+          "items": {
+            "$ref": "#/$defs/PlaneElementResult"
+          },
+          "title": "Plane Elements",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "exclusiveMinimum": 0,
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "factorizations": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Factorizations",
+          "type": "integer"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "publication_ready": {
+          "const": false,
+          "default": false,
+          "title": "Publication Ready",
+          "type": "boolean"
+        },
+        "system": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlaneSystemData"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "members": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/NativeMemberResult"
+          },
+          "maxItems": 50000,
+          "title": "Members",
+          "type": "array"
+        }
+      },
+      "required": [
+        "implementation_hash",
+        "request_hash",
+        "revision_hash",
+        "compiled_hash",
+        "dof_map",
+        "cases",
+        "plane_elements",
+        "condition_estimate",
+        "factorizations",
+        "warnings"
+      ],
+      "title": "PlaneSolveResult",
+      "type": "object"
+    },
+    "PlaneSystemData": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "const": "fea-plane-system/1.0",
+          "default": "fea-plane-system/1.0",
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "context_kind": {
+          "const": "offline_request",
+          "default": "offline_request",
+          "title": "Context Kind",
+          "type": "string"
+        },
+        "numpy_version": {
+          "const": "2.5.4",
+          "default": "2.5.4",
+          "title": "Numpy Version",
+          "type": "string"
+        },
+        "scipy_version": {
+          "const": "1.18.1",
+          "default": "1.18.1",
+          "title": "Scipy Version",
+          "type": "string"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        }
+      },
+      "required": [
+        "nodes",
+        "stiffness"
+      ],
+      "title": "PlaneSystemData",
+      "type": "object"
+    },
+    "ResultField": {
+      "additionalProperties": false,
+      "properties": {
+        "building_controls": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/BuildingComponentControl"
+          },
+          "maxItems": 2,
+          "title": "Building Controls",
+          "type": "array"
+        },
+        "co_occurring_vector": {
+          "anyOf": [
+            {
+              "const": false,
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Co Occurring Vector"
+        },
+        "building_location": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BuildingResultLocation"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "generated_for_member": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Generated For Member"
+        },
+        "rigid_reference_node_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rigid Reference Node Id"
+        },
+        "station_reference": {
+          "anyOf": [
+            {
+              "const": "elastic_face",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station Reference"
+        },
+        "field": {
+          "enum": [
+            "nodal_translation",
+            "nodal_rotation",
+            "support_force",
+            "support_moment",
+            "constraint_force",
+            "constraint_moment",
+            "member_force",
+            "member_moment",
+            "member_displacement",
+            "member_rotation",
+            "member_axial_stress",
+            "plane_stress",
+            "plane_strain",
+            "shell_membrane_force",
+            "shell_bending_moment",
+            "shell_shear_force",
+            "shell_surface_stress",
+            "story_translation",
+            "story_rotation",
+            "story_drift",
+            "story_drift_ratio",
+            "story_max_drift_ratio",
+            "story_force",
+            "story_moment",
+            "pier_force",
+            "pier_moment"
+          ],
+          "title": "Field",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "m",
+            "rad",
+            "N",
+            "N*m",
+            "Pa",
+            "1",
+            "N/m",
+            "N*m/m"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "coordinate_system": {
+          "enum": [
+            "global",
+            "local"
+          ],
+          "title": "Coordinate System",
+          "type": "string"
+        },
+        "location": {
+          "enum": [
+            "node",
+            "support",
+            "member_station",
+            "integration_point",
+            "story",
+            "section_cut"
+          ],
+          "title": "Location",
+          "type": "string"
+        },
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "components": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "component_names": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Component Names",
+          "type": "array"
+        },
+        "availability": {
+          "default": [],
+          "items": {
+            "type": "boolean"
+          },
+          "title": "Availability",
+          "type": "array"
+        },
+        "analysis_entity_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Analysis Entity Id"
+        },
+        "mesh_cell_id": {
+          "anyOf": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Mesh Cell Id"
+        },
+        "station": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Station"
+        },
+        "subelement_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subelement Id"
+        },
+        "side": {
+          "anyOf": [
+            {
+              "enum": [
+                "right",
+                "left",
+                "interior"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Side"
+        },
+        "coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Coordinates"
+        },
+        "local_axes": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 3,
+                  "minItems": 3,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Local Axes"
+        },
+        "point_index": {
+          "anyOf": [
+            {
+              "maximum": 8,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Point Index"
+        },
+        "natural_coordinates": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Natural Coordinates"
+        },
+        "topology": {
+          "anyOf": [
+            {
+              "enum": [
+                "plane3",
+                "plane4",
+                "shell3",
+                "shell4"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Topology"
+        },
+        "formulation": {
+          "anyOf": [
+            {
+              "enum": [
+                "plane-stress",
+                "plane-strain",
+                "mindlin_mitc4",
+                "q4_membrane",
+                "cst_membrane",
+                "kirchhoff_adini",
+                "q4_adini"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Formulation"
+        },
+        "integration_measure": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Integration Measure"
+        },
+        "basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "raw_integration_points_global_XY",
+                "linear_combination_at_integration_points_global_XY",
+                "shell_local_gauss_points"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Basis"
+        },
+        "surface_side": {
+          "anyOf": [
+            {
+              "enum": [
+                "top",
+                "bottom"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Surface Side"
+        }
+      },
+      "required": [
+        "field",
+        "unit",
+        "coordinate_system",
+        "location",
+        "entity_id",
+        "case_id",
+        "components"
+      ],
+      "title": "ResultField",
+      "type": "object"
+    },
+    "ShellCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 24,
+          "minItems": 18,
+          "title": "Local Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 24,
+          "minItems": 18,
+          "title": "End Actions",
+          "type": "array"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/ShellPoint"
+          },
+          "maxItems": 9,
+          "minItems": 1,
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_displacements",
+        "end_actions",
+        "points"
+      ],
+      "title": "ShellCaseResult",
+      "type": "object"
+    },
+    "ShellMemberResult": {
+      "additionalProperties": false,
+      "properties": {
+        "formulation": {
+          "default": "mindlin_mitc4",
+          "enum": [
+            "mindlin_mitc4",
+            "q4_membrane",
+            "cst_membrane",
+            "kirchhoff_adini",
+            "q4_adini"
+          ],
+          "title": "Formulation",
+          "type": "string"
+        },
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "node_ids": {
+          "items": {
+            "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+            "type": "string"
+          },
+          "maxItems": 4,
+          "minItems": 3,
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "local_axes": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Local Axes",
+          "type": "array"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/ShellCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "analysis_id",
+        "node_ids",
+        "local_axes",
+        "cases"
+      ],
+      "title": "ShellMemberResult",
+      "type": "object"
+    },
+    "ShellPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "point_index": {
+          "maximum": 8,
+          "minimum": 0,
+          "title": "Point Index",
+          "type": "integer"
+        },
+        "natural_coordinates": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Natural Coordinates",
+          "type": "array"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "integration_measure": {
+          "exclusiveMinimum": 0,
+          "title": "Integration Measure",
+          "type": "number"
+        },
+        "membrane_strain": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Membrane Strain",
+          "type": "array"
+        },
+        "curvature": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Curvature",
+          "type": "array"
+        },
+        "shear_strain": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Shear Strain",
+          "type": "array"
+        },
+        "membrane_force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Membrane Force",
+          "type": "array"
+        },
+        "bending_moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bending Moment",
+          "type": "array"
+        },
+        "shear_force": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Shear Force",
+          "type": "array"
+        },
+        "top_stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Top Stress",
+          "type": "array"
+        },
+        "bottom_stress": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Bottom Stress",
+          "type": "array"
+        }
+      },
+      "required": [
+        "point_index",
+        "natural_coordinates",
+        "coordinates",
+        "integration_measure",
+        "membrane_strain",
+        "curvature",
+        "shear_strain",
+        "membrane_force",
+        "bending_moment",
+        "shear_force",
+        "top_stress",
+        "bottom_stress"
+      ],
+      "title": "ShellPoint",
+      "type": "object"
+    },
+    "ShellRawData": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "fea-shell-execution/1.0",
+          "enum": [
+            "fea-shell-execution/1.0",
+            "fea-connected3d-raw/1.0"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "engine": {
+          "default": "native-shell-3d",
+          "enum": [
+            "native-shell-3d",
+            "native-connected-3d"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "spatial_reduction": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SpatialReduction"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "connection_cases": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SpatialConstraintCase"
+          },
+          "title": "Connection Cases",
+          "type": "array"
+        },
+        "result_stage": {
+          "const": "raw",
+          "default": "raw",
+          "title": "Result Stage",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/SpatialCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        },
+        "shells": {
+          "items": {
+            "$ref": "#/$defs/ShellMemberResult"
+          },
+          "title": "Shells",
+          "type": "array"
+        },
+        "submembers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SpatialSubmember"
+          },
+          "title": "Submembers",
+          "type": "array"
+        },
+        "condition_estimate": {
+          "title": "Condition Estimate",
+          "type": "number"
+        },
+        "factorizations": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Factorizations",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "revision_id",
+        "revision_hash",
+        "plan_id",
+        "plan_hash",
+        "compiled_hash",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "cases",
+        "shells",
+        "condition_estimate",
+        "factorizations"
+      ],
+      "title": "ShellRawData",
+      "type": "object"
+    },
+    "SparseMatrix": {
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "csr",
+          "default": "csr",
+          "title": "Format",
+          "type": "string"
+        },
+        "size": {
+          "minimum": 1,
+          "title": "Size",
+          "type": "integer"
+        },
+        "indptr": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indptr",
+          "type": "array"
+        },
+        "indices": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Indices",
+          "type": "array"
+        },
+        "data": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Data",
+          "type": "array"
+        }
+      },
+      "required": [
+        "size",
+        "indptr",
+        "indices",
+        "data"
+      ],
+      "title": "SparseMatrix",
+      "type": "object"
+    },
+    "SpatialCaseResult": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "displacements": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Displacements",
+          "type": "array"
+        },
+        "applied_loads": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Applied Loads",
+          "type": "array"
+        },
+        "reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Reactions",
+          "type": "array"
+        },
+        "free_residual_relative": {
+          "title": "Free Residual Relative",
+          "type": "number"
+        }
+      },
+      "required": [
+        "case_id",
+        "displacements",
+        "applied_loads",
+        "reactions",
+        "free_residual_relative"
+      ],
+      "title": "SpatialCaseResult",
+      "type": "object"
+    },
+    "SpatialConstraintCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "support_reactions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Support Reactions",
+          "type": "array"
+        },
+        "constraint_actions": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Constraint Actions",
+          "type": "array"
+        },
+        "multipliers": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Multipliers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "support_reactions",
+        "constraint_actions",
+        "multipliers"
+      ],
+      "title": "SpatialConstraintCase",
+      "type": "object"
+    },
+    "SpatialConstraintEquation": {
+      "additionalProperties": false,
+      "properties": {
+        "constraint_id": {
+          "title": "Constraint Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "support",
+            "Equal",
+            "Diaphragm",
+            "Body",
+            "rigid_arm"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "dof": {
+          "enum": [
+            "UX",
+            "UY",
+            "UZ",
+            "RX",
+            "RY",
+            "RZ"
+          ],
+          "title": "Dof",
+          "type": "string"
+        },
+        "terms": {
+          "items": {
+            "$ref": "#/$defs/SpatialConstraintTerm"
+          },
+          "maxItems": 4,
+          "minItems": 1,
+          "title": "Terms",
+          "type": "array"
+        },
+        "value": {
+          "default": 0.0,
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "constraint_id",
+        "kind",
+        "node_id",
+        "dof",
+        "terms"
+      ],
+      "title": "SpatialConstraintEquation",
+      "type": "object"
+    },
+    "SpatialConstraintTerm": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "coefficient": {
+          "title": "Coefficient",
+          "type": "number"
+        }
+      },
+      "required": [
+        "index",
+        "coefficient"
+      ],
+      "title": "SpatialConstraintTerm",
+      "type": "object"
+    },
+    "SpatialMemberCase": {
+      "additionalProperties": false,
+      "properties": {
+        "case_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Case Id",
+          "type": "string"
+        },
+        "local_joint_displacements": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "Local Joint Displacements",
+          "type": "array"
+        },
+        "end_actions": {
+          "items": {
+            "type": "number"
+          },
+          "maxItems": 12,
+          "minItems": 12,
+          "title": "End Actions",
+          "type": "array"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/SpatialSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        }
+      },
+      "required": [
+        "case_id",
+        "local_joint_displacements",
+        "end_actions",
+        "samples"
+      ],
+      "title": "SpatialMemberCase",
+      "type": "object"
+    },
+    "SpatialRawData": {
+      "additionalProperties": false,
+      "properties": {
+        "schema_version": {
+          "default": "fea-pynite-raw/1.0",
+          "enum": [
+            "fea-pynite-raw/1.0",
+            "fea-native3d-raw/1.0"
+          ],
+          "title": "Schema Version",
+          "type": "string"
+        },
+        "result_stage": {
+          "const": "raw",
+          "default": "raw",
+          "title": "Result Stage",
+          "type": "string"
+        },
+        "quality_certified": {
+          "const": false,
+          "default": false,
+          "title": "Quality Certified",
+          "type": "boolean"
+        },
+        "revision_id": {
+          "format": "uuid",
+          "title": "Revision Id",
+          "type": "string"
+        },
+        "revision_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Revision Hash",
+          "type": "string"
+        },
+        "plan_id": {
+          "format": "uuid",
+          "title": "Plan Id",
+          "type": "string"
+        },
+        "plan_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Plan Hash",
+          "type": "string"
+        },
+        "compiled_hash": {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "title": "Compiled Hash",
+          "type": "string"
+        },
+        "engine": {
+          "default": "pynite-3d",
+          "enum": [
+            "pynite-3d",
+            "native-3d"
+          ],
+          "title": "Engine",
+          "type": "string"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "adapter_version": {
+          "title": "Adapter Version",
+          "type": "string"
+        },
+        "recovery_version": {
+          "title": "Recovery Version",
+          "type": "string"
+        },
+        "section_sign_convention": {
+          "default": "pynite-3.2.0-public",
+          "enum": [
+            "pynite-3.2.0-public",
+            "native-positive-x-cut/1"
+          ],
+          "title": "Section Sign Convention",
+          "type": "string"
+        },
+        "dof_map": {
+          "$ref": "#/$defs/DofMap"
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/CompiledNode"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "stiffness": {
+          "$ref": "#/$defs/SparseMatrix"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/SpatialCaseResult"
+          },
+          "title": "Cases",
+          "type": "array"
+        },
+        "submembers": {
+          "items": {
+            "$ref": "#/$defs/SpatialSubmember"
+          },
+          "title": "Submembers",
+          "type": "array"
+        }
+      },
+      "required": [
+        "revision_id",
+        "revision_hash",
+        "plan_id",
+        "plan_hash",
+        "compiled_hash",
+        "engine_version",
+        "adapter_version",
+        "recovery_version",
+        "dof_map",
+        "nodes",
+        "stiffness",
+        "cases",
+        "submembers"
+      ],
+      "title": "SpatialRawData",
+      "type": "object"
+    },
+    "SpatialReduction": {
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "const": "spatial-rigid-reduction/1",
+          "default": "spatial-rigid-reduction/1",
+          "title": "Version",
+          "type": "string"
+        },
+        "application": {
+          "const": "native_transform_once",
+          "default": "native_transform_once",
+          "title": "Application",
+          "type": "string"
+        },
+        "rows": {
+          "items": {
+            "items": {
+              "$ref": "#/$defs/AffineTerm"
+            },
+            "type": "array"
+          },
+          "maxItems": 6000,
+          "minItems": 1,
+          "title": "Rows",
+          "type": "array"
+        },
+        "offsets": {
+          "items": {
+            "type": "number"
+          },
+          "title": "Offsets",
+          "type": "array"
+        },
+        "representatives": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Representatives",
+          "type": "array"
+        },
+        "pivots": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pivots",
+          "type": "array"
+        },
+        "equations": {
+          "items": {
+            "$ref": "#/$defs/SpatialConstraintEquation"
+          },
+          "title": "Equations",
+          "type": "array"
+        },
+        "support_count": {
+          "minimum": 0,
+          "title": "Support Count",
+          "type": "integer"
+        },
+        "rotation_length_scale": {
+          "minimum": 1,
+          "title": "Rotation Length Scale",
+          "type": "number"
+        }
+      },
+      "required": [
+        "rows",
+        "offsets",
+        "representatives",
+        "pivots",
+        "equations",
+        "support_count",
+        "rotation_length_scale"
+      ],
+      "title": "SpatialReduction",
+      "type": "object"
+    },
+    "SpatialSample": {
+      "additionalProperties": false,
+      "properties": {
+        "station": {
+          "title": "Station",
+          "type": "number"
+        },
+        "coordinates": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Coordinates",
+          "type": "array"
+        },
+        "local_translation": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Translation",
+          "type": "array"
+        },
+        "local_force": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Force",
+          "type": "array"
+        },
+        "local_moment": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Local Moment",
+          "type": "array"
+        }
+      },
+      "required": [
+        "station",
+        "coordinates",
+        "local_translation",
+        "local_force",
+        "local_moment"
+      ],
+      "title": "SpatialSample",
+      "type": "object"
+    },
+    "SpatialSubmember": {
+      "additionalProperties": false,
+      "properties": {
+        "entity_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Entity Id",
+          "type": "string"
+        },
+        "analysis_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Analysis Id",
+          "type": "string"
+        },
+        "engine_member_id": {
+          "title": "Engine Member Id",
+          "type": "string"
+        },
+        "engine_submember_id": {
+          "title": "Engine Submember Id",
+          "type": "string"
+        },
+        "node_ids": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            },
+            {
+              "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+              "type": "string"
+            }
+          ],
+          "title": "Node Ids",
+          "type": "array"
+        },
+        "station_start": {
+          "title": "Station Start",
+          "type": "number"
+        },
+        "station_end": {
+          "exclusiveMinimum": 0,
+          "title": "Station End",
+          "type": "number"
+        },
+        "local_axes": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            }
+          ],
+          "title": "Local Axes",
+          "type": "array"
+        },
+        "releases_i": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases I",
+          "type": "array"
+        },
+        "releases_j": {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Releases J",
+          "type": "array"
+        },
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/SpatialMemberCase"
+          },
+          "title": "Cases",
+          "type": "array"
+        }
+      },
+      "required": [
+        "entity_id",
+        "analysis_id",
+        "engine_member_id",
+        "engine_submember_id",
+        "node_ids",
+        "station_start",
+        "station_end",
+        "local_axes",
+        "releases_i",
+        "releases_j",
+        "cases"
+      ],
+      "title": "SpatialSubmember",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "description": "Adapter output, before M11 quality certification.",
+  "properties": {
+    "attempt_id": {
+      "format": "uuid",
+      "title": "Attempt Id",
+      "type": "string"
+    },
+    "fields": {
+      "items": {
+        "$ref": "#/$defs/ResultField"
+      },
+      "title": "Fields",
+      "type": "array"
+    },
+    "diagnostics": {
+      "items": {
+        "$ref": "#/$defs/Issue"
+      },
+      "title": "Diagnostics",
+      "type": "array"
+    },
+    "modal_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ModalRawResult"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "native_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/NativeRawData"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "spatial_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SpatialRawData"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "shell_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ShellRawData"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "plane_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/PlaneExecutionRaw"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "equal_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EqualExecutionRaw"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "body_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/BodyExecutionRaw"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "diaphragm_data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DiaphragmExecutionRaw"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "required": [
+    "attempt_id",
+    "fields",
+    "diagnostics"
+  ],
+  "title": "RawResult",
+  "type": "object"
+}

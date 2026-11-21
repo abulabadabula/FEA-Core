@@ -1,0 +1,49 @@
+{
+  "schema": "0025_pdelta_diagnostics",
+  "persistent_user_database_modified": false,
+  "profiles": [
+    {
+      "path": "diagnostics-2026-11-13.json",
+      "exit_code": 1,
+      "totals": {
+        "passed": 7,
+        "failed": 8,
+        "error": 0,
+        "skipped": 0
+      },
+      "frozen_source": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "path": "diagnostics-contracts-2026-11-13.json",
+      "exit_code": 0,
+      "totals": {
+        "passed": 8,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "frozen_source": true,
+      "vendor_modules_imported": []
+    },
+    {
+      "path": "native-profile.json",
+      "exit_code": 0,
+      "totals": {
+        "passed": 2,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0
+      },
+      "frozen_source": true,
+      "vendor_modules_imported": []
+    }
+  ],
+  "frontend_tests_passed": 9,
+  "production_build": "passed",
+  "notes": [
+    "Initial diagnostic fixture hashes lacked sha256 prefix; corrected contract suite8 passes separately. Original profile retained;7 numerical checks passed there.",
+    "Disposable PostgreSQL actual P-Delta nonconvergence and existing direct-history failure regression2 pass65.41s.",
+    "Browser, active cancellation races, instability/process-limit diagnostics, and indexed P-Delta results are not qualified by this increment."
+  ]
+}

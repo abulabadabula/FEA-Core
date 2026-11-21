@@ -1,0 +1,135 @@
+{
+  "$defs": {
+    "DiaphragmNode": {
+      "additionalProperties": false,
+      "properties": {
+        "node_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Node Id",
+          "type": "string"
+        },
+        "ux_index": {
+          "minimum": 0,
+          "title": "Ux Index",
+          "type": "integer"
+        },
+        "uy_index": {
+          "minimum": 0,
+          "title": "Uy Index",
+          "type": "integer"
+        },
+        "delta_xy": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Delta Xy",
+          "type": "array"
+        }
+      },
+      "required": [
+        "node_id",
+        "ux_index",
+        "uy_index",
+        "delta_xy"
+      ],
+      "title": "DiaphragmNode",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "constraint_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Constraint Id",
+      "type": "string"
+    },
+    "plane": {
+      "const": "XY",
+      "default": "XY",
+      "title": "Plane",
+      "type": "string"
+    },
+    "reference_node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Reference Node Id",
+      "type": "string"
+    },
+    "reference_coordinates": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Reference Coordinates",
+      "type": "array"
+    },
+    "reference_indices": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "title": "Reference Indices",
+      "type": "array"
+    },
+    "nodes": {
+      "items": {
+        "$ref": "#/$defs/DiaphragmNode"
+      },
+      "title": "Nodes",
+      "type": "array"
+    },
+    "support_indices": {
+      "items": {
+        "type": "integer"
+      },
+      "title": "Support Indices",
+      "type": "array"
+    },
+    "length_scale": {
+      "exclusiveMinimum": 0,
+      "title": "Length Scale",
+      "type": "number"
+    },
+    "slave_rotations": {
+      "const": "independent_original_dofs",
+      "default": "independent_original_dofs",
+      "title": "Slave Rotations",
+      "type": "string"
+    }
+  },
+  "required": [
+    "constraint_id",
+    "reference_node_id",
+    "reference_coordinates",
+    "reference_indices",
+    "nodes",
+    "support_indices",
+    "length_scale"
+  ],
+  "title": "DiaphragmGroup",
+  "type": "object"
+}

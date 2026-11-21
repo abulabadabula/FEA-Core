@@ -1,0 +1,468 @@
+{
+  "suite_version": "native-rigid-body-analytic-acceptance/1",
+  "solver_implementation_hash": "sha256:da1c7e13d010a64a5cfca92351c01c9c2b4660727db79a468949be6a15727fbc",
+  "checker_implementation_hash": "sha256:10e964297a123f9ab485ab2c515484884a6e449ade65aed76ed7891ed7e72877",
+  "postprocessor_implementation_hash": "sha256:c8e378756f706b155887005756bd78f21a38fabdeac8861225851728ce62ccfa",
+  "observations": [
+    {
+      "name": "eccentric/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "eccentric/c/r/UX",
+      "observed": 0.0017857142857142854,
+      "expected": 0.0017857142857142857
+    },
+    {
+      "name": "eccentric/c/s/UX",
+      "observed": -0.005357142857142857,
+      "expected": -0.005357142857142857
+    },
+    {
+      "name": "eccentric/c/s/UY",
+      "observed": 0.0035714285714285718,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "eccentric/c/s/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "lambda-X",
+      "observed": -42.85714285714286,
+      "expected": -42.857142857142854
+    },
+    {
+      "name": "reference-constraint-moment",
+      "observed": -75.0,
+      "expected": -75.0
+    },
+    {
+      "name": "aligned/c/r/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "aligned/c/s/UX",
+      "observed": -0.012499999999999997,
+      "expected": -0.0125
+    },
+    {
+      "name": "aligned/c/s/UY",
+      "observed": 0.02499999999999999,
+      "expected": 0.025
+    },
+    {
+      "name": "aligned/c/s/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "rotation/c/r/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "rotation/c/s/UX",
+      "observed": -0.015,
+      "expected": -0.015
+    },
+    {
+      "name": "rotation/c/s/UY",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "rotation/c/s/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "reference-support-moment",
+      "observed": 180.0,
+      "expected": 180
+    },
+    {
+      "name": "settlement/c/r/RZ",
+      "observed": 0.004666666666666665,
+      "expected": 0.004666666666666667
+    },
+    {
+      "name": "settlement/c/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "settlement/reverse/r/RZ",
+      "observed": -0.0003333333333333333,
+      "expected": -0.0003333333333333333
+    },
+    {
+      "name": "settlement/reverse/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "fully-prescribed/c/s/UX",
+      "observed": -0.015,
+      "expected": -0.015
+    },
+    {
+      "name": "fully-prescribed/c/s/UY",
+      "observed": 0.04,
+      "expected": 0.04
+    },
+    {
+      "name": "fully-prescribed/c/s/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "released/c/r/RZ",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "released/c/s/RZ",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "released/c/s/UX",
+      "observed": -0.011111111111111113,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "released/c/s/UY",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "released-internal-theta",
+      "observed": 0.01666666666666667,
+      "expected": 0.016666666666666666
+    },
+    {
+      "name": "released-end-moment",
+      "observed": 5.995204332975845e-15,
+      "expected": 0
+    },
+    {
+      "name": "uniform-local/c/r/RZ",
+      "observed": 0.0033928571428571428,
+      "expected": 0.0033928571428571428
+    },
+    {
+      "name": "uniform-local/c/s/UX",
+      "observed": -0.005089285714285715,
+      "expected": -0.005089285714285715
+    },
+    {
+      "name": "uniform-local/c/s/UY",
+      "observed": 0.0008928571428571432,
+      "expected": 0.0008928571428571428
+    },
+    {
+      "name": "uniform-global/c/r/RZ",
+      "observed": 0.0033928571428571428,
+      "expected": 0.0033928571428571428
+    },
+    {
+      "name": "uniform-global/c/s/UX",
+      "observed": -0.005089285714285715,
+      "expected": -0.005089285714285715
+    },
+    {
+      "name": "uniform-global/c/s/UY",
+      "observed": 0.0008928571428571432,
+      "expected": 0.0008928571428571428
+    },
+    {
+      "name": "self-weight/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "self-weight/c/s/UX",
+      "observed": -0.005357142857142857,
+      "expected": -0.005357142857142857
+    },
+    {
+      "name": "self-weight/c/s/UY",
+      "observed": -0.0014285714285714275,
+      "expected": -0.0014285714285714286
+    },
+    {
+      "name": "coincident-weld/c/r/RZ",
+      "observed": 0.04999999999999998,
+      "expected": 0.05
+    },
+    {
+      "name": "coincident-weld/c/s/RZ",
+      "observed": 0.04999999999999998,
+      "expected": 0.05
+    },
+    {
+      "name": "coincident-weld/c/s/UX",
+      "observed": -0.02499999999999999,
+      "expected": -0.025
+    },
+    {
+      "name": "groups/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "groups/c/g2:r/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "groups/c/g2:s/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "mixed/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "mixed/c/s/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "mixed/c/t1/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "normalized/eccentric/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized/eccentric/c/r/UX",
+      "observed": 0.0017857142857142854,
+      "expected": 0.0017857142857142857
+    },
+    {
+      "name": "normalized/eccentric/c/s/UX",
+      "observed": -0.005357142857142857,
+      "expected": -0.005357142857142857
+    },
+    {
+      "name": "normalized/eccentric/c/s/UY",
+      "observed": 0.0035714285714285718,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized/eccentric/c/s/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized-reference-moment",
+      "observed": -75.0,
+      "expected": -75.0
+    },
+    {
+      "name": "normalized-slave-moment",
+      "observed": -17.85714285714286,
+      "expected": -17.857142857142858
+    },
+    {
+      "name": "normalized/aligned/c/r/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "normalized/aligned/c/s/UX",
+      "observed": -0.012499999999999997,
+      "expected": -0.0125
+    },
+    {
+      "name": "normalized/aligned/c/s/UY",
+      "observed": 0.02499999999999999,
+      "expected": 0.025
+    },
+    {
+      "name": "normalized/aligned/c/s/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "normalized/rotation/c/r/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/rotation/c/s/UX",
+      "observed": -0.015,
+      "expected": -0.015
+    },
+    {
+      "name": "normalized/rotation/c/s/UY",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/rotation/c/s/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/settlement/c/r/RZ",
+      "observed": 0.004666666666666665,
+      "expected": 0.004666666666666667
+    },
+    {
+      "name": "normalized/settlement/c/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "normalized/settlement/reverse/r/RZ",
+      "observed": -0.0003333333333333333,
+      "expected": -0.0003333333333333333
+    },
+    {
+      "name": "normalized/settlement/reverse/s/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    },
+    {
+      "name": "normalized/fully-prescribed/c/s/UX",
+      "observed": -0.015,
+      "expected": -0.015
+    },
+    {
+      "name": "normalized/fully-prescribed/c/s/UY",
+      "observed": 0.04,
+      "expected": 0.04
+    },
+    {
+      "name": "normalized/fully-prescribed/c/s/RZ",
+      "observed": 0.01,
+      "expected": 0.01
+    },
+    {
+      "name": "normalized/released/c/r/RZ",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/released/c/s/RZ",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/released/c/s/UX",
+      "observed": -0.011111111111111113,
+      "expected": -0.011111111111111112
+    },
+    {
+      "name": "normalized/released/c/s/UY",
+      "observed": 0.005555555555555557,
+      "expected": 0.005555555555555556
+    },
+    {
+      "name": "normalized/uniform-local/c/r/RZ",
+      "observed": 0.0033928571428571428,
+      "expected": 0.0033928571428571428
+    },
+    {
+      "name": "normalized/uniform-local/c/s/UX",
+      "observed": -0.005089285714285715,
+      "expected": -0.005089285714285715
+    },
+    {
+      "name": "normalized/uniform-local/c/s/UY",
+      "observed": 0.0008928571428571432,
+      "expected": 0.0008928571428571428
+    },
+    {
+      "name": "normalized/uniform-global/c/r/RZ",
+      "observed": 0.0033928571428571428,
+      "expected": 0.0033928571428571428
+    },
+    {
+      "name": "normalized/uniform-global/c/s/UX",
+      "observed": -0.005089285714285715,
+      "expected": -0.005089285714285715
+    },
+    {
+      "name": "normalized/uniform-global/c/s/UY",
+      "observed": 0.0008928571428571432,
+      "expected": 0.0008928571428571428
+    },
+    {
+      "name": "normalized/self-weight/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized/self-weight/c/s/UX",
+      "observed": -0.005357142857142857,
+      "expected": -0.005357142857142857
+    },
+    {
+      "name": "normalized/self-weight/c/s/UY",
+      "observed": -0.0014285714285714275,
+      "expected": -0.0014285714285714286
+    },
+    {
+      "name": "normalized/coincident-weld/c/r/RZ",
+      "observed": 0.04999999999999998,
+      "expected": 0.05
+    },
+    {
+      "name": "normalized/coincident-weld/c/s/RZ",
+      "observed": 0.04999999999999998,
+      "expected": 0.05
+    },
+    {
+      "name": "normalized/coincident-weld/c/s/UX",
+      "observed": -0.02499999999999999,
+      "expected": -0.025
+    },
+    {
+      "name": "normalized/groups/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized/groups/c/g2:r/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "normalized/groups/c/g2:s/RZ",
+      "observed": 0.024999999999999994,
+      "expected": 0.025
+    },
+    {
+      "name": "normalized/mixed/c/r/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized/mixed/c/s/RZ",
+      "observed": 0.0035714285714285713,
+      "expected": 0.0035714285714285713
+    },
+    {
+      "name": "normalized/mixed/c/t1/UY",
+      "observed": 0.02,
+      "expected": 0.02
+    }
+  ],
+  "source_hashes": {
+    "solvers/native/body_adapter.py": "sha256:9979ad93edb310002301a5bec32fd0f9ca0ade0142d8e4df7cf44cdc319eb22e",
+    "solvers/native/body_verification.py": "sha256:2b5d549757a3e4bb1f373eee7305417038070ba06c31dacdd6dad28092513618",
+    "postprocessing/body_bundle.py": "sha256:bdc5ae09cb64d8985d7e78d4ab155da353d5a594b4db8461ce5470fac62c61c5"
+  }
+}

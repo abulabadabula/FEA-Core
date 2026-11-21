@@ -1,0 +1,50 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "kind": {
+      "const": "truss2d",
+      "default": "truss2d",
+      "title": "Kind",
+      "type": "string"
+    },
+    "formulation": {
+      "const": "linear_axial",
+      "default": "linear_axial",
+      "title": "Formulation",
+      "type": "string"
+    },
+    "node_ids": {
+      "maxItems": 2,
+      "minItems": 2,
+      "prefixItems": [
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        },
+        {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "type": "string"
+        }
+      ],
+      "title": "Node Ids",
+      "type": "array"
+    },
+    "section_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Section Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "node_ids",
+    "section_id"
+  ],
+  "title": "Truss2D",
+  "type": "object"
+}

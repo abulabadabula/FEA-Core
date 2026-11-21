@@ -1,0 +1,168 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "artifact_id": {
+      "format": "uuid",
+      "title": "Artifact Id",
+      "type": "string"
+    },
+    "tenant_id": {
+      "format": "uuid",
+      "title": "Tenant Id",
+      "type": "string"
+    },
+    "project_id": {
+      "format": "uuid",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "created_by": {
+      "format": "uuid",
+      "title": "Created By",
+      "type": "string"
+    },
+    "model_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Model Id"
+    },
+    "revision_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Revision Id"
+    },
+    "job_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Job Id"
+    },
+    "attempt_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Attempt Id"
+    },
+    "kind": {
+      "enum": [
+        "input",
+        "diagnostic",
+        "result_field",
+        "result_manifest",
+        "result_export"
+      ],
+      "title": "Kind",
+      "type": "string"
+    },
+    "format": {
+      "enum": [
+        "json",
+        "npy",
+        "npz",
+        "bin",
+        "csv"
+      ],
+      "title": "Format",
+      "type": "string"
+    },
+    "media_type": {
+      "enum": [
+        "application/json",
+        "application/octet-stream",
+        "application/x-npy",
+        "application/x-npz",
+        "text/plain",
+        "text/csv"
+      ],
+      "title": "Media Type",
+      "type": "string"
+    },
+    "state": {
+      "enum": [
+        "uploading",
+        "staged",
+        "published",
+        "failed",
+        "corrupt",
+        "deleting",
+        "deleted"
+      ],
+      "title": "State",
+      "type": "string"
+    },
+    "byte_length": {
+      "anyOf": [
+        {
+          "minimum": 0,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Byte Length"
+    },
+    "checksum": {
+      "anyOf": [
+        {
+          "pattern": "^sha256:[0-9a-f]{64}$",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Checksum"
+    },
+    "created_at": {
+      "format": "date-time",
+      "title": "Created At",
+      "type": "string"
+    }
+  },
+  "required": [
+    "artifact_id",
+    "tenant_id",
+    "project_id",
+    "created_by",
+    "kind",
+    "format",
+    "media_type",
+    "state",
+    "created_at"
+  ],
+  "title": "ArtifactDescriptor",
+  "type": "object"
+}

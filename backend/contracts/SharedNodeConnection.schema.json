@@ -1,0 +1,199 @@
+{
+  "$defs": {
+    "ConnectionAttachment": {
+      "additionalProperties": false,
+      "properties": {
+        "element_id": {
+          "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+          "title": "Element Id",
+          "type": "string"
+        },
+        "element_kind": {
+          "title": "Element Kind",
+          "type": "string"
+        },
+        "formulation": {
+          "title": "Formulation",
+          "type": "string"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "active_dofs": {
+          "anyOf": [
+            {
+              "items": {
+                "enum": [
+                  "UX",
+                  "UY",
+                  "UZ",
+                  "RX",
+                  "RY",
+                  "RZ"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Active Dofs"
+        },
+        "released_local_dofs": {
+          "default": [],
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "title": "Released Local Dofs",
+          "type": "array"
+        },
+        "release_coordinate_system": {
+          "const": "element_local",
+          "default": "element_local",
+          "title": "Release Coordinate System",
+          "type": "string"
+        }
+      },
+      "required": [
+        "element_id",
+        "element_kind",
+        "formulation",
+        "family",
+        "active_dofs"
+      ],
+      "title": "ConnectionAttachment",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "profile_id": {
+      "title": "Profile Id",
+      "type": "string"
+    },
+    "attachments": {
+      "items": {
+        "$ref": "#/$defs/ConnectionAttachment"
+      },
+      "minItems": 2,
+      "title": "Attachments",
+      "type": "array"
+    },
+    "active_dofs": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Active Dofs"
+    },
+    "known_active_dofs": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Known Active Dofs",
+      "type": "array"
+    },
+    "shared_dofs": {
+      "anyOf": [
+        {
+          "items": {
+            "enum": [
+              "UX",
+              "UY",
+              "UZ",
+              "RX",
+              "RY",
+              "RZ"
+            ],
+            "type": "string"
+          },
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Shared Dofs"
+    },
+    "declared_fixed_dofs": {
+      "items": {
+        "enum": [
+          "UX",
+          "UY",
+          "UZ",
+          "RX",
+          "RY",
+          "RZ"
+        ],
+        "type": "string"
+      },
+      "title": "Declared Fixed Dofs",
+      "type": "array"
+    },
+    "constraint_ids": {
+      "items": {
+        "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+        "type": "string"
+      },
+      "title": "Constraint Ids",
+      "type": "array"
+    },
+    "releases_remove_global_dofs": {
+      "const": false,
+      "default": false,
+      "title": "Releases Remove Global Dofs",
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "node_id",
+    "profile_id",
+    "attachments",
+    "active_dofs",
+    "known_active_dofs",
+    "shared_dofs",
+    "declared_fixed_dofs",
+    "constraint_ids"
+  ],
+  "title": "SharedNodeConnection",
+  "type": "object"
+}

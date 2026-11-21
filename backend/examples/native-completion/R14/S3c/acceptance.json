@@ -1,0 +1,68 @@
+{
+  "step": "R14",
+  "increment": "S3c",
+  "status": "PARTIAL",
+  "implemented": "Typed spectrum server-history routing through checked frozen modal parent, explicit spectrum labels, persisted reload selection, and ordinary descriptor guard",
+  "frontend_tests": {
+    "passed": 24,
+    "failed": 0,
+    "seconds": 1.61,
+    "files": [
+      "fea-spectrum-history.test.mjs",
+      "fea-spectrum-session.test.mjs",
+      "fea-spectrum.test.mjs",
+      "fea-modal-context.test.mjs"
+    ]
+  },
+  "build": {
+    "profile": "local",
+    "typescript": "passed",
+    "vite_seconds": 20.34
+  },
+  "browser": {
+    "distinct_scenarios": 1,
+    "seconds": 139.38,
+    "dispatcher": "Worker.tick fixture with real bounded native subprocesses",
+    "local_spectrum_storage_cleared_before_history": true,
+    "server_history_restored": true,
+    "selection_survives_reload": true,
+    "new_solve_submissions_during_history": 0,
+    "wrong_child_descriptor_requests": 0,
+    "actual_sql_spectrum_job_count": 1,
+    "history_pages_read": 2,
+    "reload_pages_read": 2,
+    "expected_base_FY_N": 2000,
+    "actual_base_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "relative_tolerance": 1e-10,
+    "page_errors": [],
+    "external_requests": [],
+    "screenshot_inspected": true
+  },
+  "lint": "Ruff browser harness/node syntax passed; React scoped-state/effect cleanup review applied",
+  "backend_source_changed": false,
+  "backend_source_count_unchanged": 320,
+  "schema_head_unchanged": "0014",
+  "native_policy_gate_passed": true,
+  "frozen_backend_source": true,
+  "prior_profile": {
+    "status": "timed_out",
+    "deadline_seconds": 240,
+    "stage": "Before history assertions; CLI-based setup remained running/loading after existing browser polling window. Late browser receipt retained. Final focused profile removes unrelated modal undo repetition and CLI startup, using actual fixture Worker.tick and bounded native children. No deadline/tolerance/resource increase."
+  },
+  "not_run_or_remaining": [
+    "canonical project save/import-export/undo for spectrum definitions",
+    "spectrum result exports and contours",
+    "unfinished-modal waiting",
+    "legacy stored-child-session/queued/failed/cancel/revocation history browser matrix",
+    "cross-tab/concurrency/restore stress",
+    "fresh CLI/noneditable installation/current migrations (CLI qualification remains historical S3b)",
+    "broad numerical suite/backend typing (no backend source change)",
+    "Linux/cloud/large-model qualification"
+  ],
+  "evidence_profiles": {
+    "round1-timeout": "run-24b956a180f34cf09d924c0c418257d7",
+    "final": "run-c46b1e676af24cf3974213ec59b78e26"
+  },
+  "persistent_user_database_changed": false
+}

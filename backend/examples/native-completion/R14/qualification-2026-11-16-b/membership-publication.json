@@ -1,0 +1,124 @@
+{
+  "status": {
+    "job": {
+      "kind": "response_spectrum",
+      "job_id": "c0985013-334c-4100-995e-2a4ec305dbe3",
+      "tenant_id": "13d32073-07e4-4741-9c66-2272424a9733",
+      "project_id": "1a65e817-0afe-4402-8110-9bc69056af0d",
+      "created_by": "7605383c-907e-4404-af86-b998b29c40af",
+      "revision_id": "71cb0a58-f927-4eeb-93fa-78e97df3a2d0",
+      "plan_id": "d5a2e4d1-9821-4e03-92ec-da3b9cdf9809",
+      "plan_hash": "sha256:272554463c1c35a0b7f9fa21c956a2be2ba86c6c3801e452770c6e1ff5e03c14",
+      "state": "failed",
+      "phase": "loading",
+      "progress": null,
+      "resource_class": "interactive",
+      "max_attempts": 1,
+      "attempt_count": 1,
+      "fencing_token": 1,
+      "active_attempt_id": null,
+      "event_sequence": 3,
+      "reserved_ms": 0,
+      "spent_ms": 14643,
+      "created_at": "2026-11-16T20:24:59.459563+13:00",
+      "available_at": "2026-11-16T20:24:59.459563+13:00",
+      "finished_at": "2026-11-16T20:25:14.955702+13:00",
+      "error_code": "RESOURCE_NOT_FOUND"
+    },
+    "source": {
+      "version": "fea-spectrum-task/1",
+      "source_result_id": "b5d67d38-a72f-4df2-829c-d8bec54a51fb",
+      "source_manifest_checksum": "sha256:fb79c04563f1d7130befc7fcae818d83dbd822fb3565da75b792c44a86513b6a",
+      "source_raw_checksum": "sha256:f5f12bad33ac315efc461d1e01aa67201af505d4cab8c6288be666c2fb8beca8",
+      "query": {
+        "modal": {
+          "revision_id": "71cb0a58-f927-4eeb-93fa-78e97df3a2d0",
+          "input": {
+            "case_id": "modal:1",
+            "mass": {
+              "model": "lumped_translation_with_rigid_line_inertia/1",
+              "element_self_mass": false,
+              "nodal": [
+                {
+                  "node_id": "node:j",
+                  "mass_kg": 1000.0
+                }
+              ],
+              "load_patterns": [],
+              "projection": null,
+              "gravity_m_s2": null
+            },
+            "settings": {
+              "modes": 3,
+              "max_reduced_dofs": 600,
+              "residual_tolerance": 1e-08,
+              "orthogonality_tolerance": 1e-08
+            }
+          },
+          "input_hash": "sha256:275d58ab8d27ac1c53680798dcc61270e42934f93d8f1162ac9c46697c573426",
+          "mass_hash": "sha256:67fee75d8da83bf004f77f59b9f6f5139afe91445298ba2240f1d8c9555436dc",
+          "dependency_hash": "sha256:dbc84d96d065ae9f56bec20f4fa2c5d65cbc904dbeb9b4cd87834a738468f36e",
+          "compiled_hash": "sha256:a275987856ed1e42e452a199764f5a045c6cf0bae59d7a722182f445f70e6617",
+          "mesh_hash": null,
+          "implementation_hash": "sha256:79d37effa114807b98d276d13a3c21e10064d0eaebe497552a6cab9d33633d3b"
+        },
+        "settings": {
+          "id": "EQ:1",
+          "excitations": [
+            {
+              "direction": "UY",
+              "function": {
+                "id": "S:1",
+                "kind": "response_spectrum",
+                "damping": 0.05,
+                "points": [
+                  [
+                    0.0,
+                    1.0
+                  ],
+                  [
+                    100.0,
+                    1.0
+                  ]
+                ]
+              },
+              "scale_m_s2": 2.0,
+              "ordinate": "dimensionless_pseudo_acceleration",
+              "interpolation": "linear_period",
+              "extrapolation": "reject"
+            }
+          ],
+          "modal_combination": "CQC",
+          "direction_combination": "SRSS",
+          "minimum_mass_ratio": 0.9,
+          "insufficient_mass": "reject"
+        }
+      },
+      "wall_time_seconds": 60.0,
+      "memory_mib": 512
+    },
+    "output": null
+  },
+  "phases": [
+    "validating",
+    "postprocessing",
+    "publishing"
+  ],
+  "denied": [
+    "RESOURCE_NOT_FOUND"
+  ],
+  "measurements": [
+    {
+      "isolation": "windows-job-object/1",
+      "pid": 3248,
+      "exit_code": 0,
+      "elapsed_ms": 7375,
+      "cpu_ms": 5593,
+      "peak_memory_bytes": 109506560,
+      "log_bytes": 0,
+      "output_bytes": 15941,
+      "error_code": null
+    }
+  ],
+  "no_published_result": true
+}

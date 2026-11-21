@@ -1,0 +1,197 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": 1,
+      "x": 0,
+      "y": 0,
+      "restraints": {
+        "ux": true,
+        "uy": true,
+        "rz": true
+      }
+    },
+    {
+      "id": 2,
+      "x": 3,
+      "y": 0,
+      "restraints": {
+        "ux": false,
+        "uy": false,
+        "rz": false
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": 1,
+      "nodes": [
+        1,
+        2
+      ],
+      "E": 200000000.0,
+      "A": 0.01,
+      "I": 8e-06,
+      "massDensity": 7850.0
+    }
+  ],
+  "areas": [],
+  "definitions": {
+    "patterns": [
+      {
+        "id": 1,
+        "name": "AXIAL",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 2,
+        "name": "BEND_Y",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 3,
+        "name": "MOMENT_Z",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 4,
+        "name": "UDL_Y",
+        "type": "Other",
+        "selfWeight": 0
+      },
+      {
+        "id": 5,
+        "name": "SELF_WEIGHT",
+        "type": "Other",
+        "selfWeight": 1
+      }
+    ],
+    "areaSections": [],
+    "massSources": [],
+    "functions": [],
+    "loadCases": [
+      {
+        "id": 1,
+        "name": "AXIAL",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 1,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "BEND_Y",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 2,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "MOMENT_Z",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 3,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "UDL_Y",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 4,
+            "factor": 1
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "SELF_WEIGHT",
+        "type": "Linear Static",
+        "patterns": [
+          {
+            "patternId": 5,
+            "factor": 1
+          }
+        ]
+      }
+    ],
+    "combinations": [
+      {
+        "id": 1,
+        "name": "R05 affine static",
+        "method": "Linear Add",
+        "cases": [
+          {
+            "caseId": 2,
+            "factor": 0.4
+          },
+          {
+            "caseId": 4,
+            "factor": 0.6
+          }
+        ]
+      }
+    ]
+  },
+  "loads": [
+    {
+      "id": 1,
+      "patternId": 1,
+      "target": "node:2",
+      "values": [
+        1,
+        0,
+        0
+      ]
+    },
+    {
+      "id": 2,
+      "patternId": 2,
+      "target": "node:2",
+      "values": [
+        0,
+        -1,
+        0
+      ]
+    },
+    {
+      "id": 3,
+      "patternId": 3,
+      "target": "node:2",
+      "values": [
+        0,
+        0,
+        0.2
+      ]
+    },
+    {
+      "id": 4,
+      "patternId": 4,
+      "target": "frame:1",
+      "values": [
+        0,
+        -0.5,
+        0
+      ]
+    }
+  ],
+  "gravity": [
+    0.0,
+    -9.80665,
+    0.0
+  ]
+}

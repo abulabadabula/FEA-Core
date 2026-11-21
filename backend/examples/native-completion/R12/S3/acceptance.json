@@ -1,0 +1,163 @@
+{
+  "step": "R12",
+  "status": "READY_FOR_REVIEW",
+  "subphase": "R12-S3",
+  "subphase_status": "READY_FOR_REVIEW",
+  "verified_at": "2026-11-07T01:41:39.637085+00:00",
+  "platform": "win32",
+  "scope": "Explicit modal mass/coverage controls, contribution tracing and server-verified frozen references",
+  "native": {
+    "passed": 2329,
+    "full_ordinary_suite": true,
+    "frozen_source": true,
+    "vendor_modules_imported": []
+  },
+  "frontend": {
+    "tests": 157,
+    "pass": 157,
+    "fail": 0,
+    "skipped": 0,
+    "local_build": true
+  },
+  "postgres": {
+    "distinct_nodes": 8,
+    "independently_green_profiles": {
+      "pg-mass": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_1566436dc4e9493b9dc37e35f1363749",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 4,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_mass.py",
+            "tests/integration/db/test_r12_geometry.py::test_legacy_publication_without_geometry_reads_without_recompile"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_mass.py::test_real_mass_trace_coverage_context_and_sdk[warn]",
+          "tests/integration/db/test_r12_mass.py::test_real_mass_trace_coverage_context_and_sdk[reject]",
+          "tests/integration/db/test_r12_mass.py::test_real_mass_trace_coverage_context_and_sdk[met]",
+          "tests/integration/db/test_r12_geometry.py::test_legacy_publication_without_geometry_reads_without_recompile"
+        ]
+      },
+      "pg-mass-browser": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_345ed6b8826c462d898c1943b019abab",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_mass_browser.py::test_r12_mass_policy_trace_and_reference_browser[tip]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_mass_browser.py::test_r12_mass_policy_trace_and_reference_browser[tip]"
+        ]
+      },
+      "pg-mesh-browser": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 600,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_21c0ff4ade8a4534afc624eeaa4cc89a",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 1,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r12_compiled_browser.py::test_r12_compiled_geometry_browser[mesh]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r12_compiled_browser.py::test_r12_compiled_geometry_browser[mesh]"
+        ]
+      },
+      "pg-recovery": {
+        "runner": {
+          "exit_code": 0,
+          "timed_out": false,
+          "test_timeout_seconds": 300,
+          "periodic_traceback_seconds": 0,
+          "periodic_traceback_mode": "disabled",
+          "database": "fea_test_e93b4dbafcb44b7e981a2b9b7432d1a4",
+          "runtime": "postgres (PostgreSQL) 17.11",
+          "stopped_after_tests": true,
+          "test_totals": {
+            "tests": 2,
+            "failures": 0,
+            "errors": 0,
+            "skipped": 0
+          },
+          "selected_test_paths": [
+            "tests/integration/db/test_r11_recovery.py",
+            "tests/integration/db/test_r11_mesh.py::test_generated_shell_modal_freezes_mesh_and_mass[wall-piers]"
+          ],
+          "database_data_cleanup": "removed_after_success",
+          "database_data_retained": false
+        },
+        "nodes": [
+          "tests/integration/db/test_r11_recovery.py::test_modal_backup_restore_query_and_tombstone",
+          "tests/integration/db/test_r11_mesh.py::test_generated_shell_modal_freezes_mesh_and_mass[wall-piers]"
+        ]
+      }
+    }
+  },
+  "installed_source_count": 296,
+  "public_json_count": 256,
+  "web_type_count": 303,
+  "runtime_wheel": ".tools/native-completion-r12-s3/fea_backend-0.1.0-py3-none-any.whl",
+  "runtime_wheel_sha256": "472c61fa42fa75712b31fd4f4b25a768fae9dcd24972edfb641fa5a204e7ba71",
+  "predecessor_files_preserved": 4077,
+  "migrations_unchanged": 13,
+  "locks_unchanged": true,
+  "gui_plan_unchanged": true,
+  "solvers_unchanged": true,
+  "retained_failed_trials": [
+    "pg-mass-trial1.log",
+    "web-context-initial.log",
+    "ts-initial.log"
+  ],
+  "earlier_green_native_trial": {
+    "passed": 2329,
+    "failed": 0,
+    "error": 0,
+    "skipped": 0
+  },
+  "not_qualified": [
+    "missing XYZ/formulation channels",
+    "R02 timing reliability",
+    "Linux/cloud/clean-machine/engineering scale/full R30/G1"
+  ]
+}

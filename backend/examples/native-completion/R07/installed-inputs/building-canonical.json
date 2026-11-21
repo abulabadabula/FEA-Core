@@ -1,0 +1,1582 @@
+{
+  "building": {
+    "id": "building",
+    "base_elevation": 0.0,
+    "stories": [
+      {
+        "id": "story1",
+        "elevation": 3.0,
+        "reference_node_id": "node:5",
+        "diaphragm_id": "constraint:1",
+        "origin_xy": [
+          0.0,
+          0.0
+        ],
+        "drift_pairs": [
+          {
+            "id": "monitor0",
+            "top_node_id": "node:5",
+            "bottom_node_id": "node:1"
+          },
+          {
+            "id": "monitor1",
+            "top_node_id": "node:6",
+            "bottom_node_id": "node:2"
+          },
+          {
+            "id": "monitor2",
+            "top_node_id": "node:7",
+            "bottom_node_id": "node:3"
+          },
+          {
+            "id": "monitor3",
+            "top_node_id": "node:8",
+            "bottom_node_id": "node:4"
+          }
+        ]
+      },
+      {
+        "id": "story2",
+        "elevation": 6.0,
+        "reference_node_id": "node:9",
+        "diaphragm_id": "constraint:2",
+        "origin_xy": [
+          0.0,
+          0.0
+        ],
+        "drift_pairs": [
+          {
+            "id": "monitor0",
+            "top_node_id": "node:9",
+            "bottom_node_id": "node:5"
+          },
+          {
+            "id": "monitor1",
+            "top_node_id": "node:10",
+            "bottom_node_id": "node:6"
+          },
+          {
+            "id": "monitor2",
+            "top_node_id": "node:11",
+            "bottom_node_id": "node:7"
+          },
+          {
+            "id": "monitor3",
+            "top_node_id": "node:12",
+            "bottom_node_id": "node:8"
+          }
+        ]
+      },
+      {
+        "id": "story3",
+        "elevation": 9.0,
+        "reference_node_id": "node:13",
+        "diaphragm_id": "constraint:3",
+        "origin_xy": [
+          0.0,
+          0.0
+        ],
+        "drift_pairs": [
+          {
+            "id": "monitor0",
+            "top_node_id": "node:13",
+            "bottom_node_id": "node:9"
+          },
+          {
+            "id": "monitor1",
+            "top_node_id": "node:14",
+            "bottom_node_id": "node:10"
+          },
+          {
+            "id": "monitor2",
+            "top_node_id": "node:15",
+            "bottom_node_id": "node:11"
+          },
+          {
+            "id": "monitor3",
+            "top_node_id": "node:16",
+            "bottom_node_id": "node:12"
+          }
+        ]
+      }
+    ],
+    "piers": [
+      {
+        "id": "pierX_1",
+        "story_id": "story1",
+        "element_ids": [
+          "shell:1"
+        ]
+      },
+      {
+        "id": "pierX_2",
+        "story_id": "story2",
+        "element_ids": [
+          "shell:2"
+        ]
+      },
+      {
+        "id": "pierX_3",
+        "story_id": "story3",
+        "element_ids": [
+          "shell:3"
+        ]
+      },
+      {
+        "id": "pierY_1",
+        "story_id": "story1",
+        "element_ids": [
+          "shell:4"
+        ]
+      },
+      {
+        "id": "pierY_2",
+        "story_id": "story2",
+        "element_ids": [
+          "shell:5"
+        ]
+      },
+      {
+        "id": "pierY_3",
+        "story_id": "story3",
+        "element_ids": [
+          "shell:6"
+        ]
+      }
+    ]
+  },
+  "schema_version": "fea-model/1.0",
+  "dimension": 3,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XYZ",
+    "up_axis": "Z",
+    "handedness": "right"
+  },
+  "gravity": null,
+  "nodes": [
+    {
+      "id": "node:1",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:2",
+      "coordinates": [
+        3.0,
+        -3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:3",
+      "coordinates": [
+        3.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:4",
+      "coordinates": [
+        -3.0,
+        3.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:5",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:6",
+      "coordinates": [
+        3.0,
+        -3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:7",
+      "coordinates": [
+        3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:8",
+      "coordinates": [
+        -3.0,
+        3.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:9",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:10",
+      "coordinates": [
+        3.0,
+        -3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:11",
+      "coordinates": [
+        3.0,
+        3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:12",
+      "coordinates": [
+        -3.0,
+        3.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:13",
+      "coordinates": [
+        -3.0,
+        -3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:14",
+      "coordinates": [
+        3.0,
+        -3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:15",
+      "coordinates": [
+        3.0,
+        3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:16",
+      "coordinates": [
+        -3.0,
+        3.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:17",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:18",
+      "coordinates": [
+        1.0,
+        -2.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:19",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:20",
+      "coordinates": [
+        1.0,
+        -2.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:21",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:22",
+      "coordinates": [
+        1.0,
+        -2.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:23",
+      "coordinates": [
+        -1.0,
+        -2.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:24",
+      "coordinates": [
+        1.0,
+        -2.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:25",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:26",
+      "coordinates": [
+        -2.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "id": "node:27",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:28",
+      "coordinates": [
+        -2.0,
+        1.0,
+        3.0
+      ]
+    },
+    {
+      "id": "node:29",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:30",
+      "coordinates": [
+        -2.0,
+        1.0,
+        6.0
+      ]
+    },
+    {
+      "id": "node:31",
+      "coordinates": [
+        -2.0,
+        -1.0,
+        9.0
+      ]
+    },
+    {
+      "id": "node:32",
+      "coordinates": [
+        -2.0,
+        1.0,
+        9.0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "material:r07-material-1",
+      "kind": "isotropic_elastic",
+      "E": 30000000000.0,
+      "nu": 0.3,
+      "mass_density": 2500.0,
+      "G": null
+    }
+  ],
+  "sections": [
+    {
+      "id": "section:r07-section-1",
+      "kind": "frame3d",
+      "material_id": "material:r07-material-1",
+      "A": 0.09,
+      "Iy": 0.000675,
+      "Iz": 0.000675,
+      "J": 0.00114,
+      "torsion_source": {
+        "method": "explicit",
+        "version": "section-input/1",
+        "unit": "mm4",
+        "source": "R07 explicit synthetic Saint-Venant J"
+      },
+      "shear_area_source": {
+        "method": "explicit",
+        "version": "section-input/1",
+        "unit": "mm2",
+        "source": "R07 explicitly prescribed synthetic effective areas"
+      },
+      "Ay": 0.072,
+      "Az": 0.072,
+      "shear_area_basis": "effective_includes_shear_correction"
+    },
+    {
+      "id": "section:shell:2",
+      "kind": "surface",
+      "material_id": "material:r07-material-1",
+      "thickness": 0.2,
+      "behavior": "Shell-Thick"
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame:1",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:1",
+        "node:5"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:2",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:2",
+        "node:6"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:3",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:3",
+        "node:7"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:4",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:4",
+        "node:8"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:5",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:5",
+        "node:9"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:6",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:6",
+        "node:10"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:7",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:7",
+        "node:11"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:8",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:8",
+        "node:12"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:9",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:9",
+        "node:13"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:10",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:10",
+        "node:14"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:11",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:11",
+        "node:15"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:12",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:12",
+        "node:16"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:13",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:5",
+        "node:6"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:14",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:6",
+        "node:7"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:15",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:7",
+        "node:8"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:16",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:8",
+        "node:5"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:17",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:9",
+        "node:10"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:18",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:10",
+        "node:11"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:19",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:11",
+        "node:12"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:20",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:12",
+        "node:9"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:21",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:13",
+        "node:14"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:22",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:14",
+        "node:15"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:23",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:15",
+        "node:16"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "frame:24",
+      "kind": "frame3d",
+      "formulation": "timoshenko",
+      "node_ids": [
+        "node:16",
+        "node:13"
+      ],
+      "section_id": "section:r07-section-1",
+      "rotation": 0.0,
+      "releases_i": [],
+      "releases_j": [],
+      "release_coordinates": "local",
+      "stiffness_modifiers": {
+        "kind": "frame",
+        "basis": "Synthetic R07 effective stiffness; not a design recommendation",
+        "axial": 1.0,
+        "torsion": 1.0,
+        "bending_y": 0.7,
+        "bending_z": 0.7,
+        "shear_y": 0.8,
+        "shear_z": 0.8
+      }
+    },
+    {
+      "id": "shell:1",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:17",
+        "node:18",
+        "node:20",
+        "node:19"
+      ],
+      "section_id": "section:shell:2",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "Synthetic R07 wall assumption",
+        "membrane_x": 0.8,
+        "membrane_y": 0.8,
+        "membrane_xy": 0.8,
+        "bending_x": 0.9,
+        "bending_y": 0.9,
+        "bending_xy": 0.9,
+        "shear_xz": 1.0,
+        "shear_yz": 1.0
+      }
+    },
+    {
+      "id": "shell:2",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:19",
+        "node:20",
+        "node:22",
+        "node:21"
+      ],
+      "section_id": "section:shell:2",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "Synthetic R07 wall assumption",
+        "membrane_x": 0.8,
+        "membrane_y": 0.8,
+        "membrane_xy": 0.8,
+        "bending_x": 0.9,
+        "bending_y": 0.9,
+        "bending_xy": 0.9,
+        "shear_xz": 1.0,
+        "shear_yz": 1.0
+      }
+    },
+    {
+      "id": "shell:3",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:21",
+        "node:22",
+        "node:24",
+        "node:23"
+      ],
+      "section_id": "section:shell:2",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "Synthetic R07 wall assumption",
+        "membrane_x": 0.8,
+        "membrane_y": 0.8,
+        "membrane_xy": 0.8,
+        "bending_x": 0.9,
+        "bending_y": 0.9,
+        "bending_xy": 0.9,
+        "shear_xz": 1.0,
+        "shear_yz": 1.0
+      }
+    },
+    {
+      "id": "shell:4",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:25",
+        "node:26",
+        "node:28",
+        "node:27"
+      ],
+      "section_id": "section:shell:2",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "Synthetic R07 wall assumption",
+        "membrane_x": 0.8,
+        "membrane_y": 0.8,
+        "membrane_xy": 0.8,
+        "bending_x": 0.9,
+        "bending_y": 0.9,
+        "bending_xy": 0.9,
+        "shear_xz": 1.0,
+        "shear_yz": 1.0
+      }
+    },
+    {
+      "id": "shell:5",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:27",
+        "node:28",
+        "node:30",
+        "node:29"
+      ],
+      "section_id": "section:shell:2",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "Synthetic R07 wall assumption",
+        "membrane_x": 0.8,
+        "membrane_y": 0.8,
+        "membrane_xy": 0.8,
+        "bending_x": 0.9,
+        "bending_y": 0.9,
+        "bending_xy": 0.9,
+        "shear_xz": 1.0,
+        "shear_yz": 1.0
+      }
+    },
+    {
+      "id": "shell:6",
+      "kind": "surface",
+      "formulation": "Shell-Thick",
+      "node_ids": [
+        "node:29",
+        "node:30",
+        "node:32",
+        "node:31"
+      ],
+      "section_id": "section:shell:2",
+      "stiffness_modifiers": {
+        "kind": "surface",
+        "basis": "Synthetic R07 wall assumption",
+        "membrane_x": 0.8,
+        "membrane_y": 0.8,
+        "membrane_xy": 0.8,
+        "bending_x": 0.9,
+        "bending_y": 0.9,
+        "bending_xy": 0.9,
+        "shear_xz": 1.0,
+        "shear_yz": 1.0
+      }
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:2",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:3",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:4",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:17",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:18",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RX",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:25",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    },
+    {
+      "node_id": "node:26",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "UZ",
+        "RY",
+        "RZ"
+      ],
+      "coordinate_system": "global"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "constraint:1",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "node:5",
+        "node:6",
+        "node:7",
+        "node:8",
+        "node:19",
+        "node:20",
+        "node:27",
+        "node:28"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "node:5"
+      }
+    },
+    {
+      "id": "constraint:2",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "node:9",
+        "node:10",
+        "node:11",
+        "node:12",
+        "node:21",
+        "node:22",
+        "node:29",
+        "node:30"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "node:9"
+      }
+    },
+    {
+      "id": "constraint:3",
+      "kind": "Diaphragm",
+      "node_ids": [
+        "node:13",
+        "node:14",
+        "node:15",
+        "node:16",
+        "node:23",
+        "node:24",
+        "node:31",
+        "node:32"
+      ],
+      "dofs": [
+        "UX",
+        "UY"
+      ],
+      "diaphragm": {
+        "plane": "XY",
+        "reference_node_id": "node:13"
+      }
+    }
+  ],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "benchmark",
+      "self_weight_multiplier": 0.0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:5",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:2",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:6",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:3",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:7",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:4",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:8",
+      "coordinate_system": "global",
+      "force": [
+        250.0,
+        75.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:5",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:9",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:6",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:10",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:7",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:11",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:8",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:12",
+      "coordinate_system": "global",
+      "force": [
+        500.0,
+        150.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:9",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:13",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        200.0
+      ]
+    },
+    {
+      "id": "load:10",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:14",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:11",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:15",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "id": "load:12",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:16",
+      "coordinate_system": "global",
+      "force": [
+        750.0,
+        225.0,
+        0.0
+      ],
+      "moment": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1.0
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "importer_version": "frontend-importer/1",
+    "section_calculator": "circular-sections/1",
+    "library_scope": "assigned-frame-sections/1"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "before": "inertia-before.json:16/32 sparse-reference refusal",
+  "inverse_only": "inertia-inverse-only.json:16 resolves,32 still refuses",
+  "normalized_target_trial": {
+    "passed": 962,
+    "seconds": 259.35,
+    "profile": "native-regression-normalized-trial.json",
+    "shipped": false,
+    "reason": "Proof review required inclusion of original-matrix diagonal-normalization rounding."
+  },
+  "final": {
+    "passed": 963,
+    "seconds": 256.53,
+    "profile": "native-regression.json",
+    "target": "Exact S(K-sM)S, original stored symmetric K/M and stored positive S; includes normalization and shift rounding"
+  },
+  "postgres": {
+    "passed": 5,
+    "seconds": 141.57,
+    "failed_trials": 0,
+    "success_data_removed": true
+  }
+}

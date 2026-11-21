@@ -1,0 +1,28 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "phase": {
+      "enum": [
+        "loading",
+        "validating",
+        "meshing",
+        "assembling",
+        "solving",
+        "postprocessing",
+        "publishing"
+      ],
+      "title": "Phase",
+      "type": "string"
+    },
+    "percent": {
+      "default": null,
+      "title": "Percent",
+      "type": "null"
+    }
+  },
+  "required": [
+    "phase"
+  ],
+  "title": "ProgressEvent",
+  "type": "object"
+}

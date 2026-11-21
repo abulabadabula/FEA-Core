@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="6" time="145.229" timestamp="2026-11-13T22:52:22.862204+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.integration.db.test_r16_limits" name="test_active_pdelta_cancellation[solving]" time="35.011" /><testcase classname="tests.integration.db.test_r16_limits" name="test_active_pdelta_cancellation[publication]" time="27.147" /><testcase classname="tests.integration.db.test_r16_limits" name="test_pdelta_resource_failures[wall]" time="23.052"><failure message="assert (None is not None)">direct_http = (&lt;starlette.testclient.TestClient object at 0x000002358C95E1E0&gt;, [{'Authorization': 'Bearer fea_RPfhq7QFdsrCBdBj3xIOLp...orkers.runner.worker.Worker object at 0x000002358E95EC30&gt;, &lt;fastapi.applications.FastAPI object at 0x000002358E9BA390&gt;)
+pipeline = (&lt;fea_backend.application.models.service.ModelService object at 0x000002358D232BA0&gt;, &lt;fea_backend.application.models.p...None, identity_binding_id=None, identity_expires_at=None)), &lt;function pipeline.&lt;locals&gt;.publish at 0x000002358D40E660&gt;)
+admin_engine = Engine(postgresql+psycopg://fea_test_admin:***@127.0.0.1:58212/fea_test_e68f59a882194374a338ca8207516892)
+tmp_path = WindowsPath('C:/Users/CSEen/AppData/Local/Temp/pytest-of-CSEen/pytest-729/test_pdelta_resource_failures_0')
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x000002358EE531D0&gt;
+limit = 'wall'
+
+    @pytest.mark.parametrize('limit', ['wall', 'reduced_dofs', 'memory'])
+    def test_pdelta_resource_failures(direct_http, pipeline, admin_engine, tmp_path, monkeypatch, limit):
+        client, _, _, _ = direct_http
+        observations, limits_seen = observe_process(monkeypatch)
+        prefix, url = scope(direct_http, pipeline, column(80 if limit == 'wall' else 2, 15000))
+        job_id, body, auth = submit(direct_http, url, wall=3 if limit == 'wall' else 60,
+            memory=32 if limit == 'memory' else 512,
+            load_steps=100 if limit == 'wall' else 4, max_reduced_dofs=1 if limit == 'reduced_dofs' else 600)
+        worker = runner(direct_http, tmp_path)
+        result = worker.tick()
+&gt;       assert result is not None and result.job_id == job_id
+E       assert (None is not None)
+
+tests\integration\db\test_r16_limits.py:153: AssertionError</failure></testcase><testcase classname="tests.integration.db.test_r16_limits" name="test_pdelta_resource_failures[reduced_dofs]" time="19.138" /><testcase classname="tests.integration.db.test_r16_limits" name="test_pdelta_resource_failures[memory]" time="20.330" /><testcase classname="tests.integration.db.test_r16_limits" name="test_pdelta_iteration_budget_refused_before_admission" time="16.821" /></testsuite></testsuites>

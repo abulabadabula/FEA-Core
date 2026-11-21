@@ -1,0 +1,28 @@
+{
+  "frontend_initial_full_run": {
+    "status": "failed",
+    "reason": "Fresh S3 replay fixtures for R08/R09/R10 had not yet been generated",
+    "log": "frontend-tests.log",
+    "resolution": "Run the complete ordinary native suite to generate fresh fixtures, then rerun all frontend tests; predecessor receipts are not reused as fresh evidence"
+  },
+  "initial_typescript_build": {
+    "status": "failed",
+    "reason": "Unknown-input narrowing needed an explicit never-returning function declaration; verified_rules is optional",
+    "resolution": "Fixed validation narrowing and optional rule access; subsequent local production builds passed"
+  },
+  "initial_wheel_command": {
+    "command": "uv build backend --wheel --no-build-isolation --out-dir .tools/native-completion-r11-s3",
+    "status": "failed",
+    "reason": "hatchling was not installed in the development interpreter"
+  },
+  "successful_wheel_command": {
+    "command": "uv build backend --wheel --offline --out-dir .tools/native-completion-r11-s3",
+    "status": "passed",
+    "resolution": "Use cached isolated build requirements; no dependency or lock changes"
+  },
+  "wheel_install": {
+    "command": "uv pip install --python backend/.venv-native/Scripts/python.exe --no-deps --reinstall .tools/native-completion-r11-s3/fea_backend-0.1.0-py3-none-any.whl",
+    "status": "passed"
+  },
+  "record_basis": "Observed tool results in this S3 session; installed-audit-final.json verifies the resulting wheel and source bytes"
+}

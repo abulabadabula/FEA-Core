@@ -1,0 +1,2528 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="7" failures="6" skipped="0" tests="13" time="10.397" timestamp="2026-11-05T08:07:50.784704+13:00" hostname="DESKTOP-OAJGEJU"><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[floor]" time="7.041"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[eccentric]" time="0.002"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[body]" time="0.001"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[modified]" time="0.001"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[rigid-uniform]" time="0.001"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[columns]" time="0.001"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_actual_source_plan_and_connected_results[building]" time="0.001"><error message="failed on setup with &quot;NameError: name 'modeload' is not defined&quot;">tmp_path_factory = TempPathFactory(_given_basetemp=None, _trace=&lt;pluggy._tracing.TagTracerSub object at 0x0000019A9214F1A0&gt;, _basetemp=None, _retention_count=3, _retention_policy='all')
+
+    @pytest.fixture(scope="module")
+    def cases(tmp_path_factory):
+        registry = production_registry(("native-connected-3d",))
+        assert registry.available(), registry.excluded
+        models = []
+        for kind in FILES:
+            imported = import_document(
+&gt;               json.dumps(document(kind)).encode(), "frontend-fea3d-workspace-v1"
+                           ^^^^^^^^^^^^^^
+            )
+
+tests\contracts\test_r07_connected.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</error></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[offset]" time="0.003"><failure message="NameError: name 'modeload' is not defined">change = 'offset'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+&gt;       value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+
+tests\contracts\test_r07_connected.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'eccentric'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</failure></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[rigid-length]" time="0.004"><failure message="NameError: name 'modeload' is not defined">change = 'rigid-length'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+&gt;       value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+
+tests\contracts\test_r07_connected.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'eccentric'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</failure></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[factor]" time="0.004"><failure message="NameError: name 'modeload' is not defined">change = 'factor'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+&gt;       value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+
+tests\contracts\test_r07_connected.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'modified'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</failure></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[basis]" time="0.004"><failure message="NameError: name 'modeload' is not defined">change = 'basis'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+&gt;       value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+
+tests\contracts\test_r07_connected.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'modified'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</failure></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[building-level]" time="0.004"><failure message="NameError: name 'modeload' is not defined">change = 'building-level'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+&gt;       value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+
+tests\contracts\test_r07_connected.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'building'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</failure></testcase><testcase classname="tests.contracts.test_r07_connected" name="test_r07_source_invalid_spatial_fields_have_located_errors[reference]" time="0.003"><failure message="NameError: name 'modeload' is not defined">change = 'reference'
+
+    @pytest.mark.parametrize(
+        "change", ["offset", "rigid-length", "factor", "basis", "building-level", "reference"]
+    )
+    def test_r07_source_invalid_spatial_fields_have_located_errors(change):
+&gt;       value = document(
+            "building"
+            if change == "building-level"
+            else "eccentric"
+            if change in ("offset", "rigid-length")
+            else "floor"
+            if change == "reference"
+            else "modified"
+        )
+
+tests\contracts\test_r07_connected.py:124: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+kind = 'floor'
+
+    def document(kind):
+        c = original(kind)
+        nodes = {n["id"]: i + 1 for i, n in enumerate(c["nodes"])}
+        constraints = {r["id"]: i + 1 for i, r in enumerate(c.get("constraints", []))}
+        patterns = {p["id"]: i + 1 for i, p in enumerate(c["load_patterns"])}
+        materials = {m["id"]: f"r07-material-{i + 1}" for i, m in enumerate(c["materials"])}
+        frames = [e for e in c["elements"] if e["kind"] == "frame3d"]
+        shells = [e for e in c["elements"] if e["kind"] == "surface"]
+        element_ids = {
+            e["id"]: f"{prefix}:{i + 1}"
+            for prefix, items in (("frame", frames), ("shell", shells))
+            for i, e in enumerate(items)
+        }
+        frame_sections = {
+            s["id"]: f"r07-section-{i + 1}"
+            for i, s in enumerate(c["sections"])
+            if s["kind"] == "frame3d"
+        }
+        shell_sections = {s["id"]: i + 1 for i, s in enumerate(c["sections"]) if s["kind"] == "surface"}
+        library = dict(
+            materials=[
+                dict(
+                    id=materials[m["id"]],
+                    name=f"R07 synthetic material {i + 1}",
+                    type="Steel",
+                    youngsModulus=m["E"] / 1e6,
+                    poissonRatio=m["nu"],
+                    density=m["mass_density"],
+                )
+                for i, m in enumerate(c["materials"])
+            ],
+            sections=[],
+        )
+        for s in c["sections"]:
+            if s["kind"] != "frame3d":
+                continue
+            row = dict(
+                id=frame_sections[s["id"]],
+                name="R07 explicit synthetic beam",
+                type="Custom",
+                materialId=materials[s["material_id"]],
+                area=s["A"] * 1e6,
+                Ix=s["Iy"] * 1e12,
+                Iy=s["Iz"] * 1e12,
+                dimensions=dict(area=s["A"] * 1e6, Ix=s["Iy"] * 1e12, Iy=s["Iz"] * 1e12),
+                torsion=dict(
+                    J=s["J"] * 1e12,
+                    unit="mm4",
+                    method="explicit",
+                    source="R07 explicit synthetic Saint-Venant J",
+                ),
+            )
+            if "Ay" in s:
+                row["shear"] = dict(
+                    Ay=s["Ay"] * 1e6,
+                    Az=s["Az"] * 1e6,
+                    unit="mm2",
+                    method="explicit",
+                    source="R07 explicitly prescribed synthetic effective areas",
+                    basis=s["shear_area_basis"],
+                )
+            library["sections"].append(row)
+        supports = {s["node_id"]: s["fixed_dofs"] for s in c.get("supports", [])}
+        model = dict(
+            version=2,
+            nodes=[
+                dict(
+                    id=nodes[n["id"]],
+                    x=n["coordinates"][0],
+                    y=n["coordinates"][1],
+                    z=n["coordinates"][2],
+                    restraints=supports.get(n["id"], []),
+                )
+                for n in c["nodes"]
+            ],
+            frames=[],
+            shells=[],
+            shellSections=[
+                dict(
+                    id=shell_sections[s["id"]],
+                    name="R07 synthetic wall",
+                    materialId=materials[s["material_id"]],
+                    thickness=s["thickness"],
+                    behavior=s["behavior"],
+                )
+                for s in c["sections"]
+                if s["kind"] == "surface"
+            ],
+            constraints=[],
+            groups=[],
+            patterns=[
+                dict(
+                    id=patterns[p["id"]],
+                    name=p["name"],
+                    type="Other",
+                    selfWeight=p["self_weight_multiplier"],
+                )
+                for p in c["load_patterns"]
+            ],
+            loads=[],
+            massSources=[],
+            functions=[],
+            loadCases=[
+                dict(
+                    id=i + 1,
+                    name="R07 static",
+                    type="Linear Static",
+                    patterns=[
+                        dict(patternId=patterns[p["pattern_id"]], factor=p["factor"])
+                        for p in case["patterns"]
+                    ],
+                )
+                for i, case in enumerate(c["load_cases"])
+            ],
+            combinations=[],
+        )
+        for i, e in enumerate(frames):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=frame_sections[e["section_id"]],
+                rotation=math.degrees(e.get("rotation", 0)),
+                releasesI=e.get("releases_i", []),
+                releasesJ=e.get("releases_j", []),
+                formulation=e.get("formulation", "euler_bernoulli"),
+            )
+            for a, b in (
+                ("end_geometry", "endGeometry"),
+                ("stiffness_modifiers", "stiffnessModifiers"),
+            ):
+                if a in e:
+                    row[b] = e[a]
+            model["frames"].append(row)
+        for i, e in enumerate(shells):
+            row = dict(
+                id=i + 1,
+                nodes=[nodes[n] for n in e["node_ids"]],
+                sectionId=str(shell_sections[e["section_id"]]),
+            )
+            if "stiffness_modifiers" in e:
+                row["stiffnessModifiers"] = e["stiffness_modifiers"]
+            model["shells"].append(row)
+        for r in c.get("constraints", []):
+            row = dict(
+                id=constraints[r["id"]],
+                name=r["id"],
+                type=r["kind"],
+                nodes=[nodes[n] for n in r["node_ids"]],
+                dofs=r["dofs"],
+            )
+            if r["kind"] != "Equal":
+                row["referenceNodeId"] = nodes[
+                    r["body" if r["kind"] == "Body" else "diaphragm"]["reference_node_id"]
+                ]
+            model["constraints"].append(row)
+        for i, load in enumerate(c["loads"]):
+            target = (
+                f"node:{nodes[load['target_id']]}"
+                if load["kind"] == "nodal"
+                else element_ids[load["target_id"]]
+            )
+            vector = (
+                load["force"] + load["moment"] if load["kind"] == "nodal" else load["value"] + [0, 0, 0]
+            )
+&gt;           modeload["loads"].append(
+            ^^^^^^^^
+                dict(
+                    id=i + 1,
+                    patternId=patterns[load["pattern_id"]],
+                    target=target,
+                    values=[v / 1000 for v in vector],
+                )
+            )
+E           NameError: name 'modeload' is not defined
+
+tests\r07_cases.py:223: NameError</failure></testcase></testsuite></testsuites>

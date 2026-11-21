@@ -1,0 +1,64 @@
+{
+  "additionalProperties": false,
+  "description": "Explicit global centroid offsets and fully rigid six-DOF end lengths, SI.",
+  "properties": {
+    "offset_i": {
+      "default": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Offset I",
+      "type": "array"
+    },
+    "offset_j": {
+      "default": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Offset J",
+      "type": "array"
+    },
+    "rigid_length_i": {
+      "default": 0.0,
+      "minimum": 0,
+      "title": "Rigid Length I",
+      "type": "number"
+    },
+    "rigid_length_j": {
+      "default": 0.0,
+      "minimum": 0,
+      "title": "Rigid Length J",
+      "type": "number"
+    }
+  },
+  "title": "FrameEndGeometry",
+  "type": "object"
+}

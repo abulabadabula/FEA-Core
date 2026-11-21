@@ -1,0 +1,48 @@
+{
+  "schema_version": "fea-modal-input/1",
+  "revision_id": "00000000-0000-0000-0000-000000000018",
+  "source_revision_hash": "sha256:e4dca8a2eba682ae799cf57ef352449637e8fdb27ec74d97a0b67f204578be9c",
+  "compiled_revision_hash": "sha256:e4dca8a2eba682ae799cf57ef352449637e8fdb27ec74d97a0b67f204578be9c",
+  "compiled_hash": "sha256:74c69c48cf3e44961a14af2be8bac02f661d7e58a2329d2f9bdc52c45be73444",
+  "compiled_dependency_hash": "sha256:875b0e4d8a9564c6d1880f84c0588ab7ad9ab55a6ab9c41e33082914448972f6",
+  "constraint_hash": "sha256:d1edc3558a194b9e323bf4b479c0d9dd51a4273023fb899f6546c297e90e92ea",
+  "runtime_source_hash": "sha256:5fc3a8d88460c1cb42084a51e01fb17a965720efefc541ace24e7128ee415acd",
+  "compiler_version": "fea-compiler/1",
+  "kernel_version": "native-advanced3d/1",
+  "quality_version": "native-modal-quality/1",
+  "mesh": null,
+  "analysis": {
+    "case_id": "modal:installed",
+    "mass": {
+      "model": "lumped_translation_with_rigid_line_inertia/1",
+      "element_self_mass": false,
+      "nodal": [
+        {
+          "node_id": "node:j",
+          "mass_kg": 1000.0
+        }
+      ],
+      "load_patterns": [],
+      "projection": null,
+      "gravity_m_s2": null
+    },
+    "settings": {
+      "modes": 3,
+      "max_reduced_dofs": 600,
+      "residual_tolerance": 1e-8,
+      "orthogonality_tolerance": 1e-8
+    }
+  },
+  "mass_hash": "sha256:28857034acd1770ac41bcc7b50781ed6a24be0263ffeec46edf75949c0ca320b",
+  "mass_contributions": [
+    {
+      "source_id": "node:j",
+      "target_id": "node:j",
+      "origin": "nodal",
+      "mass_kg": 1000.0,
+      "distribution": "nodal_translation"
+    }
+  ],
+  "physical_dofs": 12,
+  "reduced_dofs": 6
+}

@@ -1,0 +1,86 @@
+{
+  "step": "R14",
+  "increment": "S3f",
+  "date": "2026-11-09",
+  "status": "PARTIAL",
+  "implemented": "Usable local spectrum JSON exchange\u2192statistical CSV CLI, typed CSV metadata/receipt, bounded credential-free child, exclusive atomic output and reusable conversion runner",
+  "command": "python -I -m fea_backend.cli spectrum-csv exchange.json --output spectrum.csv",
+  "native_tests": {
+    "passed": 23,
+    "seconds": 12.43,
+    "files": [
+      "test_spectrum_csv_writer.py",
+      "test_spectrum_csv_process.py",
+      "test_r21_exports.py"
+    ]
+  },
+  "earlier_profile": {
+    "passed": 22,
+    "failed": 1,
+    "seconds": 8.05,
+    "reason": "Test used package fea_backend instead of existing CLI module fea_backend.cli; corrected test entry point only."
+  },
+  "typing_sources": 325,
+  "web_types": 336,
+  "typescript": "passed",
+  "ruff": "passed",
+  "native_gate": true,
+  "frozen_source": true,
+  "conversion_limits": {
+    "child_wall_seconds": 30,
+    "child_cpu_seconds": 30,
+    "child_memory_mib": 256,
+    "csv_bytes": 16777216,
+    "csv_rows": 100000,
+    "source_bytes": 69206144
+  },
+  "actual_cli": {
+    "status": "converted",
+    "analysis": "response_spectrum",
+    "format": "csv",
+    "output": "examples\\native-completion\\R14\\S3f\\spectrum.csv",
+    "receipt": {
+      "schema_version": "fea-spectrum-csv-output/1",
+      "source_exchange_checksum": "sha256:13bb26b7246961f3aca6e0272780575c23d98103d8a077211a22f6e0ee0c950e",
+      "source_receipt_checksum": "sha256:dbc0ad8880b887cd6a89be7a3e4338e86009f177d9ff7416da8079f4fd752969",
+      "checksum": "sha256:f3e4357a3c061874e6f549d1431c8320d95b654bf0082f084db69ae0e181ac1e",
+      "rows": 54,
+      "byte_length": 20758
+    },
+    "measurements": {
+      "isolation": "windows-job-object/1",
+      "pid": 4044,
+      "exit_code": 0,
+      "elapsed_ms": 1766,
+      "cpu_ms": 1437,
+      "peak_memory_bytes": 114851840,
+      "log_bytes": 0,
+      "output_bytes": 21120,
+      "error_code": null
+    }
+  },
+  "actual_csv_audit": {
+    "csv_rows": 54,
+    "metadata_parts": 4,
+    "all_peaks_exact": true,
+    "source_metadata_preserved": true,
+    "expected_base_FY_N": 2000,
+    "actual_base_FY_N": 1999.9999999999982,
+    "absolute_error_N": 1.8189894035458565e-12,
+    "simultaneous_signed_vector": false,
+    "dtype": "float64"
+  },
+  "fixture": "Actual synthetic S3e native JSON exchange; frozen historical implementation hashes retained; no re-solve/current-kernel compatibility required for formatting",
+  "publication_scope": "Local file conversion, not a new published analysis or queued export task. Existing static-only queue/DB guards unchanged; no server/browser CSV capability enabled.",
+  "schema_head_unchanged": "0014",
+  "persistent_user_database_changed": false,
+  "installed_runtime": "Old S1 runtime unchanged; current source325 differs",
+  "not_run_or_remaining": [
+    "durable spectrum CSV/report queue admission/retention/fencing/publication/API/UI",
+    "statistical contours",
+    "unfinished-modal waiting",
+    "full large-model/multi-platform/concurrency/restore/lifecycle matrix",
+    "fresh noneditable installation/current migration qualification",
+    "PG/browser/full numerical rerun (no route/UI/numerical kernel change)"
+  ]
+}

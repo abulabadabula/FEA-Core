@@ -1,0 +1,39 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "op": {
+      "const": "RemoveNode",
+      "title": "Op",
+      "type": "string"
+    },
+    "node_id": {
+      "pattern": "^[A-Za-z][A-Za-z0-9_.:-]{0,127}$",
+      "title": "Node Id",
+      "type": "string"
+    },
+    "expected_coordinates": {
+      "maxItems": 3,
+      "minItems": 3,
+      "prefixItems": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "title": "Expected Coordinates",
+      "type": "array"
+    }
+  },
+  "required": [
+    "op",
+    "node_id",
+    "expected_coordinates"
+  ],
+  "title": "RemoveNode",
+  "type": "object"
+}
