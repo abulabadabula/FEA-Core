@@ -118,6 +118,16 @@ def probe_supabase(authorization: str = Header(default="")) -> dict[str, object]
         except BackendError as exc:
             report["overwrite_refused"] = exc.code == "ARTIFACT_ALREADY_EXISTS"
         report["content_unchanged"] = adapter.head(key) == expected
+        import urllib.error
+        import urllib.request
+
+        public_url = adapter.endpoint + "/storage/v1/object/public/" + adapter.bucket + "/" + key
+        try:
+            with urllib.request.urlopen(public_url, timeout=10) as response:
+                report["anonymous_read_refused"] = not 200 <= response.status < 300
+        except urllib.error.HTTPError as exc:
+            report["anonymous_read_refused"] = exc.code in {400, 401, 403, 404}
+            exc.close()
 
         def upload(data: bytes) -> str:
             try:
