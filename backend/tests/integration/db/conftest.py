@@ -18,6 +18,22 @@ from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 ROOT = Path(__file__).resolve().parents[3]
 
 
+@pytest.fixture(autouse=True)
+def configured_windows_worker_api(monkeypatch):
+    """Exercise existing Worker-backed API contracts on the disposable DB.
+
+    Linux CI tests persistence and HTTP here, not native Windows process isolation.
+    Runtime auto-detection has its own uninjected contract suite. Explicit modes
+    continue through the real resolver, including future cloud integration tests.
+    """
+    from fea_backend.runtime.mode import resolve_mode
+
+    monkeypatch.setattr(
+        "fea_backend.config.resolve_mode",
+        lambda mode: "windows_worker" if mode == "auto" else resolve_mode(mode),
+    )
+
+
 @pytest.fixture(scope="session")
 def queue_engine(admin_url, admin_engine):
     # One fixture definition for the entire disposable cluster, shared by M13/M14.

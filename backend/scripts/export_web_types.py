@@ -17,7 +17,10 @@ def main():
     digest = hashlib.sha256()
     schemas = {}
     for path in files:
-        digest.update(path.name.encode() + b"\0" + path.read_bytes() + b"\0")
+        # Git checkouts use CRLF on Windows and LF on Linux. The source contract
+        # fingerprint must describe the same input on both deployment platforms.
+        content = path.read_bytes().replace(b"\r\n", b"\n")
+        digest.update(path.name.encode() + b"\0" + content + b"\0")
         value = json.loads(path.read_text(encoding="utf-8"))
         if path.name == "openapi.json":
             schemas.update(value["components"]["schemas"])

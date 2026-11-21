@@ -48,6 +48,7 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 - 前端：225 项测试通过；TypeScript 与 Vite 生产构建通过。
 - 后端：53 项运行/HTTP/Windows 子进程等回归通过；后续 13 项部署边界检查和 23 项 JWT/令牌检查分别通过。
 - 新增配置和模式文件的 Ruff、格式、严格类型检查通过。
+- GitHub 全量 CI 尚未通过。已修正契约输入指纹的 CRLF/LF 差异，并在原有数据库集成测试中显式注入所测试的 Worker 模式；生产环境的自动识别规则不变。全量 Ruff 另有 1770 项原有代码静态检查问题，尚未整理；不能将本次局部检查视为全量发布验收。
 - Vercel 真实 Python 3.12 构建完成。运行日志发现 src 布局导入问题，已在 `backend/main.py` 修复；函数依赖使用现有锁文件版本。
 - 真实后端 `/api/v1/health/live` 返回 200；`/api/v1/health/ready` 返回 200、`modeling_only`，数据库、schema、role 均为 `ok`。
 - 无 bearer token 的 `/api/v1/auth/me` 返回 401。
