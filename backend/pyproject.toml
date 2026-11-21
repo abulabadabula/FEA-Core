@@ -46,6 +46,9 @@ packages = ["src/fea_backend"]
 # Local non-editable wheels must rebuild when code changes between module phases.
 cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "migrations/**/*.py" }, { file = "alembic.ini" }]
 
+[tool.vercel]
+entrypoint = "main:app"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"

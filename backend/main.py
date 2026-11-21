@@ -12,8 +12,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from fea_backend.api.app import create_app  # noqa: E402
 from fea_backend.errors import BackendError  # noqa: E402
 
-try:
-    app = create_app()
-except (ValidationError, BackendError):
-    # Pydantic's normal exception repr can include raw environment input values.
-    raise RuntimeError("CONFIG_INVALID: verify backend environment settings") from None
+
+def configured_app():
+    try:
+        return create_app()
+    except (ValidationError, BackendError):
+        # Pydantic's normal exception repr can include raw environment input values.
+        raise RuntimeError("CONFIG_INVALID: verify backend environment settings") from None
+
+
+app = configured_app()
