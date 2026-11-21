@@ -31,6 +31,9 @@ class Settings(BaseSettings):
     artifact_supabase_key: SecretStr | None = None
     database_url: SecretStr | None = None
     worker_database_url: SecretStr | None = None
+    cloud_analysis_enabled: bool = False
+    cloud_snapshot_id: str | None = None
+    cloud_compensation_key: SecretStr | None = None
     queue_policy: QueuePolicy = QueuePolicy()
     identity_issuer: str | None = None
     identity_audience: str | None = None
@@ -67,9 +70,26 @@ class Settings(BaseSettings):
             if self.profile != "cloud":
                 raise ValueError("CONFIG_VERCEL_PROFILE: Vercel requires FEA_PROFILE=cloud")
             if self.solver_allowlist:
-                raise ValueError(
-                    "CONFIG_VERCEL_ANALYSIS_UNAVAILABLE: queue and Sandbox acceptance pending"
-                )
+                if not self.cloud_analysis_enabled:
+                    raise ValueError(
+                        "CONFIG_VERCEL_ANALYSIS_UNAVAILABLE: queue and Sandbox acceptance pending"
+                    )
+                if (
+                    self.solver_allowlist != ("native-2d",)
+                    or not self.cloud_snapshot_id
+                    or not self.cloud_snapshot_id.startswith("snap_")
+                    or not self.worker_database_url
+                    or not self.cloud_compensation_key
+                    or self.artifact_backend != "supabase"
+                    or self.analysis_wall_time_seconds > 30
+                    or self.analysis_memory_mib > 512
+                    or self.analysis_max_dofs > 300
+                    or self.blas_threads != 1
+                    or self.worker_processes != 1
+                ):
+                    raise ValueError("CONFIG_CLOUD_ANALYSIS: bounded verified cloud settings required")
+            elif self.cloud_analysis_enabled:
+                raise ValueError("CONFIG_CLOUD_ANALYSIS: native-2d allowlist required")
             if self.max_input_bytes > 1_048_576:
                 raise ValueError("CONFIG_VERCEL_INPUT_LIMIT: maximum inline input is 1 MiB")
         if len(set(self.solver_allowlist)) != len(self.solver_allowlist):

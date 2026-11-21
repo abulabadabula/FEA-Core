@@ -85,9 +85,16 @@ def submit_job(
     identity: Identity,
     service: Jobs,
     response: Response,
+    request: Request,
     key: Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=128)],
 ) -> JobResponse:
     value = service.submit_plan(identity, project_id, body, key)
+    if request.app.state.settings.execution_mode == "vercel" and (
+        request.app.state.settings.cloud_analysis_enabled
+    ):
+        from fea_backend.workers.cloud.dispatch import notify
+
+        notify(value)
     log_event(LOGGER, "job_submitted", job_id=str(value.job_id))
     response.headers["Location"] = f"/api/v1/projects/{project_id}/analysis-jobs/{value.job_id}"
     response.headers["Cache-Control"] = "private, no-store"

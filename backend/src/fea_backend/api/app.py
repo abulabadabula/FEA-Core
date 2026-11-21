@@ -136,6 +136,10 @@ def create_app(
             analysis_plan_service,
             config.queue_policy,
         )
+        if config.execution_mode == "vercel" and config.cloud_analysis_enabled:
+            from fea_backend.workers.cloud.database import CloudUnitOfWork
+
+            job_service.work = lambda scope: CloudUnitOfWork(owned_engine, scope)
         result_service = ResultService(
             authorization, lambda scope: PostgresUnitOfWork(owned_engine, scope)
         )
@@ -195,6 +199,10 @@ def create_app(
     app.include_router(mesh_router)
     app.include_router(analysis_plan_router)
     app.include_router(job_router)
+    if config.execution_mode == "vercel":
+        from fea_backend.api.cloud import router as cloud_router
+
+        app.include_router(cloud_router)
     app.include_router(event_router)
     app.include_router(result_router)
     app.include_router(modal_router)

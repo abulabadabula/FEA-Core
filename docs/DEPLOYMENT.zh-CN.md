@@ -77,6 +77,10 @@ Vercel Preview `dpl_DBm2DLV36zC3E7ocQSJ6KD7CaSxz` 已通过 Function→SDK→San
 
 ## 原计划的剩余工作
 
+第 6 步代码已新增云端专用 `CloudUnitOfWork`、outbox、账号/全站 UTC 日配额及全站月配额，默认暂停接收新分析。配额上限为每账号每日 2 个、全站每日 3 个、每月 30 个作业，每作业最多沿用原 3 次尝试；云端单并发，30 秒、300 DOF、512 MiB、1 MiB 输入/输出。`deploy/cloud-queue.sql` 是独立附加迁移，没有全局作业触发器，Windows 不要求新表。私有订阅由 `[[tool.vercel.subscribers]]` 声明；提交后限时 2 秒尝试投递，失败仍保留已提交的 202，专用鉴权补偿端点负责漏投、云端租约回收和 15 分钟投递失败结算。补偿只访问显式登记的云端作业。
+
+真实本地 PostgreSQL 已验证云端作业/outbox/配额原子提交、幂等、单并发、新旧代次、丢失通知重发、过期退款、全局表权限，以及暂停/回收对普通 Windows 作业无影响，共 13 项通过。官方 SDK 嵌入式投递已通过。真实 Vercel push、Supabase Cron、云端数据库到结果发布的完整演示仍待验收；相关附加迁移尚未应用到共享 Supabase，分析仍关闭。
+
 | 步骤 | 当前状态 |
 | --- | --- |
 | 1 运行识别与 Windows 基线 | 模式和关键回归已通过；完整独立 Windows PostgreSQL 安装验收尚未重跑 |
@@ -84,7 +88,7 @@ Vercel Preview `dpl_DBm2DLV36zC3E7ocQSJ6KD7CaSxz` 已通过 Function→SDK→San
 | 3 Supabase DB/Auth | schema、受限角色、TLS、ES256、指定账户绑定与服务层 CRUD 已验证；双真实账号/浏览器尚未验收 |
 | 4 私有存储 | S3 兼容性拒绝；专用 REST 适配器、跨部署读回及 Production/Preview 激活已完成 |
 | 5 Sandbox 求解 | 可注入执行器、LF 快照、真实监管和 Function→SDK 同一冻结计划完整调用已通过；云端租约联动待队列演示 |
-| 6 Queues/outbox/恢复/预算 | 未实现及验收；没有把现有 Windows 轮询替换为队列 |
+| 6 Queues/outbox/恢复/预算 | 已实现云端显式事务、私有订阅、恢复和配额；13 项真实数据库验收通过，远程 push/Cron/发布待验收；Windows 继续轮询 |
 | 7 前后端与反馈 | 环境配置、受限角色、建模 readiness 已通过；完整浏览器和分析反馈待验收 |
 | 8 双环境完整演示 | 未完成；没有开放云端分析 |
 

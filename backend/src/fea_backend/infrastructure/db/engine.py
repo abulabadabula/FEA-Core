@@ -57,6 +57,9 @@ def make_engine(url: str, *, pool_size: int = 5, max_overflow: int = 5) -> Engin
 def database_error(exc: DBAPIError) -> BackendError:
     state = str(getattr(exc.orig, "sqlstate", "") or "")
     code = {
+        "FQ001": "CLOUD_QUOTA_EXHAUSTED",
+        "FQ002": "CLOUD_ANALYSIS_PAUSED",
+        "FQ003": "CLOUD_PLAN_UNSUPPORTED",
         "23505": "RESOURCE_CONFLICT",
         "23503": "DB_REFERENCE_INVALID",
         "23514": "DB_CONSTRAINT_VIOLATION",

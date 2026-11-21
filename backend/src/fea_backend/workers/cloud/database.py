@@ -1,0 +1,158 @@
+"""Explicit cloud transactions; ordinary Windows repositories never call these."""
+
+from typing import Any
+from uuid import UUID
+
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
+
+from fea_backend.application.jobs.ports import ExecutionCheck
+from fea_backend.domain.jobs import AnalysisJob, JobLease
+from fea_backend.errors import BackendError
+from fea_backend.infrastructure.db.job_mappings import JobRow
+from fea_backend.infrastructure.db.jobs import (
+    PostgresJobRepository,
+    lock_budgets,
+    server_now,
+    terminal,
+)
+from fea_backend.infrastructure.db.queue import PostgresWorkerQueue
+from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
+
+
+class CloudJobRepository(PostgresJobRepository):
+    def submit(self, *args: Any, **kwargs: Any) -> AnalysisJob:
+        job = super().submit(*args, **kwargs)
+        # Same transaction as the job/reservation. A failure rolls everything back.
+        self.session.execute(text("SELECT fea.cloud_admit(:job)"), {"job": job.job_id})
+        return job
+
+
+class CloudUnitOfWork(PostgresUnitOfWork):
+    @property
+    def jobs(self) -> CloudJobRepository:
+        return CloudJobRepository(self._active(), self.scope)
+
+
+class CloudQueue(PostgresWorkerQueue):
+    def recover(self) -> tuple[UUID, ...]:
+        with self.transaction() as session:
+            ids = tuple(
+                session.scalars(
+                    text("""
+                SELECT j.id FROM fea.analysis_jobs j
+                WHERE j.state IN ('running','cancel_requested')
+                  AND EXISTS(SELECT 1 FROM fea.cloud_outbox o
+                             WHERE o.job_id=j.id AND o.generation=1)
+                ORDER BY j.created_at LIMIT 10
+            """)
+                )
+            )
+        return self.reap(limit=10, job_ids=ids)
+
+    def claim_notified(
+        self, worker_id: UUID, check: ExecutionCheck, job_id: UUID, generation: int
+    ) -> JobLease | None:
+        def gate(session: Session) -> None:
+            # This lock gates cloud Sandbox starts only. No trigger or global change
+            # is attached to ordinary jobs, claims, heartbeat, cancellation or reaping.
+            if session.scalar(text("SELECT pg_try_advisory_xact_lock(761904138220)")) is not True:
+                raise BackendError("CLOUD_BUSY", "Cloud consumer is occupied")
+            exists = session.scalar(
+                text(
+                    "SELECT EXISTS(SELECT 1 FROM fea.cloud_outbox "
+                    "WHERE job_id=:job AND generation=:generation)"
+                ),
+                {"job": job_id, "generation": generation},
+            )
+            if not exists:
+                raise BackendError("CLOUD_NOTIFICATION_STALE", "Notification is not admitted")
+            active = session.scalar(
+                text("""
+                SELECT EXISTS(SELECT 1 FROM fea.analysis_jobs j
+                WHERE j.id<>:job AND j.state IN ('running','cancel_requested')
+                  AND EXISTS(SELECT 1 FROM fea.cloud_outbox o
+                             WHERE o.job_id=j.id AND o.generation=1))
+            """),
+                {"job": job_id},
+            )
+            if active:
+                raise BackendError("CLOUD_BUSY", "One cloud attempt is already active")
+
+        return self.claim(worker_id, check, job_id=job_id, generation=generation, before_claim=gate)
+
+    def retry_needed(self, job_id: UUID, generation: int) -> bool:
+        with self.transaction() as session:
+            job = session.scalar(select(JobRow).where(JobRow.id == job_id))
+            return (
+                job is not None
+                and job.state in {"queued", "retry_wait"}
+                and job.attempt_count + 1 == generation
+            )
+
+    def due(self, *, limit: int = 10) -> list[tuple[UUID, int, int]]:
+        if not 1 <= limit <= 10:
+            raise ValueError("Cloud dispatch batch is bounded to 10")
+        with self.transaction() as session:
+            # Recover only jobs explicitly admitted by CloudUnitOfWork. A recovered
+            # lease receives a NEW generation; duplicate deliveries keep the old one.
+            session.execute(
+                text("""
+                INSERT INTO fea.cloud_outbox(job_id,generation,next_send_at)
+                SELECT j.id,j.attempt_count+1,j.available_at FROM fea.analysis_jobs j
+                WHERE j.state IN ('queued','retry_wait') AND j.attempt_count<j.max_attempts
+                  AND EXISTS(SELECT 1 FROM fea.cloud_outbox o
+                             WHERE o.job_id=j.id AND o.generation=1)
+                ON CONFLICT DO NOTHING
+            """)
+            )
+            rows = session.execute(
+                text("""
+                WITH candidates AS (
+                    SELECT o.job_id,o.generation FROM fea.cloud_outbox o
+                    JOIN fea.analysis_jobs j ON j.id=o.job_id
+                    WHERE o.next_send_at<=clock_timestamp() AND o.send_count<8
+                      AND j.state IN ('queued','retry_wait')
+                      AND o.generation=j.attempt_count+1
+                      AND j.available_at<=clock_timestamp()
+                    ORDER BY o.next_send_at,o.job_id LIMIT :limit
+                    FOR UPDATE OF o SKIP LOCKED
+                )
+                UPDATE fea.cloud_outbox o SET send_count=o.send_count+1,
+                    next_send_at=clock_timestamp()+interval '60 seconds'
+                FROM candidates c WHERE o.job_id=c.job_id AND o.generation=c.generation
+                RETURNING o.job_id,o.generation,o.send_count
+            """),
+                {"limit": limit},
+            ).all()
+            return [(row[0], row[1], row[2]) for row in rows]
+
+    def expire_undelivered(self) -> int:
+        # Fixed batch and age. All refunds/events use the existing budget ledger.
+        with self.transaction() as session:
+            ids = list(
+                session.scalars(
+                    text("""
+                SELECT j.id FROM fea.analysis_jobs j
+                WHERE j.state IN ('queued','retry_wait')
+                  AND EXISTS(SELECT 1 FROM fea.cloud_outbox o
+                             WHERE o.job_id=j.id AND o.generation=1
+                               AND o.created_at<clock_timestamp()-interval '15 minutes')
+                ORDER BY j.created_at LIMIT 10
+            """)
+                )
+            )
+        expired = 0
+        for job_id in ids:
+            with self.transaction() as session:
+                job = session.scalar(select(JobRow).where(JobRow.id == job_id))
+                if job is None:
+                    continue
+                budgets = lock_budgets(session, job.tenant_id, job.project_id)
+                session.refresh(job, with_for_update=True)
+                now = server_now(session)
+                if job.state not in {"queued", "retry_wait"}:
+                    continue
+                terminal(session, job, budgets, "failed", "CLOUD_DELIVERY_EXHAUSTED", now)
+                expired += 1
+        return expired

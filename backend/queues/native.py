@@ -1,0 +1,35 @@
+"""The platform builds this declared subscriber into a private push function."""
+
+import anyio
+from pydantic import ValidationError
+from vercel.queue import RetryAfter, Topic, subscribe
+
+from fea_backend.config import Settings
+from fea_backend.errors import BackendError
+from fea_backend.telemetry import configure_logging
+from fea_backend.workers.cloud.messages import TOPIC, Notification
+from fea_backend.workers.cloud.runtime import consume
+
+notifications = Topic[Notification](TOPIC)
+
+
+@subscribe(
+    topic=notifications,
+    consumer_group="fea-core-native-worker-v1",
+    retry_after=15,
+    max_concurrency=1,
+    max_attempts=4,
+)
+async def solve(notification: Notification) -> None:
+    configure_logging()
+    try:
+        await anyio.to_thread.run_sync(
+            consume, Settings(), notification.job_id, notification.generation
+        )
+    except BackendError as exc:
+        # No raw provider response, SQL, token or task input enters queue error logs.
+        raise RetryAfter(15, reason=exc.code) from None
+    except ValidationError:
+        raise RetryAfter(60, reason="CONFIG_INVALID") from None
+    except Exception:
+        raise RetryAfter(15, reason="CLOUD_CONSUMER_UNAVAILABLE") from None
