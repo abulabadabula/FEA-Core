@@ -52,9 +52,13 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 
 Worker 数值调用新增可注入 `NumericalExecutor`，默认仍调用原 Windows `execute`。云端 SDK 延迟导入，仅安装可选 `cloud` 依赖时可用；固定版本 `vercel-sandbox==1.0.1`。`SandboxExecutor` 仅接受 native-2d 线性静力、300 DOF、30 秒、512 MiB、单 BLAS 线程和 1 MiB 输入/输出。每次恢复独立实例，无端口、禁止出网，不传数据库/存储/管理凭据。受信 Linux 监管程序设置 CPU、地址空间、文件及文件句柄上限，监控 CPU/RSS/日志/总输出并终止进程组。父端核验文件清单、类型、长度和 SHA-256，再调用原 `validate_output`；finally 销毁实例并保留源快照，另有 75 秒实例超时。
 
-已用锁定代码和依赖构建快照 `snap_bzeTowT7AN4fGX6LbHCx86t1Ies0`，约 952 MB，默认 7 天过期；不可将过期快照视为长期就绪。快照只含代码/依赖和版本清单，创建前已移除任务输入及结果。Python 3.12.16、NumPy 2.5.4、SciPy 1.18.1；wheel 和源码 SHA-256 见 [sandbox-evidence.json](../backend/examples/cloud-deployment/sandbox-evidence.json)。
+当前验收快照为 `snap_UBTu9HnkDcL37UHcU6QuyJvEwj3B`，约 954 MB，默认 7 天过期；不可将过期快照视为长期就绪。快照只含代码/依赖和版本清单，不含任务输入、结果或凭据。Python 3.12.16、NumPy 2.5.4、SciPy 1.18.1；wheel 和源码 SHA-256 见 [sandbox-evidence-lf.json](../backend/examples/cloud-deployment/sandbox-evidence-lf.json)。打包必须使用 `git -c core.autocrlf=false archive` 保持与 Function 相同的 Git 原始字节。旧 CRLF 快照的拒绝记录保留在原证据文件，不能用于 Function 的冻结计划。
 
-真实恢复实例在 deny-all 下完成悬臂梁及原结果校验，位移与解析值一致，反力约 1000 N。监管求解 669 ms、CPU 636 ms、峰值内存约 81 MiB、输出 34182 字节。实际验证超时、CPU、日志、取消、异常退出、符号链接、地址空间上限和进程树清理；验收实例已销毁。Windows 冻结计划因执行证明差异被正确拒绝，Linux 用相同模型/修订哈希重新规划，未修改旧冻结计划或弱化校验。Vercel Function 到 SDK 的完整远程调用、跨运行环境冻结证明及租约联动仍待验收。
+真实恢复实例在 deny-all 下完成悬臂梁及原结果校验，位移与解析值一致，反力约 1000 N。实际验证超时、CPU、日志、取消、异常退出、符号链接、地址空间上限和进程树清理；验收实例已销毁。Windows 冻结计划因执行证明差异被正确拒绝，未修改旧冻结计划或弱化校验。
+
+Vercel Preview `dpl_DBm2DLV36zC3E7ocQSJ6KD7CaSxz` 已通过 Function→SDK→Sandbox→父端原结果校验→销毁实例的完整调用，Function 生成的同一冻结计划无需改写。总耗时 11043 ms，求解 899 ms、CPU 738 ms、峰值内存 85041152 字节、输出 34182 字节，质量 passed，端点只允许专用探针令牌。SDK 使用 `command.wait()` 并行监控取消，避免非等待查询返回陈旧状态。后端构建完整安装本项目 wheel，保留版本元数据；只剔除 NumPy/SciPy 的发行物测试目录以满足函数大小上限，数值源文件和依赖版本不变。
+
+新增 Sandbox 边界、官方嵌入式 Queues 投递和模式检查共 43 项通过；真实 Windows 数值子进程 14 项、原 PostgreSQL 队列 33 项通过。按任务/代次领取及短租约进程树取消 8 项通过。租约联动的真实云端队列演示仍待完成。
 
 ## 实测结果
 
@@ -73,14 +77,18 @@ Worker 数值调用新增可注入 `NumericalExecutor`，默认仍调用原 Wind
 
 ## 原计划的剩余工作
 
+第 6 步代码已新增云端专用 `CloudUnitOfWork`、outbox、账号/全站 UTC 日配额及全站月配额，默认暂停接收新分析。配额上限为每账号每日 2 个、全站每日 3 个、每月 30 个作业，每作业最多沿用原 3 次尝试；云端单并发，30 秒、300 DOF、512 MiB、1 MiB 输入/输出。`deploy/cloud-queue.sql` 是独立附加迁移，没有全局作业触发器，Windows 不要求新表。私有订阅由 `[[tool.vercel.subscribers]]` 声明；提交后限时 2 秒尝试投递，失败仍保留已提交的 202，专用鉴权补偿端点负责漏投、云端租约回收和 15 分钟投递失败结算。补偿只访问显式登记的云端作业。
+
+真实本地 PostgreSQL 已验证云端作业/outbox/配额原子提交、幂等、单并发、新旧代次、丢失通知重发、过期退款、全局表权限，以及暂停/回收对普通 Windows 作业无影响，共 13 项通过。官方 SDK 嵌入式投递已通过。真实 Vercel push、Supabase Cron、云端数据库到结果发布的完整演示仍待验收；相关附加迁移尚未应用到共享 Supabase，分析仍关闭。
+
 | 步骤 | 当前状态 |
 | --- | --- |
 | 1 运行识别与 Windows 基线 | 模式和关键回归已通过；完整独立 Windows PostgreSQL 安装验收尚未重跑 |
 | 2 Vercel HTTP | 已实际部署并通过 liveness/readiness |
 | 3 Supabase DB/Auth | schema、受限角色、TLS、ES256、指定账户绑定与服务层 CRUD 已验证；双真实账号/浏览器尚未验收 |
 | 4 私有存储 | S3 兼容性拒绝；专用 REST 适配器、跨部署读回及 Production/Preview 激活已完成 |
-| 5 Sandbox 求解 | 可注入执行器、快照和真实 Linux 监管/数值验收已完成；Function→SDK 完整调用与租约联动待验收 |
-| 6 Queues/outbox/恢复/预算 | 未实现及验收；没有把现有 Windows 轮询替换为队列 |
+| 5 Sandbox 求解 | 可注入执行器、LF 快照、真实监管和 Function→SDK 同一冻结计划完整调用已通过；云端租约联动待队列演示 |
+| 6 Queues/outbox/恢复/预算 | 已实现云端显式事务、私有订阅、恢复和配额；13 项真实数据库验收通过，远程 push/Cron/发布待验收；Windows 继续轮询 |
 | 7 前后端与反馈 | 环境配置、受限角色、建模 readiness 已通过；完整浏览器和分析反馈待验收 |
 | 8 双环境完整演示 | 未完成；没有开放云端分析 |
 

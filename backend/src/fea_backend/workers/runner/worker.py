@@ -94,6 +94,10 @@ class Worker:
         lease = self.queue.claim(self.worker_id, self.jobs.check_execution)
         if lease is None:
             return None
+        return self.run_claimed(lease)
+
+    def run_claimed(self, lease: JobLease) -> AnalysisJob | AnyPublishedResult | None:
+        """Execute an already fenced lease; cloud consumers never call the polling tick."""
         with log_context(
             trace_id=uuid4().hex,
             job_id=str(lease.job.job_id),

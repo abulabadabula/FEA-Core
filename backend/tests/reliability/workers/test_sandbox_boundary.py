@@ -190,8 +190,8 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
             class Command:
                 returncode = 0
 
-                async def refresh(self):
-                    pass
+                async def wait(self):
+                    return 0
 
             return Command()
 

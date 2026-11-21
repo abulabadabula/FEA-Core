@@ -33,6 +33,7 @@ s3 = [
     "boto3==1.43.116",
 ]
 cloud = [
+    "vercel-queue[typed]==0.11.2",
     "vercel-sandbox==1.0.1",
 ]
 
@@ -52,6 +53,12 @@ cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "m
 
 [tool.vercel]
 entrypoint = "main:app"
+
+[[tool.vercel.subscribers]]
+entrypoint = "queues.native"
+
+[[tool.vercel.subscribers]]
+entrypoint = "queues.acceptance"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -62,7 +62,7 @@ def probe(authorization: str = Header(default="")) -> dict[str, object]:
     try:
         with tempfile.TemporaryDirectory(prefix="fea-sdk-probe-") as temporary:
             directory = Path(temporary) / "attempt"
-            header, measured = SandboxExecutor("snap_bzeTowT7AN4fGX6LbHCx86t1Ies0")(
+            header, measured = SandboxExecutor("snap_UBTu9HnkDcL37UHcU6QuyJvEwj3B")(
                 context, directory
             )
             rows = list(

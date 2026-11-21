@@ -202,7 +202,9 @@ class SandboxExecutor:
                         try:
                             while not waiter.done():
                                 if cancel():
-                                    raise BackendError("CANCELLED", "Attempt cancelled during solve")
+                                    raise BackendError(
+                                        "CANCELLED", "Attempt cancelled during solve"
+                                    )
                                 await anyio.sleep(0.25)
                             returncode = await waiter
                         finally:

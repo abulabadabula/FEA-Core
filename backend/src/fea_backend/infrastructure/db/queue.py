@@ -7,7 +7,7 @@ from fea_backend.domain.pdelta_diagnostics import PDeltaFailureReport, PDeltaJob
 from fea_backend.domain.direct_diagnostics import DirectFailureReport, DirectJobDiagnostic
 from fea_backend.domain.direct_history_task import FrozenDirectTask
 from fea_backend.domain.serialization import contract_hash
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 from uuid import UUID, uuid4
@@ -131,8 +131,22 @@ class PostgresWorkerQueue:
             dependency_payload=job.dependency_payload,
         )
 
-    def claim(self, worker_id: UUID, check: ExecutionCheck) -> JobLease | None:
+    def claim(
+        self,
+        worker_id: UUID,
+        check: ExecutionCheck,
+        *,
+        job_id: UUID | None = None,
+        generation: int | None = None,
+        before_claim: Callable[[Session], None] | None = None,
+    ) -> JobLease | None:
+        if (job_id is None) != (generation is None) or (
+            generation is not None and not 1 <= generation <= 3
+        ):
+            raise ValueError("A cloud notification requires both job ID and generation 1..3")
         with self.transaction() as session:
+            if before_claim is not None:
+                before_claim(session)
             now = server_now(session)
             parent = aliased(JobRow)
             dependency_ready = or_(
@@ -149,6 +163,10 @@ class PostgresWorkerQueue:
                 JobRow.available_at <= now,
                 dependency_ready,
             )
+            if job_id is not None:
+                # Every fairness/resource subquery sees the same bounded candidate.
+                # Duplicate messages for a running or older generation cannot claim again.
+                ready += (JobRow.id == job_id, JobRow.attempt_count + 1 == generation)
             # Pick a fitting tenant, then a fitting project, by persisted last service time.
             # Lock one budget row, not the entire candidate set, so other workers can advance.
             fits = (
@@ -471,15 +489,17 @@ class PostgresWorkerQueue:
                 raise BackendError("CANCEL_NOT_REQUESTED", "Cancellation has not been requested")
             return self._settle(session, job, attempt, budgets, now, "CANCELLED")
 
-    def reap(self, limit: int = 100) -> tuple[UUID, ...]:
+    def reap(self, limit: int = 100, *, job_ids: tuple[UUID, ...] | None = None) -> tuple[UUID, ...]:
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise BackendError("PAGINATION_INVALID", "Invalid lease recovery batch")
         with self.transaction() as session:
+            selected = () if job_ids is None else (AttemptRow.job_id.in_(job_ids),)
             rows = session.scalars(
                 select(AttemptRow)
                 .where(
                     AttemptRow.state == "running",
                     AttemptRow.lease_expires_at <= server_now(session),
+                    *selected,
                 )
                 .order_by(AttemptRow.lease_expires_at, AttemptRow.id)
                 .limit(limit)

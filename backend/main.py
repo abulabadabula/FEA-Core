@@ -14,6 +14,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
+@app.post("/probe-queue")
+async def queue_probe(authorization: str = Header(default="")) -> dict[str, object]:
+    token = os.environ.get("FEA_CLOUD_PROBE_TOKEN", "")
+    if not token or not hmac.compare_digest(authorization, "Bearer " + token):
+        raise HTTPException(401)
+    import anyio
+    from vercel.queue import send
+    from queues.acceptance import Probe, topic
+
+    nonce = uuid4()
+    try:
+        with anyio.fail_after(5):
+            await send(topic, Probe(nonce=nonce), idempotency_key=str(nonce), retention=300)
+        return {"status": "sent", "nonce": str(nonce)}
+    except Exception as exc:
+        return {
+            "status": "failed", "code": type(exc).__name__,
+            "deployment_id_present": bool(os.environ.get("VERCEL_DEPLOYMENT_ID")),
+            "region_present": bool(os.environ.get("VERCEL_REGION")),
+        }
+
+
 @app.post("/probe-sdk-info")
 def sdk_info(authorization: str = Header(default="")) -> dict[str, object]:
     token = os.environ.get("FEA_CLOUD_PROBE_TOKEN", "")
