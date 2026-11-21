@@ -99,6 +99,23 @@ def test_simultaneous_immutable_uploads_have_one_winner():
     assert adapter.head(KEY) in [item for item in results if not isinstance(item, str)]
 
 
+def test_persisted_artifact_metadata_reads_verified_full_object_and_indexed_window():
+    adapter = store()
+    value = b"0123456789"
+    uploaded = adapter.put_new(KEY, io.BytesIO(value))
+    # ArtifactService reconstructs this from the immutable DB record. Its ETag
+    # placeholder is the checksum; provider-specific ETags are not persisted.
+    persisted = uploaded.model_copy(update={"etag": uploaded.checksum})
+    with adapter.open_range(KEY, expected=persisted) as chunks:
+        assert b"".join(chunks) == value
+    assert (
+        adapter.read_verified_range(
+            KEY, offset=3, length=4, expected=persisted, checksum=digest(b"3456")
+        )
+        == b"3456"
+    )
+
+
 def test_tampering_outside_requested_range_is_detected_before_yielding():
     transport = MemoryTransport()
     adapter = store(transport)

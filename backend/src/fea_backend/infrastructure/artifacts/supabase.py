@@ -165,7 +165,12 @@ class SupabaseArtifactStore:
     ) -> Iterator[Iterator[bytes]]:
         data = self._read(key)
         actual = self._describe(data)
-        if expected is not None and actual != expected:
+        # Application metadata persists size and SHA-256, not a provider ETag.
+        # Verify these against the complete downloaded bytes before slicing.
+        if expected is not None and (actual.byte_length, actual.checksum) != (
+            expected.byte_length,
+            expected.checksum,
+        ):
             raise BackendError("ARTIFACT_CORRUPT", "Stored object content identity differs")
         count = check_range(actual.byte_length, offset, length)
         # Verify the complete object before exposing even the first requested byte.
