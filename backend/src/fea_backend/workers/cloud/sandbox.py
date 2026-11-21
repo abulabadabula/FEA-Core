@@ -151,7 +151,6 @@ class SandboxExecutor:
     ) -> ProcessMeasurements:
         # Lazy imports preserve the Windows install and its existing SDK-free path.
         import anyio
-        import httpx2
         from vercel import sandbox
         from vercel.api import session
         from vercel.sandbox import (
@@ -163,27 +162,14 @@ class SandboxExecutor:
         )
 
         box = None
-        async def request_trace(request):
-            print("fea-sandbox-request", request.method, request.url.path, flush=True)
-
-        async def response_trace(response):
-            print("fea-sandbox-response", response.status_code, flush=True)
-
-        def client_factory():
-            return httpx2.AsyncClient(
-                timeout=5,
-                event_hooks={"request": [request_trace], "response": [response_trace]},
-            )
-
         try:
             options = SandboxServiceOptions(
                 request_timeout=timedelta(seconds=5), file_transfer_timeout=timedelta(seconds=5)
             )
-            async with session(service_options=[options], httpx_client_factory=client_factory):
+            async with session(service_options=[options]):
                 try:
                     # VM timeout is independent of this function and its lease heartbeat.
                     with anyio.fail_after(90):
-                        print("fea-sandbox-create", flush=True)
                         box = await sandbox.create_sandbox(
                             source=SnapshotSource(snapshot_id=self.snapshot_id),
                             resources=SandboxResources(vcpus=1, memory=2048),
@@ -195,7 +181,6 @@ class SandboxExecutor:
                         )
                         # Pin the runtime session; never auto-resume a stopped VM mid-attempt.
                         runtime = await box.session()
-                        print("fea-sandbox-created", flush=True)
                         if cancel():
                             raise BackendError("CANCELLED", "Attempt cancelled during VM startup")
                         await runtime.fs.mkdir(ROOT)
@@ -213,14 +198,17 @@ class SandboxExecutor:
                             stderr=subprocess.DEVNULL,
                         )
                         progress(ProgressEvent(phase="solving"))
-                        while True:
-                            if cancel():
-                                raise BackendError("CANCELLED", "Attempt cancelled during solve")
-                            await command.refresh()
-                            if command.returncode is not None:
-                                break
-                            await anyio.sleep(0.25)
-                        if command.returncode != 0:
+                        waiter = asyncio.create_task(command.wait())
+                        try:
+                            while not waiter.done():
+                                if cancel():
+                                    raise BackendError("CANCELLED", "Attempt cancelled during solve")
+                                await anyio.sleep(0.25)
+                            returncode = await waiter
+                        finally:
+                            waiter.cancel()
+                            await asyncio.gather(waiter, return_exceptions=True)
+                        if returncode != 0:
                             raise BackendError("PROCESS_CRASH", "Sandbox supervisor failed")
                         return await download(runtime, context, output)
                 finally:
