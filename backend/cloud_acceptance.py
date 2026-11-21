@@ -22,7 +22,7 @@ from fea_backend.workers.cloud.dispatch import notify
 PROJECT = UUID("104bb758-e727-4c03-b6b0-3f061f967b93")
 PRINCIPAL = UUID("2882699a-5443-40a8-bfef-f7449e13329f")
 SUBJECT = "326ec963-a360-4ee6-9fa1-78fe15e9d3a9"
-NAME = "FEA fixed cloud acceptance v1"
+NAME = "FEA fixed cloud acceptance 512MiB v2"
 
 
 def install(app):
@@ -36,7 +36,7 @@ def install(app):
         store = app.state.authorization.store
         assert isinstance(store, PostgresIdentityStore)
         binding = store.resolve(app.state.settings.identity_issuer, SUBJECT)
-        if binding is None or PRINCIPAL not in binding:
+        if binding is None or binding[0] != PRINCIPAL:
             raise HTTPException(403)
         # resolve() returns (principal_id, binding_id), exactly as OIDCProvider uses.
         return AuthenticatedIdentity(
@@ -96,7 +96,7 @@ def install(app):
                             "case_ids": ["case:1"],
                             "output_fields": ["nodal_translation", "support_force", "member_force"],
                             "wall_time_seconds": 30,
-                            "memory_mib": 256,
+                            "memory_mib": 512,
                         },
                     }
                 ),
@@ -104,13 +104,33 @@ def install(app):
             body = SubmitJobRequest(
                 plan_id=frozen.plan.plan_id, expected_plan_hash=frozen.plan.plan_hash
             )
-            job = app.state.jobs.submit_plan(who, PROJECT, body, "cloud-acceptance-native-v1")
-            replay = app.state.jobs.submit_plan(who, PROJECT, body, "cloud-acceptance-native-v1")
+            job = app.state.jobs.submit_plan(who, PROJECT, body, "cloud-acceptance-native-v2")
+            replay = app.state.jobs.submit_plan(who, PROJECT, body, "cloud-acceptance-native-v2")
             assert replay.job_id == job.job_id
         notify(job)
         response.headers["Location"] = "/acceptance/jobs/" + str(job.job_id)
         response.headers["Cache-Control"] = "no-store"
         return job.model_dump(mode="json")
+
+    @app.post("/acceptance/storage-sentinel")
+    def storage_sentinel(authorization: str = Header(default="")):
+        import io
+
+        from fea_backend.errors import BackendError
+        from fea_backend.infrastructure.artifacts.factory import artifact_store
+        from fea_backend.workers.cloud.health import SENTINEL_BYTES, SENTINEL_KEY
+
+        identity(authorization)
+        store = artifact_store(app.state.settings)
+        try:
+            store.put_new(SENTINEL_KEY, io.BytesIO(SENTINEL_BYTES))
+        except BackendError as exc:
+            if exc.code != "ARTIFACT_EXISTS":
+                raise
+        descriptor = store.head(SENTINEL_KEY)
+        assert descriptor.byte_length == len(SENTINEL_BYTES)
+        assert descriptor.checksum == "sha256:" + hashlib.sha256(SENTINEL_BYTES).hexdigest()
+        return {"verified": True, "checksum": descriptor.checksum}
 
     @app.get("/acceptance/jobs/{job_id}")
     def status(job_id: UUID, authorization: str = Header(default="")):
