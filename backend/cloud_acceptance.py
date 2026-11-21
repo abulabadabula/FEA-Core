@@ -132,6 +132,64 @@ def install(app):
         assert descriptor.checksum == "sha256:" + hashlib.sha256(SENTINEL_BYTES).hexdigest()
         return {"verified": True, "checksum": descriptor.checksum}
 
+    @app.post("/acceptance/admission-check", status_code=202)
+    def admission_check(authorization: str = Header(default="")):
+        who = identity(authorization)
+        rev = revision(who)
+        frozen = app.state.analysis_plans.create(
+            who,
+            PROJECT,
+            rev,
+            PlanInput.model_validate(
+                {
+                    "analysis": {
+                        "kind": "linear_static",
+                        "case_ids": ["case:1"],
+                        "output_fields": ["nodal_translation", "support_force"],
+                        "wall_time_seconds": 30,
+                        "memory_mib": 512,
+                    }
+                }
+            ),
+        )
+        # The current operator account has exhausted its two real admissions.
+        # This fixed request must be rejected without a job, outbox or VM.
+        job = app.state.jobs.submit_plan(
+            who,
+            PROJECT,
+            SubmitJobRequest(
+                plan_id=frozen.plan.plan_id,
+                expected_plan_hash=frozen.plan.plan_hash,
+            ),
+            "cloud-acceptance-admission-check-v1",
+        )
+        return {"unexpected_job_id": str(job.job_id)}
+
+    @app.post("/acceptance/redeliver")
+    def redeliver(authorization: str = Header(default="")):
+        import asyncio
+
+        from fea_backend.workers.cloud.dispatch import publish
+        from fea_backend.workers.cloud.messages import Notification
+
+        who = identity(authorization)
+        rev = revision(who)
+        jobs = [
+            j
+            for j in app.state.jobs.list(who, PROJECT, limit=100).items
+            if j.revision_id == rev and j.state == "succeeded"
+        ]
+        if len(jobs) != 1:
+            raise HTTPException(409)
+        for generation in (1, 3):
+            asyncio.run(
+                publish(
+                    Notification(job_id=jobs[0].job_id, generation=generation),
+                    f"acceptance-stale-{jobs[0].job_id}-{generation}",
+                )
+            )
+        return {"job_id": str(jobs[0].job_id), "sent": 2}
+
     @app.get("/acceptance/jobs/{job_id}")
     def status(job_id: UUID, authorization: str = Header(default="")):
         who = identity(authorization)
