@@ -32,7 +32,7 @@ BEGIN
     IF (SELECT count(*) FROM cron.job WHERE jobname=job_name)>1 THEN
         RAISE EXCEPTION 'FEA Cron name is ambiguous; no jobs were changed';
     END IF;
-    SELECT * INTO existing FROM cron.job WHERE jobname=job_name FOR UPDATE;
+    SELECT * INTO existing FROM cron.job WHERE jobname=job_name;
     IF FOUND THEN
         IF existing.schedule IS DISTINCT FROM '*/2 * * * *'
            OR existing.command IS DISTINCT FROM expected_command

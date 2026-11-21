@@ -21,6 +21,8 @@
 
 ## 既有资源与密钥保护
 
+托管权限实测：Supabase 不允许对 `cron.job` 执行 SELECT FOR UPDATE。首次安装因此整体回滚，未创建任务。最终版本对 Cron 元数据仅 SELECT，使用本安装专属的 advisory transaction lock 串行化安装/回滚，不增加任何 Cron 表写权限；创建和删除只调用扩展公开的 schedule/unschedule 函数。
+
 SQL 不含对 `public.projects`、`auth`、`storage` 或 FEA 业务表的 ALTER/UPDATE/DELETE，也不操作任何其他 Cron 名称。审计前聚合基线为原项目 2 行、Auth 用户 3 个、其他桶 2 个、其他对象 2 个；只读取计数，没有读取用户邮箱或密钥内容。执行后复查同一组计数。
 
 数据库当前 `log_statement=ddl`、`log_parameter_max_length_on_error=0`。DDL 和迁移历史不含密钥字面量；参数化引导调用不输出密钥，错误不输出参数。Vercel 中对应值为 `FEA_CLOUD_COMPENSATION_KEY`、类型 Sensitive，仅在后端 Production/Preview；没有传入前端项目、`VITE_*` 变量、任务消息、Sandbox 或应用日志。后端使用 `SecretStr` 和固定错误码，鉴权头不进入产品日志。CLI 直接读受限文件，响应静默。

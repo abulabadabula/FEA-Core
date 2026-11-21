@@ -16,7 +16,7 @@ BEGIN
         IF (SELECT count(*) FROM cron.job WHERE jobname=job_name)>1 THEN
             RAISE EXCEPTION 'Cron name conflicts; rollback made no changes';
         END IF;
-        SELECT * INTO existing FROM cron.job WHERE jobname=job_name FOR UPDATE;
+        SELECT * INTO existing FROM cron.job WHERE jobname=job_name;
         IF FOUND THEN
             IF existing.database IS DISTINCT FROM current_database()
                OR existing.username IS DISTINCT FROM current_user
