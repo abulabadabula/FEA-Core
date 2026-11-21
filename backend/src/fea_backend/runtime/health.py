@@ -60,6 +60,28 @@ def readiness(
     if database_ok and modeling_only:
         for component in ("storage", "engines", "worker", "scheduler"):
             checks[component] = "not_required"
+    elif database_ok and engine is not None and settings.execution_mode == "vercel":
+        from fea_backend.workers.cloud.health import remote_checks
+
+        checks.update(remote_checks(settings))
+        checks["worker"] = "not_required"  # There is no always-running cloud worker.
+        checks["queue"] = checks["scheduler"] = checks["admission"] = "unavailable"
+        checks["engines"] = (
+            "ok" if len(registry.available()) == len(settings.solver_allowlist) else "unavailable"
+        )
+        try:
+            with engine.begin() as conn:
+                conn.execute(text("SET LOCAL statement_timeout='2000'"))
+                evidence = conn.scalar(text("SELECT fea.cloud_readiness()"))
+            if isinstance(evidence, dict):
+                for component, key in (
+                    ("queue", "queue"),
+                    ("scheduler", "scheduler"),
+                    ("admission", "accepting"),
+                ):
+                    checks[component] = "ok" if evidence.get(key) is True else "unavailable"
+        except Exception:
+            pass
     elif database_ok and engine is not None:
         try:
             if settings.artifact_backend != "local":

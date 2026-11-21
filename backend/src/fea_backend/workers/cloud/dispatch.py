@@ -3,6 +3,8 @@
 import asyncio
 from datetime import timedelta
 
+from sqlalchemy import text
+
 from fea_backend.config import Settings
 from fea_backend.domain.jobs import AnalysisJob
 from fea_backend.errors import BackendError
@@ -48,6 +50,11 @@ def compensate(settings: Settings) -> dict[str, int]:
         queue = CloudQueue(engine, settings.queue_policy)
         recovered = len(queue.recover())
         expired = queue.expire_undelivered()
+        # Successful bounded recovery is the scheduler's database-clock observation.
+        # Older installations lacking the optional observations migration still recover.
+        with engine.begin() as connection:
+            if connection.scalar(text("SELECT to_regprocedure('fea.cloud_note_compensation()')")):
+                connection.execute(text("SELECT fea.cloud_note_compensation()"))
         sent = pending = 0
         if settings.cloud_analysis_enabled:
             for job_id, generation, round in queue.due():

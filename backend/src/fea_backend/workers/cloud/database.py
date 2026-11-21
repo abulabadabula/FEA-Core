@@ -67,6 +67,14 @@ class CloudQueue(PostgresWorkerQueue):
             )
             if not exists:
                 raise BackendError("CLOUD_NOTIFICATION_STALE", "Notification is not admitted")
+            held = session.scalar(
+                text(
+                    "SELECT sandbox_hold_until>clock_timestamp() FROM fea.cloud_observations "
+                    "WHERE singleton"
+                )
+            )
+            if held:
+                raise BackendError("CLOUD_BUSY", "Sandbox cleanup or expiry is pending")
             active = session.scalar(
                 text("""
                 SELECT EXISTS(SELECT 1 FROM fea.analysis_jobs j
@@ -79,7 +87,37 @@ class CloudQueue(PostgresWorkerQueue):
             if active:
                 raise BackendError("CLOUD_BUSY", "One cloud attempt is already active")
 
-        return self.claim(worker_id, check, job_id=job_id, generation=generation, before_claim=gate)
+        def reserve(session: Session, lease: JobLease) -> None:
+            # If the function dies, wait beyond the bounded create operation (90s)
+            # plus independent VM lifetime (75s). A new DB lease cannot overlap
+            # a potentially orphaned VM. Confirmed destruction releases this early.
+            session.execute(
+                text(
+                    "UPDATE fea.cloud_observations SET sandbox_attempt=:attempt,"
+                    "sandbox_hold_until=clock_timestamp()+interval '180 seconds' WHERE singleton"
+                ),
+                {"attempt": lease.token.attempt_id},
+            )
+
+        return self.claim(
+            worker_id,
+            check,
+            job_id=job_id,
+            generation=generation,
+            before_claim=gate,
+            after_claim=reserve,
+        )
+
+    def release_sandbox(self, lease: JobLease) -> None:
+        with self.transaction() as session:
+            session.execute(
+                text(
+                    "UPDATE fea.cloud_observations SET "
+                    "sandbox_attempt=NULL,sandbox_hold_until=NULL "
+                    "WHERE singleton AND sandbox_attempt=:attempt"
+                ),
+                {"attempt": lease.token.attempt_id},
+            )
 
     def retry_needed(self, job_id: UUID, generation: int) -> bool:
         with self.transaction() as session:
