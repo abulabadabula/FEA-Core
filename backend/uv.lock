@@ -247,6 +247,7 @@ dependencies = [
     { name = "scipy" },
     { name = "sqlalchemy" },
     { name = "uvicorn" },
+    { name = "vercel-sandbox" },
 ]
 
 [package.optional-dependencies]
@@ -287,6 +288,7 @@ requires-dist = [
     { name = "scipy", specifier = "==1.18.1" },
     { name = "sqlalchemy", specifier = ">=2.0.36,<2.1" },
     { name = "uvicorn", specifier = ">=0.34,<1" },
+    { name = "vercel-sandbox", specifier = "==1.0.1" },
     { name = "vercel-sandbox", marker = "extra == 'cloud'", specifier = "==1.0.1" },
 ]
 provides-extras = ["sdk", "pynite", "s3", "cloud"]
