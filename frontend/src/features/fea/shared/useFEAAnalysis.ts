@@ -54,7 +54,7 @@ function read(key: string): Session {
   } catch { return empty(); }
 }
 export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: string) {
-  const { api, user } = useAuth();
+  const { profile, api, user } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
   const project = params?.projectId ?? '';
   const key = `fea-analysis/1:${user?.id}:${project}:${dimension}`;
@@ -162,6 +162,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (controller.signal.aborted) return;
       setJob(initial); setJobRevision(frozen);
       const terminal = await watchJob(api, project, id, {
+        pollOnly: profile === 'cloud',
         after: current.current.sequence, signal: controller.signal,
         onEvent: event => { if (!controller.signal.aborted) setSignal({ state: event.state, phase: event.phase ?? null }); },
         onSequence: sequence => { if (!controller.signal.aborted) commit({ sequence }); },

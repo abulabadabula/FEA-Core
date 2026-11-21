@@ -20,6 +20,7 @@ from fea_backend.domain.execution import (
 from fea_backend.domain.models import Contract
 from fea_backend.errors import BackendError
 from fea_backend.workers.cloud import sandbox_runner
+from fea_backend.workers.cloud.policy import require_cloud_execution
 from fea_backend.workers.runner.numerical import validate_output
 
 if TYPE_CHECKING:
@@ -131,6 +132,7 @@ class SandboxExecutor:
         cancel: Callable[[], bool] = lambda: False,
         progress: Callable[[ProgressEvent], None] = lambda _: None,
     ) -> tuple[AnyResultHeader, ProcessMeasurements]:
+        require_cloud_execution()
         data = bounded_context(context)
         if cancel():
             raise BackendError("CANCELLED", "Attempt cancelled before Sandbox creation")
@@ -150,6 +152,7 @@ class SandboxExecutor:
         cancel: Callable[[], bool],
         progress: Callable[[ProgressEvent], None],
     ) -> ProcessMeasurements:
+        require_cloud_execution()
         # Lazy imports preserve the Windows install and its existing SDK-free path.
         import anyio
         from vercel import sandbox

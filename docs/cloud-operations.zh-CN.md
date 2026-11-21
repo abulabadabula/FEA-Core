@@ -1,3 +1,5 @@
+> 2026-11-22 费用政策覆盖本文原有的云端启用步骤：Actions 禁用，测试仅本地，Vercel 自动部署/Queues/Sandbox/FEA Cron 关闭。不要执行旧的启用或服务器验收指令。当前状态见 [费用控制说明](FREE-TIER-POLICY.zh-CN.md)。
+
 # FEA 云端运行与验收
 
 当前 Production 仍为建模模式：`FEA_CLOUD_ANALYSIS_ENABLED=false`、`FEA_SOLVER_ALLOWLIST=[]`。独立 `codex/cloud-e2e-acceptance` Preview 分支用于固定合成算例，专用探针密钥不接受用户身份、模型、命令或存储位置输入；该入口不合入 main。

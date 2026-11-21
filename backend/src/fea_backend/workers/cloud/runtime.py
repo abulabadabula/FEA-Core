@@ -21,12 +21,14 @@ from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 from fea_backend.infrastructure.identity.store import PostgresIdentityStore
 from fea_backend.solvers.registry import production_registry
 from fea_backend.workers.cloud.database import CloudQueue
+from fea_backend.workers.cloud.policy import require_cloud_execution
 from fea_backend.workers.cloud.sandbox import SandboxExecutor
 from fea_backend.workers.runner.worker import Worker
 
 
 @contextmanager
 def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
+    require_cloud_execution()
     if (
         settings.execution_mode != "vercel"
         or not settings.cloud_analysis_enabled

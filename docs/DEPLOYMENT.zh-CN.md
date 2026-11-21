@@ -1,3 +1,5 @@
+> 2026-11-22 费用政策覆盖本文原有的云端启用步骤：Actions 禁用，测试仅本地，Vercel 自动部署/Queues/Sandbox/FEA Cron 关闭。不要执行旧的启用或服务器验收指令。当前状态见 [费用控制说明](FREE-TIER-POLICY.zh-CN.md)。
+
 # FEA-Core 云端部署记录
 
 更新时间：2026-11-21（Pacific/Auckland）。本记录区分已实测的建模部署与尚未验收的云端分析。

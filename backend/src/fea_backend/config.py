@@ -66,30 +66,17 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def check_profile(self) -> Self:
         self._execution_mode = resolve_mode(self.runtime_mode)
+        if self.cloud_analysis_enabled:
+            raise ValueError(
+                "CONFIG_CLOUD_COST_LOCK: cloud execution is disabled by repository policy"
+            )
         if self.execution_mode == "vercel":
             if self.profile != "cloud":
                 raise ValueError("CONFIG_VERCEL_PROFILE: Vercel requires FEA_PROFILE=cloud")
             if self.solver_allowlist:
-                if not self.cloud_analysis_enabled:
-                    raise ValueError(
-                        "CONFIG_VERCEL_ANALYSIS_UNAVAILABLE: queue and Sandbox acceptance pending"
-                    )
-                if (
-                    self.solver_allowlist != ("native-2d",)
-                    or not self.cloud_snapshot_id
-                    or not self.cloud_snapshot_id.startswith("snap_")
-                    or not self.worker_database_url
-                    or not self.cloud_compensation_key
-                    or self.artifact_backend != "supabase"
-                    or self.analysis_wall_time_seconds > 30
-                    or self.analysis_memory_mib > 512
-                    or self.analysis_max_dofs > 300
-                    or self.blas_threads != 1
-                    or self.worker_processes != 1
-                ):
-                    raise ValueError("CONFIG_CLOUD_ANALYSIS: bounded verified cloud settings required")
-            elif self.cloud_analysis_enabled:
-                raise ValueError("CONFIG_CLOUD_ANALYSIS: native-2d allowlist required")
+                raise ValueError(
+                    "CONFIG_CLOUD_COST_LOCK: Vercel analysis is disabled; use the local worker"
+                )
             if self.max_input_bytes > 1_048_576:
                 raise ValueError("CONFIG_VERCEL_INPUT_LIMIT: maximum inline input is 1 MiB")
         if len(set(self.solver_allowlist)) != len(self.solver_allowlist):
@@ -128,6 +115,10 @@ class Settings(BaseSettings):
                     raise ValueError(
                         "CONFIG_ARTIFACT: trusted HTTPS or loopback S3 endpoint required"
                     )
+        if self.artifact_backend == "s3" and urlsplit(
+            self.artifact_s3_endpoint or ""
+        ).hostname not in {"127.0.0.1", "localhost", "::1"}:
+            raise ValueError("CONFIG_PAID_STORAGE_DISABLED: only loopback S3 is permitted")
         if self.profile == "local":
             try:
                 loopback = self.host == "localhost" or ip_address(self.host).is_loopback

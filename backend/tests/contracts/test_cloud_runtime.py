@@ -56,7 +56,7 @@ def test_cloud_requires_identity_profile_and_bounded_input():
         cloud_settings(profile="local")
     with pytest.raises(ValueError, match="maximum inline input"):
         cloud_settings(max_input_bytes=1_048_577)
-    with pytest.raises(ValueError, match="acceptance pending"):
+    with pytest.raises(ValueError, match="CONFIG_CLOUD_COST_LOCK"):
         cloud_settings(solver_allowlist=("native-2d",))
     config = cloud_settings()
     assert config.diagnostic()["execution_mode"] == "vercel"

@@ -1,3 +1,5 @@
+> 2026-11-22 费用政策覆盖本文原有的云端启用步骤：Actions 禁用，测试仅本地，Vercel 自动部署/Queues/Sandbox/FEA Cron 关闭。不要执行旧的启用或服务器验收指令。当前状态见 [费用控制说明](../docs/FREE-TIER-POLICY.zh-CN.md)。
+
 # FEA Core 的 Vercel 和 Supabase 部署改造计划
 
 同一个仓库提供两种运行方式。Windows 继续用已有的 FastAPI、Worker、Scheduler 和本地安装配置。Vercel 上由 FastAPI 接收请求，Vercel Queues 在有新分析时触发 Python 消费函数，消费函数为该次求解启动一个临时 Vercel Sandbox。云端数据库选 Supabase Free PostgreSQL，登录沿用 Supabase Auth，结果文件使用 Supabase 的私有对象存储。首版用受邀账户跑 `native-2d` 的线弹性静力算例。

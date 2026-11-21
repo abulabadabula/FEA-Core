@@ -152,7 +152,7 @@ def test_precancelled_attempt_never_creates_directory_or_vm(context, tmp_path):
     target = tmp_path / "attempt"
     with pytest.raises(BackendError) as caught:
         SandboxExecutor("snap_test")(context, target, cancel=lambda: True)
-    assert caught.value.code == "CANCELLED" and not target.exists()
+    assert caught.value.code == "CLOUD_ANALYSIS_PAUSED" and not target.exists()
 
 
 @pytest.mark.parametrize("cancelled", [False, True])
@@ -161,6 +161,9 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
 ):
     sdk = pytest.importorskip("vercel.sandbox")
     import fea_backend.workers.cloud.sandbox as subject
+
+    # Local SDK fault-model test only; the SDK create call below is replaced.
+    monkeypatch.setattr(subject, "require_cloud_execution", lambda: None)
 
     observed = {}
 

@@ -1,3 +1,5 @@
+> 2026-11-22 费用政策覆盖本文原有的云端启用步骤：Actions 禁用，测试仅本地，Vercel 自动部署/Queues/Sandbox/FEA Cron 关闭。不要执行旧的启用或服务器验收指令。当前状态见 [费用控制说明](../../docs/FREE-TIER-POLICY.zh-CN.md)。
+
 # FEA Cron 变更审计
 
 审计日期：2026-11-21。目标仅为 Supabase 项目 `lokiupxjwajjrpafcweu` 的 FEA 补偿调度。审计前未执行远程 Cron 安装 SQL。

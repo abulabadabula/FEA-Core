@@ -12,9 +12,11 @@ from fea_backend.infrastructure.db.engine import make_engine
 from fea_backend.telemetry import LOGGER, log_event
 from fea_backend.workers.cloud.database import CloudQueue
 from fea_backend.workers.cloud.messages import TOPIC, Notification
+from fea_backend.workers.cloud.policy import require_cloud_execution
 
 
 async def publish(notification: Notification, key: str) -> None:
+    require_cloud_execution()
     import anyio
     from vercel.queue import Topic, send
 
@@ -41,6 +43,7 @@ def notify(job: AnalysisJob) -> None:
 
 
 def compensate(settings: Settings) -> dict[str, int]:
+    require_cloud_execution()
     if settings.execution_mode != "vercel" or not settings.worker_database_url:
         raise BackendError("CLOUD_ANALYSIS_PAUSED", "Cloud compensation is not configured")
     engine = make_engine(

@@ -12,6 +12,7 @@ export function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 export async function watchJob(api: FEAApi, project: string, id: string, options: {
+  pollOnly?: boolean;
   after: number; signal: AbortSignal; onEvent: (event: JobEvent) => void;
   onSequence: (sequence: number) => void; onStatus: (job: JobResponse) => void;
 }): Promise<JobResponse> {
@@ -33,7 +34,9 @@ export async function watchJob(api: FEAApi, project: string, id: string, options
     onEvent(value); sequence(String(value.sequence));
   }
   async function polling(): Promise<JobResponse> {
+    const started = Date.now();
     while (true) {
+      if (options.pollOnly && Date.now() - started >= 120000) throw new APIError('JOB_WATCH_PAUSED');
       signal.throwIfAborted();
       const current = status(await api.job(project, id, signal));
       if (after > current.event_sequence) sequence('0');
@@ -45,9 +48,10 @@ export async function watchJob(api: FEAApi, project: string, id: string, options
         if (after === before || pages === 99) throw new APIError('API_CURSOR_STALLED');
       }
       if (terminal.has(current.state) && after >= current.event_sequence) return current;
-      await pause(1000, signal);
+      await pause(options.pollOnly ? 5000 : 1000, signal);
     }
   }
+  if (options.pollOnly) return polling();
   while (true) {
     signal.throwIfAborted();
     const connection = new AbortController();

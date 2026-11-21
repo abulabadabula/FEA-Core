@@ -7,6 +7,7 @@ from datetime import timedelta
 
 from fea_backend.config import Settings
 from fea_backend.infrastructure.artifacts.factory import artifact_store
+from fea_backend.workers.cloud.policy import require_cloud_execution
 
 SENTINEL_BYTES = b"fea-core-cloud-readiness/1\n"
 SENTINEL_KEY = "/".join(["0" * 32] * 3 + ["1" * 32]) + ".bin"
@@ -14,6 +15,7 @@ QUEUE_PROTOCOL = "fea-core-native-worker-v1/1"
 
 
 async def snapshot_available(snapshot_id: str) -> bool:
+    require_cloud_execution()
     import anyio
     from vercel import sandbox
     from vercel.api import session

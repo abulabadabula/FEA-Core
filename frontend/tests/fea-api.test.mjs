@@ -161,3 +161,16 @@ test('local mode may import the cloud boundary without Supabase configuration or
   const module = await import('../src/lib/supabase.ts');
   assert.equal(typeof module.getSupabase, 'function');
 });
+
+
+test('cloud polling reads durable state without starting an SSE function', async t => {
+  const paths = [];
+  const api = useFetch(t, async url => {
+    paths.push(url.pathname);
+    if (url.pathname.endsWith('/event-history')) return json({ items: [event(1)], next_after: 1, has_more: false });
+    return json(current(1));
+  });
+  await watchJob(api, project, job, options({ pollOnly: true }));
+  assert.equal(paths.length, 2);
+  assert.ok(paths.every(path => !path.endsWith('/events')));
+});

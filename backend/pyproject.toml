@@ -53,9 +53,6 @@ cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "m
 [tool.vercel]
 entrypoint = "main:app"
 
-[[tool.vercel.subscribers]]
-entrypoint = "queues.native"
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"

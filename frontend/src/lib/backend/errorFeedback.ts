@@ -1,4 +1,5 @@
 const feedback: Record<string, string> = {
+  JOB_WATCH_PAUSED: 'Live updates paused to conserve the free quota. Select the saved task again to refresh its status.',
   CLOUD_QUOTA_EXHAUSTED: 'Cloud analysis quota reached. Retry after the quota resets; your saved model is retained.',
   CLOUD_ANALYSIS_PAUSED: 'Cloud analysis is paused. You can continue editing and saving your model.',
   CLOUD_PLAN_UNSUPPORTED: 'This cloud demo supports small native 2D linear static models only: up to 300 DOFs, 30 seconds and 512 MiB.',

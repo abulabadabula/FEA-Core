@@ -12,9 +12,9 @@ from fea_backend.workers.cloud.messages import Notification
 from queues import native
 
 
-def test_subscriber_is_explicitly_declared():
+def test_cloud_subscriber_is_not_deployed():
     project = tomllib.loads((Path(__file__).resolve().parents[3] / "pyproject.toml").read_text())
-    assert {"entrypoint": "queues.native"} in project["tool"]["vercel"]["subscribers"]
+    assert not project["tool"]["vercel"].get("subscribers")
 
 
 def test_embedded_sdk_typed_push_and_publish_deduplication(monkeypatch):
