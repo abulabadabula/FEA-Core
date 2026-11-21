@@ -79,18 +79,22 @@ Vercel Preview `dpl_DBm2DLV36zC3E7ocQSJ6KD7CaSxz` 已通过 Function→SDK→San
 
 第 6 步代码已新增云端专用 `CloudUnitOfWork`、outbox、账号/全站 UTC 日配额及全站月配额，默认暂停接收新分析。配额上限为每账号每日 2 个、全站每日 3 个、每月 30 个作业，每作业最多沿用原 3 次尝试；云端单并发，30 秒、300 DOF、512 MiB、1 MiB 输入/输出。`deploy/cloud-queue.sql` 是独立附加迁移，没有全局作业触发器，Windows 不要求新表。私有订阅由 `[[tool.vercel.subscribers]]` 声明；提交后限时 2 秒尝试投递，失败仍保留已提交的 202，专用鉴权补偿端点负责漏投、云端租约回收和 15 分钟投递失败结算。补偿只访问显式登记的云端作业。
 
-真实本地 PostgreSQL 已验证云端作业/outbox/配额原子提交、幂等、单并发、新旧代次、丢失通知重发、过期退款、全局表权限，以及暂停/回收对普通 Windows 作业无影响，共 13 项通过。官方 SDK 嵌入式投递已通过。真实 Vercel push、Supabase Cron、云端数据库到结果发布的完整演示仍待验收；相关附加迁移尚未应用到共享 Supabase，分析仍关闭。
+真实本地 PostgreSQL 已验证云端作业/outbox/配额原子提交、幂等、单并发、新旧代次、丢失通知重发、过期退款、全局表权限，以及暂停/回收对普通 Windows 作业无影响。新增孤儿 VM 栅栏与运行证据共八项数据库检查通过。官方 SDK 嵌入式投递、真实私有 Vercel push、Supabase Cron 和完整数据库到私有结果发布均已验收，附加迁移已应用。Production 分析仍关闭，验收仅在独立 Preview。
+
+固定 512 MiB 悬臂梁真实结果为 UY=-0.005402160864345739 m、FY=999.9999999999995 N，与解析值一致，quality=passed。三个私有产物跨部署读回且 SHA-256 匹配；重复提交后仍只有一次尝试、一份结果。数值子进程 947 ms、CPU 779 ms、峰值 85147648 bytes，完整任务从持久提交到结束约 21.03 秒。证据见 [queue-evidence.json](../backend/examples/cloud-deployment/queue-evidence.json)。首次 256 MiB 合成请求失败并已结算，未清零额度或重写终态。
+
+Cron 已完成逐条审计及真实调度，独立 Vault 密钥没有进入前端、任务或日志；见 [Cron 审计和回滚说明](../backend/deploy/cloud-cron-audit.zh-CN.md)。云端 readiness 使用私有校验文件、快照元数据、队列证明和调度时间，不启动 Sandbox。前端兼容云端额外检查组，并显示暂停、额度、超限和未知提交的恢复提示。运维边界见 [cloud-operations.zh-CN.md](cloud-operations.zh-CN.md)。
 
 | 步骤 | 当前状态 |
 | --- | --- |
-| 1 运行识别与 Windows 基线 | 模式和关键回归已通过；完整独立 Windows PostgreSQL 安装验收尚未重跑 |
+| 1 运行识别与 Windows 基线 | 模式和关键回归通过；真实 Windows 2D/3D 浏览器→API→独立 PostgreSQL→Worker→结果/刷新/API/SDK 验收两项通过 |
 | 2 Vercel HTTP | 已实际部署并通过 liveness/readiness |
 | 3 Supabase DB/Auth | schema、受限角色、TLS、ES256、指定账户绑定与服务层 CRUD 已验证；双真实账号/浏览器尚未验收 |
 | 4 私有存储 | S3 兼容性拒绝；专用 REST 适配器、跨部署读回及 Production/Preview 激活已完成 |
-| 5 Sandbox 求解 | 可注入执行器、LF 快照、真实监管和 Function→SDK 同一冻结计划完整调用已通过；云端租约联动待队列演示 |
-| 6 Queues/outbox/恢复/预算 | 已实现云端显式事务、私有订阅、恢复和配额；13 项真实数据库验收通过，远程 push/Cron/发布待验收；Windows 继续轮询 |
-| 7 前后端与反馈 | 环境配置、受限角色、建模 readiness 已通过；完整浏览器和分析反馈待验收 |
-| 8 双环境完整演示 | 未完成；没有开放云端分析 |
+| 5 Sandbox 求解 | LF 快照、真实监管、租约联动与结果发布已通过；独立 VM 冷却栅栏已加入 |
+| 6 Queues/outbox/恢复/预算 | 私有 push、Cron、完整云端结果及重复提交通过；函数强制中断后的完整远程恢复仍待验收 |
+| 7 前后端与反馈 | 云端分析 readiness 真实返回 200，前端协议及提示已更新；受邀用户真实登录仍待验收 |
+| 8 双环境完整演示 | 云端固定合成算例和 Windows 2D/3D 浏览器回归通过；云端受邀帐号登录、双帐号及远程中断恢复仍待验收，Production 分析未开放 |
 
 存储探针源码在 [backend/deploy/storage_probe.py](../backend/deploy/storage_probe.py)，锁定依赖导出在同目录。Git 分支 `codex/storage-compatibility-probe` 用正常非主分支触发 Preview，返回元数据的 target 为 null，未替换 Production。探针需专用 `FEA_CLOUD_PROBE_TOKEN`，只返回稳定状态码和校验结果，不返回凭据或签名 URL。
 
@@ -98,4 +102,8 @@ Vercel Preview `dpl_DBm2DLV36zC3E7ocQSJ6KD7CaSxz` 已通过 Function→SDK→San
 
 新 schema 的完整离线 SQL 位于 [backend/deploy/fea-schema.sql](../backend/deploy/fea-schema.sql)，仅适用于 `fea` schema 不存在的新目标；首次远程应用前执行了不存在检查。不要在已有 FEA schema 重放该文件。后续 schema 变更使用现有 Alembic 迁移。托管环境函数加固见 [backend/deploy/cloud-hardening.sql](../backend/deploy/cloud-hardening.sql)。
 
-两个 Vercel 项目均由 GitHub `main` 自动构建，非主分支生成 Preview。回退应用时在 Vercel 选择已验证的旧部署；保留 schema、身份绑定和数据。不要通过删除共享 Supabase 项目或回放完整初始化 SQL 回滚。云端分析当前保持关闭，因此不存在已经投递的 Sandbox 任务。
+两个 Vercel 项目均由 GitHub `main` 自动构建，非主分支生成 Preview。回退应用时在 Vercel 选择已验证的旧部署；保留 schema、身份绑定、任务与结果。不要通过删除共享 Supabase 项目或回放完整初始化 SQL 回滚。Production 分析仍关闭；Preview 两个已投递合成任务均已终态结算，独立 VM 栅栏已释放。
+
+暂停时先将 `fea.cloud_control.accepting` 设为 false，阻止新入队但保留现有任务完成能力。需要关闭执行时同时设置后端 `FEA_CLOUD_ANALYSIS_ENABLED=false` 和 `FEA_SOLVER_ALLOWLIST=[]` 后重新部署；补偿仍负责回收和超期结算，不清除 outbox 或预算账本。恢复前先检查快照到期和 readiness。当前快照约七天后到期，不能把这一份快照当作永久发行物。
+
+Vercel 当日 billing API 返回 `costs_not_found`，因此没有把它解释为零费用或精确免费额度余额。上述 CPU、内存和耗时是实际进程/任务观测，不冒充平台账单；Sandbox 快照存储及函数额度仍需在目标团队 Dashboard 复核。

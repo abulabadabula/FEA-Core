@@ -1,0 +1,45 @@
+{
+  "cloud-admission-evidence.json": {
+    "/acceptance/admission-check": {
+      "status": 429,
+      "code": "CLOUD_QUOTA_EXHAUSTED"
+    },
+    "/acceptance/redeliver": {
+      "status": 200,
+      "response": {
+        "job_id": "be8fb405-a2f7-451f-9156-0a7e7867ca33",
+        "sent": 2
+      }
+    }
+  },
+  "cloud-pause-evidence.json": {
+    "/api/v1/health/ready": {
+      "status": 503,
+      "code": "DEPENDENCIES_UNAVAILABLE",
+      "admission": "unavailable"
+    },
+    "/acceptance/admission-check": {
+      "status": 503,
+      "code": "CLOUD_ANALYSIS_PAUSED",
+      "admission": null
+    }
+  },
+  "cloud-rollback-evidence.json": {
+    "rollback_deployment": "dpl_3tYygamH9euqWUamVLmx5LuaRaGF",
+    "restore_deployment": "dpl_ADCbpfXC9QXQFeh4XdGkHfm24UCe",
+    "rollback_responses": {
+      "/api/v1/health/live": 200,
+      "/acceptance/admission-check": 404
+    }
+  },
+  "schema_version": "fea-cloud-operations-acceptance/1",
+  "date": "2026-11-21",
+  "post_stale_delivery": {
+    "attempt_count": 1,
+    "result_count": 1,
+    "daily_admissions": 2,
+    "monthly_admissions": 2,
+    "account_admissions": 2,
+    "running_sandboxes": 0
+  }
+}
