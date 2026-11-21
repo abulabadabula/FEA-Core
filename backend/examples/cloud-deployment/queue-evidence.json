@@ -1,0 +1,74 @@
+{
+  "schema_version": "fea-cloud-pipeline-acceptance/1",
+  "date": "2026-11-21",
+  "scope": "fixed synthetic operator acceptance; not browser JWT login",
+  "submission_deployment": "dpl_23C13H2wd5inK9kDnaTRTT3oCUKh",
+  "readback_deployment": "dpl_3tYygamH9euqWUamVLmx5LuaRaGF",
+  "snapshot_id": "snap_UBTu9HnkDcL37UHcU6QuyJvEwj3B",
+  "job": {
+    "kind": "analysis",
+    "job_id": "be8fb405-a2f7-451f-9156-0a7e7867ca33",
+    "tenant_id": "a4fb0ce1-090b-42ab-85ef-0855d8808ba8",
+    "project_id": "104bb758-e727-4c03-b6b0-3f061f967b93",
+    "created_by": "2882699a-5443-40a8-bfef-f7449e13329f",
+    "revision_id": "15ec4eb7-f8dc-41ca-8328-71f6ba896b2e",
+    "plan_id": "946ceaaa-e31f-4766-a65e-661237d8659c",
+    "plan_hash": "sha256:d64991b0e6e1c02f7c236ee98b9d8829d18c89e547e9d6bdb7bbe7924ed2c9ad",
+    "state": "succeeded",
+    "phase": "publishing",
+    "progress": null,
+    "resource_class": "interactive",
+    "max_attempts": 3,
+    "attempt_count": 1,
+    "fencing_token": 1,
+    "active_attempt_id": null,
+    "event_sequence": 5,
+    "reserved_ms": 0,
+    "spent_ms": 15133,
+    "created_at": "2026-11-21T10:15:47.346872Z",
+    "available_at": "2026-11-21T10:15:47.346872Z",
+    "finished_at": "2026-11-21T10:16:08.372518Z",
+    "error_code": null
+  },
+  "result_id": "8d57ea7f-901f-49fc-b823-dad50b04ae0c",
+  "quality": "passed",
+  "measurements": {
+    "isolation": "vercel-sandbox-linux/1",
+    "pid": 646,
+    "exit_code": 0,
+    "elapsed_ms": 947,
+    "cpu_ms": 779,
+    "peak_memory_bytes": 85147648,
+    "log_bytes": 0,
+    "output_bytes": 34139,
+    "error_code": null
+  },
+  "tip_uy_m": -0.005402160864345739,
+  "analytic_tip_uy_m": -0.005402160864345739,
+  "reaction_fy_N": 999.9999999999995,
+  "analytic_reaction_fy_N": 1000,
+  "verified_downloads": [
+    {
+      "artifact_id": "1c9ef0c8-e41a-4e3f-a8a3-834d3aa63195",
+      "checksum": "sha256:6deff2aaedeb9dc1a36da5e2510e45cd54110379c4e8f93220f46cbdee5d32f1",
+      "byte_length": 866
+    },
+    {
+      "artifact_id": "6b0f98c9-23f9-4246-8d7a-604ebb979007",
+      "checksum": "sha256:c8ef061768af18a0ae518af1593807b72d3558f342ef970ed51b7987029f401a",
+      "byte_length": 18173
+    },
+    {
+      "artifact_id": "40209509-7edc-4049-95ce-a053411b59e4",
+      "checksum": "sha256:2db4f424fa79b3165ed4aa0f8d1dd41c1389edc51cd9d2de4b4a113ea8bab52f",
+      "byte_length": 6619
+    }
+  ],
+  "initial_256MiB_attempt": {
+    "job_id": "e3b103d8-695d-42e1-ab10-53df26f7c5ca",
+    "state": "failed",
+    "error_code": "PROCESS_CRASH",
+    "reserved_ms": 0,
+    "spent_ms": 6368
+  }
+}

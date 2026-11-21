@@ -1,0 +1,17 @@
+const feedback: Record<string, string> = {
+  CLOUD_QUOTA_EXHAUSTED: 'Cloud analysis quota reached. Retry after the quota resets; your saved model is retained.',
+  CLOUD_ANALYSIS_PAUSED: 'Cloud analysis is paused. You can continue editing and saving your model.',
+  CLOUD_PLAN_UNSUPPORTED: 'This cloud demo supports small native 2D linear static models only: up to 300 DOFs, 30 seconds and 512 MiB.',
+  CLOUD_BUSY: 'Another cloud analysis is running or finishing cleanup. The queued task will retry automatically.',
+  INPUT_TOO_LARGE: 'The model exceeds this service’s input limit. Reduce the model before retrying.',
+  ARTIFACT_TOO_LARGE: 'The result file exceeds the cloud demo’s 1 MiB limit. Reduce the model or requested output.',
+  DB_UNAVAILABLE: 'The data service is temporarily unavailable. Keep your local edits and retry shortly.',
+  IDENTITY_UNAVAILABLE: 'The sign-in service is temporarily unavailable. Keep your local edits and retry shortly.',
+  RESOLVE_PENDING_SUBMISSION_FIRST: 'The previous submission is not yet confirmed. Retry it with the saved request before starting another analysis.',
+};
+
+export function analysisErrorFeedback(code: string): string {
+  return feedback[code] ? `${feedback[code]} (${code})` : code;
+}
+
+export const unknownSubmissionFeedback = 'The request could not be confirmed. Keep your local edits and retry; the saved request key prevents duplicate analysis.';

@@ -134,6 +134,8 @@ export class FEAApi {
       const value=await readJSON(response) as RuntimeReadiness;
       controller.signal.throwIfAborted();
       const keys=['database','schema','role','storage','engines','worker','scheduler'];
+      const cloudKeys=['queue','snapshot','admission'];
+      if(cloudKeys.some(key=>Object.prototype.hasOwnProperty.call(value?.checks??{},key)))keys.push(...cloudKeys);
       const states=['not_checked','not_configured','unavailable','ok','migration_required','rls_invalid','target_probe_required','not_required'];
       if(!value||!['ready','not_ready'].includes(value.status)||value.code!==(value.status==='ready'?'READY':'DEPENDENCIES_UNAVAILABLE')||!['analysis','modeling_only'].includes(value.mode)||!value.checks||Object.keys(value.checks).length!==keys.length||!keys.every(key=>states.includes(value.checks[key]))||((response.status===200)!==(value.status==='ready'))||(value.status==='ready'&&!Object.values(value.checks).every(state=>state==='ok'||state==='not_required')))throw new APIError('API_PROTOCOL_INVALID');
       return value;

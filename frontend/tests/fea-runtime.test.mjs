@@ -37,3 +37,16 @@ test('runtime check honors abort before displaying a stale response', async t =>
   const client = api(t, async () => response({ status: 'ready', code: 'READY', mode: 'analysis', checks }));
   await assert.rejects(client.runtimeStatus(controller.signal), { name: 'AbortError' });
 });
+
+test('cloud observations accept the complete bounded group and reject partial or false-ready evidence', async t => {
+  let body = { status: 'ready', code: 'READY', mode: 'analysis', checks: { ...checks, worker: 'not_required', queue: 'ok', snapshot: 'ok', admission: 'ok' } };
+  let status = 200;
+  const client = api(t, async () => response(body, status));
+  assert.deepEqual(await client.runtimeStatus(), body);
+  body = { ...body, checks: { ...body.checks, queue: 'unavailable' } };
+  await assert.rejects(client.runtimeStatus(), { code: 'API_PROTOCOL_INVALID' });
+  body = { ...body, status: 'not_ready', code: 'DEPENDENCIES_UNAVAILABLE' }; status = 503;
+  assert.deepEqual(await client.runtimeStatus(), body);
+  delete body.checks.snapshot;
+  await assert.rejects(client.runtimeStatus(), { code: 'API_PROTOCOL_INVALID' });
+});

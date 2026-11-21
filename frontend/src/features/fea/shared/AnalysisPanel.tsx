@@ -240,7 +240,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     {a.overview && <div className="space-y-2">
 
-      <h3 className="font-semibold">Results Â· {a.overview.quality}</h3>
+      <h3 className="font-semibold">Results · {a.overview.quality}</h3>
 
       <p className="break-all">Frozen revision {a.overview.revision_id}</p>
 

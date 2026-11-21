@@ -9,6 +9,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRoute } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { APIError } from '@/lib/backend/api';
+import { analysisErrorFeedback, unknownSubmissionFeedback } from '@/lib/backend/errorFeedback';
 import { watchJob } from '@/lib/backend/events';
 import { buildStaticPlan, issueEntity, type LocatedIssue } from '@/lib/backend/staticPlan';
 import { staticPlanChoice } from '@/lib/backend/planParameters';
@@ -111,7 +112,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     current.current = next; setSession(next);
   }, [key]);
   const report = (failure: unknown) => {
-    setError(failure instanceof APIError ? `${failure.code}${failure.traceId ? ` Â· ${failure.traceId}` : ''}` : failure instanceof Error && /^[A-Z_]+$/.test(failure.message) ? failure.message : 'Analysis request failed; local edits are preserved.');
+    setError(failure instanceof APIError ? `${analysisErrorFeedback(failure.code)}${failure.traceId ? ` · ${failure.traceId}` : ''}` : failure instanceof Error && /^[A-Z_]+$/.test(failure.message) ? analysisErrorFeedback(failure.message) : unknownSubmissionFeedback);
     setIssues(failure instanceof APIError ? failure.issues : []);
   };
   async function run(work: (signal: AbortSignal) => Promise<void>) {
