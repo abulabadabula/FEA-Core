@@ -222,6 +222,7 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
     else:
         assert asyncio.run(operation) == "measurements"
         assert set(observed["create"]) == {
+            "name",
             "source",
             "resources",
             "execution_time_limit",
@@ -232,6 +233,7 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
         }
         assert observed["create"]["network_policy"].model_dump()["mode"] == "deny-all"
         assert observed["create"]["ports"] == []
+        assert observed["create"]["name"] == "fea-core-attempt-" + context.attempt_id.hex
         assert observed["context.json"] == bounded_context(context)
         assert b"database_url" not in observed["context.json"]
         assert observed["command"][1] == ["-I", "/vercel/sandbox/job/runner.py"]

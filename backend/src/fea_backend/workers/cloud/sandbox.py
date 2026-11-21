@@ -171,6 +171,7 @@ class SandboxExecutor:
                     # VM timeout is independent of this function and its lease heartbeat.
                     with anyio.fail_after(90):
                         box = await sandbox.create_sandbox(
+                            name="fea-core-attempt-" + context.attempt_id.hex,
                             source=SnapshotSource(snapshot_id=self.snapshot_id),
                             resources=SandboxResources(vcpus=1, memory=2048),
                             execution_time_limit=75,
