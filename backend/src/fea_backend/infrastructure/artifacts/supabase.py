@@ -5,7 +5,7 @@ import json
 import re
 import urllib.error
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from http.client import HTTPException
 from typing import IO, Any, Protocol, cast
@@ -15,6 +15,7 @@ from fea_backend.domain.artifacts import StoredObject
 from fea_backend.domain.serialization import digest
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.artifacts.local import check_range, hash_stream, validate_key
+from fea_backend.infrastructure.artifacts.read_scope import reads
 
 MAX_OBJECT_BYTES = 1_048_576
 
@@ -39,6 +40,7 @@ class SupabaseArtifactStore:
         *,
         max_bytes: int = MAX_OBJECT_BYTES,
         transport: Transport | None = None,
+        admit: Callable[[str, int], None] | None = None,
     ) -> None:
         parsed = urlsplit(endpoint)
         if (
@@ -56,6 +58,7 @@ class SupabaseArtifactStore:
             raise BackendError("CONFIG_ARTIFACT", "Bounded private Supabase storage required")
         self.endpoint, self.bucket, self.max_bytes = endpoint.rstrip("/"), bucket, max_bytes
         self._service_key = service_key
+        self._admit = admit
         self._transport = transport or cast(Transport, urllib.request.build_opener(NoRedirect()))
 
     @property
@@ -122,7 +125,24 @@ class SupabaseArtifactStore:
         return quote(self.bucket, safe="") + "/" + quote(key, safe="/")
 
     def _read(self, key: str) -> bytes:
-        return self._request("GET", self._path(key), maximum=self.max_bytes)
+        path = self._path(key)
+        cache = reads.get()
+        identity = (self.store_id, key)
+        if cache is not None and identity in cache:
+            return cache[identity]
+        if self._admit is not None:
+            self._admit("read", self.max_bytes)
+        data = self._request("GET", path, maximum=self.max_bytes)
+        if cache is not None:
+            if len(cache) >= 16 or sum(map(len, cache.values())) + len(data) > MAX_OBJECT_BYTES:
+                cache.clear()
+            cache[identity] = data
+        return data
+
+    def _invalidate(self, key: str) -> None:
+        cache = reads.get()
+        if cache is not None:
+            cache.pop((self.store_id, key), None)
 
     def _describe(self, data: bytes) -> StoredObject:
         # ETag is a content identity computed from verified bytes, independent of
@@ -145,6 +165,9 @@ class SupabaseArtifactStore:
             raise BackendError("ARTIFACT_STORAGE_FAILURE", "Input stream failed") from None
         data = b"".join(chunks)
         expected = self._describe(data)
+        if self._admit is not None:
+            self._admit("upload", len(data) or 1)
+        self._invalidate(key)
         self._request("POST", path, data)
         actual = self.head(key)
         if actual != expected:
@@ -194,6 +217,7 @@ class SupabaseArtifactStore:
         return data
 
     def delete(self, key: str) -> None:
+        self._invalidate(key)
         validate_key(key)
         self._request(
             "DELETE", quote(self.bucket, safe=""), json.dumps({"prefixes": [key]}).encode()

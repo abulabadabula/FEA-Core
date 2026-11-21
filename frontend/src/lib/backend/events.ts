@@ -35,20 +35,44 @@ export async function watchJob(api: FEAApi, project: string, id: string, options
   }
   async function polling(): Promise<JobResponse> {
     const started = Date.now();
-    while (true) {
-      if (options.pollOnly && Date.now() - started >= 120000) throw new APIError('JOB_WATCH_PAUSED');
-      signal.throwIfAborted();
-      const current = status(await api.job(project, id, signal));
-      if (after > current.event_sequence) sequence('0');
-      for (let pages = 0; pages < 100; pages++) {
-        const page = await api.json<EventPage>(`${path}/event-history?after=${after}&limit=100`, { signal });
-        const before = after;
-        for (const item of page.items) event(item);
-        if (!page.has_more) break;
-        if (after === before || pages === 99) throw new APIError('API_CURSOR_STALLED');
+    let requests = 0, timedOut = false;
+    const controller = new AbortController();
+    const aborted = () => controller.abort(signal.reason);
+    signal.addEventListener('abort', aborted, { once: true });
+    const timer = options.pollOnly ? setTimeout(() => {
+      timedOut = true; controller.abort();
+    }, 120000) : undefined;
+    const pollingSignal = options.pollOnly ? controller.signal : signal;
+    function checkBudget() {
+      if (options.pollOnly && (Date.now() - started >= 120000 || requests >= 48)) throw new APIError('JOB_WATCH_PAUSED');
+      signal.throwIfAborted(); pollingSignal.throwIfAborted();
+    }
+    try {
+      while (true) {
+        checkBudget();
+        if (options.pollOnly && typeof document !== 'undefined' && document.hidden) {
+          await pause(1000, pollingSignal); continue;
+        }
+        requests++;
+        const current = status(await api.job(project, id, pollingSignal));
+        if (after > current.event_sequence) sequence('0');
+        for (let pages = 0; pages < 100; pages++) {
+          if (options.pollOnly && typeof document !== 'undefined' && document.hidden) break;
+          checkBudget(); requests++;
+          const page = await api.json<EventPage>(`${path}/event-history?after=${after}&limit=100`, { signal: pollingSignal });
+          const before = after;
+          for (const item of page.items) event(item);
+          if (!page.has_more) break;
+          if (after === before || pages === 99) throw new APIError('API_CURSOR_STALLED');
+        }
+        if (terminal.has(current.state) && after >= current.event_sequence) return current;
+        await pause(options.pollOnly ? 5000 : 1000, pollingSignal);
       }
-      if (terminal.has(current.state) && after >= current.event_sequence) return current;
-      await pause(options.pollOnly ? 5000 : 1000, signal);
+    } catch (error) {
+      if (timedOut && !signal.aborted) throw new APIError('JOB_WATCH_PAUSED');
+      throw error;
+    } finally {
+      clearTimeout(timer); signal.removeEventListener('abort', aborted);
     }
   }
   if (options.pollOnly) return polling();

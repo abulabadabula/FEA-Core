@@ -1,12 +1,17 @@
 """Explicit configured store only; no remote probing or credential lookup at module import."""
 
+from urllib.parse import urlsplit
+
 from fea_backend.application.ports.artifacts import ArtifactStore
 from fea_backend.config import Settings
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.artifacts.local import LocalArtifactStore
+from fea_backend.infrastructure.db.free_tier import FreeTierGuard
 
 
-def artifact_store(settings: Settings) -> ArtifactStore:
+def artifact_store(
+    settings: Settings, *, resource_guard: FreeTierGuard | None = None
+) -> ArtifactStore:
     if settings.artifact_backend == "local":
         if settings.execution_mode == "vercel":
             raise BackendError(
@@ -22,11 +27,26 @@ def artifact_store(settings: Settings) -> ArtifactStore:
         assert settings.artifact_supabase_url is not None
         assert settings.artifact_supabase_bucket is not None
         assert settings.artifact_supabase_key is not None
+        if settings.execution_mode == "vercel" and resource_guard is None:
+            raise BackendError("FREE_TIER_GUARD_UNAVAILABLE", "Private storage admission required")
+        if settings.execution_mode == "vercel":
+            host = urlsplit(settings.artifact_supabase_url).hostname or ""
+            issuer_host = urlsplit(settings.identity_issuer or "").hostname
+            if (
+                not host.endswith(".supabase.co")
+                or host != issuer_host
+                or settings.artifact_supabase_bucket != "fea-core-artifacts"
+            ):
+                raise BackendError(
+                    "CONFIG_PAID_STORAGE_DISABLED",
+                    "Only the dedicated Supabase project/bucket is allowed",
+                )
         return SupabaseArtifactStore(
             settings.artifact_supabase_url,
             settings.artifact_supabase_bucket,
             settings.artifact_supabase_key.get_secret_value(),
             max_bytes=settings.artifact_max_bytes,
+            admit=resource_guard.storage if resource_guard is not None else None,
         )
     try:
         import boto3

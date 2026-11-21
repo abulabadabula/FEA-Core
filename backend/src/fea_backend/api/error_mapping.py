@@ -30,6 +30,10 @@ class ErrorResponse(Contract):
 
 
 STATUS = {
+    "FREE_TIER_QUOTA_EXHAUSTED": 429,
+    "FREE_TIER_CAPACITY_REACHED": 429,
+    "FREE_TIER_GUARD_UNAVAILABLE": 503,
+    "CLOUD_STREAM_DISABLED": 503,
     "MATERIAL_STATIC_RESULT_NOT_READY": 409,
     "DIRECT_HISTORY_RESULT_NOT_READY": 409,
     "UNILATERAL_REVIEW_CONFLICT": 409,
@@ -152,7 +156,7 @@ def error_response(
     if status == 401:
         headers["WWW-Authenticate"] = "Bearer"
     if status == 429:
-        headers["Retry-After"] = "5"
+        headers["Retry-After"] = "60" if code.startswith("FREE_TIER_") else "5"
     value = ErrorResponse(
         code=code,
         message=message,

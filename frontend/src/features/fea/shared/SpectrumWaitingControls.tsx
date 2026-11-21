@@ -1,3 +1,5 @@
+import { startStatusPolling } from '@/lib/backend/statusPolling';
+import { profile } from '@/lib/backend/config';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -45,16 +47,13 @@ function WaitingControls({ api, scope, parent, definitions, blocked, selectedId,
   }, [api, project, parent.job_id, parent.plan_id, parent.plan_hash, parent.revision_id]);
   useEffect(() => {
     if (!jobId || !plan) return;
-    const controller = new AbortController(); let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async () => {
-      try {
-        const value = await api.spectrumDependencyStatus(project, jobId, controller.signal);
-        if (controller.signal.aborted) return;
+    return startStatusPolling(async signal => {
+        const value = await api.spectrumDependencyStatus(project, jobId, signal);
+        signal.throwIfAborted();
         checkWaitingStatus(value, parent, jobId, plan); setStatus(value); setError('');
-        if (!terminal.has(value.job.state)) timer = setTimeout(() => void poll(), 1000);
-      } catch (failure) { if (!controller.signal.aborted) { setStatus(null); setError(failure instanceof Error ? failure.message : 'SPECTRUM_WAIT_STATUS_FAILED'); } }
-    };
-    void poll(); return () => { controller.abort(); clearTimeout(timer); };
+        return terminal.has(value.job.state);
+      }, failure => { setStatus(null); setError(failure instanceof Error ? failure.message : 'SPECTRUM_WAIT_STATUS_FAILED'); },
+      () => setError('Automatic refresh paused. Use Refresh status to continue.'), profile === 'cloud');
   }, [api, project, jobId, parent.job_id, parent.plan_id, parent.plan_hash, parent.revision_id, plan, epoch]);
 
   const wallLimit = Math.min(120, plan?.plan.execution?.budgets.wall_time_seconds ?? 0);
@@ -120,10 +119,11 @@ function WaitingControls({ api, scope, parent, definitions, blocked, selectedId,
     {settings && <SpectrumCurve settings={settings}/>}
     <label className="block">Waiting spectrum wall budget<input aria-label="Waiting spectrum wall budget" className={inputClass} type="number" min={1} max={wallLimit} value={draft.wall} disabled={busy} onChange={event => edit({ wall: event.target.value })}/></label>
     <label className="block">Waiting spectrum memory budget<input aria-label="Waiting spectrum memory budget" className={inputClass} type="number" min={32} max={memoryLimit} value={draft.memory} disabled={busy} onChange={event => edit({ memory: event.target.value })}/></label>
+    {profile === 'cloud' && <p>Cloud background tasks are disabled. Existing completed files remain available.</p>}
     <div className="flex flex-wrap gap-2">
       <Button size="sm" variant="outline" disabled={busy || blocked || !body || !!initial.error} onClick={() => setReview(serialized)}>Review waiting spectrum request</Button>
-      <Button size="sm" disabled={busy || blocked || !reviewed || working || !!selectedId || !!initial.error || (!!pending && !pending.jobId && !pending.rejected) || ['failed', 'cancelled', 'cancel_requested'].includes(parent.state)} onClick={() => submit(false)}>Queue spectrum after modal</Button>
-      {pending && !pending.jobId && !pending.rejected && !selectedId && <Button size="sm" disabled={busy || !!initial.error} onClick={() => submit(true)}>Recover waiting spectrum submission</Button>}
+      <Button size="sm" disabled={profile === 'cloud' || busy || blocked || !reviewed || working || !!selectedId || !!initial.error || (!!pending && !pending.jobId && !pending.rejected) || ['failed', 'cancelled', 'cancel_requested'].includes(parent.state)} onClick={() => submit(false)}>Queue spectrum after modal</Button>
+      {pending && !pending.jobId && !pending.rejected && !selectedId && <Button size="sm" disabled={profile === 'cloud' || busy || !!initial.error} onClick={() => submit(true)}>Recover waiting spectrum submission</Button>}
       <Button size="sm" variant="outline" disabled={busy || !jobId || !working || !status || !!error} onClick={() => void run(async signal => { const current = await api.spectrumDependencyStatus(project, jobId!, signal); checkWaitingStatus(current, parent, jobId!, plan); await api.cancel(project, jobId!, signal); signal.throwIfAborted(); setEpoch(v => v + 1); })}>Cancel waiting spectrum</Button>
       <Button size="sm" variant="outline" disabled={busy || !jobId} onClick={() => setEpoch(v => v + 1)}>Refresh waiting spectrum status</Button>
       <Button size="sm" variant="outline" disabled={busy || status?.job.state !== 'succeeded' || !status.output} onClick={() => onOpen(status!.job.job_id)}>Open completed spectrum</Button>

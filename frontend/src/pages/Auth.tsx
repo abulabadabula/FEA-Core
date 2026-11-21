@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation, useRoute } from "wouter";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -14,38 +14,23 @@ export default function Auth() {
 
 function CloudAuth() {
   const [, navigate] = useLocation();
-  const [isRegister] = useRoute("/register");
-  const { signIn, signUp } = useAuth();
+  const { signIn } = useAuth();
   
-  const [mode, setMode] = useState<"login" | "register">(isRegister ? "register" : "login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!email.trim()) { toast.error("Enter your email address."); return; }
     if (password.length < 6) { toast.error("Password must contain at least 6 characters."); return; }
-    if (mode === "register" && password !== confirmPassword) { toast.error("Passwords do not match."); return; }
 
     setLoading(true);
     try {
-      if (mode === "login") {
-        const result = await signIn(email, password);
-        if (result.error) { toast.error(result.error.message); return; }
-        toast.success("Signed in.");
-        navigate("/projects");
-      } else {
-        const result = await signUp(email, password);
-        if (result.error) { toast.error(result.error.message); return; }
-        if (result.needsEmailConfirmation) {
-          toast.success("Account created. Check your email to verify your account.");
-        } else {
-          toast.success("Account created.");
-          navigate("/projects");
-        }
-      }
+      const result = await signIn(email, password);
+      if (result.error) { toast.error(result.error.message); return; }
+      toast.success("Signed in.");
+      navigate("/projects");
     } finally {
       setLoading(false);
     }
@@ -61,28 +46,20 @@ function CloudAuth() {
         </div>
 
         <div className="bg-card border border-border rounded-xl shadow-sm p-6">
-          <div className="flex border-b border-border mb-6">
-            <button type="button" onClick={() => setMode("login")} className={`flex-1 py-3 text-sm ${mode === "login" ? "text-primary border-b-2 border-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}>Log In</button>
-            <button type="button" onClick={() => setMode("register")} className={`flex-1 py-3 text-sm ${mode === "register" ? "text-primary border-b-2 border-primary font-medium" : "text-muted-foreground hover:text-foreground"}`}>Sign Up</button>
-          </div>
+          <h2 className="mb-2 font-medium">Log In</h2>
+          <p className="mb-6 text-sm text-muted-foreground">Invited accounts only. Contact the workspace owner for access.</p>
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <Label>Email</Label>
-              <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5" autoComplete="email" />
+              <Label htmlFor="fea-login-email">Email</Label>
+              <Input id="fea-login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" className="mt-1.5" autoComplete="email" />
             </div>
             <div>
-              <Label>Password</Label>
-              <Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className="mt-1.5" autoComplete={mode === "login" ? "current-password" : "new-password"} />
+              <Label htmlFor="fea-login-password">Password</Label>
+              <Input id="fea-login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="At least 6 characters" className="mt-1.5" autoComplete="current-password" />
             </div>
-            {mode === "register" && (
-              <div>
-                <Label>Confirm Password</Label>
-                <Input type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} placeholder="Enter your password again" className="mt-1.5" autoComplete="new-password" />
-              </div>
-            )}
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Processing..." : mode === "login" ? "Log In" : "Create Account"}
+              {loading ? "Processing..." : "Log In"}
             </Button>
           </form>
           

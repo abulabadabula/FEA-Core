@@ -30,4 +30,13 @@ def current_identity(
     provider: IdentityProvider | None = request.app.state.identity_provider
     if provider is None:
         raise BackendError("IDENTITY_UNAVAILABLE", "Identity service unavailable")
-    return provider.authenticate(token)
+    identity = provider.authenticate(token)
+    if request.app.state.settings.execution_mode == "vercel":
+        guard = request.app.state.free_tier_guard
+        if guard is None:
+            raise BackendError("FREE_TIER_GUARD_UNAVAILABLE", "Free-tier admission is required")
+        operation = "write" if request.method not in {"GET", "HEAD", "OPTIONS"} else "read"
+        if "/artifacts/" in request.url.path:
+            operation = "heavy" if operation == "read" else "write"
+        guard.request(identity.principal_id, operation)
+    return identity

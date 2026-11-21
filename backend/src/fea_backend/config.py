@@ -63,6 +63,18 @@ class Settings(BaseSettings):
     analysis_memory_mib: float = Field(default=2048.0, gt=0, le=1_048_576, allow_inf_nan=False)
     analysis_max_dofs: int = Field(default=50_000, ge=1, le=1_000_000)
 
+    @property
+    def http_body_limit_bytes(self) -> int:
+        return 2_097_152 if self.execution_mode == "vercel" else 12_582_912
+
+    @property
+    def effective_api_max_requests(self) -> int:
+        return (
+            min(8, self.api_max_requests)
+            if self.execution_mode == "vercel"
+            else self.api_max_requests
+        )
+
     @model_validator(mode="after")
     def check_profile(self) -> Self:
         self._execution_mode = resolve_mode(self.runtime_mode)

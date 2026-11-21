@@ -1,3 +1,5 @@
+import { startStatusPolling } from '@/lib/backend/statusPolling';
+import { profile } from '@/lib/backend/config';
 import { useEffect, useRef, useState } from 'react';
 import { useRoute } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
@@ -51,22 +53,14 @@ function ExportControls({ api, project, overview, storageKey }: {
   useEffect(() => { active.current = true; return () => { active.current = false; operation.current?.abort(); }; }, [api]);
   useEffect(() => {
     if (!pending?.jobId) return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async () => {
-      try {
-        const value = await api.exportStatus(project, pending.jobId!, controller.signal);
-        if (controller.signal.aborted) return;
+    return startStatusPolling(async signal => {
+        const value = await api.exportStatus(project, pending.jobId!, signal);
+        signal.throwIfAborted();
         if (value.source.source_result_id !== overview.result_id || value.job.job_id !== pending.jobId) throw new APIError('API_PROTOCOL_INVALID');
         setStatus(value); setError('');
-        if (!terminal.has(value.job.state)) timer = setTimeout(() => void poll(), 1000);
-      } catch (failure) {
-        if (controller.signal.aborted) return;
-        setStatus(null); setError(failure instanceof APIError ? failure.code : 'EXPORT_STATUS_FAILED');
-      }
-    };
-    void poll();
-    return () => { controller.abort(); clearTimeout(timer); };
+        return terminal.has(value.job.state);
+      }, failure => { setStatus(null); setError(failure instanceof APIError ? failure.code : 'EXPORT_STATUS_FAILED'); },
+      () => setError('Automatic refresh paused. Use Refresh status to continue.'), profile === 'cloud');
   }, [api, project, pending?.jobId, overview.result_id, epoch]);
 
   async function run(work: (signal: AbortSignal) => Promise<void>) {
@@ -119,8 +113,9 @@ function ExportControls({ api, project, overview, storageKey }: {
       <label className="block">Export source entity<input aria-label="Export source entity" className={input} value={entity} onChange={event => setEntity(event.target.value)} placeholder="All source entities" maxLength={128}/></label>
       <label className="block">Export format<select aria-label="Export format" className={input} value={format} onChange={event => setFormat(event.target.value as ExportRequest['format'])}><option value="csv">CSV · typed field table</option><option value="json">JSON · engineering exchange report</option></select></label>
     </fieldset>
+    {profile === 'cloud' && <p>Cloud background tasks are disabled. Existing completed files remain available.</p>}
     <div className="flex flex-wrap gap-2">
-      <Button size="sm" onClick={submit} disabled={busy || (!!pending?.jobId && working) || !fields.length}>{pending && !pending.jobId ? 'Retry export submission' : 'Create result export'}</Button>
+      <Button size="sm" onClick={submit} disabled={profile === 'cloud' || busy || (!!pending?.jobId && working) || !fields.length}>{pending && !pending.jobId ? 'Retry export submission' : 'Create result export'}</Button>
       <Button size="sm" variant="outline" onClick={cancel} disabled={busy || !pending?.jobId || !working}>Cancel export task</Button>
       <Button size="sm" variant="outline" onClick={() => setEpoch(value => value + 1)} disabled={busy || !pending?.jobId}>Refresh export status</Button>
       <Button size="sm" variant="outline" onClick={download} disabled={busy || status?.job.state !== 'succeeded' || !status.output || !!error}>Download verified export</Button>

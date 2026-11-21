@@ -15,24 +15,24 @@ from fea_backend.api.analysis_plans import router as analysis_plan_router
 from fea_backend.api.artifacts import router as artifact_router
 from fea_backend.api.body_limit import RequestBodyLimit
 from fea_backend.api.dependencies.security import current_identity
+from fea_backend.api.direct_history import router as direct_history_router
 from fea_backend.api.error_mapping import ErrorResponse, install_errors
 from fea_backend.api.events import router as event_router
+from fea_backend.api.histories import router as history_router
 from fea_backend.api.jobs import router as job_router
 from fea_backend.api.limits import RequestAdmission, StreamGate
+from fea_backend.api.material_static import router as material_static_router
 from fea_backend.api.meshing import router as mesh_router
 from fea_backend.api.modal import router as modal_router
 from fea_backend.api.models import router as model_router
 from fea_backend.api.origin import OriginBoundary
+from fea_backend.api.pdelta import router as pdelta_router
 from fea_backend.api.preprocessing import router as preprocessing_router
 from fea_backend.api.proposals import router as proposal_router
 from fea_backend.api.results import router as result_router
 from fea_backend.api.spectra import router as spectrum_router
-from fea_backend.api.histories import router as history_router
-from fea_backend.api.pdelta import router as pdelta_router
-from fea_backend.api.unilateral import router as axial_router
-from fea_backend.api.material_static import router as material_static_router
-from fea_backend.api.direct_history import router as direct_history_router
 from fea_backend.api.telemetry import RequestTelemetry
+from fea_backend.api.unilateral import router as axial_router
 from fea_backend.application.analysis_plans.service import AnalysisPlanService
 from fea_backend.application.artifacts.service import ArtifactService
 from fea_backend.application.jobs.results import ResultService
@@ -50,6 +50,7 @@ from fea_backend.domain.planning import ResourceLimits
 from fea_backend.domain.runtime import RuntimeReadiness
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
+from fea_backend.infrastructure.artifacts.read_scope import ArtifactReadScope
 from fea_backend.solvers.registry import production_registry
 from fea_backend.telemetry import Metrics
 
@@ -70,6 +71,7 @@ def create_app(
 ) -> FastAPI:
     config = settings if settings is not None else Settings()
     owned_engine = None
+    free_tier_guard = None
     if config.database_url is not None and identity_provider is None:
         from fea_backend.infrastructure.db.engine import make_engine
         from fea_backend.infrastructure.identity.oidc import OIDCProvider
@@ -80,9 +82,15 @@ def create_app(
 
         owned_engine = make_engine(
             config.database_url.get_secret_value(),
-            pool_size=config.api_database_pool_size,
-            max_overflow=config.api_database_max_overflow,
+            pool_size=1 if config.execution_mode == "vercel" else config.api_database_pool_size,
+            max_overflow=0
+            if config.execution_mode == "vercel"
+            else config.api_database_max_overflow,
         )
+        if config.execution_mode == "vercel":
+            from fea_backend.infrastructure.db.free_tier import FreeTierGuard
+
+            free_tier_guard = FreeTierGuard(owned_engine)
         store = PostgresIdentityStore(owned_engine)
         oidc = (
             OIDCProvider(
@@ -100,19 +108,30 @@ def create_app(
         from fea_backend.preprocessing.validation import ModelValidator
 
         model_service = ModelService(
-            authorization, lambda scope: PostgresUnitOfWork(owned_engine, scope), ModelValidator()
+            authorization,
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
+            ModelValidator(),
         )
         project_service = ProjectService(
             authorization,
-            lambda scope: PostgresUnitOfWork(owned_engine, scope),
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
             PostgresProjectDirectory(owned_engine),
         )
         revision_preprocessor = RevisionPreprocessor(
-            authorization, lambda scope: PostgresUnitOfWork(owned_engine, scope)
+            authorization,
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
         )
         analysis_plan_service = AnalysisPlanService(
             authorization,
-            lambda scope: PostgresUnitOfWork(owned_engine, scope),
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
             production_registry(config.effective_solver_allowlist),
             lambda tenant_id: ResourceLimits(
                 wall_time_seconds=config.analysis_wall_time_seconds,
@@ -124,15 +143,19 @@ def create_app(
 
         artifact_service = ArtifactService(
             authorization,
-            lambda scope: PostgresUnitOfWork(owned_engine, scope),
-            lambda: artifact_store(config),
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
+            lambda: artifact_store(config, resource_guard=free_tier_guard),
             max_bytes=config.artifact_max_bytes,
         )
 
         assert analysis_plan_service is not None
         job_service = JobService(
             authorization,
-            lambda scope: PostgresUnitOfWork(owned_engine, scope),
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
             analysis_plan_service,
             config.queue_policy,
         )
@@ -141,7 +164,10 @@ def create_app(
 
             job_service.work = lambda scope: CloudUnitOfWork(owned_engine, scope)
         result_service = ResultService(
-            authorization, lambda scope: PostgresUnitOfWork(owned_engine, scope)
+            authorization,
+            lambda scope: PostgresUnitOfWork(
+                owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
+            ),
         )
 
     if result_service is not None and artifact_service is not None and result_queries is None:
@@ -173,6 +199,7 @@ def create_app(
         },
     )
     app.state.settings = config
+    app.state.free_tier_guard = free_tier_guard
     app.state.running = False
     app.state.identity_provider = identity_provider
     app.state.authorization = authorization
@@ -193,7 +220,14 @@ def create_app(
         if job_service is not None and result_service is not None
         else None
     )
-    app.state.stream_gate = StreamGate(config.api_max_streams, config.api_streams_per_identity)
+    app.state.stream_gate = StreamGate(
+        min(2, config.api_max_streams)
+        if config.execution_mode == "vercel"
+        else config.api_max_streams,
+        min(1, config.api_streams_per_identity)
+        if config.execution_mode == "vercel"
+        else config.api_streams_per_identity,
+    )
     app.include_router(model_router)
     app.include_router(preprocessing_router)
     app.include_router(mesh_router)
@@ -214,7 +248,8 @@ def create_app(
     app.include_router(direct_history_router)
     app.include_router(artifact_router)
     app.include_router(proposal_router)
-    app.add_middleware(RequestBodyLimit)
+    app.add_middleware(ArtifactReadScope)
+    app.add_middleware(RequestBodyLimit, max_bytes=config.http_body_limit_bytes)
     app.add_middleware(OriginBoundary, allowed_origins=config.allowed_origins)
     app.add_middleware(
         CORSMiddleware,
@@ -244,7 +279,7 @@ def create_app(
         ],
     )
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=list(config.allowed_hosts))
-    app.add_middleware(RequestAdmission, maximum=config.api_max_requests)
+    app.add_middleware(RequestAdmission, maximum=config.effective_api_max_requests)
     install_errors(app)
 
     @app.get("/api/v1/auth/me")

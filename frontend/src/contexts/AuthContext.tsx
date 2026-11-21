@@ -59,10 +59,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { error } = await (await getSupabase()).auth.signInWithPassword({ email: email.trim(), password });
     return { error: error ? new Error(error.message) : null };
   }, []);
-  const signUp = useCallback(async (email: string, password: string) => {
-    const { data, error } = await (await getSupabase()).auth.signUp({ email: email.trim(), password, options: { emailRedirectTo: window.location.origin } });
-    return { error: error ? new Error(error.message) : null, needsEmailConfirmation: !error && !data.session && !!data.user };
-  }, []);
+  // FEA is invite-only. Never invoke shared-project registration or email sending.
+  const signUp = useCallback(async () => ({
+    error: new Error('This workspace is invite-only. Ask the workspace owner for access.'),
+    needsEmailConfirmation: false,
+  }), []);
   const signOut = useCallback(async () => {
     if (profile === 'cloud') {
       const { error } = await (await getSupabase()).auth.signOut();

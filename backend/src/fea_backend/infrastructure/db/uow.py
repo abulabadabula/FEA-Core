@@ -12,6 +12,7 @@ from fea_backend.errors import BackendError
 from fea_backend.infrastructure.db.artifacts import PostgresArtifactRepository
 from fea_backend.infrastructure.db.engine import database_error, ensure_runtime_role
 from fea_backend.infrastructure.db.jobs import PostgresJobRepository, PostgresPlanRepository
+from fea_backend.infrastructure.db.paused_jobs import PausedJobRepository
 from fea_backend.infrastructure.db.proposals import PostgresProposalRepository
 from fea_backend.infrastructure.db.repositories import (
     PostgresBranchRepository,
@@ -24,9 +25,12 @@ from fea_backend.infrastructure.db.results import PostgresResultRepository
 
 
 class PostgresUnitOfWork:
-    def __init__(self, engine: Engine, scope: ProjectScope) -> None:
+    def __init__(
+        self, engine: Engine, scope: ProjectScope, *, allow_job_submission: bool = True
+    ) -> None:
         self.engine = engine
         self.scope = scope
+        self.allow_job_submission = allow_job_submission
         self._session: Session | None = None
         self._finished = False
 
@@ -37,6 +41,10 @@ class PostgresUnitOfWork:
         self._session = Session(self.engine, expire_on_commit=False, autobegin=False)
         try:
             self._session.begin()
+            if not self.allow_job_submission:
+                self._session.execute(text("SET LOCAL fea.free_tier_guard='on'"))
+                self._session.execute(text("SET LOCAL statement_timeout='2000ms'"))
+                self._session.execute(text("SET LOCAL lock_timeout='1000ms'"))
             ensure_runtime_role(self._session)
             self._session.execute(
                 text("""
@@ -46,8 +54,12 @@ class PostgresUnitOfWork:
                        set_config('fea.credential_id', :credential, true),
                        set_config('fea.binding_id', :binding, true),
                        set_config('fea.identity_expires_at', :expires, true),
-                       set_config('statement_timeout', '15000', true),
-                       set_config('lock_timeout', '5000', true),
+                       set_config('statement_timeout', CASE
+                           WHEN current_setting('fea.free_tier_guard',true)='on'
+                           THEN '2000' ELSE '15000' END, true),
+                       set_config('lock_timeout', CASE
+                           WHEN current_setting('fea.free_tier_guard',true)='on'
+                           THEN '1000' ELSE '5000' END, true),
                        set_config('idle_in_transaction_session_timeout', '30000', true)
             """),
                 {
@@ -112,7 +124,8 @@ class PostgresUnitOfWork:
 
     @property
     def jobs(self) -> PostgresJobRepository:
-        return PostgresJobRepository(self._active(), self.scope)
+        repository = PostgresJobRepository if self.allow_job_submission else PausedJobRepository
+        return repository(self._active(), self.scope)
 
     @property
     def plans(self) -> PostgresPlanRepository:

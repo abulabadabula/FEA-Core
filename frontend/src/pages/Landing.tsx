@@ -4,7 +4,7 @@ import { useAuth } from "@/contexts/AuthContext";
 
 export default function Landing() {
   const [, navigate] = useLocation();
-  const { user } = useAuth();
+  const { user, profile } = useAuth();
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -17,7 +17,7 @@ export default function Landing() {
             ) : (
               <>
                 <Button variant="ghost" onClick={() => navigate("/login")}>Login</Button>
-                <Button onClick={() => navigate("/register")}>Sign Up</Button>
+                {profile !== 'cloud' && <Button onClick={() => navigate("/register")}>Sign Up</Button>}
               </>
             )}
           </nav>
@@ -33,8 +33,8 @@ export default function Landing() {
             Efficient and precise PDF drawing annotation, measurement, and collaboration features to help your team boost productivity.
           </p>
           <div className="flex justify-center gap-4">
-            <Button size="lg" onClick={() => navigate(user ? "/projects" : "/register")}>
-              {user ? "Manage Projects" : "Start for Free"}
+            <Button size="lg" onClick={() => navigate(user ? "/projects" : profile === 'cloud' ? "/login" : "/register")}>
+              {user ? "Manage Projects" : profile === 'cloud' ? "Log in to your workspace" : "Start for Free"}
             </Button>
             <Button size="lg" variant="outline" onClick={() => navigate("/login")}>
               Already have an account? Log in

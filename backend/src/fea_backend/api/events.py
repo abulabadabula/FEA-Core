@@ -48,6 +48,8 @@ async def stream_events(
     after: Annotated[int, Query(ge=0, le=9223372036854775807)] = 0,
     follow: bool = True,
 ) -> LimitedStream:
+    if request.app.state.settings.execution_mode == "vercel":
+        raise BackendError("CLOUD_STREAM_DISABLED", "Use bounded status polling")
     if last_event_id is not None:
         if (
             re.fullmatch(r"[0-9]{1,19}", last_event_id) is None

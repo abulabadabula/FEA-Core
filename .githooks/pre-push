@@ -1,0 +1,3 @@
+#!/bin/sh
+# Local policy review only; never starts CI or a deployment.
+exec python scripts/free_tier_preflight.py --operation push

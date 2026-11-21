@@ -1,4 +1,8 @@
 const feedback: Record<string, string> = {
+  FREE_TIER_QUOTA_EXHAUSTED: 'Free-tier request quota reached. Wait before retrying; automatic upgrades are disabled.',
+  FREE_TIER_CAPACITY_REACHED: 'Free storage capacity reached. Existing data is retained; contact the workspace owner.',
+  FREE_TIER_GUARD_UNAVAILABLE: 'Free-tier admission is unavailable. Requests are paused to protect the free quota.',
+  CLOUD_STREAM_DISABLED: 'Use bounded status refresh on the cloud site.',
   JOB_WATCH_PAUSED: 'Live updates paused to conserve the free quota. Select the saved task again to refresh its status.',
   CLOUD_QUOTA_EXHAUSTED: 'Cloud analysis quota reached. Retry after the quota resets; your saved model is retained.',
   CLOUD_ANALYSIS_PAUSED: 'Cloud analysis is paused. You can continue editing and saving your model.',

@@ -1,3 +1,5 @@
+import { startStatusPolling } from '@/lib/backend/statusPolling';
+import { profile } from '@/lib/backend/config';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -45,21 +47,14 @@ function CSVControls({ api, source, scope }: { api: FEAApi; source: SpectrumStat
   }
   useEffect(() => {
     if (!pending?.jobId) return;
-    const controller = new AbortController();
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const poll = async () => {
-      try {
-        const value = await api.spectrumExportStatus(project, pending.jobId!, controller.signal);
-        if (controller.signal.aborted) return;
+    return startStatusPolling(async signal => {
+        const value = await api.spectrumExportStatus(project, pending.jobId!, signal);
+        signal.throwIfAborted();
         if (value.job.job_id !== pending.jobId) throw new APIError('API_PROTOCOL_INVALID');
         setStatus(validate(value)); setError('');
-        if (!terminal.has(value.job.state)) timer = setTimeout(() => void poll(), 1000);
-      } catch (failure) {
-        if (!controller.signal.aborted) { setStatus(null); setError(failure instanceof APIError ? failure.code : 'SPECTRUM_CSV_STATUS_FAILED'); }
-      }
-    };
-    void poll();
-    return () => { controller.abort(); clearTimeout(timer); };
+        return terminal.has(value.job.state);
+      }, failure => { setStatus(null); setError(failure instanceof APIError ? failure.code : 'SPECTRUM_CSV_STATUS_FAILED'); },
+      () => setError('Automatic refresh paused. Use Refresh status to continue.'), profile === 'cloud');
   }, [api, project, job, checksum, pending?.jobId, epoch]);
 
   async function run(work: (signal: AbortSignal) => Promise<void>) {
@@ -103,8 +98,9 @@ function CSVControls({ api, source, scope }: { api: FEAApi; source: SpectrumStat
   });
   return <section aria-label="Spectrum CSV export" className="space-y-2 rounded border p-2">
     <p>CSV preserves all scalar peaks, directions, units and frozen metadata. Components are non simultaneous.</p>
+    {profile === 'cloud' && <p>Cloud background tasks are disabled. Existing completed files remain available.</p>}
     <div className="flex flex-wrap gap-2">
-      <Button size="sm" onClick={submit} disabled={busy || !!initial.error || (!!pending?.jobId && working)}>{pending && !pending.jobId ? 'Recover spectrum CSV task' : 'Create spectrum CSV task'}</Button>
+      <Button size="sm" onClick={submit} disabled={profile === 'cloud' || busy || !!initial.error || (!!pending?.jobId && working)}>{pending && !pending.jobId ? 'Recover spectrum CSV task' : 'Create spectrum CSV task'}</Button>
       <Button size="sm" variant="outline" disabled={busy || !pending?.jobId || !working} onClick={() => void run(async signal => { await api.cancel(project, pending!.jobId!, signal); signal.throwIfAborted(); setEpoch(v => v + 1); })}>Cancel spectrum CSV task</Button>
       <Button size="sm" variant="outline" disabled={busy || !pending?.jobId} onClick={() => setEpoch(v => v + 1)}>Refresh spectrum CSV status</Button>
       <Button size="sm" variant="outline" disabled={busy || status?.job.state !== 'succeeded' || !status.output || !!error} onClick={download}>Download spectrum CSV</Button>

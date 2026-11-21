@@ -1,7 +1,16 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "fastapi",
-  "git": {"deploymentEnabled": false},
-  "regions": ["hnd1"],
-  "installCommand": "uv sync --frozen --no-dev --no-editable && python vercel_build.py"
+  "git": {
+    "deploymentEnabled": false
+  },
+  "regions": [
+    "hnd1"
+  ],
+  "installCommand": "uv sync --frozen --no-dev --no-editable && python vercel_build.py",
+  "functions": {
+    "main.py": {
+      "maxDuration": 30
+    }
+  }
 }
