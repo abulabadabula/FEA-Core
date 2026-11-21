@@ -4,12 +4,16 @@ import base64
 import hashlib
 import hmac
 import os
+import sys
+from pathlib import Path
 from uuid import uuid4
 
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
 from fastapi import FastAPI, Header, HTTPException
+
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -77,3 +81,71 @@ def probe(authorization: str = Header(default="")) -> dict[str, object]:
                 client.delete_object(Bucket=bucket, Key=key)
             except Exception:
                 report["cleanup"] = "failed"
+
+
+@app.post("/probe-supabase")
+def probe_supabase(authorization: str = Header(default="")) -> dict[str, object]:
+    token = os.environ.get("FEA_CLOUD_PROBE_TOKEN", "")
+    if not token or not hmac.compare_digest(authorization, "Bearer " + token):
+        raise HTTPException(401)
+    service_key = os.environ.get("FEA_ARTIFACT_SUPABASE_KEY", "")
+    if not service_key:
+        return {"status": "unavailable", "code": "SUPABASE_STORAGE_KEY_MISSING"}
+    import io
+    from concurrent.futures import ThreadPoolExecutor
+
+    from fea_backend.errors import BackendError
+    from fea_backend.infrastructure.artifacts.supabase import SupabaseArtifactStore
+
+    adapter = SupabaseArtifactStore(
+        "https://lokiupxjwajjrpafcweu.supabase.co", "fea-core-artifacts", service_key
+    )
+    key = "/".join(uuid4().hex for _ in range(4)) + ".bin"
+    race_key = "/".join(uuid4().hex for _ in range(4)) + ".bin"
+    report: dict[str, object] = {}
+    created = False
+    try:
+        value = b"fea-core-supabase-rest-integrity/1"
+        expected = adapter.put_new(key, io.BytesIO(value))
+        created = True
+        report["full_sha256"] = expected.checksum == "sha256:" + hashlib.sha256(value).hexdigest()
+        report["repeat_read"] = adapter.head(key) == expected
+        with adapter.open_range(key, offset=2, length=7, expected=expected) as chunks:
+            report["verified_range"] = b"".join(chunks) == value[2:9]
+        try:
+            adapter.put_new(key, io.BytesIO(b"replacement"))
+            report["overwrite_refused"] = False
+        except BackendError as exc:
+            report["overwrite_refused"] = exc.code == "ARTIFACT_ALREADY_EXISTS"
+        report["content_unchanged"] = adapter.head(key) == expected
+
+        def upload(data: bytes) -> str:
+            try:
+                adapter.put_new(race_key, io.BytesIO(data))
+                return "created"
+            except BackendError as exc:
+                return exc.code
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            results = sorted(pool.map(upload, [b"first", b"second"]))
+        report["concurrent_one_winner"] = results == ["ARTIFACT_ALREADY_EXISTS", "created"]
+        # Corrupt only this disposable probe object; the old descriptor must refuse it.
+        adapter.delete(key)
+        adapter.put_new(key, io.BytesIO(value[:-1] + b"X"))
+        try:
+            with adapter.open_range(key, offset=0, length=1, expected=expected) as chunks:
+                b"".join(chunks)
+            report["tamper_refused"] = False
+        except BackendError as exc:
+            report["tamper_refused"] = exc.code == "ARTIFACT_CORRUPT"
+        report["status"] = "passed" if all(value is True for value in report.values()) else "failed"
+        return report
+    except BackendError as exc:
+        return {"status": "failed", "code": exc.code}
+    finally:
+        if created:
+            for name in (key, race_key):
+                try:
+                    adapter.delete(name)
+                except BackendError:
+                    report["cleanup"] = "failed"
