@@ -167,7 +167,7 @@ class ModalResultHeader(Contract):
 
 
 class ProcessMeasurements(Contract):
-    isolation: Literal["windows-job-object/1"] = "windows-job-object/1"
+    isolation: Literal["windows-job-object/1", "vercel-sandbox-linux/1"] = "windows-job-object/1"
     pid: Annotated[int, Field(strict=True, ge=1)]
     exit_code: int
     elapsed_ms: Annotated[int, Field(strict=True, ge=0)]

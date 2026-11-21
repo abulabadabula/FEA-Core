@@ -31,6 +31,7 @@ from fea_backend.workers.monitor.lease import LeaseMonitor
 from fea_backend.workers.publication.ports import ResultPublisher
 from fea_backend.workers.runner.exports import ExportRunner
 from fea_backend.workers.runner.numerical import execute
+from fea_backend.workers.runner.executor import NumericalExecutor
 from fea_backend.workers.runner.spectrum_csv_task import SpectrumCSVRunner
 from fea_backend.workers.runner.spectrum_task import SpectrumRunner
 from fea_backend.workers.runner.history_task import HistoryRunner
@@ -61,6 +62,7 @@ class Worker:
         axial_runner: AxialRunner | None = None,
         material_static_runner: MaterialStaticRunner | None = None,
         direct_runner: DirectRunner | None = None,
+        numerical_executor: NumericalExecutor | None = None,
     ) -> None:
         if (
             heartbeat_seconds <= 0
@@ -82,6 +84,7 @@ class Worker:
         self.axial_runner = axial_runner
         self.material_static_runner = material_static_runner
         self.direct_runner = direct_runner
+        self.numerical_executor = numerical_executor
         self.metrics = Metrics(("attempt",))
 
     def tick(self) -> AnalysisJob | AnyPublishedResult | None:
@@ -296,7 +299,7 @@ class Worker:
                     monitor.progress(event)
                     log_event(LOGGER, "worker_phase", phase=event.phase)
 
-                header, measurements = execute(
+                header, measurements = (self.numerical_executor or execute)(
                     context,
                     private / "solve",
                     cancel=lambda: monitor.cancel.is_set() or self.shutdown.is_set(),

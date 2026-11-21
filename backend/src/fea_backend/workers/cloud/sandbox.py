@@ -1,0 +1,222 @@
+"""Bounded native-2d execution; SDK and credentials stay in the parent function."""
+
+import asyncio
+import hashlib
+import re
+import subprocess
+from collections.abc import Callable
+from datetime import timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated
+
+from pydantic import Field, ValidationError, model_validator
+
+from fea_backend.domain.execution import (
+    AnyResultHeader,
+    ProcessMeasurements,
+    ProgressEvent,
+    SolveContext,
+)
+from fea_backend.domain.models import Contract
+from fea_backend.errors import BackendError
+from fea_backend.workers.cloud import sandbox_runner
+from fea_backend.workers.runner.numerical import validate_output
+
+if TYPE_CHECKING:
+    from vercel.sandbox import SandboxRuntimeSession
+
+ROOT = "/vercel/sandbox/job"
+MAX_BYTES = 1048576
+
+
+class OutputFile(Contract):
+    name: str
+    size: Annotated[int, Field(strict=True, ge=0, le=MAX_BYTES)]
+    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
+class Receipt(Contract):
+    measurements: ProcessMeasurements
+    files: Annotated[tuple[OutputFile, ...], Field(max_length=6)]
+
+    @model_validator(mode="after")
+    def bounded_files(self) -> "Receipt":
+        if (
+            self.measurements.isolation != "vercel-sandbox-linux/1"
+            or any(item.name not in sandbox_runner.FILES for item in self.files)
+            or len({item.name for item in self.files}) != len(self.files)
+            or sum(item.size for item in self.files) != self.measurements.output_bytes
+        ):
+            raise ValueError("Invalid Sandbox output receipt")
+        return self
+
+
+def bounded_context(context: SolveContext) -> bytes:
+    limits = context.limits
+    if (
+        context.plan.solver.engine != "native-2d"
+        or context.plan.request.kind != "linear_static"
+        or context.mesh is not None
+        or len(context.model.nodes) * 3 > 300
+        or limits.wall_seconds > 30
+        or limits.cpu_seconds > 30
+        or limits.memory_mib > 512
+        or limits.output_bytes > MAX_BYTES
+        or limits.log_bytes > 65536
+        or limits.blas_threads != 1
+    ):
+        raise BackendError("CLOUD_PLAN_UNSUPPORTED", "Plan exceeds accepted Sandbox limits")
+    data = context.model_dump_json().encode()
+    if len(data) > MAX_BYTES:
+        raise BackendError("SOLVE_CONTEXT_INVALID", "Cloud solve context exceeds 1 MiB")
+    return data
+
+
+async def read_bounded(session: "SandboxRuntimeSession", name: str, maximum: int) -> bytes:
+    async with session.fs.open(name, "rb") as stream:
+        value = await stream.read(maximum + 1)
+    if len(value) > maximum:
+        raise BackendError("OUTPUT_LIMIT", "Sandbox file exceeds declared size")
+    return value
+
+
+async def download(
+    session: "SandboxRuntimeSession", context: SolveContext, directory: Path
+) -> ProcessMeasurements:
+    try:
+        receipt = Receipt.model_validate_json(
+            await read_bounded(session, ROOT + "/receipt.json", 8192)
+        )
+    except ValidationError:
+        raise BackendError("OUTPUT_INVALID", "Invalid Sandbox receipt") from None
+    measured, limits = receipt.measurements, context.limits
+    if measured.error_code is not None:
+        raise BackendError(measured.error_code, "Sandbox numerical process stopped")
+    if (
+        measured.exit_code != 0
+        or measured.output_bytes > limits.output_bytes
+        or measured.log_bytes > limits.log_bytes
+        or measured.peak_memory_bytes > limits.memory_mib * 1048576
+        or measured.cpu_ms > limits.cpu_seconds * 1000
+    ):
+        raise BackendError("OUTPUT_INVALID", "Sandbox measurements exceed frozen limits")
+    # The supervisor checked lstat, link count and aggregate bytes after killing writers.
+    # The SDK listing independently rejects directories, symlinks and extra entries.
+    entries = await session.fs.listdir(ROOT + "/output")
+    if (
+        any(item.kind != "file" for item in entries)
+        or {Path(item.path).name for item in entries} != {item.name for item in receipt.files}
+        or len(entries) != len(receipt.files)
+    ):
+        raise BackendError("OUTPUT_INVALID", "Sandbox output listing differs from receipt")
+    for item in receipt.files:
+        data = await read_bounded(session, ROOT + "/output/" + item.name, item.size)
+        if len(data) != item.size or hashlib.sha256(data).hexdigest() != item.sha256:
+            raise BackendError("RESULT_INTEGRITY_INVALID", "Sandbox transfer checksum differs")
+        (directory / item.name).write_bytes(data)
+    return measured
+
+
+class SandboxExecutor:
+    def __init__(self, snapshot_id: str) -> None:
+        if not re.fullmatch(r"snap_[A-Za-z0-9]+", snapshot_id):
+            raise ValueError("An immutable Sandbox snapshot ID is required")
+        self.snapshot_id = snapshot_id
+
+    def __call__(
+        self,
+        context: SolveContext,
+        directory: Path,
+        cancel: Callable[[], bool] = lambda: False,
+        progress: Callable[[ProgressEvent], None] = lambda _: None,
+    ) -> tuple[AnyResultHeader, ProcessMeasurements]:
+        data = bounded_context(context)
+        if cancel():
+            raise BackendError("CANCELLED", "Attempt cancelled before Sandbox creation")
+        directory.mkdir(parents=False, exist_ok=False)
+        output = directory / "output"
+        output.mkdir()
+        measurements = asyncio.run(self._run(context, data, output, cancel, progress))
+        if cancel():
+            raise BackendError("CANCELLED", "Attempt cancelled before result validation")
+        return validate_output(context, output), measurements
+
+    async def _run(
+        self,
+        context: SolveContext,
+        data: bytes,
+        output: Path,
+        cancel: Callable[[], bool],
+        progress: Callable[[ProgressEvent], None],
+    ) -> ProcessMeasurements:
+        # Lazy imports preserve the Windows install and its existing SDK-free path.
+        import anyio
+        from vercel import sandbox
+        from vercel.api import session
+        from vercel.sandbox import (
+            NetworkPolicy,
+            SandboxError,
+            SandboxResources,
+            SandboxServiceOptions,
+            SnapshotSource,
+        )
+
+        box = None
+        try:
+            options = SandboxServiceOptions(
+                request_timeout=timedelta(seconds=5), file_transfer_timeout=timedelta(seconds=5)
+            )
+            async with session(service_options=[options]):
+                try:
+                    # VM timeout is independent of this function and its lease heartbeat.
+                    with anyio.fail_after(90):
+                        box = await sandbox.create_sandbox(
+                            source=SnapshotSource(snapshot_id=self.snapshot_id),
+                            resources=SandboxResources(vcpus=1, memory=2048),
+                            execution_time_limit=75,
+                            persistent=False,
+                            ports=[],
+                            network_policy=NetworkPolicy.deny_all(),
+                            region="hnd1",
+                        )
+                        # Pin the runtime session; never auto-resume a stopped VM mid-attempt.
+                        runtime = await box.session()
+                        if cancel():
+                            raise BackendError("CANCELLED", "Attempt cancelled during VM startup")
+                        await runtime.fs.mkdir(ROOT)
+                        async with runtime.fs.batch(cwd=ROOT) as batch:
+                            batch.write_bytes("context.json", data, mode=0o600)
+                            batch.write_bytes(
+                                "runner.py", Path(sandbox_runner.__file__).read_bytes(), mode=0o600
+                            )
+                        command = await runtime.create_command(
+                            sandbox_runner.PYTHON,
+                            ["-I", ROOT + "/runner.py"],
+                            cwd=ROOT,
+                            kill_after=40,
+                            stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL,
+                        )
+                        progress(ProgressEvent(phase="solving"))
+                        while True:
+                            if cancel():
+                                raise BackendError("CANCELLED", "Attempt cancelled during solve")
+                            await command.refresh()
+                            if command.returncode is not None:
+                                break
+                            await anyio.sleep(0.25)
+                        if command.returncode != 0:
+                            raise BackendError("PROCESS_CRASH", "Sandbox supervisor failed")
+                        return await download(runtime, context, output)
+                finally:
+                    if box is not None:
+                        # Destroy the attempt, retaining the reusable source snapshot.
+                        with anyio.CancelScope(shield=True), anyio.fail_after(20):
+                            await box.destroy(delete_orphan_snapshots=False)
+        except BackendError:
+            raise
+        except TimeoutError:
+            raise BackendError("WALL_TIME_LIMIT", "Sandbox operation exceeded deadline") from None
+        except SandboxError:
+            # SDK response bodies may include provider metadata or credentials.
+            raise BackendError("NETWORK_FAILURE", "Sandbox service unavailable") from None

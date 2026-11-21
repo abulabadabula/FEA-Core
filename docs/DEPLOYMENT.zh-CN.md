@@ -34,7 +34,7 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 
 前端已配置公开 Supabase URL/发布密钥、API URL、API project provider 和默认租户。后端 CORS 只允许本项目前端的两个已核实 HTTPS 地址。前端保留 Vercel 部署保护；按用户明确授权，仅新后端关闭平台 SSO，业务端点继续执行 JWT 和 RLS 权限验证。
 
-对象存储验收还需要在新后端的 Production、Preview 中分别配置敏感变量：
+用户已在新后端的 Production、Preview 中分别配置下列敏感变量：
 
 | 环境变量 | 来源 |
 | --- | --- |
@@ -46,7 +46,15 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 
 用户已配置上述敏感变量。真实 S3 验收发现缺少完整 SHA-256，`If-None-Match` 写入也没有阻止覆盖；因此保留标准 S3 的严格校验，新增 `artifact_backend=supabase` 专用 REST 适配器。该适配器禁止 upsert，先暂存有上限的完整输入，再上传并完整读回计算 SHA-256；范围读取先校验整个对象，最多 1 MiB，不依赖供应商的 ETag/MD5 作为内容校验。
 
-专用适配器已在独立 Preview 通过完整哈希、重复读取、范围读取、禁止覆盖、并发单一成功、匿名拒绝和篡改拒绝；另用两个不同部署实例完成同一对象的写入和校验读回，合成对象已清理。对应配置将使用 `FEA_ARTIFACT_BACKEND=supabase`、`FEA_ARTIFACT_MAX_BYTES=1048576` 及 URL/桶名。此配置激活被自动审批暂时拦截，要求先部署新适配器并明确批准 Production/Preview 的持久切换；当前部署继续仅建模。
+专用适配器已在独立 Preview 通过完整哈希、重复读取、范围读取、禁止覆盖、并发单一成功、匿名拒绝和篡改拒绝；另用两个不同部署实例完成同一对象的写入和校验读回，合成对象已清理。新代码部署后，经用户明确批准，已在 Production/Preview 激活 `FEA_ARTIFACT_BACKEND=supabase`、`FEA_ARTIFACT_MAX_BYTES=1048576` 及 URL/桶名。Production 部署 `dpl_HrhBtQ8UVUZxDNs1nrt4fwGMSrdd` 为 READY，稳定域名 readiness 返回 200。分析开关仍关闭。
+
+## Sandbox 执行验收
+
+Worker 数值调用新增可注入 `NumericalExecutor`，默认仍调用原 Windows `execute`。云端 SDK 延迟导入，仅安装可选 `cloud` 依赖时可用；固定版本 `vercel-sandbox==1.0.1`。`SandboxExecutor` 仅接受 native-2d 线性静力、300 DOF、30 秒、512 MiB、单 BLAS 线程和 1 MiB 输入/输出。每次恢复独立实例，无端口、禁止出网，不传数据库/存储/管理凭据。受信 Linux 监管程序设置 CPU、地址空间、文件及文件句柄上限，监控 CPU/RSS/日志/总输出并终止进程组。父端核验文件清单、类型、长度和 SHA-256，再调用原 `validate_output`；finally 销毁实例并保留源快照，另有 75 秒实例超时。
+
+已用锁定代码和依赖构建快照 `snap_bzeTowT7AN4fGX6LbHCx86t1Ies0`，约 952 MB，默认 7 天过期；不可将过期快照视为长期就绪。快照只含代码/依赖和版本清单，创建前已移除任务输入及结果。Python 3.12.16、NumPy 2.5.4、SciPy 1.18.1；wheel 和源码 SHA-256 见 [sandbox-evidence.json](../backend/examples/cloud-deployment/sandbox-evidence.json)。
+
+真实恢复实例在 deny-all 下完成悬臂梁及原结果校验，位移与解析值一致，反力约 1000 N。监管求解 669 ms、CPU 636 ms、峰值内存约 81 MiB、输出 34182 字节。实际验证超时、CPU、日志、取消、异常退出、符号链接、地址空间上限和进程树清理；验收实例已销毁。Windows 冻结计划因执行证明差异被正确拒绝，Linux 用相同模型/修订哈希重新规划，未修改旧冻结计划或弱化校验。Vercel Function 到 SDK 的完整远程调用、跨运行环境冻结证明及租约联动仍待验收。
 
 ## 实测结果
 
@@ -70,8 +78,8 @@ Windows 的 `Start-Local.ps1`、`Stop-Local.ps1` 和原 CLI 入口继续保留�
 | 1 运行识别与 Windows 基线 | 模式和关键回归已通过；完整独立 Windows PostgreSQL 安装验收尚未重跑 |
 | 2 Vercel HTTP | 已实际部署并通过 liveness/readiness |
 | 3 Supabase DB/Auth | schema、受限角色、TLS、ES256、指定账户绑定与服务层 CRUD 已验证；双真实账号/浏览器尚未验收 |
-| 4 私有存储 | S3 兼容性拒绝；专用 REST 适配器及两个部署实例读回已实测通过，待新代码部署后的配置激活 |
-| 5 Sandbox 求解 | 未实现及验收；无求解快照 |
+| 4 私有存储 | S3 兼容性拒绝；专用 REST 适配器、跨部署读回及 Production/Preview 激活已完成 |
+| 5 Sandbox 求解 | 可注入执行器、快照和真实 Linux 监管/数值验收已完成；Function→SDK 完整调用与租约联动待验收 |
 | 6 Queues/outbox/恢复/预算 | 未实现及验收；没有把现有 Windows 轮询替换为队列 |
 | 7 前后端与反馈 | 环境配置、受限角色、建模 readiness 已通过；完整浏览器和分析反馈待验收 |
 | 8 双环境完整演示 | 未完成；没有开放云端分析 |

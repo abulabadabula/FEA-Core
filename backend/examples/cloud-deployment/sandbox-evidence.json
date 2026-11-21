@@ -1,0 +1,64 @@
+{
+  "status": "supervisor_verified_sdk_acceptance_pending",
+  "source_commit": "2eab2e390b74ec2d38623195ab1ac76b9468988f",
+  "source_archive_sha256": "7b9eabbcad48115b9d340c7861cf679f6408490808e2703755fb6cf03af2c461",
+  "snapshot": {
+    "id": "snap_bzeTowT7AN4fGX6LbHCx86t1Ies0",
+    "sourceSessionId": "sbx_2jZTHWtkAxu2bcDB8qMYOeH0rHAf",
+    "workloadType": "sandbox",
+    "architecture": "amd64",
+    "region": "hnd1",
+    "regions": [
+      "hnd1"
+    ],
+    "status": "created",
+    "sizeBytes": 951933421,
+    "expiresAt": 1795845704367,
+    "createdAt": 1795240904520,
+    "updatedAt": 1795240905539,
+    "lastUsedAt": 1795240904519,
+    "creationMethod": "manual"
+  },
+  "numerical": {
+    "python": "3.12.16",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "quality": "passed",
+    "tip_uy_m": -0.005402160864345739,
+    "analytic_uy_m": -0.005402160864345739,
+    "support_fy_n": 999.9999999999995,
+    "field_rows": 37,
+    "wheel_sha256": "b0c1e312905f820f255948172ce303418006b36772556fce4ac5b84809f469c5",
+    "verification": {
+      "capabilities_hash": "sha256:b9b744a2ddc60a68cdaf0b1e087abe56280866307247f80e866f6b84d3b4ef7e",
+      "rule_ids": [
+        "native-planar-linear/1"
+      ],
+      "suite_version": "native-analytic-acceptance/1",
+      "evidence_hash": "sha256:581210bebb830fde0957d707f8d88f6b3252fdf91cbe526cbbdc48fb86294d3a"
+    },
+    "postprocessing_hash": "sha256:1bfeeacb0f2d638b3143f202e345622eba6d50bf63890cc11278df7da774f7d7"
+  },
+  "restored_supervisor": {
+    "session": "sbx_czhS9TqKmrnyEuw3Q7R4O9wUKXYH",
+    "solve_elapsed_ms": 669,
+    "cpu_ms": 636,
+    "peak_memory_bytes": 84471808,
+    "output_bytes": 34182,
+    "quality": "passed",
+    "cold_start_ms": 172,
+    "network_policy": "deny-all",
+    "faults": [
+      "WALL_TIME_LIMIT",
+      "CPU_TIME_LIMIT",
+      "OUTPUT_LIMIT",
+      "CANCELLED",
+      "PROCESS_CRASH",
+      "OUTPUT_INVALID"
+    ],
+    "address_space_limit_enforced": true,
+    "no_active_descendants": true,
+    "attempt_destroyed": true
+  },
+  "frozen_plan_note": "Windows execution receipt was correctly refused on Linux. The Linux benchmark used a freshly planned Linux execution with the same canonical model and unchanged revision hash. Cross-OS frozen plans were not rewritten."
+}
