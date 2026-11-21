@@ -16,6 +16,8 @@ from fastapi import FastAPI, Header, HTTPException
 sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+SHARED_PREFIX = "/".join(["0" * 32, "f" * 32, "f" * 32]) + "/"
+SHARED_VALUE = b"fea-core-cross-deployment-storage/1"
 
 
 @app.post("/probe")
@@ -159,3 +161,45 @@ def probe_supabase(authorization: str = Header(default="")) -> dict[str, object]
                     adapter.delete(name)
                 except BackendError:
                     report["cleanup"] = "failed"
+
+
+def shared_adapter(authorization: str):
+    token = os.environ.get("FEA_CLOUD_PROBE_TOKEN", "")
+    if not token or not hmac.compare_digest(authorization, "Bearer " + token):
+        raise HTTPException(401)
+    service_key = os.environ.get("FEA_ARTIFACT_SUPABASE_KEY", "")
+    if not service_key:
+        raise HTTPException(503, "SUPABASE_STORAGE_KEY_MISSING")
+    from fea_backend.infrastructure.artifacts.supabase import SupabaseArtifactStore
+
+    return SupabaseArtifactStore(
+        "https://lokiupxjwajjrpafcweu.supabase.co", "fea-core-artifacts", service_key
+    )
+
+
+@app.post("/probe-supabase/write-shared")
+def write_shared(authorization: str = Header(default="")) -> dict[str, str]:
+    import io
+
+    adapter = shared_adapter(authorization)
+    key = SHARED_PREFIX + uuid4().hex + ".bin"
+    adapter.put_new(key, io.BytesIO(SHARED_VALUE))
+    return {"key": key, "status": "created"}
+
+
+@app.post("/probe-supabase/read-shared")
+def read_shared(body: dict[str, str], authorization: str = Header(default="")) -> dict[str, bool]:
+    import io
+
+    from fea_backend.infrastructure.artifacts.local import hash_stream
+
+    adapter = shared_adapter(authorization)
+    key = body.get("key", "")
+    if not key.startswith(SHARED_PREFIX):
+        raise HTTPException(400)
+    expected = hash_stream(io.BytesIO(SHARED_VALUE), limit=1_048_576)
+    try:
+        with adapter.open_range(key, expected=expected) as chunks:
+            return {"shared_content_verified": b"".join(chunks) == SHARED_VALUE}
+    finally:
+        adapter.delete(key)
