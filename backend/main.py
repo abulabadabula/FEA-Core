@@ -14,6 +14,42 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
+@app.post("/probe-sdk-info")
+def sdk_info(authorization: str = Header(default="")) -> dict[str, object]:
+    token = os.environ.get("FEA_CLOUD_PROBE_TOKEN", "")
+    if not token or not hmac.compare_digest(authorization, "Bearer " + token):
+        raise HTTPException(401)
+    import urllib.request
+    import urllib.error
+    from vercel.oidc.credentials import get_credentials
+
+    try:
+        credentials = get_credentials()
+    except Exception:
+        return {"status": "failed", "code": "OIDC_UNAVAILABLE"}
+    result = {
+        "project_matches": credentials.project_id == "prj_LIuwmpxX68D4XqOmMJgHZMa5gvxk",
+        "team_matches": credentials.team_id == "team_4NhRaHsPlYDeSze39lzv2AyB",
+    }
+    if not all(result.values()):
+        return result
+    for origin in ("https://vercel.com/api", "https://api.vercel.com"):
+        request = urllib.request.Request(
+            origin + "/v2/sandboxes?projectId=" + credentials.project_id
+            + "&teamId=" + credentials.team_id,
+            headers={"Authorization": "Bearer " + credentials.token},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                result[origin] = response.status
+        except urllib.error.HTTPError as exc:
+            result[origin] = exc.code
+            exc.close()
+        except Exception:
+            result[origin] = "unavailable"
+    return result
+
+
 @app.post("/probe-sandbox")
 def probe(authorization: str = Header(default="")) -> dict[str, object]:
     token = os.environ.get("FEA_CLOUD_PROBE_TOKEN", "")
