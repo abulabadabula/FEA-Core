@@ -22,3 +22,7 @@ def configured_app():
 
 
 app = configured_app()
+
+from cloud_acceptance import install
+
+install(app)

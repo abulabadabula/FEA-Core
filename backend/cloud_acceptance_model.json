@@ -1,0 +1,125 @@
+{
+  "schema_version": "fea-model/1.0",
+  "dimension": 2,
+  "units": {
+    "force": "N",
+    "length": "m",
+    "mass": "kg",
+    "time": "s",
+    "angle": "rad"
+  },
+  "coordinate_system": {
+    "plane": "XY",
+    "up_axis": "Y",
+    "handedness": "right"
+  },
+  "gravity": [
+    0,
+    -9.80665,
+    0
+  ],
+  "nodes": [
+    {
+      "id": "node:1",
+      "coordinates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "id": "node:2",
+      "coordinates": [
+        3,
+        0,
+        0
+      ]
+    }
+  ],
+  "materials": [
+    {
+      "id": "mat:steel",
+      "kind": "isotropic_elastic",
+      "E": 200000000000,
+      "nu": 0.3,
+      "mass_density": 7850
+    }
+  ],
+  "sections": [
+    {
+      "id": "sec:1",
+      "kind": "frame2d",
+      "material_id": "mat:steel",
+      "A": 0.01,
+      "Iz": 8.33e-06
+    }
+  ],
+  "elements": [
+    {
+      "id": "frame:1",
+      "kind": "frame2d",
+      "formulation": "euler_bernoulli",
+      "node_ids": [
+        "node:1",
+        "node:2"
+      ],
+      "section_id": "sec:1"
+    }
+  ],
+  "supports": [
+    {
+      "node_id": "node:1",
+      "fixed_dofs": [
+        "UX",
+        "UY",
+        "RZ"
+      ]
+    }
+  ],
+  "constraints": [],
+  "load_patterns": [
+    {
+      "id": "pattern:1",
+      "name": "Tip load",
+      "self_weight_multiplier": 0
+    }
+  ],
+  "loads": [
+    {
+      "id": "load:1",
+      "kind": "nodal",
+      "pattern_id": "pattern:1",
+      "target_id": "node:2",
+      "coordinate_system": "global",
+      "force": [
+        0,
+        -1000,
+        0
+      ],
+      "moment": [
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "load_cases": [
+    {
+      "id": "case:1",
+      "kind": "linear_static",
+      "patterns": [
+        {
+          "pattern_id": "pattern:1",
+          "factor": 1
+        }
+      ]
+    }
+  ],
+  "load_combinations": [],
+  "mass_sources": [],
+  "functions": [],
+  "groups": [],
+  "metadata": {
+    "name": "3 m cantilever"
+  }
+}
