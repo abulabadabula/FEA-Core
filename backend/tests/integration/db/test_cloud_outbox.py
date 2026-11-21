@@ -27,6 +27,7 @@ def cloud_schema(admin_engine, app_url, queue_engine):
     with queue_engine.connect() as connection:
         worker_role = connection.scalar(text("SELECT current_user"))
     with admin_engine.begin() as connection:
+        assert connection.scalar(text("SELECT to_regclass('fea.cloud_control')")) is None
         connection.exec_driver_sql(sql, execution_options={"no_parameters": True})
         # Repeat initialization is deliberate. No job-table trigger is installed.
         connection.exec_driver_sql(sql, execution_options={"no_parameters": True})
@@ -37,6 +38,16 @@ def cloud_schema(admin_engine, app_url, queue_engine):
         connection.exec_driver_sql(
             'GRANT SELECT,INSERT,UPDATE ON fea.cloud_outbox TO "' + worker_role + '"'
         )
+    try:
+        yield
+    finally:
+        # These additive objects belong only to this module's disposable database.
+        # Restore the ordinary Windows schema for later metadata/schema tests.
+        with admin_engine.begin() as connection:
+            connection.exec_driver_sql("DROP FUNCTION fea.cloud_admit(uuid)")
+            connection.exec_driver_sql(
+                "DROP TABLE fea.cloud_outbox,fea.cloud_admissions,fea.cloud_control"
+            )
 
 
 @pytest.fixture

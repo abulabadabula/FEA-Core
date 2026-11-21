@@ -35,6 +35,12 @@ SQL 不含对 `public.projects`、`auth`、`storage` 或 FEA 业务表的 ALTER/
 
 本机独立 PostgreSQL 的云端事务/恢复/隔离测试 13 项通过；另有 4 项真实 PL/pgSQL 安装逻辑测试，使用本地扩展 API 桩验证重复安装、冲突不覆盖、密钥槽不覆盖、重复回滚及保留无关资源。该测试不冒充真实 pg_cron/pg_net 启用验收；真实扩展与调度在本审计完成后再验证。原 HTTP/SSE/结果下载共 18 项已分批通过。
 
+## 真实安装验收
+
+审计完成后已在目标项目启用 `pg_cron 1.6.4`、`pg_net 0.20.4`，没有删除或重建扩展。重复安装后 FEA Cron 仍为唯一一条、jobid=1，专用 Vault 槽位仍为一条，临时引导函数已删除。没有其他 Cron 任务。原项目 2 行、Auth 用户 3 个、其他桶 2 个、其他对象 2 个，与审计基线一致。
+
+2026-11-21 09:50、09:52、09:54 UTC 的真实调度均成功；对应 pg_net 响应均为 HTTP 200、未超时，响应为 recovered/expired/sent/pending 全零。当前分析开关关闭，因此这些健康补偿请求没有创建 Sandbox。这里只记录 FEA 固定响应，没有读取或记录请求鉴权头或 Vault 明文。
+
 ## 精确回滚
 
 使用同目录的 `cloud-cron-rollback.sql`。它先核对唯一名称、所有者、数据库、目标端点及 Vault 用途标记，然后仅 unschedule 该 FEA 作业、删除该专用 Vault 行。冲突时整个 DO 块回滚，不删除其他资源；重复运行无效果。
