@@ -122,6 +122,7 @@ class SandboxExecutor:
         if not re.fullmatch(r"snap_[A-Za-z0-9]+", snapshot_id):
             raise ValueError("An immutable Sandbox snapshot ID is required")
         self.snapshot_id = snapshot_id
+        self.cleanup_confirmed = True
 
     def __call__(
         self,
@@ -170,6 +171,8 @@ class SandboxExecutor:
                 try:
                     # VM timeout is independent of this function and its lease heartbeat.
                     with anyio.fail_after(90):
+                        # An interrupted create may have succeeded remotely.
+                        self.cleanup_confirmed = False
                         box = await sandbox.create_sandbox(
                             name="fea-core-attempt-" + context.attempt_id.hex,
                             source=SnapshotSource(snapshot_id=self.snapshot_id),
@@ -219,6 +222,7 @@ class SandboxExecutor:
                         # Destroy the attempt, retaining the reusable source snapshot.
                         with anyio.CancelScope(shield=True), anyio.fail_after(20):
                             await box.destroy(delete_orphan_snapshots=False)
+                            self.cleanup_confirmed = True
         except BackendError:
             raise
         except TimeoutError:

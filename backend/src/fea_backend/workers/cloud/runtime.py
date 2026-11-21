@@ -92,4 +92,9 @@ def consume(settings: Settings, job_id: UUID, generation: int) -> None:
             if queue.retry_needed(job_id, generation):
                 raise BackendError("CLOUD_BUSY", "Job is not available yet")
             return
-        worker.run_claimed(lease)
+        try:
+            worker.run_claimed(lease)
+        finally:
+            executor = worker.numerical_executor
+            if isinstance(executor, SandboxExecutor) and executor.cleanup_confirmed:
+                queue.release_sandbox(lease)

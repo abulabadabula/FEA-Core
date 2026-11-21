@@ -1,5 +1,9 @@
-from fea_backend.domain.material_static_diagnostics import MaterialStaticFailureReport, MaterialStaticJobDiagnostic
+from fea_backend.domain.material_static_diagnostics import (
+    MaterialStaticFailureReport,
+    MaterialStaticJobDiagnostic,
+)
 from fea_backend.domain.axial_diagnostics import AxialFailureReport, AxialJobDiagnostic
+
 """Controlled worker-role queue commands. PostgreSQL owns clocks, locks, leases and fairness."""
 
 import re
@@ -15,6 +19,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import Engine, case, exists, or_, select, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session, aliased
+from sqlalchemy.sql import ColumnElement
 
 from fea_backend.application.analysis_plans.planner import plan_hash
 from fea_backend.application.jobs.ports import ExecutionCheck
@@ -139,6 +144,7 @@ class PostgresWorkerQueue:
         job_id: UUID | None = None,
         generation: int | None = None,
         before_claim: Callable[[Session], None] | None = None,
+        after_claim: Callable[[Session, JobLease], None] | None = None,
     ) -> JobLease | None:
         if (job_id is None) != (generation is None) or (
             generation is not None and not 1 <= generation <= 3
@@ -158,7 +164,7 @@ class PostgresWorkerQueue:
                     )
                 ),
             )
-            ready = (
+            ready: tuple[ColumnElement[bool], ...] = (
                 JobRow.state.in_(("queued", "retry_wait")),
                 JobRow.available_at <= now,
                 dependency_ready,
@@ -301,7 +307,10 @@ class PostgresWorkerQueue:
                 budget.active_memory_mib += job.memory_mib
             event(session, job, "CLAIMED", now, attempt.id)
             session.flush()
-            return self._lease(session, job, attempt)
+            lease = self._lease(session, job, attempt)
+            if after_claim is not None:
+                after_claim(session, lease)
+            return lease
 
     def live(
         self, session: Session, token: LeaseToken, *, allow_expired: bool = False
@@ -445,41 +454,94 @@ class PostgresWorkerQueue:
         session.flush()
         return job_view(job)
 
-    def fail(self, token: LeaseToken, code: str, *, diagnostic: DirectFailureReport | PDeltaFailureReport | AxialFailureReport | MaterialStaticFailureReport | None = None) -> AnalysisJob:
+    def fail(
+        self,
+        token: LeaseToken,
+        code: str,
+        *,
+        diagnostic: DirectFailureReport
+        | PDeltaFailureReport
+        | AxialFailureReport
+        | MaterialStaticFailureReport
+        | None = None,
+    ) -> AnalysisJob:
         if re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", code) is None:
             raise BackendError("ERROR_CODE_INVALID", "Stable failure code required")
         with self.transaction() as session:
             job, attempt, budgets, now = self.live(session, token)
             if isinstance(diagnostic, MaterialStaticFailureReport):
                 from fea_backend.domain.material_static_task import FrozenMaterialStaticTask
-                diagnostic = MaterialStaticFailureReport.model_validate(diagnostic.model_dump(mode="json"))
-                if job.kind != "material_static" or not diagnostic.matches(FrozenMaterialStaticTask.model_validate(job.task_payload), code):
-                    raise BackendError("MATERIAL_STATIC_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task")
+
+                diagnostic = MaterialStaticFailureReport.model_validate(
+                    diagnostic.model_dump(mode="json")
+                )
+                if job.kind != "material_static" or not diagnostic.matches(
+                    FrozenMaterialStaticTask.model_validate(job.task_payload), code
+                ):
+                    raise BackendError(
+                        "MATERIAL_STATIC_DIAGNOSTIC_INVALID",
+                        "Failure trace differs from frozen task",
+                    )
             elif isinstance(diagnostic, AxialFailureReport):
                 from fea_backend.domain.unilateral_task import FrozenAxialTask
+
                 diagnostic = AxialFailureReport.model_validate(diagnostic.model_dump(mode="json"))
-                if job.kind != "unilateral_axial" or not diagnostic.matches(FrozenAxialTask.model_validate(job.task_payload), code):
-                    raise BackendError("UNILATERAL_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task")
+                if job.kind != "unilateral_axial" or not diagnostic.matches(
+                    FrozenAxialTask.model_validate(job.task_payload), code
+                ):
+                    raise BackendError(
+                        "UNILATERAL_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task"
+                    )
             elif isinstance(diagnostic, PDeltaFailureReport):
                 from fea_backend.domain.pdelta_task import FrozenPDeltaTask
+
                 diagnostic = PDeltaFailureReport.model_validate(diagnostic.model_dump(mode="json"))
-                if job.kind != "p_delta" or not diagnostic.matches(FrozenPDeltaTask.model_validate(job.task_payload), code):
-                    raise BackendError("PDELTA_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task")
+                if job.kind != "p_delta" or not diagnostic.matches(
+                    FrozenPDeltaTask.model_validate(job.task_payload), code
+                ):
+                    raise BackendError(
+                        "PDELTA_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task"
+                    )
             elif diagnostic is not None:
                 diagnostic = DirectFailureReport.model_validate(diagnostic.model_dump(mode="json"))
                 if job.kind != "direct_history":
-                    raise BackendError("DIRECT_DIAGNOSTIC_INVALID", "Failure trace requires a direct job")
+                    raise BackendError(
+                        "DIRECT_DIAGNOSTIC_INVALID", "Failure trace requires a direct job"
+                    )
                 task = FrozenDirectTask.model_validate(job.task_payload)
                 grid = task.definition.settings.grid
-                if (diagnostic.task_hash != contract_hash(task) or diagnostic.revision_id != task.revision_id
-                        or diagnostic.compiled_hash != task.compiled_hash or diagnostic.runtime_source_hash != task.runtime_source_hash
-                        or diagnostic.diagnostic.error_code != code or diagnostic.diagnostic.failed_step > grid.steps
-                        or diagnostic.diagnostic.failed_time != diagnostic.diagnostic.failed_step * grid.dt
-                        or len(diagnostic.diagnostic.iterations) > task.definition.settings.newton.max_iterations):
-                    raise BackendError("DIRECT_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task")
+                if (
+                    diagnostic.task_hash != contract_hash(task)
+                    or diagnostic.revision_id != task.revision_id
+                    or diagnostic.compiled_hash != task.compiled_hash
+                    or diagnostic.runtime_source_hash != task.runtime_source_hash
+                    or diagnostic.diagnostic.error_code != code
+                    or diagnostic.diagnostic.failed_step > grid.steps
+                    or diagnostic.diagnostic.failed_time
+                    != diagnostic.diagnostic.failed_step * grid.dt
+                    or len(diagnostic.diagnostic.iterations)
+                    > task.definition.settings.newton.max_iterations
+                ):
+                    raise BackendError(
+                        "DIRECT_DIAGNOSTIC_INVALID", "Failure trace differs from frozen task"
+                    )
             if diagnostic is not None and job.state == "running" and job.max_attempts == 1:
-                wrapper = MaterialStaticJobDiagnostic if isinstance(diagnostic, MaterialStaticFailureReport) else (AxialJobDiagnostic if isinstance(diagnostic, AxialFailureReport) else (PDeltaJobDiagnostic if isinstance(diagnostic, PDeltaFailureReport) else DirectJobDiagnostic))
-                job.task_diagnostic = wrapper(attempt_id=attempt.id, report=diagnostic).model_dump(mode="json")
+                wrapper = (
+                    MaterialStaticJobDiagnostic
+                    if isinstance(diagnostic, MaterialStaticFailureReport)
+                    else (
+                        AxialJobDiagnostic
+                        if isinstance(diagnostic, AxialFailureReport)
+                        else (
+                            PDeltaJobDiagnostic
+                            if isinstance(diagnostic, PDeltaFailureReport)
+                            else DirectJobDiagnostic
+                        )
+                    )
+                )
+                job.task_diagnostic = wrapper(attempt_id=attempt.id, report=diagnostic).model_dump(
+                    mode="json"
+                )
             return self._settle(session, job, attempt, budgets, now, code)
 
     def acknowledge_cancel(self, token: LeaseToken) -> AnalysisJob:
@@ -489,7 +551,9 @@ class PostgresWorkerQueue:
                 raise BackendError("CANCEL_NOT_REQUESTED", "Cancellation has not been requested")
             return self._settle(session, job, attempt, budgets, now, "CANCELLED")
 
-    def reap(self, limit: int = 100, *, job_ids: tuple[UUID, ...] | None = None) -> tuple[UUID, ...]:
+    def reap(
+        self, limit: int = 100, *, job_ids: tuple[UUID, ...] | None = None
+    ) -> tuple[UUID, ...]:
         if type(limit) is not int or not 1 <= limit <= 1000:
             raise BackendError("PAGINATION_INVALID", "Invalid lease recovery batch")
         with self.transaction() as session:

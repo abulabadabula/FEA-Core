@@ -38,12 +38,23 @@ def cloud_schema(admin_engine, app_url, queue_engine):
         connection.exec_driver_sql(
             'GRANT SELECT,INSERT,UPDATE ON fea.cloud_outbox TO "' + worker_role + '"'
         )
+        observation_sql = (
+            Path(__file__).resolve().parents[3] / "deploy/cloud-observations.sql"
+        ).read_text()
+        observation_sql = observation_sql.replace("fea_core_api", api_role).replace(
+            "fea_core_worker", worker_role
+        )
+        connection.exec_driver_sql(observation_sql, execution_options={"no_parameters": True})
+        connection.exec_driver_sql(observation_sql, execution_options={"no_parameters": True})
     try:
         yield
     finally:
         # These additive objects belong only to this module's disposable database.
         # Restore the ordinary Windows schema for later metadata/schema tests.
         with admin_engine.begin() as connection:
+            connection.exec_driver_sql("DROP FUNCTION fea.cloud_readiness()")
+            connection.exec_driver_sql("DROP FUNCTION fea.cloud_note_compensation()")
+            connection.exec_driver_sql("DROP TABLE fea.cloud_observations")
             connection.exec_driver_sql("DROP FUNCTION fea.cloud_admit(uuid)")
             connection.exec_driver_sql(
                 "DROP TABLE fea.cloud_outbox,fea.cloud_admissions,fea.cloud_control"
@@ -56,6 +67,9 @@ def cloud(cloud_schema, jobs, app_engine, queue_engine, admin_engine):
     with admin_engine.begin() as connection:
         connection.execute(text("DELETE FROM fea.cloud_outbox"))
         connection.execute(text("DELETE FROM fea.cloud_admissions"))
+        connection.execute(
+            text("UPDATE fea.cloud_observations SET sandbox_attempt=NULL,sandbox_hold_until=NULL")
+        )
         connection.execute(
             text(
                 "UPDATE fea.cloud_control SET accepting=true,daily_limit=3,"
@@ -132,6 +146,7 @@ def test_explicit_single_cloud_concurrency_and_generation_recovery(
         queue.claim_notified(uuid4(), service.check_execution, second.job_id, 1)
     assert caught.value.code == "CLOUD_BUSY"
     queue.fail(lease.token, "NETWORK_FAILURE")
+    queue.release_sandbox(lease)
     with admin_engine.begin() as connection:
         connection.execute(
             text("UPDATE fea.analysis_jobs SET available_at=clock_timestamp() WHERE id=:job"),
@@ -142,6 +157,40 @@ def test_explicit_single_cloud_concurrency_and_generation_recovery(
     assert queue.claim_notified(uuid4(), service.check_execution, first.job_id, 1) is None
     replacement = queue.claim_notified(uuid4(), service.check_execution, first.job_id, 2)
     assert replacement is not None and replacement.token.fencing_token == 2
+    queue.fail(replacement.token, "MODEL_INVALID")
+
+
+def test_orphan_vm_guard_survives_terminal_job_and_old_release_is_fenced(
+    cloud, pipeline, cantilever, admin_engine
+):
+    service, queue = cloud
+    first = submit(cloud, pipeline, cantilever, key="cloud-orphan-0001")
+    second = next_job(service, pipeline, first, "cloud-orphan-0002")
+    lease = queue.claim_notified(uuid4(), service.check_execution, first.job_id, 1)
+    queue.fail(lease.token, "MODEL_INVALID")
+    # Database settlement alone does not prove the independent VM has stopped.
+    with pytest.raises(BackendError) as caught:
+        queue.claim_notified(uuid4(), service.check_execution, second.job_id, 1)
+    assert caught.value.code == "CLOUD_BUSY"
+    with admin_engine.begin() as connection:
+        connection.execute(
+            text(
+                "UPDATE fea.cloud_observations SET "
+                "sandbox_hold_until=clock_timestamp()-interval '1 second'"
+            )
+        )
+    replacement = queue.claim_notified(uuid4(), service.check_execution, second.job_id, 1)
+    queue.release_sandbox(lease)  # A late cleanup cannot clear the new owner's guard.
+    with admin_engine.connect() as connection:
+        assert (
+            connection.scalar(text("SELECT sandbox_attempt FROM fea.cloud_observations"))
+            == replacement.token.attempt_id
+        )
+    queue.release_sandbox(replacement)
+    with admin_engine.connect() as connection:
+        assert (
+            connection.scalar(text("SELECT sandbox_hold_until FROM fea.cloud_observations")) is None
+        )
     queue.fail(replacement.token, "MODEL_INVALID")
 
 
