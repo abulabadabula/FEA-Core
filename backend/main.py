@@ -33,6 +33,13 @@ def sdk_info(authorization: str = Header(default="")) -> dict[str, object]:
     }
     if not all(result.values()):
         return result
+    from fea_backend.solvers.native.adapter import NativeAdapter
+    from fea_backend.solvers.native.verification import verification_report
+    from fea_backend.postprocessing.version import implementation_hash
+    from fea_backend.solvers.registry import production_registry
+    result["native_report"] = verification_report(NativeAdapter())
+    result["native_receipt"] = production_registry(("native-2d",)).available()[0].verification.model_dump()
+    result["postprocessing_hash"] = implementation_hash()
     for origin in ("https://vercel.com/api", "https://api.vercel.com"):
         request = urllib.request.Request(
             origin + "/v2/sandboxes?projectId=" + credentials.project_id
