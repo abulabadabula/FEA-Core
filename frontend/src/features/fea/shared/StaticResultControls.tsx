@@ -12,8 +12,9 @@ export function StaticResultControls({viewer:v,overview,oldResult}:{viewer:Resul
   const unavailable=['AUTH_INVALID','RESOURCE_NOT_FOUND','ACTION_FORBIDDEN'].includes(v.error);
   return <section aria-label="Static result viewer" className="space-y-2 rounded border p-2">
     <h4 className="font-semibold">Static visualization</h4>
-    <p>Frozen SI geometry · {overview.quality} · {overview.result_id}</p>
+    <p className="text-muted-foreground">Frozen model geometry · {overview.quality}</p>
     {oldResult&&<p className="text-amber-800">Viewing the frozen revision, including its original coordinates.</p>}
+    <div className="grid gap-3 sm:grid-cols-2">
     <label className="block">View mode<select aria-label="Result view mode" className={input} value={s.mode} onChange={e=>v.configure({mode:e.target.value as ViewSettings['mode']})}><option value="deformation">Deformation</option><option value="diagram">Member diagram</option><option value="surface">Surface samples</option></select></label>
     <label className="block">Case<select aria-label="Result view case" className={input} value={s.caseId} onChange={e=>v.configure({caseId:e.target.value})}>{overview.summary.case_ids.map(id=><option key={id}>{id}</option>)}</select></label>
     <label className="block">Field<select aria-label="Result view field" className={input} value={s.field} onChange={e=>v.configure({field:e.target.value})}>{fields.map(field=><option key={field}>{field}</option>)}</select></label>
@@ -22,11 +23,15 @@ export function StaticResultControls({viewer:v,overview,oldResult}:{viewer:Resul
     {s.mode!=='surface'&&<label className="block">Display scale<input aria-label="Result display scale" className={input} type="number" min={0} max={1000000} value={s.scale} onChange={e=>{const scale=Number(e.target.value);if(Number.isFinite(scale)&&scale>=0&&scale<=1e6)v.configure({scale});}}/></label>}
     {s.mode==='diagram'&&<label className="block">Positive diagram ordinate<select aria-label="Result diagram ordinate" className={input} value={s.ordinate} onChange={e=>v.configure({ordinate:e.target.value as 'y'|'z'})}><option value="y">Frozen local y</option><option value="z">Frozen local z</option></select></label>}
     {s.mode==='surface'&&s.field==='shell_surface_stress'&&<label className="block">Surface side<select aria-label="Result surface side" className={input} value={s.side} onChange={e=>v.configure({side:e.target.value as 'top'|'bottom'})}><option>top</option><option>bottom</option></select></label>}
+    </div>
     <div className="flex flex-wrap gap-2"><Button size="sm" disabled={!s.caseId||!fields.length||!s.component} onClick={()=>void v.load()}>Display results</Button><Button size="sm" variant="outline" disabled={!working} onClick={v.cancel}>Cancel result loading</Button><Button size="sm" variant="outline" onClick={v.hide}>Hide result view</Button></div>
-    <p role="status" aria-label="Result view status" data-metrics={v.metrics?JSON.stringify(v.metrics):undefined}>{v.status}{v.metrics&&` · ${v.metrics.rows} rows · ${v.metrics.pages} pages · ${v.metrics.decodedBytes} decoded bytes · ${v.metrics.elapsedMs.toFixed(1)} ms`}</p>
+    <p role="status" aria-label="Result view status">{working ? 'Loading selected data…' : v.status}{v.metrics && ` · ${v.metrics.rows} rows`}</p>
     {v.error&&<p role="alert">{v.error}{unavailable?' · This result is unavailable. Select an authorized job before loading again.':v.error==='RESULT_VIEW_TOO_LARGE'?' · Limit the source entity or choose a smaller result.':''}</p>}
+    <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Display conventions and loading details</summary>
     <p>Scale changes drawing only. Gray wireframe is the frozen source model. Missing components remain n/a. Member segments join returned samples within each FE subsegment; they are not a new continuous recovery.</p>
     <p>Surface colors show raw integration-point values without cross-element or cross-material smoothing. Local axes and top/bottom refer to the frozen element ordering.</p>
+    {v.metrics && <p>{v.metrics.pages} pages · {v.metrics.decodedBytes} decoded bytes · {v.metrics.elapsedMs.toFixed(1)} ms</p>}
+    </details>
     {v.scene&&<p aria-label="Result legend">{v.scene.settings.component} · {v.scene.unit} · loaded {v.scene.range?`${exactValue(v.scene.range[0])} to ${exactValue(v.scene.range[1])}`:'n/a'}{s.mode==='diagram'&&` · ordinate ${v.scene.displayFactor.toPrecision(7)} m per ${v.scene.unit}`}{s.mode==='deformation'&&` · display × ${s.scale}`} · red positive / blue negative / gray n/a</p>}
     {v.scene&&!v.scene.markers.length&&<p>No samples with frozen coordinates match this view.</p>}
     <details><summary>Frozen result controls</summary><p>Across all frozen result cases. Basis: {overview.summary.extrema_basis}. Member polynomial candidates, sampled values and raw shell integration points have different scopes. No smoothed or design-code extremum is implied.</p>

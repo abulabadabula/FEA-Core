@@ -1,3 +1,4 @@
+import { ModelCheckSummary } from '@/features/fea/shared/ModelCheckSummary';
 import { sourceAreaPath } from '@/features/fea/shared/meshDefinition';
 import { MeshPanel } from '@/features/fea/shared/MeshPanel';
 import { ResultCaption, ResultLayer } from '@/features/fea/shared/ResultLayer';
@@ -65,9 +66,9 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [history,setHistory]=useState<Model2D[]>([]),[future,setFuture]=useState<Model2D[]>([]);
   const [editing,setEditing]=useState<GeometryEdit|null>(null);
   const [tool,setTool]=useState<Tool>('select');
-  const [panelMode,setPanelMode]=useState<'properties'|'drawing'|'assignment'|'check'>('properties');
+  const [panelMode,setPanelMode]=useState<'properties'|'drawing'|'assignment'>('properties');
   const [assignment,setAssignment]=useState<Assignment2D>('restraints');
-  const [checkItems,setCheckItems]=useState<string[]>([]);
+  const checkItems = useMemo(() => checkModel2D(model), [model]);
   const [definitionDialog,setDefinitionDialog]=useState<'patterns'|'areaSections'|null>(null);
   const [analysisCategory,setAnalysisCategory]=useState<AnalysisCategory|null>(null);
   const [combinationsOpen,setCombinationsOpen]=useState(false);
@@ -199,7 +200,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
   function openPanel(value:typeof panelMode){analysis.setOpen(false);setEditing(null);setPanelMode(value);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   const canEdit=geometricSelection(model,selectedKeys),frameOnly=canEdit&&selectedKeys.every(key=>key.startsWith('frame:'));
   const commands:FEACommands={
-    'analysis.open':{run:()=>{switchTool('select');analysis.setOpen(true);}},
+    'analysis.open':{run:()=>{switchTool('select');analysis.openAnalysis();}},
+    'analysis.results':{run:analysis.openResults},
     ...Object.fromEntries((['move','multiple','split','combine'] as const).map(operation=>[`edit.${operation}`,{disabled:!canEdit||((operation==='split'||operation==='combine')&&!frameOnly)||(operation==='combine'&&selectedKeys.length<2),run:()=>{switchTool('select');setEditing(operation);}}])),
     ...Object.fromEntries((['m','cm','mm'] as const).map(value=>[`units.${value}`,{run:()=>dispatch(setFeaCoordinateUnit(value)),checked:unit===value}])),
     'select':{run:()=>switchTool('select')},
@@ -214,18 +216,21 @@ function TwoProject({storageKey}:{storageKey:string}) {
     'define.areas':{run:()=>setDefinitionDialog('areaSections')},'define.patterns':{run:()=>setDefinitionDialog('patterns')},
     'define.cases':{run:()=>setAnalysisCategory('loadCases')},'define.mass':{run:()=>setAnalysisCategory('massSources')},'define.spectrum':{run:()=>setAnalysisCategory('spectrum')},'define.history':{run:()=>setAnalysisCategory('history')},'define.combinations':{run:()=>setCombinationsOpen(true)},
     ...Object.fromEntries((['restraints','frames','areas','jointLoads','frameLoads','areaLoads'] as const).map(kind=>[`assign.${kind}`,{run:()=>openAssignment(kind)}])),
-    'tools.check':{run:()=>{setTool('select');setPending([]);setSelection(null);setCheckItems(checkModel2D(model));openPanel('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
+    'tools.check':{run:()=>{switchTool('select');analysis.openAnalysis('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
   };
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
   return <div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
     <FEAChrome mode="2d" commands={commands} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen}/>
       <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseModel2D(await file.text());setEditing(null);commit(next);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>
     {(readError||storageError||message)&&<div role="status" className="text-xs px-3 py-2 border-b bg-amber-50 text-amber-900">{[readError,storageError,message].filter(Boolean).join(' • ')}</div>}
+    <AnalysisPanel modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
+      const node = message.match(/Node (\d+)/)?.[1];
+      return { message, inspect: node ? () => { analysis.setOpen(false); setTool('select'); setPanelMode('properties'); selectFromTree([`node:${node}`], false); } : undefined };
+    })}/>} analysis={analysis} dimension={2} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
     <div data-editor-workspace="true" className="relative flex flex-1 min-h-0 min-w-0 overflow-hidden bg-editor-workspace">
       <ResizablePanel isOpen={leftPanelOpen} defaultWidth={280} minWidth={240} maxWidth={400} side="left" storageKey="test-pdf:left-panel-width" onCollapse={()=>{if(leftPanelOpen)dispatch(toggleLeftPanel());}} onExpand={()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}>
         <aside aria-label="2D modeling inputs" className="h-full min-h-0 overflow-y-auto bg-editor-panel p-3">
-          {analysis.open?<AnalysisPanel analysis={analysis} dimension={2} openLoadCases={()=>setAnalysisCategory('loadCases')} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>:editing?<GeometryEditPanel key={editing} operation={editing} dimension={2} unit={unit} selectedCount={selections.length} onCancel={()=>setEditing(null)} onApply={parameters=>{const result=editGeometry(model,selectedKeys,editing,parameters);commit(result.model);setSelections(result.selection.map(key=>{const [type,id]=key.split(':');return {type:type as Selection2D['type'],id:Number(id)};}));setEditing(null);setPanelMode('properties');setPending([]);}}/>:panelMode==='assignment'?<TwoAssignmentPanel key={assignment} kind={assignment} model={model} selection={selections} onCommit={commit}/>:
-           panelMode==='check'?<><h3 className="mb-2 text-sm font-semibold">Model checks</h3>{checkItems.length?checkItems.map((issue,i)=><button key={i} className="block w-full rounded border p-2 text-left text-xs mb-2" onClick={()=>{const match=issue.match(/Node (\d+)/);if(match){setSelection({type:'node',id:Number(match[1])});setPanelMode('properties');}}}>{issue}</button>):<p className="text-xs">Basic checks passed. Stability has not been evaluated.</p>}</>:
+          {editing?<GeometryEditPanel key={editing} operation={editing} dimension={2} unit={unit} selectedCount={selections.length} onCancel={()=>setEditing(null)} onApply={parameters=>{const result=editGeometry(model,selectedKeys,editing,parameters);commit(result.model);setSelections(result.selection.map(key=>{const [type,id]=key.split(':');return {type:type as Selection2D['type'],id:Number(id)};}));setEditing(null);setPanelMode('properties');setPending([]);}}/>:panelMode==='assignment'?<TwoAssignmentPanel key={assignment} kind={assignment} model={model} selection={selections} onCommit={commit}/>:
            panelMode==='drawing'&&tool==='node'?<div className="space-y-3">{nodeXY.map((value,i)=><label key={i} className="block space-y-1 text-xs"><span className="text-muted-foreground">{'XY'[i]} ({unit})</span><input className="w-full min-w-0 rounded border bg-background px-2 py-1.5 text-xs" type="number" step="any" aria-label={`New node ${'XY'[i]}`} value={value} onChange={e=>setNodeXY(nodeXY.map((v,j)=>i===j?e.target.value:v))}/></label>)}<Button className="w-full" size="sm" onClick={()=>perform(()=>{if(nodeXY.some(v=>!v.trim()))throw new Error('Enter finite XY coordinates.');const next=structuredClone(model);ensureNode(next,...nodeXY.map(v=>Number(v)/unitFactor) as [number,number]);commit(next);setSelection(null);})}>Add Node</Button></div>:objectProperties}
         </aside>
       </ResizablePanel>
@@ -257,7 +262,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
             <circle cx={p.x} cy={p.y} r="11" fill="transparent"/><circle cx={p.x} cy={p.y} r="4.5" fill={selected('node',n.id)||pending.includes(n.id)?'#f97316':'#0f172a'} pointerEvents="none"/><text x={p.x+8} y={p.y-8} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">N{n.id}</text>
           </g>;})}
           </g>
-          {analysis.viewer.scene&&<ResultLayer scene={analysis.viewer.scene} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{analysis.setOpen(true);void analysis.viewer.select(row);}}/>}
+          {analysis.viewer.scene&&<ResultLayer scene={analysis.viewer.scene} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{analysis.openResults();void analysis.viewer.select(row);}}/>}
           {gridPreview&&<g data-testid="grid-snap-preview" data-model-x={gridTarget!.x} data-model-y={gridTarget!.y} pointerEvents="none" transform={`translate(${gridPreview.x} ${gridPreview.y})`}><circle r="7" fill="#dbeafe" stroke="#2563eb" vectorEffect="non-scaling-stroke"/><path d="M -11 0 H 11 M 0 -11 V 11" stroke="#2563eb" vectorEffect="non-scaling-stroke"/></g>}
           {drawingActive&&<DrawingFeedback points={pending.filter(id=>model.nodes.some(n=>n.id===id)).map(point)} pointer={previewPointer} candidate={candidate} area={tool==='area'} pixelScale={Math.abs(svgRef.current?.getScreenCTM()?.a??1)}/> }
         </svg>

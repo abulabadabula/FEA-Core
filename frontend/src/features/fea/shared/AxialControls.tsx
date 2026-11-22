@@ -5,8 +5,8 @@ import type { LocatedIssue } from '@/lib/backend/staticPlan';
 import type { FEAAnalysis } from './useFEAAnalysis';
 import { parseAxialRequest } from './useAxial';
 
-export function AxialControls({ analysis: a, definition, scopeBlocked, blocked, locateIssue }: {
-  analysis: FEAAnalysis; definition?: CanonicalAxialSettings; scopeBlocked: boolean; blocked: boolean;
+export function AxialControls({ mode = 'analysis', analysis: a, definition, scopeBlocked, blocked, locateIssue }: {
+  mode?: 'analysis' | 'results'; analysis: FEAAnalysis; definition?: CanonicalAxialSettings; scopeBlocked: boolean; blocked: boolean;
   locateIssue: (issue: LocatedIssue) => void;
 }) {
   const u = a.axial;
@@ -28,6 +28,7 @@ export function AxialControls({ analysis: a, definition, scopeBlocked, blocked, 
     catch { setLocalError('UNILATERAL_DRAFT_STORAGE_UNAVAILABLE'); }
   }
   return <fieldset aria-label="Axial-only one-way analysis jobs" className="min-w-0 space-y-2 rounded border p-2"><legend>Axial-only one-way analysis jobs</legend>
+    {mode === 'analysis' && <>
     <p>Save the project definition and revision, then create an input scope for its saved cases below. This analysis uses axial E×A only and preserves all original source DOFs; source rotations must already be explicitly restrained at zero.</p>
     <Button size="sm" variant="outline" disabled={scopeBlocked || !!u.busy || !definition} onClick={() => { if (definition) void a.reviewAxialCases(definition.case_ids); }}>Create input scope for saved axial cases</Button>
     <Button size="sm" variant="outline" disabled={blocked || !!u.busy || !definition || !a.plan || a.plan.plan.request.kind !== 'linear_static'} onClick={() => {
@@ -42,6 +43,9 @@ export function AxialControls({ analysis: a, definition, scopeBlocked, blocked, 
     {u.review?.task && <p>Reviewed source revision {u.review.task.revision_id}; {u.review.task.settings.assignments.length} explicit member behaviors; independent cases {u.review.task.settings.case_ids.join(', ')}. No member loads, active self-weight, MPC or P-Delta coupling.</p>}
     <Button size="sm" disabled={blocked || !!u.busy || !u.review?.task || !u.review.review_hash || !!localError} onClick={u.submit}>Submit reviewed axial-only task</Button>
     <Button size="sm" variant="outline" disabled={!!u.busy} onClick={u.recover}>Recover original axial submission</Button>
+    </>}
+    {mode === 'results' && u.error && <p role="alert" className="break-all text-red-700">{u.error}</p>}
+    {mode === 'analysis' && u.status?.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
     <label className="block">Axial job ID<input aria-label="Axial job ID" className="w-full rounded border bg-background p-1" value={jobId} onChange={e => setJobId(e.target.value)}/></label>
     <Button size="sm" variant="outline" disabled={!!u.busy || !jobId} onClick={() => u.refresh(jobId)}>Refresh axial job</Button>
     {u.status && <div className="break-all"><p>{u.status.job.job_id} · {u.status.job.state}</p><p>Frozen source revision {u.status.source.revision_id}</p>{u.status.job.error_code && <p role="alert">{u.status.job.error_code}. No successful result was published for this failed attempt.</p>}</div>}
@@ -56,7 +60,7 @@ export function AxialControls({ analysis: a, definition, scopeBlocked, blocked, 
       </details>)}
     </details>}
     <Button size="sm" variant="outline" disabled={!!u.busy || !u.status || ['succeeded', 'failed', 'cancelled'].includes(u.status.job.state)} onClick={u.cancel}>Cancel axial job</Button>
-    {u.status?.job.state === 'succeeded' && <>
+    {mode === 'results' && u.status?.job.state === 'succeeded' && <>
       <label className="block">Independent axial case<select aria-label="Independent axial case" className="w-full rounded border bg-background" value={selectedCase} onChange={e => setCaseId(e.target.value)}>{u.status.source.settings.case_ids.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
       <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={!!u.busy || !selectedCase} onClick={() => u.load(selectedCase, 'states')}>Load member states</Button><Button size="sm" variant="outline" disabled={!!u.busy || !selectedCase} onClick={() => u.load(selectedCase, 'dofs')}>Load source DOFs</Button><Button size="sm" variant="outline" disabled={!!u.busy || !selectedCase} onClick={() => u.load(selectedCase, 'transitions')}>Load state transitions</Button></div>
       <p>Axial force is tension-positive in N; extension is in m. Inactive state is a solver result, not a rendering visibility change.</p>

@@ -5,7 +5,7 @@ import { useAppSelector } from '@/app/store/hooks';
 import { Button } from '@/components/ui/button';
 import { MaterialManagerDialog } from '@/components/editor/MaterialManagerDialog';
 import { SectionManagerDialog } from '@/components/editor/SectionManagerDialog';
-import { DOFS, checkModel, hasObject, nextId, shellGeometry, type Model, type Dof, type ObjectKey, type ShellSection, type Constraint3D, type LoadPattern } from './model';
+import { DOFS, hasObject, nextId, shellGeometry, type Model, type Dof, type ObjectKey, type ShellSection, type Constraint3D, type LoadPattern } from './model';
 import { SUPPORT_PRESETS } from './supportSymbols';
 import { assignmentSelection, type Assignment } from './assignmentSelection';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
@@ -17,7 +17,7 @@ export { PropertyField as Field } from '@/features/fea/shared/EntityProperties';
 export function DofPicker({ label, value, onChange, local = false }: { label: string; value: Dof[]; onChange: (value: Dof[]) => void; local?: boolean }) {
   return <fieldset className="space-y-2"><legend className="text-xs font-medium">{label}</legend><div className="grid grid-cols-3 gap-2">{DOFS.map((dof, i) => { const text = local ? ['U1', 'U2', 'U3', 'R1', 'R2', 'R3'][i] : dof; return <label key={dof} className="flex items-center gap-1 text-xs"><input aria-label={`${label} ${text}`} type="checkbox" checked={value.includes(dof)} onChange={e=>onChange(e.target.checked?[...value,dof]:value.filter(d=>d!==dof))}/>{text}</label>; })}</div></fieldset>;
 }
-export type Workflow = 'Draw' | 'Define' | 'Assign' | 'Check';
+export type Workflow = 'Draw' | 'Define' | 'Assign';
 export type DrawTool = 'select' | 'node' | 'frame' | 'shell';
 export function PreprocessorPanel({ model, selection, workflow, tool, onTool, onCommit, onSelect, command, drawEvent, consumeDrawEvent, onAreaCreated }: {
   onAreaCreated?: () => void;
@@ -228,12 +228,6 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
         {load.slice(0,assignSelection.kind==='shell'&&surfaceKind==='normal_pressure'?1:assignSelection.kind==='node'?6:3).map((value,i)=><Field key={i} label={assignSelection.kind==='shell'&&surfaceKind==='normal_pressure'?'Pressure (kN/m²)':assignSelection.kind==='node'?['FX (kN)','FY (kN)','FZ (kN)','MX (kN·m)','MY (kN·m)','MZ (kN·m)'][i]:`${(assignSelection.kind==='shell'&&surfaceAxes==='local'?['qx','qy','qz']:['qX','qY','qZ'])[i]} (${assignSelection.kind==='frame'?'kN/m':'kN/m²'})`}><input aria-label={assignSelection.kind==='shell'&&surfaceKind==='normal_pressure'?'Load pressure':`Load ${assignSelection.kind==='node'?['FX','FY','FZ','MX','MY','MZ'][i]:['qX','qY','qZ'][i]}`} type="number" step="any" className={inputStyle} value={value} onChange={e=>setLoad(load.map((v,n)=>n===i?e.target.value:v))}/></Field>)}
       </>}
       <Button className="w-full" disabled={!assignment} onClick={()=>run(assign)}>Apply to Selection</Button>
-    </>}
-    {workflow==='Check'&&<>
-      <p className="text-xs text-muted-foreground">Geometry and assignment checks only. These checks do not establish structural stability or solve the model.</p>
-      <p className="text-xs">{checkModel(model,sections,materials).length} issues</p>
-      {checkModel(model,sections,materials).map((issue,i)=><button key={i} className={`block w-full rounded border p-2 text-left text-xs ${issue.severity==='error'?'border-red-300 text-red-700':'border-amber-300 text-amber-800'}`} onClick={()=>onSelect(issue.objects)}>{issue.severity.toUpperCase()} · {issue.text}</button>)}
-      {!checkModel(model,sections,materials).length&&<p className="text-xs text-green-700">No geometry or assignment issues found.</p>}
     </>}
     {message&&<p role="status" className="text-xs">{message}</p>}
     <MaterialManagerDialog open={materialDialog} onOpenChange={setMaterialDialog}/><SectionManagerDialog open={sectionDialog} onOpenChange={setSectionDialog}/>

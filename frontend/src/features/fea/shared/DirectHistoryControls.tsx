@@ -25,8 +25,8 @@ export function ProjectDirectDefinition({ value, onApply, frames, nodes, pattern
 }
 
 const fields: DirectChannelQuery['field'][] = ['displacements', 'velocities', 'relative_accelerations', 'absolute_accelerations', 'support_actions', 'constraint_actions'];
-export function DirectHistoryControls({ analysis: a, definition, scopeCase, blocked, locateIssue }: {
-  analysis: FEAAnalysis; definition?: DirectHistoryDefinition; scopeCase: string; blocked: boolean;
+export function DirectHistoryControls({ mode = 'analysis', analysis: a, definition, scopeCase, blocked, locateIssue }: {
+  mode?: 'analysis' | 'results'; analysis: FEAAnalysis; definition?: DirectHistoryDefinition; scopeCase: string; blocked: boolean;
   locateIssue: (issue: LocatedIssue) => void;
 }) {
   const u = a.directHistory;
@@ -80,6 +80,7 @@ export function DirectHistoryControls({ analysis: a, definition, scopeCase, bloc
   const ymin = Math.min(...rows.map(r => r.value)), ymax = Math.max(...rows.map(r => r.value));
   const polyline = rows.map(r => `${20 + 280 * (r.time - xmin) / (xmax - xmin || 1)},${150 - 130 * (r.value - ymin) / (ymax - ymin || 1)}`).join(' ');
   return <fieldset className="min-w-0 space-y-2 rounded border p-2"><legend>Direct nonlinear history jobs</legend>
+    {mode === 'analysis' && <>
     <p>Fixed internal time step; output stride changes stored samples. Dynamic actions include inertia and mass-proportional damping. Current generation is unqualified pending deferred checks.</p>
     <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !scopeCase} onClick={() => a.reviewPDeltaScope(scopeCase)}>Create EB source input scope</Button>
     <Button size="sm" variant="outline" disabled={blocked || !!u.busy || !definition} onClick={() => { const execution = a.plan?.plan.execution; if (execution && definition && typeof execution.budgets.wall_time_seconds === 'number' && typeof execution.budgets.memory_mib === 'number') edit(JSON.stringify({ definition, wall_time_seconds: Math.min(30, execution.budgets.wall_time_seconds), memory_mib: Math.floor(Math.min(256, execution.budgets.memory_mib)) }, null, 2)); }}>Load saved direct definition</Button>
@@ -89,12 +90,15 @@ export function DirectHistoryControls({ analysis: a, definition, scopeCase, bloc
     {u.review?.issues?.map((issue, i) => <div key={`${issue.code}:${i}`} role="alert"><p>{issue.code}: {issue.message}</p>{!!issue.entity_ids?.length && <Button size="sm" variant="outline" onClick={() => locateIssue(issue)}>Inspect source entity</Button>}</div>)}
     <Button size="sm" disabled={blocked || !!u.busy || !u.review?.task || !u.review.review_hash || !!localError} onClick={u.submit}>Submit reviewed direct history</Button>
     <Button size="sm" variant="outline" disabled={!!u.busy} onClick={u.recover}>Recover original direct submission</Button>
+    </>}
+    {mode === 'results' && u.error && <p role="alert" className="break-all text-red-700">{u.error}</p>}
+    {mode === 'analysis' && u.status?.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
     <label className="block">Direct history job ID<input className="w-full rounded border bg-background p-1" value={jobId} onChange={e => setJobId(e.target.value)}/></label>
     <Button size="sm" variant="outline" disabled={!!u.busy || !jobId} onClick={() => u.refresh(jobId)}>Refresh direct job</Button>
     {u.status && <p className="break-all">{u.status.job.job_id} / {u.status.job.state} / revision {u.status.source.revision_id} / {u.status.job.error_code}</p>}
     {u.status?.diagnostic && <details open><summary>Failed internal step {u.status.diagnostic.report.diagnostic.failed_step} at {u.status.diagnostic.report.diagnostic.failed_time.toPrecision(17)} s</summary><p>Last committed internal step {u.status.diagnostic.report.diagnostic.last_committed_step}. Rejected trial state was discarded; no successful response artifact was published.</p><div className="overflow-x-auto"><table aria-label="Direct failed step iteration trace" className="w-full text-left"><thead><tr><th>Iteration</th><th>Normalized residual</th><th>Relative change</th><th>Accepted fraction</th></tr></thead><tbody>{u.status.diagnostic.report.diagnostic.iterations.map(row => <tr key={row.iteration}><td>{row.iteration}</td><td>{row.residual?.toPrecision(17) ?? 'Unavailable'}</td><td>{row.displacement_change?.toPrecision(17) ?? 'Unavailable'}</td><td>{row.accepted_fraction?.toPrecision(17) ?? 'No accepted trial'}</td></tr>)}</tbody></table></div></details>}
     <Button size="sm" variant="outline" disabled={!!u.busy || !u.status || ['succeeded', 'failed', 'cancelled'].includes(u.status.job.state)} onClick={u.cancel}>Cancel direct job</Button>
-    {u.status?.job.state === 'succeeded' && <>
+    {mode === 'results' && u.status?.job.state === 'succeeded' && <>
       <Button size="sm" variant="outline" disabled={!!u.busy} onClick={u.loadMetadata}>Load direct timeline metadata</Button>
       {u.metadata && <><p>{u.metadata.sample_count} stored samples; {u.metadata.quality.committed_steps} committed internal states. dt {u.metadata.source.definition.settings.grid.dt} s; output stride {u.metadata.source.definition.settings.grid.output_stride ?? 1}.</p>
         <label className="block">Source node / DOF<select value={selected} onChange={e => { setEntity(e.target.value); setPlaying(false); }}>{keys.map(([node, dof], i) => <option key={`${node}/${dof}`} value={i}>{node} / {dof}</option>)}</select></label>

@@ -71,7 +71,8 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
     ] },
     { label: 'Tools', items: [
       { label: 'Check Model', action: 'tools.check' },
-      { label: 'Save & Analyze', action: 'analysis.open' },
+      { label: 'Run Analysis…', action: 'analysis.open' },
+      { label: 'View Results…', action: 'analysis.results' },
       { label: 'Snap to Grid', action: 'tools.snap' },
       { label: 'Coordinate Units', children: ['m','cm','mm'].map(unit=>({label:unit,action:`units.${unit}`})) },
     ] },

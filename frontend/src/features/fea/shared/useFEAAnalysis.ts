@@ -1,3 +1,4 @@
+import { useAnalysisDialog } from './useAnalysisDialog';
 import { useDirectHistory } from './useDirectHistory';
 import { useMaterialStatic } from './useMaterialStatic';
 import { useModalMass } from './useModalMass';
@@ -83,9 +84,9 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [busy, setBusy] = useState(false);
   const operating = useRef(false);
   const [watchEpoch, setWatchEpoch] = useState(0);
-  const [open, setOpen] = useState(false);
+  const { dialog, open, openAnalysis, openResults, setOpen, resultReady } = useAnalysisDialog(!!session.submissionKey);
   const [requestedKind, setRequestedKind] = useState<'modal' | null>(null);
-  const modalViewer = useModalViewer(api, project, key, session.jobId, modalOverview, jobRevision, open);
+  const modalViewer = useModalViewer(api, project, key, session.jobId, modalOverview, jobRevision, dialog?.view === 'results');
   const modalMass = useModalMass(api, project, key, session.jobId, modalOverview, source, modalViewer.hide);
   const spectrum = useSpectrum(api, project, key, source, modalOverview, revision, session.spectrumJobId ?? null);
   const modalHistory = useHistory(api, project, key, source, modalOverview, revision);
@@ -127,7 +128,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const controller = new AbortController();
     resultEpoch.current++; resultRequest.current?.abort();
     const restored = read(key); current.current = restored; setSession(restored);
-    setFreeBudget(null); setRevision(null); setPlan(null); setJob(null); setJobRevision(null); setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setSlice(null);
+    setOpen(false); setFreeBudget(null); setRevision(null); setPlan(null); setJob(null); setJobRevision(null); setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setSlice(null);
     void (async () => {
       const [saved, reviewed, deployed] = await Promise.all([
         restored.revisionId ? api.revision(project, restored.revisionId, controller.signal) : null,
@@ -137,7 +138,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (!controller.signal.aborted) { setRevision(saved); setPlan(reviewed); setCapabilities(deployed); setReviewChoice(reviewed && !(restored.submissionKey && restored.jobId) ? 'RESTORED_REVIEW_REQUIRED' : ''); }
     })().catch(failure => { if (!controller.signal.aborted) report(failure); });
     return () => controller.abort();
-  }, [api, key, project]);
+  }, [api, key, project, setOpen]);
 
   useEffect(() => {
     if (!session.jobId) return;
@@ -175,11 +176,12 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
           setOverview(loaded.kind === 'linear_static' ? loaded.overview : null);
           setModalOverview(loaded.kind === 'modal' ? loaded.overview : null);
           setManifest(loaded.manifest);
+          resultReady();
         }
       }
     })().catch(failure => { if (!controller.signal.aborted) report(failure); });
     return () => controller.abort();
-  }, [api, project, session.jobId, dimension, commit, watchEpoch]);
+  }, [api, project, session.jobId, dimension, commit, watchEpoch, resultReady]);
 
   const save = () => run(async signal => {
     const text = sourceRef.current;
@@ -339,7 +341,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!caseIds.length) return;
     return review(caseIds[0], '', [], true, caseIds.slice(1));
   }
-  return { profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); setOpen(true); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
+  return { profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis, openResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
     save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => setWatchEpoch(epoch => epoch + 1) };

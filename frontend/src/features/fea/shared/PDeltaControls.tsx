@@ -6,8 +6,8 @@ import type { LocatedIssue } from '@/lib/backend/staticPlan';
 import type { PDeltaRequest, PDeltaSettings } from '@/lib/backend/contracts';
 import { parsePDeltaRequest } from './usePDelta';
 
-export function PDeltaControls({ analysis: a, definition, scopeBlocked, blocked, locateIssue }: {
-  analysis: FEAAnalysis; definition?: PDeltaSettings; scopeBlocked: boolean; blocked: boolean; locateIssue: (issue: LocatedIssue) => void;
+export function PDeltaControls({ mode = 'analysis', analysis: a, definition, scopeBlocked, blocked, locateIssue }: {
+  mode?: 'analysis' | 'results'; analysis: FEAAnalysis; definition?: PDeltaSettings; scopeBlocked: boolean; blocked: boolean; locateIssue: (issue: LocatedIssue) => void;
 }) {
   const p = a.pdelta;
   const [text, setText] = useState(''), [localError, setLocalError] = useState('');
@@ -30,6 +30,7 @@ export function PDeltaControls({ analysis: a, definition, scopeBlocked, blocked,
     catch { setLocalError('PDELTA_DRAFT_STORAGE_UNAVAILABLE'); }
   }
   return <fieldset aria-label="EB initial-force second-order analysis" className="min-w-0 space-y-2 rounded border p-2"><legend>EB initial-force second-order analysis</legend>
+    {mode === 'analysis' && <>
     <p>Small-displacement Ke + Kg iteration with explicit load steps and dual convergence. Each selected case/combination starts independently. This task publishes distinct second-order results. Nonconvergence or instability never falls back to linear analysis.</p>
     <p>Create an EB second-order input scope above, then review these parameters. Shells, Timoshenko members, nonzero prescribed movements, material plasticity and large rotations are outside this profile.</p>
     <Button size="sm" variant="outline" disabled={scopeBlocked || !!p.busy || !definition} onClick={() => { if (definition) void a.reviewPDeltaCases(definition.case_ids); }}>Create input scope for saved P-Delta cases</Button>
@@ -50,6 +51,9 @@ export function PDeltaControls({ analysis: a, definition, scopeBlocked, blocked,
     {p.review?.task && <p>Reviewed frozen revision {p.review.task.revision_id}; independent cases {p.review.task.settings.case_ids.join(', ')}; {p.review.task.settings.load_steps} load steps; maximum {p.review.task.settings.max_iterations} iterations per step.</p>}
     <Button size="sm" disabled={blocked || !!p.busy || !p.review?.task || !p.review.review_hash || !!localError} onClick={p.submit}>Submit reviewed EB second-order task</Button>
     <Button size="sm" variant="outline" disabled={!!p.busy} onClick={p.recover}>Recover original P-Delta submission</Button>
+    </>}
+    {mode === 'results' && p.error && <p role="alert" className="break-all text-red-700">{p.error}</p>}
+    {mode === 'analysis' && p.status?.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
     <label className="block">P-Delta job ID<input aria-label="P-Delta job ID" className="w-full rounded border bg-background p-1" value={jobId} onChange={e => setJobId(e.target.value)}/></label>
     <Button size="sm" variant="outline" disabled={!!p.busy || !jobId} onClick={() => p.refresh(jobId)}>Refresh P-Delta job</Button>
     {p.status && <div className="break-all"><p>{p.status.job.job_id} · {p.status.job.state}</p><p>Frozen result revision: {p.status.source.revision_id}</p>{p.status.job.error_code && <p role="alert">{p.status.job.error_code}. No successful result was published for this failed attempt.</p>}</div>}
@@ -63,7 +67,7 @@ export function PDeltaControls({ analysis: a, definition, scopeBlocked, blocked,
       </tbody></table></div>
     </details>}
     <Button size="sm" variant="outline" disabled={!!p.busy || !p.status || ['succeeded', 'failed', 'cancelled'].includes(p.status.job.state)} onClick={p.cancel}>Cancel P-Delta job</Button>
-    {p.status?.job.state === 'succeeded' && <>
+    {mode === 'results' && p.status?.job.state === 'succeeded' && <>
       <p>Forces and moments are generalized equilibrium actions of the frozen EB initial-force model, with its actual MPC/end-region mapping. They do not represent a finite-rotation formulation.</p>
       <label className="block">Independently solved case<select aria-label="P-Delta result case" className="w-full rounded border bg-background" value={selectedCase} onChange={e => { setCaseId(e.target.value); p.hideDeformation(); }}>{p.status.source.settings.case_ids.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
       <Button size="sm" variant="outline" disabled={!!p.busy || !selectedCase || !p.status.output?.geometry} onClick={() => p.loadDeformation(selectedCase)}>Show frozen P-Delta deformation</Button>

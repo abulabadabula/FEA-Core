@@ -28,8 +28,8 @@ export function ProjectMaterialStaticDefinition({ value, onApply, frames, nodes,
   </fieldset>;
 }
 
-export function MaterialStaticControls({ analysis: a, definition, blocked, locateIssue }: {
-  analysis: FEAAnalysis; definition?: HingePathDefinition | LayeredPathDefinition; blocked: boolean; locateIssue: (issue: LocatedIssue) => void;
+export function MaterialStaticControls({ mode = 'analysis', analysis: a, definition, blocked, locateIssue }: {
+  mode?: 'analysis' | 'results'; analysis: FEAAnalysis; definition?: HingePathDefinition | LayeredPathDefinition; blocked: boolean; locateIssue: (issue: LocatedIssue) => void;
 }) {
   const u = a.materialStatic;
   const failure = u.status?.diagnostic?.report.diagnostic;
@@ -61,6 +61,7 @@ export function MaterialStaticControls({ analysis: a, definition, blocked, locat
   const xmin = Math.min(...xs), xmax = Math.max(...xs), ymin = Math.min(...ys), ymax = Math.max(...ys), dx = xmax - xmin || 1, dy = ymax - ymin || 1;
   const polyline = points.map(([x, y]) => `${20 + 280 * (x - xmin) / dx},${150 - 130 * (y - ymin) / dy}`).join(' ');
   return <fieldset className="min-w-0 space-y-2 rounded border p-2"><legend>Material static path jobs</legend>
+    {mode === 'analysis' && <>
     <p>Small-strain fixed-geometry EB frames with bilinear series hinges, or original Q4 MITC4 metal J2 layers. Layer transverse shear remains elastic. Every task starts with fresh material state. Result quality replays committed states and equilibrium using shared native constitutive helpers; qualification remains pending.</p>
     <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !definition} onClick={() => { if (definition) void a.reviewMaterialScope(definition.settings.case_id, definition.settings.preload_case_id); }}>Create main and preload input scope</Button>
     <Button size="sm" variant="outline" disabled={blocked || !!u.busy || !definition} onClick={() => {
@@ -73,6 +74,9 @@ export function MaterialStaticControls({ analysis: a, definition, blocked, locat
     {u.review?.issues?.map((issue, i) => <div key={`${issue.code}:${i}`} role="alert"><p>{issue.code}: {issue.message}</p>{!!issue.entity_ids?.length && <Button size="sm" variant="outline" onClick={() => locateIssue(issue)}>Inspect source entity</Button>}</div>)}
     <Button size="sm" disabled={blocked || !!u.busy || !u.review?.task || !u.review.review_hash || !!localError} onClick={u.submit}>Submit reviewed material path</Button>
     <Button size="sm" variant="outline" disabled={!!u.busy} onClick={u.recover}>Recover original material submission</Button>
+    </>}
+    {mode === 'results' && u.error && <p role="alert" className="break-all text-red-700">{u.error}</p>}
+    {mode === 'analysis' && u.status?.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
     <label className="block">Material job ID<input className="w-full rounded border bg-background p-1" value={jobId} onChange={e => setJobId(e.target.value)}/></label>
     <Button size="sm" variant="outline" disabled={!!u.busy || !jobId} onClick={() => u.refresh(jobId)}>Refresh material job</Button>
     {u.status && <p className="break-all">{u.status.job.job_id} Â· {u.status.job.state} Â· frozen revision {u.status.source.revision_id} {u.status.job.error_code}</p>}
@@ -87,7 +91,7 @@ export function MaterialStaticControls({ analysis: a, definition, blocked, locat
       </tbody></table></div>
     </details>}
     <Button size="sm" variant="outline" disabled={!!u.busy || !u.status || ['succeeded', 'failed', 'cancelled'].includes(u.status.job.state)} onClick={u.cancel}>Cancel material job</Button>
-    {u.status?.job.state === 'succeeded' && <>
+    {mode === 'results' && u.status?.job.state === 'succeeded' && <>
       <label className="flex gap-2"><input type="checkbox" aria-label="Plot monitored displacement" checked={useMonitor} disabled={!!u.busy} onChange={e => setUseMonitor(e.target.checked)}/>Plot an explicit source displacement</label>
       {useMonitor && <><label className="block">Monitor source node ID<input aria-label="Material path monitor node" maxLength={128} className="w-full rounded border bg-background p-1" value={monitorNode} disabled={!!u.busy} onChange={e => setMonitorNode(e.target.value)}/></label>
         <label className="block">Monitor translation<select aria-label="Material path monitor DOF" value={monitorDof} disabled={!!u.busy} onChange={e => setMonitorDof(e.target.value as MaterialPathMonitor['dof'])}>{(['UX', 'UY', 'UZ'] as const).map(dof => <option key={dof} value={dof}>{dof} (m)</option>)}</select></label></>}
