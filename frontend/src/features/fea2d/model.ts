@@ -12,6 +12,12 @@ export const freeRestraints = (): Restraints => ({ ux: false, uy: false, rz: fal
 export const emptyModel2D = (): Model2D => ({ version: 1, nodes: [], frames: [], areas: [] });
 export const nextId = (items: { id: number }[]) => Math.max(0, ...items.map(item => item.id)) + 1;
 
+// Persist exactly the definitions used by the editor, including its visible defaults.
+// Explicit user definitions (including empty cases) remain authoritative.
+export function serializeModel2D(model: Model2D, space?: number): string {
+  return JSON.stringify({ ...model, definitions: model.definitions ?? defaultDefinitions2D() }, null, space);
+}
+
 export function ensureNode(model: Model2D, x: number, y: number): Node2D {
   if (!Number.isFinite(x) || !Number.isFinite(y)) throw new Error('Node coordinates must be finite.');
   const existing = model.nodes.find(n => Math.hypot(n.x - x, n.y - y) < 1e-8);

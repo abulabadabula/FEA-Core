@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { emptyModel2D, ensureNode, addFrame, addArea, parseModel2D, deleteSelection, checkModel2D } from '../src/features/fea2d/model.ts';
+import { emptyModel2D, ensureNode, addFrame, addArea, parseModel2D, deleteSelection, checkModel2D, serializeModel2D } from '../src/features/fea2d/model.ts';
 const square=()=>{const m=emptyModel2D();[[0,0],[4,0],[4,3],[0,3]].forEach(([x,y])=>ensureNode(m,x,y));return m;};
 test('2D frames share nodes and reject zero length and duplicate connectivity',()=>{
   const m=square();assert.equal(ensureNode(m,0,0).id,1);assert.equal(m.nodes.length,4);
@@ -27,4 +27,26 @@ test('node deletion cascades to its frame and area connectivity, without mutatin
 test('basic checks distinguish area translations from frame rotation restraints',()=>{
   const m=square();addArea(m,[1,2,3,4]);m.nodes[0].restraints={ux:true,uy:true,rz:true};
   assert.ok(checkModel2D(m).some(s=>s.includes('RZ')));addFrame(m,1,2);assert.deepEqual(checkModel2D(m),[]);
+});
+
+
+test('2D publication includes the default patterns shown in the editor without changing loads', () => {
+  const model = square(); addFrame(model, 1, 2);
+  model.loads = [{ id: 1, target: 'node:2', patternId: 2, values: [0, -1, 0] }];
+  const original = structuredClone(model);
+  const saved = JSON.parse(serializeModel2D(model));
+  assert.equal(model.definitions, undefined);
+  assert.deepEqual(model, original);
+  assert.deepEqual(saved.loads, original.loads);
+  assert.equal(saved.definitions.patterns.find(p => p.id === 2).name, 'LIVE');
+  assert.deepEqual(saved.definitions.loadCases, []); // Never invent an engineering load case.
+  assert.deepEqual(parseModel2D(serializeModel2D(model)), saved);
+});
+
+test('explicit 2D definitions remain authoritative during publication and export', () => {
+  const model = square();
+  model.definitions = { patterns: [{ id: 7, name: 'USER', type: 'Other', selfWeight: 0 }],
+    massSources: [], functions: [], loadCases: [], combinations: [], areaSections: [] };
+  assert.deepEqual(JSON.parse(serializeModel2D(model)).definitions, model.definitions);
+  assert.deepEqual(JSON.parse(serializeModel2D(model, 2)).definitions, model.definitions);
 });

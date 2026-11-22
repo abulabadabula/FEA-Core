@@ -50,3 +50,19 @@ test('cloud observations accept the complete bounded group and reject partial or
   delete body.checks.snapshot;
   await assert.rejects(client.runtimeStatus(), { code: 'API_PROTOCOL_INVALID' });
 });
+
+
+test('manual recovery and configured cloud dependencies match the current backend protocol', async t => {
+  let body = { status: 'ready', code: 'READY', mode: 'analysis', checks: {
+    ...checks, storage: 'configured', worker: 'not_required', scheduler: 'manual_recovery',
+    queue: 'configured', snapshot: 'configured', admission: 'ok',
+  } };
+  const client = api(t, async () => response(body));
+  assert.deepEqual(await client.runtimeStatus(), body);
+  body = { ...body, checks: { ...body.checks, database: 'configured' } };
+  await assert.rejects(client.runtimeStatus(), { code: 'API_PROTOCOL_INVALID' });
+  body = { ...body, checks: { ...body.checks, database: 'ok', scheduler: 'unknown' } };
+  await assert.rejects(client.runtimeStatus(), { code: 'API_PROTOCOL_INVALID' });
+  body = { ...body, checks: { ...checks, scheduler: 'manual_recovery' } };
+  await assert.rejects(client.runtimeStatus(), { code: 'API_PROTOCOL_INVALID' });
+});

@@ -276,3 +276,82 @@ def test_runtime_cannot_access_budget_ledger_directly(free_cloud, app_engine, qu
         for table in ("free_cloud_usage", "free_cloud_allocations"):
             with engine.begin() as c, pytest.raises(DBAPIError):
                 c.execute(text("SELECT * FROM fea." + table))
+
+
+def test_burst_limits_preserve_usage_and_resource_caps(
+    free_cloud, pipeline, cantilever, admin_engine, app_url
+):
+    service, queue = free_cloud
+    first = submit(free_cloud, pipeline, cantilever, key="burst-first-001")
+    with admin_engine.begin() as c:
+        before = c.execute(
+            text(
+                "SELECT period,scope,principal_id,count FROM fea.cloud_admissions "
+                "ORDER BY period,scope,principal_id"
+            )
+        ).all()
+        burst = (
+            (DEPLOY / "cloud-burst.sql")
+            .read_text()
+            .replace("TO fea_core_api;", 'TO "' + make_url(app_url).username + '";')
+        )
+        c.exec_driver_sql(burst, execution_options={"no_parameters": True})
+        c.exec_driver_sql(burst, execution_options={"no_parameters": True})
+        assert (
+            c.execute(
+                text(
+                    "SELECT period,scope,principal_id,count FROM fea.cloud_admissions "
+                    "ORDER BY period,scope,principal_id"
+                )
+            ).all()
+            == before
+        )
+    with service.work(pipeline[3][0]) as uow:
+        value = uow.jobs.compute_status()
+        assert value["limits"]["account_day"] == 20
+        assert value["limits"]["global_day"] == 30
+        assert value["limits"]["global_month"] == 80
+        assert value["remaining"]["account_day"] == 19
+    for number in range(2, 21):
+        service.submit(
+            pipeline[2][0],
+            first.project_id,
+            first.revision_id,
+            native_request(),
+            f"burst-submit-{number:03}",
+        )
+    with pytest.raises(BackendError) as caught:
+        service.submit(
+            pipeline[2][0],
+            first.project_id,
+            first.revision_id,
+            native_request(),
+            "burst-submit-021",
+        )
+    assert caught.value.code == "CLOUD_QUOTA_EXHAUSTED"
+    with admin_engine.connect() as c:
+        assert c.scalar(text("SELECT count(*) FROM fea.cloud_outbox")) == 20
+    with service.work(pipeline[3][0]) as uow:
+        assert uow.jobs.compute_status()["remaining"]["account_day"] == 0
+
+
+def test_burst_monthly_boundary_does_not_purchase_capacity(
+    free_cloud, pipeline, cantilever, admin_engine, app_url
+):
+    service, _ = free_cloud
+    first = submit(free_cloud, pipeline, cantilever, key="burst-month-001")
+    with admin_engine.begin() as c:
+        burst = (
+            (DEPLOY / "cloud-burst.sql")
+            .read_text()
+            .replace("TO fea_core_api;", 'TO "' + make_url(app_url).username + '";')
+        )
+        c.exec_driver_sql(burst, execution_options={"no_parameters": True})
+        c.exec_driver_sql("UPDATE fea.cloud_admissions SET count=80 WHERE scope='month'")
+    with pytest.raises(BackendError) as caught:
+        service.submit(
+            pipeline[2][0], first.project_id, first.revision_id, native_request(), "burst-month-002"
+        )
+    assert caught.value.code == "CLOUD_QUOTA_EXHAUSTED"
+    with admin_engine.connect() as c:
+        assert c.scalar(text("SELECT count(*) FROM fea.cloud_outbox")) == 1
