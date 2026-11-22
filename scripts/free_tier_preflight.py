@@ -5,6 +5,7 @@ import hashlib
 import json
 import re
 import subprocess
+import tomllib
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,9 +34,12 @@ def check(root: Path) -> list[str]:
                 command,
             ):
                 errors.append(folder + ": hosted test commands are forbidden")
-        for function in config.get("functions", {}).values():
+        for entrypoint, function in config.get("functions", {}).items():
+            maximum = (
+                120 if folder == "backend" and entrypoint == "queues/native.py" else 30
+            )
             if (
-                function.get("maxDuration", 30) > 30
+                function.get("maxDuration", 30) > maximum
                 or function.get("memory", 2048) > 2048
             ):
                 errors.append(
@@ -44,12 +48,42 @@ def check(root: Path) -> list[str]:
         if config.get("crons") or config.get("services"):
             errors.append(folder + ": unexpected hosted scheduling/services")
     project = (root / "backend/pyproject.toml").read_text(encoding="utf-8")
-    if "[[tool.vercel.subscribers]]" in project:
-        errors.append("Hosted queue subscribers are forbidden")
+    subscribers = (
+        tomllib.loads(project).get("tool", {}).get("vercel", {}).get("subscribers", [])
+    )
+    if subscribers != [{"entrypoint": "queues.native"}]:
+        errors.append(
+            "Only the reviewed native2d-free-v1 private subscriber is permitted"
+        )
+    policy = (root / "backend/src/fea_backend/workers/cloud/policy.py").read_text(
+        encoding="utf-8"
+    )
+    if "native2d-free-v1" not in policy or "cloud_compute_profile" not in policy:
+        errors.append("Fixed free-compute admission policy is missing")
     if "raise BackendError" not in (
         root / "backend/src/fea_backend/workers/cloud/policy.py"
     ).read_text(encoding="utf-8"):
         errors.append("Cloud execution lock is missing")
+    try:
+        source = root / "backend/src/fea_backend"
+        receipt = json.loads(
+            (source / "solvers/native/cloud_receipt.json").read_text(encoding="utf-8")
+        )
+        hashes = {
+            p.relative_to(source).as_posix(): "sha256:"
+            + hashlib.sha256(p.read_text(encoding="utf-8").encode()).hexdigest()
+            for p in sorted(source.rglob("*.py"))
+            if "_migrations" not in p.relative_to(source).parts
+        }
+        if (
+            receipt.get("generated_locally") is not True
+            or receipt.get("source_hashes") != hashes
+        ):
+            errors.append(
+                "Local cloud qualification is stale: regenerate it locally before release"
+            )
+    except (OSError, ValueError, TypeError):
+        errors.append("Fixed local cloud qualification is missing or invalid")
     return errors
 
 

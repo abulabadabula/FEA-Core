@@ -145,3 +145,46 @@ def test_vercel_entry_liveness_auth_hosts_and_preflight(monkeypatch):
             headers={"Origin": "https://untrusted.invalid", "Access-Control-Request-Method": "GET"},
         )
         assert rejected.status_code == 400
+
+
+def free_compute_settings(**overrides):
+    return cloud_settings(
+        **(
+            {
+                "cloud_analysis_enabled": True,
+                "cloud_compute_profile": "native2d-free-v1",
+                "solver_allowlist": ("native-2d",),
+                "cloud_snapshot_id": "snap_localonly",
+                "worker_database_url": "postgresql://worker:TEST_ONLY@localhost/unused",
+                "artifact_backend": "supabase",
+                "artifact_supabase_url": "https://storage.invalid",
+                "artifact_supabase_bucket": "fea-core-artifacts",
+                "artifact_supabase_key": "TEST_ONLY",
+                "artifact_max_bytes": 1048576,
+                "analysis_wall_time_seconds": 30,
+                "analysis_memory_mib": 512,
+                "analysis_max_dofs": 300,
+            }
+            | overrides
+        )
+    )
+
+
+def test_cloud_profile_is_explicit_production_only_and_bounded(monkeypatch):
+    from fea_backend.workers.cloud.policy import require_cloud_execution
+
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    require_cloud_execution(free_compute_settings())
+    for mutation in (
+        {"cloud_compute_profile": ""},
+        {"solver_allowlist": ("native-3d",)},
+        {"analysis_wall_time_seconds": 31},
+        {"analysis_max_dofs": 301},
+        {"analysis_memory_mib": 513},
+        {"artifact_backend": "local"},
+    ):
+        with pytest.raises(ValueError, match="CONFIG_CLOUD_COST_LOCK"):
+            free_compute_settings(**mutation)
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    with pytest.raises(ValueError, match="CONFIG_CLOUD_COST_LOCK"):
+        free_compute_settings()

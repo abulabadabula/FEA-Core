@@ -1,5 +1,7 @@
 """Deployment configuration; secrets never enter diagnostic output."""
 
+import os
+import re
 from ipaddress import ip_address
 from pathlib import Path
 from typing import Literal, Self
@@ -32,6 +34,7 @@ class Settings(BaseSettings):
     database_url: SecretStr | None = None
     worker_database_url: SecretStr | None = None
     cloud_analysis_enabled: bool = False
+    cloud_compute_profile: str = ""
     cloud_snapshot_id: str | None = None
     cloud_compensation_key: SecretStr | None = None
     queue_policy: QueuePolicy = QueuePolicy()
@@ -79,15 +82,31 @@ class Settings(BaseSettings):
     def check_profile(self) -> Self:
         self._execution_mode = resolve_mode(self.runtime_mode)
         if self.cloud_analysis_enabled:
-            raise ValueError(
-                "CONFIG_CLOUD_COST_LOCK: cloud execution is disabled by repository policy"
-            )
+            from fea_backend.workers.cloud.policy import FREE_PROFILE
+
+            if (
+                self.execution_mode != "vercel"
+                or self.profile != "cloud"
+                or self.cloud_compute_profile != FREE_PROFILE
+                or self.solver_allowlist != ("native-2d",)
+                or self.artifact_backend != "supabase"
+                or not self.cloud_snapshot_id
+                or re.fullmatch(r"snap_[A-Za-z0-9]+", self.cloud_snapshot_id) is None
+                or not self.worker_database_url
+                or os.environ.get("VERCEL_ENV") not in {None, "production"}
+                or self.analysis_wall_time_seconds > 30
+                or self.analysis_memory_mib > 512
+                or self.analysis_max_dofs > 300
+            ):
+                raise ValueError(
+                    "CONFIG_CLOUD_COST_LOCK: only the bounded native2d-free-v1 profile is allowed"
+                )
         if self.execution_mode == "vercel":
             if self.profile != "cloud":
                 raise ValueError("CONFIG_VERCEL_PROFILE: Vercel requires FEA_PROFILE=cloud")
-            if self.solver_allowlist:
+            if self.solver_allowlist and not self.cloud_analysis_enabled:
                 raise ValueError(
-                    "CONFIG_CLOUD_COST_LOCK: Vercel analysis is disabled; use the local worker"
+                    "CONFIG_CLOUD_COST_LOCK: analysis requires the reviewed free profile"
                 )
             if self.max_input_bytes > 1_048_576:
                 raise ValueError("CONFIG_VERCEL_INPUT_LIMIT: maximum inline input is 1 MiB")

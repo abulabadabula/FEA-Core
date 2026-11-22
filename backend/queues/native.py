@@ -15,7 +15,7 @@ notifications = Topic[Notification](TOPIC)
 
 @subscribe(
     topic=notifications,
-    consumer_group="fea-core-native-worker-v1",
+    consumer_group="fea-core-native-free-worker-v1",
     retry_after=15,
     max_concurrency=1,
     max_attempts=4,
@@ -27,6 +27,16 @@ async def solve(notification: Notification) -> None:
             consume, Settings(), notification.job_id, notification.generation
         )
     except BackendError as exc:
+        # Permanent policy/quota/stale errors are acknowledged, never retried forever.
+        if exc.code in {
+            "CLOUD_ANALYSIS_PAUSED",
+            "CLOUD_PLAN_UNSUPPORTED",
+            "CLOUD_ALLOCATION_DENIED",
+            "CLOUD_RESOURCE_QUOTA_EXHAUSTED",
+            "CLOUD_NOTIFICATION_STALE",
+            "CLOUD_PROFILE_MISMATCH",
+        }:
+            return
         # No raw provider response, SQL, token or task input enters queue error logs.
         raise RetryAfter(15, reason=exc.code) from None
     except ValidationError:

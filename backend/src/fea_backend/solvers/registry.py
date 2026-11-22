@@ -179,7 +179,9 @@ class SolverRegistry:
         return value
 
 
-def production_registry(allowed_engines: tuple[str, ...] = ()) -> SolverRegistry:
+def production_registry(
+    allowed_engines: tuple[str, ...] = (), *, offline_receipt: bool = False
+) -> SolverRegistry:
     registrations = []
     if "native-body-2d" in allowed_engines:
         from fea_backend.solvers.native.body_adapter import (
@@ -294,6 +296,10 @@ def production_registry(allowed_engines: tuple[str, ...] = ()) -> SolverRegistry
             return NativeAdapter()
 
         def verify_native(adapter: SolverAdapter) -> VerificationReceipt:
+            if offline_receipt:
+                from fea_backend.solvers.native.cloud_receipt import verify_offline
+
+                return verify_offline(adapter)
             from fea_backend.solvers.native.verification import verify
 
             return verify(adapter)

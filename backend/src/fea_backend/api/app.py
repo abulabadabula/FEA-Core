@@ -132,7 +132,9 @@ def create_app(
             lambda scope: PostgresUnitOfWork(
                 owned_engine, scope, allow_job_submission=config.execution_mode != "vercel"
             ),
-            production_registry(config.effective_solver_allowlist),
+            production_registry(
+                config.effective_solver_allowlist, offline_receipt=config.execution_mode == "vercel"
+            ),
             lambda tenant_id: ResourceLimits(
                 wall_time_seconds=config.analysis_wall_time_seconds,
                 memory_mib=config.analysis_memory_mib,
@@ -322,7 +324,9 @@ def create_app(
             owned_engine,
             analysis_plan_service.registry
             if analysis_plan_service
-            else production_registry(config.effective_solver_allowlist),
+            else production_registry(
+                config.effective_solver_allowlist, offline_receipt=config.execution_mode == "vercel"
+            ),
         )
         return JSONResponse(status_code=200 if report["status"] == "ready" else 503, content=report)
 

@@ -85,7 +85,9 @@ def solve(context: SolveContext, directory: Path) -> None:
     )
     if compiled.model is None:
         raise BackendError("COMPILATION_FAILED", "Frozen model cannot be compiled")
-    registry = production_registry((plan.solver.engine,))
+    registry = production_registry(
+        (plan.solver.engine,), offline_receipt=os.environ.get("FEA_OFFLINE_VERIFICATION") == "1"
+    )
     adapter = require_frozen_adapter(plan, compiled.model, registry).adapter
     phase(directory, "assembling")
     prepared = adapter.prepare(compiled.model, plan)

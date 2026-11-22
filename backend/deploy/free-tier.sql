@@ -112,7 +112,7 @@ BEGIN
         RETURN NEW;
     END IF;
     IF TG_TABLE_NAME='analysis_jobs' THEN
-        IF TG_OP='INSERT' THEN
+        IF TG_OP='INSERT' AND current_setting('fea.cloud_submission',true) IS DISTINCT FROM 'native2d-free-v1' THEN
             RAISE EXCEPTION USING ERRCODE='FQ104', MESSAGE='FEA cloud background tasks disabled';
         END IF;
         RETURN NEW; -- Existing cancellation/state transitions remain possible.

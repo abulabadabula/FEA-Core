@@ -68,3 +68,17 @@ test('main watcher starts no event-page reads after a tab becomes hidden', async
   await flush(); t.mock.timers.tick(120000); await flush(); await rejected;
   assert.equal(jobs, 1); assert.equal(pages, 0);
 });
+
+
+test('unchanged cloud job state does not download event pages repeatedly', async t => {
+  setup(t); let reads = 0, pages = 0;
+  const controller = new AbortController();
+  const api = { root: () => '/api/v1/projects/p', job: async () => {
+    reads++; return { job_id: 'j', project_id: 'p', state: reads === 3 ? 'succeeded' : 'queued', event_sequence: 1 };
+  }, json: async () => { pages++; return { items: [{ job_id: 'j', sequence: 1 }], has_more: false }; } };
+  const waiting = watchJob(api, 'p', 'j', { pollOnly: true, after: 0, signal: controller.signal,
+    onEvent() {}, onSequence() {}, onStatus() {} });
+  await flush(); t.mock.timers.tick(5000); await flush(); t.mock.timers.tick(5000); await flush();
+  assert.equal((await waiting).state, 'succeeded');
+  assert.equal(reads, 3); assert.equal(pages, 1);
+});

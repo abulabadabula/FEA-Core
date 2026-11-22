@@ -28,7 +28,7 @@ from fea_backend.workers.runner.worker import Worker
 
 @contextmanager
 def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
-    require_cloud_execution()
+    require_cloud_execution(settings)
     if (
         settings.execution_mode != "vercel"
         or not settings.cloud_analysis_enabled
@@ -37,9 +37,9 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         or not settings.cloud_snapshot_id
     ):
         raise BackendError("CLOUD_ANALYSIS_PAUSED", "Cloud execution is disabled")
-    app = make_engine(settings.database_url.get_secret_value(), pool_size=2, max_overflow=0)
+    app = make_engine(settings.database_url.get_secret_value(), pool_size=1, max_overflow=0)
     queue_engine = make_engine(
-        settings.worker_database_url.get_secret_value(), pool_size=2, max_overflow=0
+        settings.worker_database_url.get_secret_value(), pool_size=1, max_overflow=0
     )
     try:
         auth = AuthorizationService(PostgresIdentityStore(app))
@@ -50,12 +50,14 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         plans = AnalysisPlanService(
             auth,
             work,
-            production_registry(("native-2d",)),
+            production_registry(("native-2d",), offline_receipt=True),
             lambda _: ResourceLimits(wall_time_seconds=30, memory_mib=512, max_dofs=300),
         )
         jobs = JobService(auth, work, plans, settings.queue_policy)
         queue = CloudQueue(queue_engine, settings.queue_policy)
-        store = artifact_store(settings)
+        from fea_backend.infrastructure.db.free_tier import FreeTierGuard
+
+        store = artifact_store(settings, resource_guard=FreeTierGuard(app))
         artifacts = ArtifactService(
             auth, work, lambda: store, max_bytes=settings.artifact_max_bytes
         )
@@ -70,7 +72,9 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
                     heartbeat_seconds=2,
                     blas_threads=1,
                     output_bytes=1048576,
-                    numerical_executor=SandboxExecutor(settings.cloud_snapshot_id),
+                    numerical_executor=SandboxExecutor(
+                        settings.cloud_snapshot_id, settings=settings, reserve=queue.reserve_sandbox
+                    ),
                 ),
                 queue,
             )
@@ -81,7 +85,15 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
 
 def consume(settings: Settings, job_id: UUID, generation: int) -> None:
     with parent_worker(settings) as (worker, queue):
-        queue.recover()
+        queue.reap(limit=1, job_ids=(job_id,))
+        try:
+            if not queue.admit_consumer(job_id, generation, settings.cloud_snapshot_id or ""):
+                return
+        except BackendError as exc:
+            if exc.code == "CLOUD_RESOURCE_QUOTA_EXHAUSTED":
+                queue.fail_waiting(job_id, exc.code)
+                return
+            raise
         try:
             lease = queue.claim_notified(
                 worker.worker_id, worker.jobs.check_execution, job_id, generation

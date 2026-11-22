@@ -48,10 +48,13 @@ packages = ["src/fea_backend"]
 
 [tool.uv]
 # Local non-editable wheels must rebuild when code changes between module phases.
-cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "migrations/**/*.py" }, { file = "alembic.ini" }]
+cache-keys = [{ file = "pyproject.toml" }, { file = "src/**/*.py" }, { file = "src/**/*.json" }, { file = "migrations/**/*.py" }, { file = "alembic.ini" }]
 
 [tool.vercel]
 entrypoint = "main:app"
+
+[[tool.vercel.subscribers]]
+entrypoint = "queues.native"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

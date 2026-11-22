@@ -1,6 +1,6 @@
 """Explicit cloud transactions; ordinary Windows repositories never call these."""
 
-from typing import Any
+from typing import Any, Self
 from uuid import UUID
 
 from sqlalchemy import select, text
@@ -21,7 +21,31 @@ from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 
 
 class CloudJobRepository(PostgresJobRepository):
+    def prepare_delivery(self, job_id: UUID) -> tuple[int, int] | None:
+        value = self.session.scalar(text("SELECT fea.free_cloud_delivery(:job)"), {"job": job_id})
+        return (int(value["generation"]), int(value["round"])) if value else None
+
+    def compute_status(self) -> dict[str, Any]:
+        return dict(self.session.scalar(text("SELECT fea.free_cloud_status()")) or {})
+
     def submit(self, *args: Any, **kwargs: Any) -> AnalysisJob:
+        if any(
+            kwargs.get(k) is not None
+            for k in (
+                "export",
+                "spectrum",
+                "spectrum_export",
+                "dependency",
+                "history",
+                "pdelta",
+                "axial",
+                "material_static",
+                "direct_history",
+            )
+        ):
+            raise BackendError(
+                "CLOUD_PLAN_UNSUPPORTED", "Only free native-2d static analysis is enabled"
+            )
         job = super().submit(*args, **kwargs)
         # Same transaction as the job/reservation. A failure rolls everything back.
         self.session.execute(text("SELECT fea.cloud_admit(:job)"), {"job": job.job_id})
@@ -29,12 +53,56 @@ class CloudJobRepository(PostgresJobRepository):
 
 
 class CloudUnitOfWork(PostgresUnitOfWork):
+    def __init__(self, engine: Any, scope: Any) -> None:
+        super().__init__(engine, scope, allow_job_submission=False)
+
+    def __enter__(self) -> Self:
+        super().__enter__()
+        self._active().execute(text("SET LOCAL fea.cloud_submission='native2d-free-v1'"))
+        return self
+
     @property
     def jobs(self) -> CloudJobRepository:
         return CloudJobRepository(self._active(), self.scope)
 
 
 class CloudQueue(PostgresWorkerQueue):
+    def reserve_sandbox(self, attempt_id: UUID, snapshot_id: str) -> None:
+        with self.transaction() as session:
+            session.execute(
+                text("SELECT fea.free_cloud_reserve_attempt(:attempt,:snapshot)"),
+                {"attempt": attempt_id, "snapshot": snapshot_id},
+            )
+
+    def admit_consumer(self, job: UUID, generation: int, snapshot: str) -> bool:
+        with self.transaction() as session:
+            return (
+                session.scalar(
+                    text("SELECT fea.free_cloud_consume(:job,:generation,:snapshot)"),
+                    {"job": job, "generation": generation, "snapshot": snapshot},
+                )
+                is True
+            )
+
+    def fail_waiting(self, job_id: UUID, code: str) -> None:
+        with self.transaction() as session:
+            job = session.scalar(select(JobRow).where(JobRow.id == job_id))
+            if job is None:
+                return
+            admitted = session.scalar(
+                text(
+                    "SELECT EXISTS(SELECT 1 FROM fea.cloud_outbox "
+                    "WHERE job_id=:id AND generation=1)"
+                ),
+                {"id": job_id},
+            )
+            if not admitted:
+                return
+            budgets = lock_budgets(session, job.tenant_id, job.project_id)
+            session.refresh(job, with_for_update=True)
+            if job.state in {"queued", "retry_wait"}:
+                terminal(session, job, budgets, "failed", code, server_now(session))
+
     def recover(self) -> tuple[UUID, ...]:
         with self.transaction() as session:
             ids = tuple(

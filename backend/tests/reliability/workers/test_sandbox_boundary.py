@@ -163,7 +163,7 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
     import fea_backend.workers.cloud.sandbox as subject
 
     # Local SDK fault-model test only; the SDK create call below is replaced.
-    monkeypatch.setattr(subject, "require_cloud_execution", lambda: None)
+    monkeypatch.setattr(subject, "require_cloud_execution", lambda *args: None)
 
     observed = {}
 
@@ -206,6 +206,7 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
             observed["destroy"] = kwargs
 
     async def create(**kwargs):
+        assert observed["reserved"] == (context.attempt_id, "snap_test")
         observed["create"] = kwargs
         return Box()
 
@@ -214,7 +215,9 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
 
     monkeypatch.setattr(sdk, "create_sandbox", create)
     monkeypatch.setattr(subject, "download", downloaded)
-    executor = SandboxExecutor("snap_test")
+    executor = SandboxExecutor(
+        "snap_test", reserve=lambda attempt, snapshot: observed.update(reserved=(attempt, snapshot))
+    )
     operation = executor._run(
         context, bounded_context(context), tmp_path, lambda: cancelled, lambda _: None
     )
@@ -241,3 +244,27 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
         assert b"database_url" not in observed["context.json"]
         assert observed["command"][1] == ["-I", "/vercel/sandbox/job/runner.py"]
     assert observed["destroy"] == {"delete_orphan_snapshots": False}
+
+
+def test_denied_reservation_never_calls_sdk_and_retains_orphan_fence(
+    context, tmp_path, monkeypatch
+):
+    sdk = pytest.importorskip("vercel.sandbox")
+    from tests.contracts.test_cloud_runtime import free_compute_settings
+
+    def denied(attempt, snapshot):
+        raise BackendError("CLOUD_ALLOCATION_DENIED", "Already reserved")
+
+    async def forbidden(**kwargs):
+        raise AssertionError("No VM may be created after a rejected reservation")
+
+    monkeypatch.setattr(sdk, "create_sandbox", forbidden)
+    executor = SandboxExecutor("snap_test", settings=free_compute_settings(), reserve=denied)
+    with pytest.raises(BackendError) as e:
+        asyncio.run(
+            executor._run(
+                context, bounded_context(context), tmp_path, lambda: False, lambda _: None
+            )
+        )
+    assert e.value.code == "CLOUD_ALLOCATION_DENIED"
+    assert executor.cleanup_confirmed is False

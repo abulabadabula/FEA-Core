@@ -1,6 +1,6 @@
 """Durable task HTTP operations; handlers never prepare/solve or start a worker."""
 
-from typing import Annotated
+from typing import Annotated, Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Header, Query, Request, Response
@@ -62,13 +62,11 @@ def job_response(job: AnalysisJob) -> JobResponse:
                 if job.kind == "material_static"
                 else f"/api/v1/projects/{job.project_id}/axial-jobs/{job.job_id}"
                 if job.kind == "unilateral_axial"
-                else
-                f"/api/v1/projects/{job.project_id}/pdelta-jobs/{job.job_id}"
+                else f"/api/v1/projects/{job.project_id}/pdelta-jobs/{job.job_id}"
                 if job.kind == "p_delta"
                 else f"/api/v1/projects/{job.project_id}/history-jobs/{job.job_id}"
                 if job.kind == "modal_history"
-                else
-                f"/api/v1/projects/{job.project_id}/spectrum-jobs/{job.job_id}"
+                else f"/api/v1/projects/{job.project_id}/spectrum-jobs/{job.job_id}"
                 if job.kind == "response_spectrum"
                 else f"/api/v1/projects/{job.project_id}/spectrum-exports/{job.job_id}"
                 if job.kind == "spectrum_export"
@@ -94,7 +92,7 @@ def submit_job(
     ):
         from fea_backend.workers.cloud.dispatch import notify
 
-        notify(value)
+        notify(service, identity, value, request.app.state.settings)
     log_event(LOGGER, "job_submitted", job_id=str(value.job_id))
     response.headers["Location"] = f"/api/v1/projects/{project_id}/analysis-jobs/{value.job_id}"
     response.headers["Cache-Control"] = "private, no-store"
@@ -113,6 +111,33 @@ def list_jobs(
 ) -> JobPage:
     response.headers["Cache-Control"] = "private, no-store"
     return service.list(identity, project_id, limit=limit, cursor=cursor, state=state)
+
+
+@router.get("/free-budget")
+def free_budget(
+    project_id: UUID, identity: Identity, service: Jobs, request: Request, response: Response
+) -> dict[str, Any]:
+    from fea_backend.workers.cloud.database import CloudJobRepository
+    from fea_backend.workers.cloud.policy import require_cloud_execution
+
+    require_cloud_execution(request.app.state.settings)
+    response.headers["Cache-Control"] = "private, no-store"
+    scope = service.authorization.revalidate(identity, project_id, "model:read")[1]
+    with service.work(scope) as work:
+        repository = work.jobs
+        if not isinstance(repository, CloudJobRepository):
+            raise BackendError("CLOUD_ANALYSIS_PAUSED", "Free cloud budget is unavailable")
+        return repository.compute_status()
+
+
+@router.post("/{job_id}/delivery")
+def redeliver_job(
+    project_id: UUID, job_id: UUID, identity: Identity, service: Jobs, request: Request
+) -> JobResponse:
+    from fea_backend.workers.cloud.dispatch import deliver
+
+    value = service.get(identity, project_id, job_id)
+    return job_response(deliver(service, identity, value, request.app.state.settings, recover=True))
 
 
 @router.get("/{job_id}")

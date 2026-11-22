@@ -7,7 +7,7 @@ from pydantic import Field
 
 from fea_backend.domain.models import Contract
 
-TOPIC = "fea-core-native-v1"
+TOPIC = "fea-core-native-free-v1"
 
 
 class Notification(Contract):

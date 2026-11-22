@@ -13,6 +13,8 @@ RuntimeCheck = Literal[
     "rls_invalid",
     "target_probe_required",
     "not_required",
+    "configured",
+    "manual_recovery",
 ]
 
 

@@ -56,7 +56,7 @@ export async function watchJob(api: FEAApi, project: string, id: string, options
         requests++;
         const current = status(await api.job(project, id, pollingSignal));
         if (after > current.event_sequence) sequence('0');
-        for (let pages = 0; pages < 100; pages++) {
+        for (let pages = 0; pages < 100 && (!options.pollOnly || after < current.event_sequence); pages++) {
           if (options.pollOnly && typeof document !== 'undefined' && document.hidden) break;
           checkBudget(); requests++;
           const page = await api.json<EventPage>(`${path}/event-history?after=${after}&limit=100`, { signal: pollingSignal });

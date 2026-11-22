@@ -77,6 +77,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [history, setHistory] = useState<JobPage | null>(null);
   const [error, setError] = useState('');
   const [issues, setIssues] = useState<LocatedIssue[]>([]);
+  const [freeBudget, setFreeBudget] = useState<{ accepting: boolean; profile_valid: boolean; resource_available: boolean; remaining: { account_day: number; global_day: number; global_month: number } } | null>(null);
   const [capabilities, setCapabilities] = useState<SolverCapabilities[]>([]);
   const [reviewChoice, setReviewChoice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -126,7 +127,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const controller = new AbortController();
     resultEpoch.current++; resultRequest.current?.abort();
     const restored = read(key); current.current = restored; setSession(restored);
-    setRevision(null); setPlan(null); setJob(null); setJobRevision(null); setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setSlice(null);
+    setFreeBudget(null); setRevision(null); setPlan(null); setJob(null); setJobRevision(null); setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setSlice(null);
     void (async () => {
       const [saved, reviewed, deployed] = await Promise.all([
         restored.revisionId ? api.revision(project, restored.revisionId, controller.signal) : null,
@@ -288,6 +289,15 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (activeIdentity.current !== key) throw new APIError('ANALYSIS_IDENTITY_CHANGED');
     commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setWatchEpoch(epoch => epoch + 1);
   });
+  const refreshFreeBudget = () => run(async signal => {
+    const value = await api.json<NonNullable<typeof freeBudget>>(api.root(project) + '/analysis-jobs/free-budget', { signal });
+    if (!signal.aborted) setFreeBudget(value);
+  });
+  const redeliver = () => run(async signal => {
+    if (!current.current.jobId) return;
+    const value = await api.post<JobResponse>(api.root(project) + `/analysis-jobs/${current.current.jobId}/delivery`, {}, { signal });
+    if (!signal.aborted) { setJob(value); setWatchEpoch(epoch => epoch + 1); }
+  });
   const cancel = () => run(async signal => { if (current.current.jobId) { const value = await api.cancel(project, current.current.jobId, signal); if (!signal.aborted) setJob(value); } });
   const query = (filter: ResultQuery, more = false) => run(async signal => {
     if (!overview) return;
@@ -329,7 +339,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!caseIds.length) return;
     return review(caseIds[0], '', [], true, caseIds.slice(1));
   }
-  return { directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); setOpen(true); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
+  return { profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); setOpen(true); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
     save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => setWatchEpoch(epoch => epoch + 1) };

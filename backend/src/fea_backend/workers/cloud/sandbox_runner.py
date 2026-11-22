@@ -86,6 +86,7 @@ def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[st
         "HOME": str(root),
         "TMPDIR": str(root),
         "LANG": "C.UTF-8",
+        "FEA_OFFLINE_VERIFICATION": "1",
         "OMP_NUM_THREADS": "1",
         "OMP_THREAD_LIMIT": "1",
         "OPENBLAS_NUM_THREADS": "1",

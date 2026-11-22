@@ -61,25 +61,29 @@ def readiness(
         for component in ("storage", "engines", "worker", "scheduler"):
             checks[component] = "not_required"
     elif database_ok and engine is not None and settings.execution_mode == "vercel":
-        from fea_backend.workers.cloud.health import remote_checks
-
-        checks.update(remote_checks(settings))
-        checks["worker"] = "not_required"  # There is no always-running cloud worker.
-        checks["queue"] = checks["scheduler"] = checks["admission"] = "unavailable"
-        checks["engines"] = (
-            "ok" if len(registry.available()) == len(settings.solver_allowlist) else "unavailable"
+        # Configuration/catalog checks only: never a sentinel, snapshot API or numerical probe.
+        checks["storage"] = (
+            "configured" if settings.artifact_backend == "supabase" else "unavailable"
         )
+        checks["snapshot"] = "configured" if settings.cloud_snapshot_id else "unavailable"
+        checks["worker"] = "not_required"  # One private consumer per notification.
+        checks["scheduler"] = "manual_recovery"
+        checks["queue"] = checks["admission"] = "unavailable"
+        checks["engines"] = "ok" if len(registry.available()) == 1 else "unavailable"
         try:
             with engine.begin() as conn:
                 conn.execute(text("SET LOCAL statement_timeout='2000'"))
-                evidence = conn.scalar(text("SELECT fea.cloud_readiness()"))
+                evidence = conn.scalar(text("SELECT fea.free_cloud_status()"))
             if isinstance(evidence, dict):
-                for component, key in (
-                    ("queue", "queue"),
-                    ("scheduler", "scheduler"),
-                    ("admission", "accepting"),
-                ):
-                    checks[component] = "ok" if evidence.get(key) is True else "unavailable"
+                checks["queue"] = (
+                    "configured" if evidence.get("profile_valid") is True else "unavailable"
+                )
+                checks["admission"] = (
+                    "ok"
+                    if evidence.get("accepting") is True
+                    and evidence.get("resource_available") is True
+                    else "unavailable"
+                )
         except Exception:
             pass
     elif database_ok and engine is not None:
@@ -126,7 +130,10 @@ def readiness(
                 checks["storage"] = "unavailable"
             else:
                 checks["worker"] = checks["scheduler"] = "unavailable"
-    good = all(value in {"ok", "not_required"} for value in checks.values())
+    good = all(
+        value in {"ok", "not_required", "configured", "manual_recovery"}
+        for value in checks.values()
+    )
     return RuntimeReadiness.model_validate(
         {
             "status": "ready" if good else "not_ready",
@@ -141,7 +148,9 @@ def diagnostics(settings: Settings, *, check_services: bool) -> dict[str, object
     from fea_backend import __version__
     from fea_backend.infrastructure.db.engine import make_engine
 
-    registry = production_registry(settings.solver_allowlist)
+    registry = production_registry(
+        settings.solver_allowlist, offline_receipt=settings.execution_mode == "vercel"
+    )
     available = registry.available()
     enabled = {item.capabilities.engine for item in available}
     missing = sorted(set(settings.solver_allowlist) - enabled)

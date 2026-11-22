@@ -1,5 +1,7 @@
 # 免费套餐与本地验证政策
 
+> 历史阶段记录。当前受限线上计算以 [受限计算发布审计](FREE-COMPUTE-RELEASE.zh-CN.md) 和 [强制操作规范](FREE-TIER-OPERATIONS.zh-CN.md) 为准；Actions、付费操作、线上自动测试仍严禁。
+
 生效日期：2026-11-22。用户要求 GitHub、Vercel、Supabase 均免费。GitHub Actions 保持禁用；所有自动测试只在本机运行，线上人工测试由用户执行。
 
 | 平台 | 核对结果 | 当前控制 |

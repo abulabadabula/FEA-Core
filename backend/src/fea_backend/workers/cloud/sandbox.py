@@ -8,9 +8,11 @@ from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
+from uuid import UUID
 
 from pydantic import Field, ValidationError, model_validator
 
+from fea_backend.config import Settings
 from fea_backend.domain.execution import (
     AnyResultHeader,
     ProcessMeasurements,
@@ -119,10 +121,17 @@ async def download(
 
 
 class SandboxExecutor:
-    def __init__(self, snapshot_id: str) -> None:
+    def __init__(
+        self,
+        snapshot_id: str,
+        *,
+        settings: Settings | None = None,
+        reserve: Callable[[UUID, str], None] | None = None,
+    ) -> None:
         if not re.fullmatch(r"snap_[A-Za-z0-9]+", snapshot_id):
             raise ValueError("An immutable Sandbox snapshot ID is required")
         self.snapshot_id = snapshot_id
+        self.settings, self.reserve = settings, reserve
         self.cleanup_confirmed = True
 
     def __call__(
@@ -132,7 +141,7 @@ class SandboxExecutor:
         cancel: Callable[[], bool] = lambda: False,
         progress: Callable[[ProgressEvent], None] = lambda _: None,
     ) -> tuple[AnyResultHeader, ProcessMeasurements]:
-        require_cloud_execution()
+        require_cloud_execution(self.settings)
         data = bounded_context(context)
         if cancel():
             raise BackendError("CANCELLED", "Attempt cancelled before Sandbox creation")
@@ -152,7 +161,12 @@ class SandboxExecutor:
         cancel: Callable[[], bool],
         progress: Callable[[ProgressEvent], None],
     ) -> ProcessMeasurements:
-        require_cloud_execution()
+        require_cloud_execution(self.settings)
+        if self.reserve is None:
+            raise BackendError("CLOUD_ALLOCATION_DENIED", "Durable attempt reservation required")
+        # A rejected/unknown repeated reservation must not release an earlier orphan hold.
+        self.cleanup_confirmed = False
+        self.reserve(context.attempt_id, self.snapshot_id)
         # Lazy imports preserve the Windows install and its existing SDK-free path.
         import anyio
         from vercel import sandbox
