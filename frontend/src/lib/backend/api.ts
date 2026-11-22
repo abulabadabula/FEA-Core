@@ -275,15 +275,19 @@ export class FEAApi {
       return new Blob([bytes], { type: 'application/json' });
     } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); }
   }
-  async downloadExport(project:string,reference:ArtifactRef,signal?:AbortSignal):Promise<Blob>{
-    if(reference.byte_length>16_777_216||reference.byte_length<0)throw new APIError('API_RESPONSE_TOO_LARGE');
+  downloadExport(project:string,reference:ArtifactRef,signal?:AbortSignal):Promise<Blob>{
+    return this.downloadArtifact(project,reference,signal);
+  }
+  async downloadArtifact(project:string,reference:ArtifactRef,signal?:AbortSignal,maximum=16_777_216):Promise<Blob>{
+    if(!Number.isSafeInteger(maximum)||maximum<1||maximum>16_777_216)throw new APIError('API_RESPONSE_TOO_LARGE');
+    if(reference.byte_length>maximum||reference.byte_length<0)throw new APIError('API_RESPONSE_TOO_LARGE');
     const controller=new AbortController(),token=this.getToken(),abort=()=>controller.abort(signal?.reason);
     if(signal?.aborted)abort();signal?.addEventListener('abort',abort,{once:true});
     const timer=setTimeout(()=>controller.abort(new DOMException('Download timed out','TimeoutError')),30000);
     try{
       const response=await this.check(await this.request(this.root(project)+`/artifacts/${encodeURIComponent(reference.artifact_id)}/download`,{signal:controller.signal}));
       if(response.status!==200)throw new APIError('API_PROTOCOL_INVALID');
-      const bytes=await readResultBytes(response,controller.signal,16_777_216);
+      const bytes=await readResultBytes(response,controller.signal,maximum);
       const checksum='sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(v=>v.toString(16).padStart(2,'0')).join('');
       controller.signal.throwIfAborted();
       if(token!==this.getToken())throw new APIError('API_IDENTITY_CHANGED');

@@ -1,3 +1,4 @@
+import { StaticResultTable } from './StaticResultTable';
 import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
 import { ProjectPDeltaDefinition } from './ProjectPDeltaDefinition';
 import { DirectHistoryControls, ProjectDirectDefinition } from './DirectHistoryControls';
@@ -16,7 +17,7 @@ import type { ReactNode } from 'react';
 
 import type { FEAAnalysis } from './useFEAAnalysis';
 
-import type { PDeltaSettings, ModalInput, ResultQuery, SpectrumSettings, ModalHistorySettings, CanonicalAxialSettings, HingePathDefinition, LayeredPathDefinition } from '@/lib/backend/contracts';
+import type { PDeltaSettings, ModalInput, SpectrumSettings, ModalHistorySettings, CanonicalAxialSettings, HingePathDefinition, LayeredPathDefinition } from '@/lib/backend/contracts';
 
 import { Button } from '@/components/ui/button';
 
@@ -29,8 +30,6 @@ import { PrescribedDisplacements } from './PrescribedDisplacements';
 import { GravityFields } from './GravityFields';
 
 import type { Gravity } from './gravity';
-
-import { ResultSampling } from './ResultSampling';
 
 import { StaticResultControls } from './StaticResultControls';
 
@@ -47,6 +46,12 @@ import { ModalRequestFields } from './ModalRequestFields';
 import { ModalResultTable } from './ModalResultTable';
 
 const issueMessage = analysisIssueMessage;
+function resultDownloadMessage(code: string) {
+  if (code === 'RESULT_DATA_TOO_LARGE' || code === 'API_RESPONSE_TOO_LARGE') return 'This result exceeds the browser cache limit (4 MiB file, 20,000 rows). No partial result was cached. Use a smaller result or the local operator tools.';
+  if (code === 'AUTH_INVALID' || code === 'ACTION_FORBIDDEN' || code === 'API_IDENTITY_CHANGED') return 'This result could not be authorized. Sign in with an account that can access the project, then retry.';
+  if (code === 'RESULT_BINDING_INVALID' || code === 'RESULT_BINARY_INVALID' || code === 'API_PROTOCOL_INVALID') return 'Result verification failed. No data will be displayed or exported. Retry the download; if it continues, check the result source.';
+  return code;
+}
 const EMPTY_SPECTRA: SpectrumSettings[] = [];
 const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
@@ -78,15 +83,8 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   useEffect(() => { if (modalChanged) a.modalMass.invalidateVerification(); }, [modalChanged, a.modalMass.invalidateVerification]);
   const [prescribed, setPrescribed] = useState<DisplacementDraft[]>([]);
 
-  const [field, setField] = useState('nodal_translation');
   const [resultMode, setResultMode] = useState<'visualization' | 'table' | 'export'>('visualization');
   useEffect(() => { if (a.viewer.probe) setResultMode('visualization'); }, [a.viewer.probe]);
-
-  const [entity, setEntity] = useState('');
-
-  const [component, setComponent] = useState('');
-
-  const [resultCase, setResultCase] = useState('');
 
   const cases = [...(a.revision?.canonical_model.load_cases ?? []), ...(a.revision?.canonical_model.load_combinations ?? [])];
 
@@ -114,13 +112,6 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   const choiceChanged = !!a.plan && (a.plan.plan.request.kind !== kind || (modal ? (modalChanged || (!!a.reviewChoice && !!modalInput && a.reviewChoice !== modalChoice(modalInput, engine))) : (!!displacements.error || !a.plan.plan.request.case_ids.includes(caseId) || (!!a.reviewChoice && a.reviewChoice !== staticPlanChoice(caseId, engine, displacements.values)))));
 
-  const fields = [...new Set(a.overview?.summary.extrema.map(f => f.field) ?? ['nodal_translation'])];
-
-  const selectedField = fields.includes(field) ? field : fields[0] ?? 'nodal_translation';
-  const [pageSize, setPageSize] = useState(50);
-
-  const filter: ResultQuery = { field: selectedField as ResultQuery['field'], limit: pageSize, entity_ids: entity.trim() ? [entity.trim()] : [], components: component.trim() ? [component.trim()] : [], case_ids: resultCase.trim() ? [resultCase.trim()] : [] };
-
   const diagnostics = groupAnalysisIssues(a.issues);
 
   const scrollBody = useRef<HTMLElement>(null);
@@ -139,7 +130,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
       <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">
         <DialogTitle>{results ? 'Analysis results' : 'Run analysis'}</DialogTitle>
-        <DialogDescription>{results ? 'Choose the data to inspect. Load tables here or display a result view on the model canvas.' : 'Check and save the model, select a load case, then submit a reviewed plan.'}</DialogDescription>
+        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : 'Check and save the model, select a load case, then submit a reviewed plan.'}</DialogDescription>
       </DialogHeader>
       {!results && <nav aria-label="Analysis steps" className="grid shrink-0 grid-cols-3 gap-1 border-b bg-muted/40 p-2">
         {([['check', '1. Check & save'], ['configure', '2. Case & plan'], ['submit', '3. Submit & status']] as const).map(([id, label]) => <Button key={id} size="sm" variant={step === id ? 'default' : 'ghost'} aria-current={step === id ? 'step' : undefined} onClick={() => a.openAnalysis(id)}>{label}</Button>)}
@@ -153,8 +144,6 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     {modelChecks}
     <details className="rounded border p-3"><summary className="cursor-pointer">Runtime and free-tier limits</summary>
     <RuntimeStatus engines={a.capabilities.map(item => `${item.engine} ${item.engine_version}`)}/>
-
-
 
     {a.profile === 'cloud' && <div className="space-y-1 rounded border p-2" aria-label="Free cloud computation">
       <p>Free cloud: 2D linear static only · 300 DOFs · 30 seconds · 1 MiB results · one running task.</p>
@@ -313,52 +302,29 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <MaterialStaticControls mode="results" analysis={a} definition={materialStaticPath} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <AxialControls mode="results" analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
 
-
     </details>}
     <ModalResultTable historyDefinitions={historyDefinitions} spectrumDefinitions={spectrumDefinitions} modalInput={modalChanged ? undefined : modalInput} analysis={a}/>
 
     {a.overview && <div className="space-y-2">
 
-      <h3 className="font-semibold">Results · {a.overview.quality}</h3>
-
-      <p className="break-all">Frozen revision {a.overview.revision_id}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Analysis result · {a.overview.quality}</h3><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Result source</summary><p className="break-all">Saved revision {a.overview.revision_id}</p><p>{a.manifest?.engine} {a.manifest?.engine_version}</p></details></div>
 
       {a.oldResult && <p role="status" className="text-amber-800">Current model differs. These results belong to the frozen revision.</p>}
 
-      <p>{a.manifest?.engine} {a.manifest?.engine_version}</p>
 
+
+      <div role="status" aria-label="Result memory status" className="rounded border bg-muted/30 px-3 py-2 text-xs">
+        {a.resultData.data ? <p>{a.resultData.data.rows.length} rows ready in memory · {(a.resultData.data.byteLength / 1024).toFixed(1)} KiB downloaded once · tables, graphs and exports ready.</p> : a.resultData.status === 'error' ? <><p role="alert">{resultDownloadMessage(a.resultData.error)}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => void a.resultData.load().catch(() => {})}>Retry result download</Button></> : <><p>Downloading and verifying the complete result file…</p><Button className="mt-2" size="sm" variant="outline" onClick={a.resultData.cancel}>Stop download</Button></>}
+      </div>
       <nav aria-label="Result presentation" className="flex flex-wrap gap-2 border-b pb-3">
         {([['visualization', 'Model visualization'], ['table', 'Data table'], ['export', 'Export']] as const).map(([id, label]) => <Button key={id} size="sm" variant={resultMode === id ? 'default' : 'outline'} aria-pressed={resultMode === id} onClick={() => setResultMode(id)}>{label}</Button>)}
       </nav>
-      {resultMode === 'visualization' && <StaticResultControls viewer={a.viewer} overview={a.overview} oldResult={a.oldResult}/>}
+      {a.resultData.data && <div hidden={resultMode !== 'visualization'}><StaticResultControls viewer={a.viewer} overview={a.overview} oldResult={a.oldResult}/></div>}
       {resultMode === 'visualization' && a.viewer.scene && <Button size="sm" onClick={() => a.setOpen(false)}>View on model canvas</Button>}
 
-      {resultMode === 'export' && <ResultExportPanel overview={a.overview}/>}
+      {a.resultData.data && <div hidden={resultMode !== 'export'}><ResultExportPanel overview={a.overview} data={a.resultData.data} active={resultMode === 'export'}/></div>}
 
-      {resultMode === 'table' && <section aria-label="Result data table" className="space-y-3 rounded border p-3">
-      <p>Values retain their frozen sampling location and axes. Surface stresses are integration-point samples without cross-element smoothing.</p>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-      <label className="block">Result case ID (optional)<input aria-label="Result case ID" className="mt-1 w-full rounded border bg-background p-1" value={resultCase} onChange={event=>{setResultCase(event.target.value);a.clearSlice();}} placeholder="case:1"/></label>
-
-      <label className="block">Result field<select aria-label="Result field" className="mt-1 w-full rounded border bg-background p-1" value={selectedField} onChange={event => { setField(event.target.value); a.clearSlice(); }}>{fields.map(value => <option key={value}>{value}</option>)}</select></label>
-
-      <label className="block">Entity ID (optional)<input aria-label="Result entity ID" className="mt-1 w-full rounded border bg-background p-1" value={entity} onChange={event => { setEntity(event.target.value); a.clearSlice(); }} placeholder="node:2" /></label>
-
-      <label className="block">Component (optional)<input aria-label="Result component" className="mt-1 w-full rounded border bg-background p-1" value={component} onChange={event => { setComponent(event.target.value); a.clearSlice(); }} placeholder={selectedField.startsWith('member_')?'Local component, e.g. dy or Mz':selectedField.startsWith('shell_')?'Local component, e.g. SXX':selectedField.startsWith('plane_')?'Global XY component, e.g. SXX':'Global component, e.g. UY'} /></label>
-
-      <label className="block">Rows per page<select aria-label="Result rows per page" className="mt-1 w-full rounded border bg-background p-1" value={pageSize} onChange={event=>{setPageSize(Number(event.target.value));a.clearSlice();}}>{[50,200,1000].map(size=><option key={size} value={size}>{size}</option>)}</select></label>
-
-      </div>
-      <Button size="sm" disabled={a.busy} onClick={() => a.query(filter)}>Load result slice</Button>
-
-      {a.slice && <><div className="overflow-x-auto"><table aria-label="Frozen result slice" className="w-full text-left"><thead><tr><th>Entity / case</th><th>Values</th></tr></thead><tbody>{a.slice.rows.map((row, index) => <tr key={`${row.entity_id}:${row.case_id}:${row.station}:${index}`} className="border-t"><td className="align-top p-1">{row.entity_id}<br />{row.case_id}<br />{row.coordinate_system} · {row.location}<button className="mt-1 rounded border p-1" onClick={()=>{setResultMode('visualization');void a.viewer.select(row);}} aria-label={`Probe result row ${index+1}`}>Exact probe</button><ResultSampling row={row}/>{row.station != null && <><br />{row.station} m</>}</td><td className="p-1">{row.components.map((value, i) => <div key={i}>{row.component_names?.[i] ?? i}: {value === null || row.availability?.[i] === false ? 'n/a' : value.toExponential(6)} {row.unit}</div>)}</td></tr>)}</tbody></table></div>
-
-      {!a.slice.rows.length && <p>No matching rows on this page.</p>}
-
-      {a.slice.next_cursor && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.query(filter, true)}>Next result page</Button>}</>}
-
-      </section>}
+      {a.resultData.data && <div hidden={resultMode !== 'table'}><StaticResultTable key={a.overview.result_id} data={a.resultData.data} onProbe={row => { setResultMode('visualization'); void a.viewer.select(row); }}/></div>}
     </div>}
     </>}
       </section>

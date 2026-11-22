@@ -1,3 +1,4 @@
+import { useStaticResultData } from './useStaticResultData';
 import { useAnalysisDialog } from './useAnalysisDialog';
 import { useDirectHistory } from './useDirectHistory';
 import { useMaterialStatic } from './useMaterialStatic';
@@ -95,7 +96,8 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const materialStatic = useMaterialStatic(api, project, key, source, plan);
   const directHistory = useDirectHistory(api, project, key, source, plan);
   const clearReadFailure=useCallback(()=>setSlice(null),[]);
-  const viewer=useResultViewer(api,project,key,session.jobId,overview,jobRevision,clearReadFailure);
+  const resultData = useStaticResultData(api, project, key, overview, manifest, dialog?.view === 'results');
+  const viewer=useResultViewer(project,key,session.jobId,overview,jobRevision,clearReadFailure,resultData,dialog?.view === 'results');
   const lifetime = useRef(new AbortController());
   const resultRequest = useRef<AbortController|null>(null);
   const resultEpoch = useRef(0);
@@ -312,7 +314,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     signal.addEventListener('abort',abort,{once:true});
     if(signal.aborted)abort();
     try{
-      const value = await api.query(project, overview.result_id, { ...filter, cursor: more ? slice?.next_cursor ?? null : null }, controller.signal);
+      const value = await resultData.query({ ...filter, cursor: more ? slice?.next_cursor ?? null : null }, controller.signal, () => {});
       if (value.result_id !== overview.result_id || value.provenance.plan_hash !== overview.provenance.plan_hash) throw new APIError('RESULT_BINDING_INVALID');
       if (!controller.signal.aborted&&epoch===resultEpoch.current) setSlice(value);
     }catch(error){if(!controller.signal.aborted)throw error;}
@@ -341,7 +343,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!caseIds.length) return;
     return review(caseIds[0], '', [], true, caseIds.slice(1));
   }
-  return { profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis, openResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
+  return { resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis, openResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
     save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => setWatchEpoch(epoch => epoch + 1) };

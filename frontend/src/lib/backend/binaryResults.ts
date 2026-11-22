@@ -8,7 +8,7 @@ export class ResultDecodeError extends Error {
 }
 
 // Narrow NPY2 subset: little-endian float64, C order, bounded rows and exactly six slots.
-export function decodeResultPage(buffer:ArrayBuffer):ResultSlice{
+export function decodeResultBlock(buffer:ArrayBuffer):{rows:ResultField[];page:Record<string,unknown>|null}{
   try{
     if(buffer.byteLength<16||buffer.byteLength>MAX_RESULT_BYTES)throw new ResultDecodeError();
     const bytes=new Uint8Array(buffer),view=new DataView(buffer);
@@ -16,7 +16,7 @@ export function decodeResultPage(buffer:ArrayBuffer):ResultSlice{
     if(metadataLength<1||npy+12>=bytes.length)throw new ResultDecodeError();
     const decode=new TextDecoder('utf-8',{fatal:true});
     const metadata=JSON.parse(decode.decode(bytes.subarray(4,npy)));
-    if(metadata?.version!=='fea-result-block/1'||!Array.isArray(metadata.rows)||metadata.rows.length>1000||!metadata.page||typeof metadata.page!=='object')throw new ResultDecodeError();
+    if(metadata?.version!=='fea-result-block/1'||!Array.isArray(metadata.rows)||metadata.rows.length>1000||(metadata.page!==null&&(typeof metadata.page!=='object'||Array.isArray(metadata.page))))throw new ResultDecodeError();
     if(![147,78,85,77,80,89,2,0].every((value,index)=>bytes[npy+index]===value))throw new ResultDecodeError();
     const headerLength=view.getUint32(npy+8,true),start=npy+12+headerLength;
     if(headerLength<1||headerLength>512||start>bytes.length)throw new ResultDecodeError();
@@ -41,10 +41,14 @@ export function decodeResultPage(buffer:ArrayBuffer):ResultSlice{
       const {_component_count:unused,...fields}=item;void unused;
       return {...fields,components} as unknown as ResultField;
     });
-    const page=metadata.page;
-    if(typeof page.result_id!=='string'||!['passed','warning'].includes(page.quality)||!page.provenance||!Number.isInteger(page.scanned_rows)||page.scanned_rows<0||(page.next_cursor!==null&&typeof page.next_cursor!=='string'))throw new ResultDecodeError();
-    return {...page,rows} as ResultSlice;
+    return {page:metadata.page,rows};
   }catch(error){if(error instanceof ResultDecodeError)throw error;throw new ResultDecodeError();}
+}
+
+export function decodeResultPage(buffer:ArrayBuffer):ResultSlice{
+  const {rows,page}=decodeResultBlock(buffer);
+  if(!page||typeof page.result_id!=='string'||!['passed','warning'].includes(String(page.quality))||!page.provenance||!Number.isInteger(page.scanned_rows)||Number(page.scanned_rows)<0||(page.next_cursor!==null&&typeof page.next_cursor!=='string'))throw new ResultDecodeError();
+  return {...page,rows} as ResultSlice;
 }
 
 export async function decodeResultPageAsync(buffer:ArrayBuffer,signal:AbortSignal):Promise<ResultSlice>{
