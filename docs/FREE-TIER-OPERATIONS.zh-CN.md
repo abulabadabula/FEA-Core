@@ -71,3 +71,9 @@ Vercel Hobby Sandbox 当前公布 5 小时 active CPU/月、420 GB-hours/月、5
 配额调整只执行 backend/deploy/cloud-burst.sql：替换 cloud_control 专用的三个 CHECK 约束、更新这一个 FEA 控制记录，修正 free_cloud_status 读取实际配置。不给运行角色新权限，不重置已有计数，不改接收/批准/快照或资源预算，不重建计算镜像。回退用 cloud-burst-rollback.sql 将配置恢复 2/3/30，保留既有使用记录；若已超过旧阈值，拒绝新增到下一计数窗口。
 
 本次协议和二维默认荷载定义修复仅涉及前端，沿用已验证后端镜像；自动测试和用户草稿复现均只在本地，不自动发布任何线上分析任务。
+
+## 同一计算包的字节一致性
+
+API 和 Sandbox 必须使用同一已验证 wheel 的原始字节。Git checkout 的 CRLF/LF 差异不得被当成后处理器更新，也不得通过关闭版本校验、改写旧计划来解决。backend/runtime/release.json 绑定现有快照和 wheel SHA-256；部署安装前的 align_release.py 只允许归一化后完全相同的源码，把 403 个 Python 文件恢复为批准 wheel 的字节，再由 uv 锁定依赖安装，并显式无依赖重装同一个批准 wheel。SHA、源码覆盖、资格凭据或快照 ID 不匹配时构建失败关闭。该步骤是构建产物完整性检查，不运行引擎、算例或测试。
+
+当前修复复用已有 snap_nVYeomt7fjUZ1mLNr1f7bxskS6W7，不新建/延长 Sandbox，不退款实际发生的尝试预算。旧失败任务和冻结计划保留；用户在修复发布后重新 Review plan 再手动提交。后续数值源码变化必须重新做本地资格验证、更新批准 wheel 并审视镜像预算，不能只改 Git 源码而继续安装旧包。

@@ -1,3 +1,4 @@
+import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
 import { ProjectPDeltaDefinition } from './ProjectPDeltaDefinition';
 import { DirectHistoryControls, ProjectDirectDefinition } from './DirectHistoryControls';
 import type { DirectHistoryDefinition } from '@/lib/backend/contracts';
@@ -149,7 +150,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     {meshEditor}
 
-    {a.revision && <p className="break-all">Saved revision {a.revision.metadata.revision_id}{a.dirty ? ' Â· Current edits are not saved' : ''}</p>}
+    {a.revision && <p className="break-all">Saved revision {a.revision.metadata.revision_id}{a.dirty ? ' · Current edits are not saved' : ''}</p>}
 
     <p>Saving geometry does not verify stability or analysis support. Review checks the entire frozen model against deployed native rules.</p>
 
@@ -177,11 +178,11 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
       {!cases.length && <option value="">Save a complete model first</option>}
 
-      {cases.map(item => <option key={item.id} value={item.id} disabled={item.kind !== 'linear_static' && item.kind !== 'linear_add'}>{item.id} Â· {item.kind}</option>)}
+      {cases.map(item => <option key={item.id} value={item.id} disabled={item.kind !== 'linear_static' && item.kind !== 'linear_add'}>{item.id} · {item.kind}</option>)}
 
     </select></label>}
 
-    <label className="block">Native engine<select aria-label="Analysis native engine" disabled={a.busy || !!pending || !a.revision} className="mt-1 w-full rounded border bg-background p-1" value={engine} onChange={event => setEngine(event.target.value)}><option value="">Automatic verified native selection</option>{a.capabilities.filter(c => c.engine.startsWith('native-') && c.verified_rules?.some(r => r.analysis === kind)).map(c => <option key={engineKey(c)} value={engineKey(c)}>{engineKey(c)}</option>)}{engine && !a.capabilities.some(c => engineKey(c) === engine) && <option value={engine}>Unavailable Â· {engine}</option>}</select></label>
+    <label className="block">Native engine<select aria-label="Analysis native engine" disabled={a.busy || !!pending || !a.revision} className="mt-1 w-full rounded border bg-background p-1" value={engine} onChange={event => setEngine(event.target.value)}><option value="">Automatic verified native selection</option>{a.capabilities.filter(c => c.engine.startsWith('native-') && c.verified_rules?.some(r => r.analysis === kind)).map(c => <option key={engineKey(c)} value={engineKey(c)}>{engineKey(c)}</option>)}{engine && !a.capabilities.some(c => engineKey(c) === engine) && <option value={engine}>Unavailable · {engine}</option>}</select></label>
 
     {!modal && <PrescribedDisplacements model={a.revision?.canonical_model ?? null} rows={prescribed} onChange={setPrescribed} disabled={a.busy || !!pending}/>}
 
@@ -198,10 +199,10 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
       <p>{a.plan.plan.solver.engine} {a.plan.plan.solver.engine_version}</p>
 
-      <p className="break-all">Frozen revision {a.plan.plan.revision_id} Â· {a.plan.plan.revision_hash}</p>
+      <p className="break-all">Frozen revision {a.plan.plan.revision_id} · {a.plan.plan.revision_hash}</p>
 
       {a.plan.plan.execution?.modal && <p>Frozen mass contributions {a.plan.plan.execution.modal.mass_contributions.length} / Reduced DOFs {a.plan.plan.execution.modal.reduced_dofs} / Requested modes {a.plan.plan.execution.modal.analysis.settings.modes}</p>}
-      {a.plan.plan.execution?.modal && <p aria-label="Frozen modal method">Frozen modal method: {a.plan.plan.execution.modal.analysis.settings.method ?? 'reciprocal_symmetric_dense/1 (legacy default)'} Â· Reduced DOF budget {a.plan.plan.execution.modal.analysis.settings.max_reduced_dofs ?? 600}. Method changes require a new plan.</p>}
+      {a.plan.plan.execution?.modal && <p aria-label="Frozen modal method">Frozen modal method: {a.plan.plan.execution.modal.analysis.settings.method ?? 'reciprocal_symmetric_dense/1 (legacy default)'} · Reduced DOF budget {a.plan.plan.execution.modal.analysis.settings.max_reduced_dofs ?? 600}. Method changes require a new plan.</p>}
       {a.plan.plan.execution?.modal && <p aria-label="Frozen modal verification">Frozen modal verification: {a.plan.plan.execution.modal.reference_version ?? 'dense_spectral/1 (legacy default)'}. Verification changes require a new plan.</p>}
 
       {a.plan.plan.execution?.modal && <PlanMassTrace key={a.plan.plan.plan_id} rows={a.plan.plan.execution.modal.mass_contributions} geometry={a.plan.plan.execution.modal.geometry} model={a.revision?.metadata.revision_id === a.plan.plan.revision_id ? a.revision.canonical_model : undefined}/>}
@@ -209,15 +210,15 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
       <p>Outputs: {a.plan.plan.request.output_fields.join(', ')}</p>
 
-      <p>Requested: {a.plan.plan.request.wall_time_seconds}s Â· {a.plan.plan.request.memory_mib} MiB</p>
+      <p>Requested: {a.plan.plan.request.wall_time_seconds}s · {a.plan.plan.request.memory_mib} MiB</p>
 
-      <p>Effective: {a.plan.plan.execution?.budgets.wall_time_seconds}s Â· {a.plan.plan.execution?.budgets.memory_mib} MiB Â· {a.plan.plan.execution?.budgets.max_dofs} DOFs</p>
+      <p>Effective: {a.plan.plan.execution?.budgets.wall_time_seconds}s · {a.plan.plan.execution?.budgets.memory_mib} MiB · {a.plan.plan.execution?.budgets.max_dofs} DOFs</p>
 
       <details><summary>Frozen compiler and solver parameters</summary><pre className="overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(a.plan.plan.execution, null, 2)}</pre></details>
 
       <p className="break-all">Plan hash {a.plan.plan.plan_hash}</p>
 
-      <p>Valid until {new Date(a.plan.expires_at).toLocaleTimeString()}{expired ? ' Â· Expired' : ''}</p>
+      <p>Valid until {new Date(a.plan.expires_at).toLocaleTimeString()}{expired ? ' · Expired' : ''}</p>
 
       {choiceChanged && <p role="status">Selection changed. Review a new plan.</p>}
 
@@ -227,17 +228,17 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory()}>Restore server jobs</Button><Button size="sm" variant="outline" disabled={!a.session.jobId} onClick={a.reconnect}>{a.profile === 'cloud' ? 'Refresh task status' : 'Reconnect events'}</Button></div>
 
-    {a.history && <ul aria-label="Server jobs" className="max-h-40 overflow-auto">{a.history.items.filter(item => item.kind !== 'result_export' && item.kind !== 'spectrum_export' && item.kind !== 'modal_history').map(item => <li key={item.job_id}><button className="mb-1 w-full rounded border p-1 text-left break-all" disabled={a.busy} onClick={() => a.selectJob(item.job_id)}>{item.kind === 'response_spectrum' ? 'Spectrum Â· ' : item.kind === 'p_delta' ? 'EB second-order Â· ' : item.kind === 'unilateral_axial' ? 'Axial one-way Â· ' : ''}{item.state} Â· {item.job_id}</button></li>)}</ul>}
+    {a.history && <ul aria-label="Server jobs" className="max-h-40 overflow-auto">{a.history.items.filter(item => item.kind !== 'result_export' && item.kind !== 'spectrum_export' && item.kind !== 'modal_history').map(item => <li key={item.job_id}><button className="mb-1 w-full rounded border p-1 text-left break-all" disabled={a.busy} onClick={() => a.selectJob(item.job_id)}>{item.kind === 'response_spectrum' ? 'Spectrum · ' : item.kind === 'p_delta' ? 'EB second-order · ' : item.kind === 'unilateral_axial' ? 'Axial one-way · ' : ''}{item.state} · {item.job_id}</button></li>)}</ul>}
 
     {a.history?.next_cursor && a.history.items.length < 200 && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory(true)}>More jobs</Button>}
 
     {a.job && <div role="status" className="space-y-1 rounded border p-2 break-all">
 
-      <p>Job {a.job.job_id}</p><p>{a.signal?.state ?? a.job.state} Â· {a.signal?.phase ?? a.job.phase ?? 'Waiting'}</p>
+      <p>Job {a.job.job_id}</p><p>{a.signal?.state ?? a.job.state} · {a.signal?.phase ?? a.job.phase ?? 'Waiting'}</p>
 
-      <p>Revision {a.job.revision_id} Â· Attempts {a.job.attempt_count}</p>
+      <p>Revision {a.job.revision_id} · Attempts {a.job.attempt_count}</p>
 
-      {a.job.error_code && <p>{a.job.error_code}</p>}
+      {a.job.error_code && <p>{analysisErrorFeedback(a.job.error_code)}</p>}
 
       {a.job.error_code === 'NUMERICAL_INSTABILITY' && <p>No stable stiffness solution. Check restraints, end releases and connectivity in this frozen revision. A successful result was not published.</p>}
 
@@ -278,7 +279,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
       <Button size="sm" disabled={a.busy} onClick={() => a.query(filter)}>Load result slice</Button>
 
-      {a.slice && <><div className="overflow-x-auto"><table aria-label="Frozen result slice" className="w-full text-left"><thead><tr><th>Entity / case</th><th>Values</th></tr></thead><tbody>{a.slice.rows.map((row, index) => <tr key={`${row.entity_id}:${row.case_id}:${row.station}:${index}`} className="border-t"><td className="align-top p-1">{row.entity_id}<br />{row.case_id}<br />{row.coordinate_system} Â· {row.location}<button className="mt-1 rounded border p-1" onClick={()=>void a.viewer.select(row)} aria-label={`Probe result row ${index+1}`}>Exact probe</button><ResultSampling row={row}/>{row.station != null && <><br />{row.station} m</>}</td><td className="p-1">{row.components.map((value, i) => <div key={i}>{row.component_names?.[i] ?? i}: {value === null || row.availability?.[i] === false ? 'n/a' : value.toExponential(6)} {row.unit}</div>)}</td></tr>)}</tbody></table></div>
+      {a.slice && <><div className="overflow-x-auto"><table aria-label="Frozen result slice" className="w-full text-left"><thead><tr><th>Entity / case</th><th>Values</th></tr></thead><tbody>{a.slice.rows.map((row, index) => <tr key={`${row.entity_id}:${row.case_id}:${row.station}:${index}`} className="border-t"><td className="align-top p-1">{row.entity_id}<br />{row.case_id}<br />{row.coordinate_system} · {row.location}<button className="mt-1 rounded border p-1" onClick={()=>void a.viewer.select(row)} aria-label={`Probe result row ${index+1}`}>Exact probe</button><ResultSampling row={row}/>{row.station != null && <><br />{row.station} m</>}</td><td className="p-1">{row.components.map((value, i) => <div key={i}>{row.component_names?.[i] ?? i}: {value === null || row.availability?.[i] === false ? 'n/a' : value.toExponential(6)} {row.unit}</div>)}</td></tr>)}</tbody></table></div>
 
       {!a.slice.rows.length && <p>No matching rows on this page.</p>}
 

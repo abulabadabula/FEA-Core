@@ -1,4 +1,5 @@
 const feedback: Record<string, string> = {
+  PINNED_POSTPROCESSOR_UNAVAILABLE: 'The execution package differs from the reviewed plan. After the deployment fix, review a new plan before submitting again; your model is retained.',
   REVISION_INPUT_INVALID: 'The revision could not be published. Your draft is retained; review the field diagnostics below.',
   FREE_TIER_QUOTA_EXHAUSTED: 'Free-tier request quota reached. Wait before retrying; automatic upgrades are disabled.',
   FREE_TIER_CAPACITY_REACHED: 'Free storage capacity reached. Existing data is retained; contact the workspace owner.',

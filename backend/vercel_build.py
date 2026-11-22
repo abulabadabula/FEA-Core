@@ -1,10 +1,43 @@
 """Keep installed wheel metadata; omit only NumPy/SciPy distribution test suites."""
 
+import hashlib
+import json
 import os
 import shutil
+import subprocess
 import sys
 import sysconfig
+import zipfile
 from pathlib import Path
+
+
+def install_pinned_wheel(project: Path) -> None:
+    release = json.loads((project / "runtime/release.json").read_text(encoding="utf-8"))
+    if release.get("wheel") != "fea_backend-0.1.0-py3-none-any.whl":
+        raise RuntimeError("Unexpected approved runtime wheel")
+    wheel = project / "runtime" / release["wheel"]
+    if hashlib.sha256(wheel.read_bytes()).hexdigest() != release["sha256"]:
+        raise RuntimeError("Pinned runtime wheel checksum differs")
+    # Local artifact only; no dependency resolution, imports, or numerical self-tests.
+    subprocess.run(
+        [
+            "uv",
+            "pip",
+            "install",
+            "--python",
+            sys.executable,
+            "--no-deps",
+            "--reinstall",
+            str(wheel),
+        ],
+        check=True,
+    )
+    installed = Path(sysconfig.get_paths()["purelib"]) / "fea_backend"
+    with zipfile.ZipFile(wheel) as archive:
+        receipt = json.loads(archive.read("fea_backend/solvers/native/cloud_receipt.json"))
+        for relative in receipt["source_hashes"]:
+            if (installed / relative).read_bytes() != archive.read("fea_backend/" + relative):
+                raise RuntimeError("Installed runtime bytes differ from approved numerical image")
 
 
 def trim_distribution_tests(site: Path) -> int:
@@ -38,4 +71,6 @@ if __name__ == "__main__":
     site = Path(sysconfig.get_paths()["purelib"]).resolve(strict=True)
     if not site.is_relative_to(Path(environment).resolve(strict=True)):
         raise RuntimeError("Installer Python does not belong to the build virtualenv")
+    install_pinned_wheel(Path(__file__).resolve().parent)
+    print("Installed approved numerical image package")
     print("Omitted distribution test directories:", trim_distribution_tests(site))

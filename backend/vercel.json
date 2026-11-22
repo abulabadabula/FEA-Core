@@ -7,7 +7,7 @@
   "regions": [
     "hnd1"
   ],
-  "installCommand": "uv sync --frozen --no-dev --no-editable --extra cloud && python vercel_build.py",
+  "installCommand": "python runtime/align_release.py && uv sync --frozen --no-dev --no-editable --extra cloud && python vercel_build.py",
   "functions": {
     "main.py": {
       "maxDuration": 30

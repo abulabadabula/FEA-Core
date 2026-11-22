@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import importlib.util
 import json
 import re
 import subprocess
@@ -84,6 +85,23 @@ def check(root: Path) -> list[str]:
             )
     except (OSError, ValueError, TypeError):
         errors.append("Fixed local cloud qualification is missing or invalid")
+    try:
+        alignment = root / "backend/runtime/align_release.py"
+        spec = importlib.util.spec_from_file_location("fea_artifact_review", alignment)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        module.approved_sources(
+            root / "backend"
+        )  # Read-only artifact checks, no imports/numerics.
+        command = json.loads(
+            (root / "backend/vercel.json").read_text(encoding="utf-8")
+        )["installCommand"]
+        if not command.startswith("python runtime/align_release.py && uv sync"):
+            errors.append(
+                "API must install exactly the approved snapshot package bytes"
+            )
+    except (OSError, ValueError, KeyError, RuntimeError):
+        errors.append("Approved runtime artifact is missing, stale or inconsistent")
     return errors
 
 
