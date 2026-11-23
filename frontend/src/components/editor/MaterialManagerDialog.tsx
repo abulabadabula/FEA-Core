@@ -11,6 +11,7 @@ import type { Material } from '@/app/store/slices/propertiesSlice';
 interface MaterialManagerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialSnapshot?:{name:string;youngsModulus:number;poissonRatio?:number;density?:number};
   initialType?: Material['type'];
 }
 
@@ -18,6 +19,7 @@ export function MaterialManagerDialog({
   open,
   onOpenChange,
   initialType = 'Concrete',
+  initialSnapshot,
 }: MaterialManagerDialogProps) {
   const dispatch = useAppDispatch();
   const materials = useAppSelector((s) => s.properties.materials);
@@ -30,6 +32,7 @@ export function MaterialManagerDialog({
 
   useEffect(() => {
     if (!open) return;
+    if(initialSnapshot){setMatName(initialSnapshot.name);setMatType('Custom');setMatE(String(initialSnapshot.youngsModulus));setMatNu(initialSnapshot.poissonRatio===undefined?'':String(initialSnapshot.poissonRatio));setMatDensity(initialSnapshot.density===undefined?'':String(initialSnapshot.density));return;}
     setMatName('');
     setMatType(initialType);
     if (initialType === 'Steel') {
@@ -45,10 +48,10 @@ export function MaterialManagerDialog({
       setMatNu('0.2');
       setMatDensity('2400');
     }
-  }, [open, initialType]);
+  }, [open, initialType, initialSnapshot]);
 
   const handleAddMaterial = () => {
-    if (!matName.trim()) return;
+    if (!matName.trim()||!matE.trim()||!matNu.trim()||!matDensity.trim()) return;
     const E = Number(matE);
     const nu = Number(matNu);
     const density = Number(matDensity);
@@ -74,6 +77,11 @@ export function MaterialManagerDialog({
         </DialogHeader>
 
         <div className="space-y-4 mt-4">
+          <label className="block space-y-1 text-xs">Copy an existing material
+            <select aria-label="Copy material definition" className="w-full rounded border bg-background p-2" value="" onChange={event=>{const material=materials.find(value=>value.id===event.target.value);if(!material)return;setMatName(material.name+' copy');setMatType(material.type);setMatE(String(material.youngsModulus));setMatNu(String(material.poissonRatio));setMatDensity(String(material.density));}}>
+              <option value="">Choose a source…</option>{materials.map(material=><option key={material.id} value={material.id}>{material.name}</option>)}
+            </select>
+          </label>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs">Name</Label>

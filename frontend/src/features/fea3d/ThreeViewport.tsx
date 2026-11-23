@@ -39,7 +39,8 @@ function disposeTree(root: THREE.Object3D) {
     });
   });
 }
-export function ThreeViewport({ model, selected, onPick, fitVersion, view, showLabels, showAssignments, showGrid=true, onDrawingContextMenu, nodePickingOnly=false, drawingKind, drawingNodes=[], resultScene: staticScene=null, resultProbe: staticProbe=null, onResultProbe, oldResult=false, modalViewer: savedModalViewer, directMotion: historyMotion=null, pdeltaDeformation=null, pdeltaMember=null, spectrumMap: savedSpectrumMap=null, spectrumProbe=null, onSpectrumProbe }: {
+export function ThreeViewport({ postprocessing=false, model, selected, onPick, fitVersion, view, showLabels, showAssignments, showGrid=true, onDrawingContextMenu, nodePickingOnly=false, drawingKind, drawingNodes=[], resultScene: staticScene=null, resultProbe: staticProbe=null, onResultProbe, oldResult=false, modalViewer: savedModalViewer, directMotion: historyMotion=null, pdeltaDeformation=null, pdeltaMember=null, spectrumMap: savedSpectrumMap=null, spectrumProbe=null, onSpectrumProbe }: {
+  postprocessing?:boolean;
   spectrumMap?: SpectrumMap | null; spectrumProbe?: string | null; onSpectrumProbe?: (id: string) => void;
   modalViewer?: ModalViewer;
   directMotion?: DirectMotionScene | null; pdeltaDeformation?: PDeltaDeformationScene | null; pdeltaMember?: PDeltaMemberScene | null;
@@ -68,6 +69,8 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
   const gridRef = useRef<THREE.GridHelper>();
   const group = useRef<THREE.Group>();
   const frameMaterials=useRef(new Set<LineMaterial>());
+  const cameraControls=useRef<{camera:THREE.PerspectiveCamera;controls:OrbitControls}>();
+  const modelCamera=useRef<{position:THREE.Vector3;target:THREE.Vector3;up:THREE.Vector3}>();
   const fit = useRef<() => void>(() => {});
   const pick = useRef(onPick); pick.current = onPick;
   const direction = useRef(view); direction.current = view;
@@ -92,7 +95,7 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
     container.appendChild(renderer.domElement);
     const scene = new THREE.Scene(); scene.background = new THREE.Color('#eef2f7');
     const camera = new THREE.PerspectiveCamera(45,1,0.001,1e7); camera.up.set(0,0,1);
-    const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+    const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;cameraControls.current={camera,controls};
     const objects = new THREE.Group(); group.current = objects; scene.add(objects);
     const grid = new THREE.GridHelper(100,100,'#94a3b8','#d4dce6'); grid.rotation.x = Math.PI/2;
     gridRef.current=grid;grid.visible=showGrid;
@@ -221,6 +224,7 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
     const modal = modalViewer?.geometry;
     if (modal) { const update = addModalObjects(target, modal); update(modalViewer.motion.current.amplitude, modalPhase(modalViewer.motion.current, performance.now())); modalGPU.current = {geometry: modal, update}; return; }
     if(resultScene){addResultObjects(target,resultScene,resultProbe);return;}
+    if(postprocessing)return;
     const nodeVector = (id: number) => { const n = model.nodes.find(n => n.id === id)!; return new THREE.Vector3(n.x,n.y,n.z); };
     const addLabel = (text: string, position: THREE.Vector3, color='#0f172a') => {
       if (!showLabels) return;
@@ -280,7 +284,13 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
         } catch { /* Invalid ordered axes remain a model-check issue, not a fabricated arrow. */ }
       });
     }
-  }, [model,selected,showLabels,showAssignments,resultScene,resultProbe,modalViewer?.geometry,spectrumMap,directMotion?.geometry]);
+  }, [postprocessing,model,selected,showLabels,showAssignments,resultScene,resultProbe,modalViewer?.geometry,spectrumMap,directMotion?.geometry]);
+  useEffect(()=>{
+    const value=cameraControls.current;
+    if(!value)return;
+    if(postprocessing)modelCamera.current={position:value.camera.position.clone(),target:value.controls.target.clone(),up:value.camera.up.clone()};
+    else if(modelCamera.current){value.camera.position.copy(modelCamera.current.position);value.camera.up.copy(modelCamera.current.up);value.controls.target.copy(modelCamera.current.target);value.controls.update();}
+  },[postprocessing]);
   const resultKey=resultScene?JSON.stringify([resultScene.settings.mode,resultScene.settings.caseId,resultScene.settings.field,resultScene.settings.component,resultScene.settings.entity,resultScene.settings.side,resultScene.resultId,resultScene.settings.scale,resultScene.settings.scaleMode,resultScene.settings.ordinate,resultScene.displayFactor,pdeltaMember?.analysisId]):'';
   useEffect(()=>{if(resultKey)fit.current();},[resultKey]);
   useEffect(() => { if (spectrumMap) fit.current(); }, [spectrumMap]);

@@ -1,3 +1,4 @@
+import { useInspectionNavigation } from './InspectionNavigation';
 import { useState } from 'react';
 import * as Primitive from '@radix-ui/react-dropdown-menu';
 import { ArrowLeft, Check, ChevronRight, FileText, MousePointer2, Undo2, Redo2, CheckCircle2, PanelLeft, PanelRight, Upload, Download } from 'lucide-react';
@@ -7,15 +8,16 @@ import { SectionManagerDialog } from '@/components/editor/SectionManagerDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { availableEntries, getFEAMenus, type FEACommands, type FEAModule, type MenuEntry } from './menuConfig';
 
-export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen }: {
-  mode: FEAModule; commands: FEACommands; selecting: boolean; leftOpen: boolean; rightOpen: boolean;
+export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, readOnly=false }: {
+  readOnly?:boolean; mode: FEAModule; commands: FEACommands; selecting: boolean; leftOpen: boolean; rightOpen: boolean;
 }) {
+  const {navigate}=useInspectionNavigation();
   const [materials, setMaterials] = useState(false);
   const [sections, setSections] = useState(false);
   const actions: FEACommands = {
     ...commands,
-    'define.materials': { run: () => setMaterials(true) },
-    'define.frames': { run: () => setSections(true) },
+    'define.materials': { disabled: readOnly, run: () => navigate(()=>setMaterials(true)) },
+    'define.frames': { disabled: readOnly, run: () => navigate(()=>setSections(true)) },
   };
   function entries(items: MenuEntry[]) {
     return items.map(item => item.children ? (
@@ -42,7 +44,7 @@ export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen }: {
     { id: 'file.export', label: 'Export JSON', icon: Download },
   ];
   return <>
-    <header data-fea-module={mode} className="h-12 flex items-center gap-4 px-4 bg-editor-toolbar border-b border-border shrink-0">
+    <header data-fea-module={mode} className="h-12 flex items-center gap-4 overflow-x-auto px-4 bg-editor-toolbar border-b border-border shrink-0">
       <button aria-label="Back to Start" title="返回初始页面" disabled={actions['file.back']?.disabled} onClick={actions['file.back']?.run} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs text-muted-foreground hover:bg-editor-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"><ArrowLeft className="h-4 w-4"/><span>Back to Start</span></button>
       <div className="flex items-center gap-2 font-semibold text-base tracking-tight whitespace-nowrap"><div className="w-6 h-6 bg-accent rounded flex items-center justify-center text-accent-foreground"><FileText className="w-4 h-4" /></div>{mode.toUpperCase()} FEA</div>
       <nav aria-label="FEA menu bar" className="flex items-center gap-1 text-sm text-muted-foreground">

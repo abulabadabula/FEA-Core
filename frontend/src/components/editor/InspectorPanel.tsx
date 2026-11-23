@@ -13,7 +13,7 @@ import type { Material, Section } from '@/app/store/slices/propertiesSlice';
 const normalizeName = (value: string) =>
   value.toLowerCase().replace(/[×x\s_\-]/g, '');
 
-export function InspectorPanel({ showStorey = true, structureContent, propertiesContent, requestedTab, onTabChange }: { showStorey?: boolean; structureContent?: ReactNode; propertiesContent?: ReactNode; requestedTab?: 'structure' | 'properties'; onTabChange?: (tab: 'structure' | 'properties') => void } = {}) {
+export function InspectorPanel({ showStorey = true, structureContent, propertiesContent, requestedTab, onTabChange, definitionUsage }: { definitionUsage?:(type:'material'|'section',id:string)=>{live:number;snapshots:number}; showStorey?: boolean; structureContent?: ReactNode; propertiesContent?: ReactNode; requestedTab?: 'structure' | 'properties'; onTabChange?: (tab: 'structure' | 'properties') => void } = {}) {
   const mode = useAppSelector((state) => state.ui.modelingMode);
   const canShowStorey = showStorey && mode !== '2d' && mode !== '3d';
   const [activeTab, setActiveTab] = useState('storey');
@@ -153,7 +153,7 @@ export function InspectorPanel({ showStorey = true, structureContent, properties
             <TreePine className="w-3.5 h-3.5" /> Structure
           </TabsTrigger>
           <TabsTrigger value="properties" className="text-xs gap-1.5 data-[state=active]:bg-editor-active data-[state=active]:text-accent">
-            <Sliders className="w-3.5 h-3.5" /> Properties
+            <Sliders className="w-3.5 h-3.5" /> {mode === '2d' || mode === '3d' ? 'Materials & sections' : 'Properties'}
           </TabsTrigger>
         </TabsList>
 
@@ -189,6 +189,7 @@ export function InspectorPanel({ showStorey = true, structureContent, properties
       </Tabs>
 
       <PropertyEditorDialog
+        usage={editingProperty?definitionUsage?.(editingProperty.nodeType,editingProperty.data.id):undefined}
         nodeType={editingProperty?.nodeType ?? 'material'}
         data={editingProperty?.data ?? null}
         open={editingProperty !== null}

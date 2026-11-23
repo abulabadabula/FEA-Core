@@ -1,0 +1,35 @@
+import type { FEAAnalysis } from './useFEAAnalysis';
+import type { FEACommands } from './menuConfig';
+import { useEffect, useState } from 'react';
+
+export function useNarrowWorkspace() {
+  const [narrow,setNarrow]=useState(()=>window.matchMedia('(max-width: 900px)').matches);
+  useEffect(()=>{
+    const media=window.matchMedia('(max-width: 900px)');
+    const update=()=>setNarrow(media.matches);
+    media.addEventListener('change',update);
+    return()=>media.removeEventListener('change',update);
+  },[]);
+  return narrow;
+}
+
+export function viewCommands(commands: FEACommands, postprocessing: boolean): FEACommands {
+  if (!postprocessing) return commands;
+  return Object.fromEntries(Object.entries(commands).map(([key,value])=>[
+    key, /^(edit\.|draw\.|define\.|assign\.|file\.(new|import)$)/.test(key)
+      ? { ...value, disabled: true, run: () => {} } : value,
+  ]));
+}
+export function WorkspaceViews({analysis,onModel,onResults,patterns,patternId,onPattern}: {
+  analysis:FEAAnalysis;onModel:()=>void;onResults:()=>void;
+  patterns?:{id:number;name:string}[];patternId?:string;onPattern?:(id:string)=>void;
+}) {
+  const revision=analysis.directHistory.motionScene?.revisionId??analysis.pdelta.memberScene?.revisionId??analysis.pdelta.deformationScene?.revisionId??analysis.spectrum.map?.revisionId??analysis.modalViewer.geometry?.revisionId??analysis.overview?.revision_id;
+  return <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-editor-toolbar px-3 py-1.5 text-xs" aria-label="Workspace views">
+    <button type="button" aria-pressed={!analysis.postprocessing} className="rounded border px-2 py-1 aria-pressed:bg-editor-active" onClick={onModel}>前处理 · 模型</button>
+    <button type="button" aria-pressed={analysis.postprocessing} className="rounded border px-2 py-1 aria-pressed:bg-editor-active" onClick={onResults}>后处理 · 结果</button>
+    {analysis.postprocessing&&<span role="status" className="min-w-0 break-all">{analysis.oldResult?'历史结果 · ':''}{revision??analysis.job?.state??'选择已完成任务查看结果'}</span>}
+    {!analysis.postprocessing&&analysis.job?.state==='succeeded'&&<button className="text-accent" onClick={onResults}>计算完成 · 查看结果</button>}
+    {!analysis.postprocessing&&patterns&&<label className="ml-auto flex items-center gap-2">显示荷载模式<select aria-label="Displayed load pattern" className="max-w-48 rounded border bg-background p-1" value={patternId} onChange={event=>onPattern?.(event.target.value)}><option value="">隐藏荷载</option>{patterns.map(pattern=><option key={pattern.id} value={pattern.id}>{pattern.name}</option>)}</select></label>}
+  </div>;
+}

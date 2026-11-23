@@ -8,7 +8,7 @@ import { emptyModel, normalizeModel } from '../src/features/fea3d/model.ts';
 
 test('module flag shares menu structure and varies geometry without finish/cancel commands', () => {
   const planar = getFEAMenus('2d'), spatial = getFEAMenus('3d');
-  assert.deepEqual(planar.map(m => m.label), ['File','Edit','View','Draw','Define','Assign','Tools']);
+  assert.deepEqual(planar.map(m => m.label), ['File','Edit','View','Draw','Define','Assign','Analyze','Display','Tools']);
   assert.deepEqual(planar.map(m => m.label), spatial.map(m => m.label));
   assert.deepEqual(planar.find(m => m.label === 'Draw').items.map(i => i.label), ['Node','Frame','Area Element']);
   assert.deepEqual(spatial.find(m => m.label === 'Draw').items.map(i => i.label), ['Node','Frame','Shell']);

@@ -50,7 +50,7 @@ function WorkflowFixture() {
   window.__changeIdentity = value => setIdentity(value);
   const resultData = useStaticResultData(localAPI, 'project-local', identity, ready ? overview : null, ready ? manifest : null, ready && (ui.dialog?.view === 'results' || fixtureKind === 'memory-initial'));
   const viewer = useResultViewer('project-local', identity, job?.job_id ?? null, ready ? overview : null, ready ? revision : null, noop, resultData, ui.dialog?.view === 'results');
-  const complete = () => { setReady(true); setJob({ job_id: '00000000-0000-4000-8000-000000000112', revision_id: '00000000-0000-4000-8000-000000000111', state: 'succeeded', attempt_count: 1 }); ui.resultReady(); };
+  const complete = () => { setReady(true); setJob({ job_id: '00000000-0000-4000-8000-000000000112', revision_id: '00000000-0000-4000-8000-000000000111', state: 'succeeded', attempt_count: 1 }); };
   window.__complete = complete;
   window.__fail = () => { setJob({ job_id: '00000000-0000-4000-8000-000000000112', revision_id: '00000000-0000-4000-8000-000000000111', state: 'failed', attempt_count: 1, error_code: 'NUMERICAL_INSTABILITY' }); };
   const a = {
@@ -80,4 +80,6 @@ const kind = new URLSearchParams(location.search).get('module');
 const Workspace = kind?.startsWith('2d') ? (await import('../../src/features/fea2d/TwoWorkspace')).TwoWorkspace : kind?.startsWith('3d') ? (await import('../../src/features/fea3d/ThreeWorkspace')).ThreeWorkspace : WorkflowFixture;
 if (kind?.startsWith('2d')) localStorage.setItem(`test-pdf:fea2d:${location.pathname}`, JSON.stringify({ version: 1, nodes: [{ id: 1, x: 0, y: 0, restraints: { ux: true, uy: true, rz: true } }], frames: [], areas: [] }));
 if (kind?.startsWith('3d')) localStorage.setItem(`test-pdf:fea3d:${location.pathname}`, JSON.stringify({ model: { ...emptyModel(), nodes: [{ id: 1, x: 0, y: 0, z: 0, restraints: ['UX', 'UY', 'UZ'] }] } }));
+if (kind==='2d-inspection') localStorage.setItem('test-pdf:fea2d:'+location.pathname,JSON.stringify({version:1,nodes:[{id:1,x:0,y:0,restraints:{ux:true,uy:true,rz:true}},{id:2,x:4,y:0,restraints:{ux:false,uy:false,rz:false}}],frames:[{id:1,nodes:[1,2],E:200e6,A:0.01,I:8.33e-6,releasesJ:['RZ']}],areas:[]}));
+if (kind==='3d-inspection') localStorage.setItem('test-pdf:fea3d:'+location.pathname,JSON.stringify({model:{...emptyModel(),nodes:[{id:1,x:0,y:0,z:0,restraints:['UX']},{id:2,x:4,y:0,z:0,restraints:[]},{id:3,x:4,y:4,z:0,restraints:[]},{id:4,x:0,y:4,z:0,restraints:[]}],shells:[{id:1,nodes:[1,2,3],sectionId:'1'},{id:2,nodes:[1,3,4],sectionId:'1'}],shellSections:[{id:1,name:'Original',materialId:'m1',thickness:0.2,behavior:'Shell-Thin'},{id:2,name:'Other',materialId:'m1',thickness:0.3,behavior:'Shell-Thin'}]}}));
 createRoot(document.getElementById('root')).render(<StrictMode><Provider store={store}><TooltipProvider><div className="flex h-screen flex-col"><Workspace/></div></TooltipProvider></Provider></StrictMode>);

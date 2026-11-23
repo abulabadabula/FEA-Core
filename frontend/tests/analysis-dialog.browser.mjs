@@ -65,6 +65,8 @@ try {
   await dialog.getByRole('heading', { name: 'Submit and follow progress' }).waitFor();
   assert.equal(await dialog.getByRole('button', { name: 'Submit reviewed plan', exact: true }).isDisabled(), true);
   await page.evaluate(() => window.__complete());
+  await dialog.getByRole('heading', { name: 'Submit and follow progress', exact: true }).waitFor();
+  await dialog.getByRole('button', { name: 'View results', exact: true }).last().click();
   await dialog.getByRole('heading', { name: 'Analysis results', exact: true }).waitFor();
   assert.equal(await dialog.getByRole('button', { name: 'Submit reviewed plan', exact: true }).count(), 0);
   await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).waitFor();
@@ -160,20 +162,19 @@ try {
     await dialog.getByRole('button', { name: 'Inspect objects', exact: true }).first().click();
     assert.equal(await page.getByRole('dialog').count(), 0);
     assert.ok((await left.innerText()).includes('1'));
-    await page.getByRole('button', { name: 'Tools', exact: true }).click();
+    await page.getByRole('button', { name: 'Analyze', exact: true }).click();
     await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
-    await dialog.getByRole('heading', { name: 'Analysis results', exact: true }).waitFor();
-    await page.keyboard.press('Escape');
+    await page.getByLabel('Result directory', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    await page.getByRole('button', { name: '前处理 · 模型', exact: true }).click();
     checks.push(`${dimension}: popup checks, left entity inspection, shared results menu, eight-action toolbar`);
   }
   for (const dimension of ['2d', '3d']) for (const amplitude of [1e-12, 1e12]) {
     await page.goto(origin + `/__analysis-ui?module=${dimension}-result&amplitude=${amplitude}`, { waitUntil: 'domcontentloaded' });
-    await page.getByRole('button', { name: 'Tools', exact: true }).click();
+    await page.getByRole('button', { name: 'Analyze', exact: true }).click();
     await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
-    await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).waitFor();
-    assert.equal(await dialog.locator('[aria-label="Frozen result geometry"]').count(), 0);
-    assert.equal(await dialog.getByLabel('Deformation scale mode', { exact: true }).inputValue(), 'auto');
-    await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).click();
+    await page.getByLabel('Result directory', { exact: true }).waitFor();
+    assert.equal(await page.getByLabel('Deformation scale mode', { exact: true }).inputValue(), 'auto');
     assert.equal(await page.getByRole('dialog').count(), 0);
     const graph = page.getByLabel('Frozen result geometry', { exact: true });
     await graph.waitFor();
@@ -191,12 +192,12 @@ try {
     await page.screenshot({path:path.join(output,`${dimension}-auto-${amplitude}.png`)});
     assert.ok((await page.getByLabel('Canvas display scale',{exact:true}).innerText()).includes('Automatic'));
     // Existing memory is retained while adjusting only the drawing multiplier.
-    await page.getByRole('button', { name: 'Tools', exact: true }).click();
+    await page.getByRole('button', { name: 'Analyze', exact: true }).click();
     await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
-    await dialog.getByRole('button', { name: 'True scale (1:1)', exact: true }).click();
-    await dialog.getByLabel('Result display scale', { exact: true }).fill('0.01');
-    await dialog.getByLabel('Deformation scale mode', { exact: true }).selectOption('auto');
-    await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).click();
+    await page.getByRole('button', { name: 'True scale (1:1)', exact: true }).click();
+    await page.getByLabel('Result display scale', { exact: true }).fill('0.01');
+    await page.getByLabel('Deformation scale mode', { exact: true }).selectOption('auto');
+
     assert.equal(await page.evaluate(()=>window.__calls.downloads),1);
     checks.push(`${dimension}: ${amplitude} displacement multiplier fits the original canvas; popup has controls only; scaling reuses memory`);
   }

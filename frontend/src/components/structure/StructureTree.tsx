@@ -17,7 +17,7 @@ export function TreeRow({ label, detail, selected, expanded, depth = 0, count, o
   </div>;
 }
 export type StructureBranch = { id: string; label: string; items: { id: string; label: string; detail?: string; objects?: string[] }[] };
-export function StructureTree({ branches, selected, onSelect, onInspect }: { branches: StructureBranch[]; selected: string[]; onSelect: (ids: string[], multi: boolean) => void; onInspect: () => void }) {
+export function StructureTree({ branches, selected, onSelect, onInspect, onSelectItem }: { branches: StructureBranch[]; selected: string[]; onSelect: (ids: string[], multi: boolean) => void; onInspect: () => void; onSelectItem?:(id:string)=>void }) {
   const [query,setQuery] = useState('');
   const [collapsed,setCollapsed] = useState<string[]>([]);
   return <div className="space-y-2">
@@ -28,7 +28,7 @@ export function StructureTree({ branches, selected, onSelect, onInspect }: { bra
         const items = branch.items.filter(i => `${branch.label} ${i.label} ${i.detail ?? ''}`.toLowerCase().includes(query.toLowerCase()));
         const expanded = !!query || !collapsed.includes(branch.id);
         return <div key={branch.id}><TreeRow label={branch.label} expanded={expanded} count={branch.items.length} onClick={() => setCollapsed(collapsed.includes(branch.id) ? collapsed.filter(id => id !== branch.id) : [...collapsed,branch.id])}/>
-          {expanded && <div role="group">{items.map(item => <TreeRow key={item.id} depth={1} label={item.label} detail={item.detail} selected={selected.includes(item.id) || (!!item.objects?.length && item.objects.every(id => selected.includes(id)))} onClick={e => onSelect(item.objects ?? [item.id], e.ctrlKey || e.metaKey || e.shiftKey)} onDoubleClick={onInspect}/>)}
+          {expanded && <div role="group">{items.map(item => <TreeRow key={item.id} depth={1} label={item.label} detail={item.detail} selected={selected.includes(item.id) || (!!item.objects?.length && item.objects.every(id => selected.includes(id)))} onClick={e => {onSelectItem?.(item.id);onSelect(item.objects ?? [item.id], e.ctrlKey || e.metaKey || e.shiftKey);}} onDoubleClick={onInspect}/>)}
           {!items.length && <p className="pl-9 py-1 text-xs text-muted-foreground">{query ? 'No matches' : 'None'}</p>}</div>}
         </div>;
       })}

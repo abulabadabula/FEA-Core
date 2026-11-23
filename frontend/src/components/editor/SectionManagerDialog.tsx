@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SectionAnalysisFields } from './SectionAnalysisFields';
-import { emptySectionAnalysis, parseSectionAnalysis } from '@/core/section/sectionAnalysis';
+import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft } from '@/core/section/sectionAnalysis';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { addSection } from '@/app/store/slices/propertiesSlice';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,7 @@ import {
 interface SectionManagerDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  initialSnapshot?:{name:string;area:number;Ix:number};
   initialType?: SectionType;
 }
 
@@ -44,6 +45,7 @@ export function SectionManagerDialog({
   open,
   onOpenChange,
   initialType = 'Rectangular',
+  initialSnapshot,
 }: SectionManagerDialogProps) {
   const dispatch = useAppDispatch();
   const materials = useAppSelector((s) => s.properties.materials);
@@ -60,19 +62,20 @@ export function SectionManagerDialog({
 
   useEffect(() => {
     if (!open) return;
+    if(initialSnapshot){setSecType('Custom');setSecName(initialSnapshot.name);setSecMatId('');setDimensions({area:String(initialSnapshot.area),Ix:String(initialSnapshot.Ix),Iy:''});setAnalysis(emptySectionAnalysis());setError('Complete the unknown Iy and choose a material before saving this library definition.');return;}
     setSecType(initialType);
     setSecName('');
     setError('');
     setSecMatId(materials[0]?.id || '');
     setDimensions(getDefaultDimensionDraft(initialType));
     setAnalysis(emptySectionAnalysis());
-  }, [open, initialType]);
+  }, [open, initialType, initialSnapshot]);
 
   useEffect(() => {
-    if (materials.length && !materials.some((material) => material.id === secMatId)) {
+    if (!initialSnapshot && materials.length && !materials.some((material) => material.id === secMatId)) {
       setSecMatId(materials[0].id);
     }
-  }, [materials, secMatId]);
+  }, [materials, secMatId, initialSnapshot]);
 
   const dimensionFields = useMemo(() => getSectionDimensionFields(secType), [secType]);
 
@@ -140,6 +143,11 @@ export function SectionManagerDialog({
         </DialogHeader>
 
         <div className="space-y-4 mt-4">
+          <label className="block space-y-1 text-xs">Copy an existing section
+            <select aria-label="Copy section definition" className="w-full rounded border bg-background p-2" value="" onChange={event=>{const section=sections.find(value=>value.id===event.target.value);if(!section)return;setSecName(section.name+' copy');setSecType(section.type);setSecMatId(section.materialId);setDimensions(Object.fromEntries(Object.entries(section.dimensions).map(([key,value])=>[key,String(value)])));setAnalysis(sectionAnalysisDraft(section));setError('');}}>
+              <option value="">Choose a source…</option>{sections.map(section=><option key={section.id} value={section.id}>{section.name}</option>)}
+            </select>
+          </label>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label className="text-xs">Name</Label>

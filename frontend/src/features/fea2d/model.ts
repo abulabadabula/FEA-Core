@@ -4,8 +4,9 @@ import { validateDefinitions2D, defaultDefinitions2D, type Definitions2D, type L
 import { validateGravity, type Gravity } from '../fea/shared/gravity.ts';
 export type Restraints = { ux: boolean; uy: boolean; rz: boolean };
 export type Node2D = { id: number; x: number; y: number; restraints: Restraints };
-export type Frame2D = { id: number; nodes: [number, number]; E: number; A: number; I: number; massDensity?: number; releasesI?: 'RZ'[]; releasesJ?: 'RZ'[] };
-export type Area2D = { id: number; nodes: number[]; E: number; nu: number; thickness: number; behavior: 'plane-stress' | 'plane-strain'; massDensity?: number; openings?: RectangularOpening[] };
+import type { PropertySource } from './assignProperties';
+export type Frame2D = { id: number; nodes: [number, number]; materialSource?: PropertySource; sectionSource?: PropertySource; E: number; A: number; I: number; massDensity?: number; releasesI?: 'RZ'[]; releasesJ?: 'RZ'[] };
+export type Area2D = { id: number; nodes: number[]; materialSource?: PropertySource; sectionSource?: PropertySource; E: number; nu: number; thickness: number; behavior: 'plane-stress' | 'plane-strain'; massDensity?: number; openings?: RectangularOpening[] };
 export type Model2D = { version: 1; nodes: Node2D[]; frames: Frame2D[]; areas: Area2D[]; definitions?: Definitions2D; loads?: Load2D[]; meshSettings?: MeshSettings; gravity?: Gravity };
 export type Selection2D = { type: 'node' | 'frame' | 'area'; id: number };
 export const freeRestraints = (): Restraints => ({ ux: false, uy: false, rz: false });
@@ -80,6 +81,11 @@ export function parseModel2D(value: string): Model2D {
   if (!model || model.version!==1 || !Array.isArray(model.nodes) || !Array.isArray(model.frames) || !Array.isArray(model.areas)) throw new Error('Invalid 2D FEA project.');
   for (const items of [model.nodes,model.frames,model.areas]) {
     if (items.some(item=>!item || !Number.isSafeInteger(item.id) || item.id<1) || new Set(items.map(item=>item.id)).size!==items.length) throw new Error('Invalid or duplicate object IDs.');
+  }
+  for (const element of [...model.frames,...model.areas]) {
+    for (const source of [element.materialSource,element.sectionSource]) {
+      if(source!==undefined&&(!source||typeof source.id!=='string'||!source.id||typeof source.name!=='string'||!source.name.trim()))throw new Error('Invalid property source.');
+    }
   }
   const checked=emptyModel2D();
   validateGravity(model.gravity, 2);

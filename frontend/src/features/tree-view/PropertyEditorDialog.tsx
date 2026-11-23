@@ -23,6 +23,7 @@ import { SectionAnalysisFields } from '@/components/editor/SectionAnalysisFields
 import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft } from '@/core/section/sectionAnalysis';
 
 interface PropertyEditorDialogProps {
+  usage?:{live:number;snapshots:number};
   nodeType: 'material' | 'section';
   data: Material | Section | null;
   open: boolean;
@@ -54,12 +55,14 @@ function makeDimensionDraft(type: SectionType, section?: Section): Record<string
 }
 
 export function PropertyEditorDialog({
+  usage,
   nodeType,
   data,
   open,
   onOpenChange,
 }: PropertyEditorDialogProps) {
   const dispatch = useAppDispatch();
+  const sections = useAppSelector(s=>s.properties.sections);
   const materials = useAppSelector((s) => s.properties.materials);
 
   const [materialForm, setMaterialForm] = useState<Partial<Material>>({});
@@ -245,6 +248,8 @@ export function PropertyEditorDialog({
   };
 
   const handleDelete = () => {
+    if(usage&&((usage.live>0)||(nodeType==='material'&&sections.some(section=>section.materialId===data?.id)))){setError('Reassign the dependent objects and sections before deleting this definition.');return;}
+
     if (!data) return;
 
     if (nodeType === 'material') {

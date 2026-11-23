@@ -7,6 +7,7 @@ import React, {
 
 interface ResizablePanelProps {
   children: React.ReactNode;
+  keepMounted?: boolean;
   defaultWidth?: number;
   minWidth?: number;
   maxWidth?: number;
@@ -34,6 +35,7 @@ const EDGE_ZONE_WIDTH = 8;
 
 export function ResizablePanel({
   children,
+  keepMounted = false,
   defaultWidth = 280,
   minWidth = 240,
   maxWidth = 400,
@@ -218,7 +220,7 @@ export function ResizablePanel({
    * COLLAPSED STATE
    * ============================================================
    */
-  if (!isOpen) {
+  if (!isOpen && !keepMounted) {
     return (
       <div
         className="absolute top-0 bottom-0 z-50 group"
@@ -266,11 +268,16 @@ export function ResizablePanel({
    */
   return (
     <div
+      role={!isOpen?'button':undefined}
+      tabIndex={!isOpen?0:undefined}
+      title={!isOpen?('Restore '+side+' panel'):undefined}
+      onClick={!isOpen?onExpand:undefined}
+      onKeyDown={event=>{if(!isOpen&&(event.key==='Enter'||event.key===' ')){event.preventDefault();onExpand?.();}}}
       className="relative flex flex-shrink-0 h-full bg-editor-sidebar overflow-hidden border-border"
       style={{
-        width,
-        minWidth: width,
-        maxWidth: width,
+        width: isOpen?width:EDGE_ZONE_WIDTH,
+        minWidth: isOpen?width:EDGE_ZONE_WIDTH,
+        maxWidth: isOpen?width:EDGE_ZONE_WIDTH,
         borderRight: side === 'left' ? '1px solid var(--border)' : undefined,
         borderLeft: side === 'right' ? '1px solid var(--border)' : undefined,
       }}
@@ -278,14 +285,14 @@ export function ResizablePanel({
       {/* ======================================================
           PANEL CONTENT
       ====================================================== */}
-      <div className="relative w-full h-full min-w-0 min-h-0">
+      <div hidden={!isOpen} className="relative w-full h-full min-w-0 min-h-0">
         {children}
       </div>
 
       {/* ======================================================
           RESIZE DIVIDER (VS Code Style)
       ====================================================== */}
-      <div
+      <div hidden={!isOpen}
         className={`
           absolute top-0 bottom-0 z-40 
           w-5 cursor-col-resize touch-none

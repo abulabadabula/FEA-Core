@@ -85,7 +85,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [busy, setBusy] = useState(false);
   const operating = useRef(false);
   const [watchEpoch, setWatchEpoch] = useState(0);
-  const { dialog, open, openAnalysis, openResults, setOpen, resultReady } = useAnalysisDialog(!!session.submissionKey);
+  const { dialog, open, openAnalysis, openResults, postprocessing, exitResults, setOpen } = useAnalysisDialog(!!session.submissionKey);
   const [requestedKind, setRequestedKind] = useState<'modal' | null>(null);
   const modalViewer = useModalViewer(api, project, key, session.jobId, modalOverview, jobRevision, dialog?.view === 'results');
   const modalMass = useModalMass(api, project, key, session.jobId, modalOverview, source, modalViewer.hide);
@@ -98,6 +98,12 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const clearReadFailure=useCallback(()=>setSlice(null),[]);
   const resultData = useStaticResultData(api, project, key, overview, manifest, dialog?.view === 'results');
   const viewer=useResultViewer(project,key,session.jobId,overview,jobRevision,clearReadFailure,resultData,dialog?.view === 'results');
+  // A newly selected graph owns the canvas until another result is selected.
+  useEffect(()=>{if(viewer.scene){modalViewer.hide();spectrum.hideMap();pdelta.hideDeformation();directHistory.hideMotion();}},[viewer.scene?.resultId,viewer.scene?.settings.mode,viewer.scene?.settings.caseId,viewer.scene?.settings.field]);
+  useEffect(()=>{if(modalViewer.geometry){viewer.hide();spectrum.hideMap();pdelta.hideDeformation();directHistory.hideMotion();}},[modalViewer.geometry?.resultId,modalViewer.geometry?.modeId]);
+  useEffect(()=>{if(spectrum.map){viewer.hide();modalViewer.hide();pdelta.hideDeformation();directHistory.hideMotion();}},[spectrum.map]);
+  useEffect(()=>{if(pdelta.memberScene||pdelta.deformationScene){viewer.hide();modalViewer.hide();spectrum.hideMap();directHistory.hideMotion();}},[pdelta.memberScene?.analysisId,pdelta.deformationScene?.revisionId,pdelta.deformationScene?.caseId]);
+  useEffect(()=>{if(directHistory.motionScene){viewer.hide();modalViewer.hide();spectrum.hideMap();pdelta.hideDeformation();}},[directHistory.motionScene?.jobId]);
   const lifetime = useRef(new AbortController());
   const resultRequest = useRef<AbortController|null>(null);
   const resultEpoch = useRef(0);
@@ -178,12 +184,11 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
           setOverview(loaded.kind === 'linear_static' ? loaded.overview : null);
           setModalOverview(loaded.kind === 'modal' ? loaded.overview : null);
           setManifest(loaded.manifest);
-          resultReady();
         }
       }
     })().catch(failure => { if (!controller.signal.aborted) report(failure); });
     return () => controller.abort();
-  }, [api, project, session.jobId, dimension, commit, watchEpoch, resultReady]);
+  }, [api, project, session.jobId, dimension, commit, watchEpoch]);
 
   const save = () => run(async signal => {
     const text = sourceRef.current;
@@ -343,7 +348,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!caseIds.length) return;
     return review(caseIds[0], '', [], true, caseIds.slice(1));
   }
-  return { resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis, openResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
+  return { resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis, openResults, postprocessing, exitResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
     save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => setWatchEpoch(epoch => epoch + 1) };

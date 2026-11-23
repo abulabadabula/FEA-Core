@@ -25,8 +25,7 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
     { label: 'View', items: [
       { label: 'Fit View', action: 'view.fit' }, { label: 'Reset View', action: 'view.reset' },
       ...(mode === '3d' ? [{ label: 'Standard Views', children: ['ISO', 'XY', 'XZ', 'YZ'].map(label => ({ label, action: `view.${label}` })) }] : []),
-      { label: 'Grid', action: 'view.grid' }, { label: 'Object Labels', action: 'view.labels' },
-      { label: 'Assignment Symbols', action: 'view.assignments' },
+
       { label: 'Left Panel', action: 'view.left' }, { label: 'Right Panel', action: 'view.right' },
     ] },
     { label: 'Draw', items: [
@@ -69,10 +68,17 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
         { label: mode === '2d' ? 'Area Body Forces' : 'Shell Uniform Loads', action: 'assign.areaLoads' },
       ] },
     ] },
-    { label: 'Tools', items: [
+    { label: 'Analyze', items: [
       { label: 'Check Model', action: 'tools.check' },
       { label: 'Run Analysis…', action: 'analysis.open' },
       { label: 'View Results…', action: 'analysis.results' },
+    ] },
+    { label: 'Display', items: [
+      { label: 'Grid', action: 'view.grid' },
+      { label: 'Object Labels', action: 'view.labels' },
+      { label: 'Assignment Symbols', action: 'view.assignments' },
+    ] },
+    { label: 'Tools', items: [
       { label: 'Snap to Grid', action: 'tools.snap' },
       { label: 'Coordinate Units', children: ['m','cm','mm'].map(unit=>({label:unit,action:`units.${unit}`})) },
     ] },

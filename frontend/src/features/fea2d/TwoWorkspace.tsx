@@ -1,3 +1,5 @@
+import { InspectionNavigation, useInspectionNavigation } from '@/features/fea/shared/InspectionNavigation';
+import { WorkspaceViews, viewCommands, useNarrowWorkspace } from '@/features/fea/shared/WorkspaceViews';
 import { fitResultBounds2D } from '@/features/fea/shared/resultFit';
 import { ModelCheckSummary } from '@/features/fea/shared/ModelCheckSummary';
 import { sourceAreaPath } from '@/features/fea/shared/meshDefinition';
@@ -49,9 +51,10 @@ function readInitial(key: string) {
   catch (e) { return { model:emptyModel2D(),error:`Saved 2D project could not be loaded: ${String(e)}. Import a valid project to replace it.` }; }
 }
 export function TwoWorkspace() {
-  return <TwoProject key={window.location.pathname} storageKey={`test-pdf:fea2d:${window.location.pathname}`} />;
+  return <InspectionNavigation><TwoProject key={window.location.pathname} storageKey={`test-pdf:fea2d:${window.location.pathname}`} /></InspectionNavigation>;
 }
 function TwoProject({storageKey}:{storageKey:string}) {
+  const {navigate}=useInspectionNavigation();
   const dispatch=useAppDispatch();
   const library=useAppSelector(s=>s.properties);
   const leftPanelOpen=useAppSelector(s=>s.ui.leftPanelOpen);
@@ -62,6 +65,13 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [model,setModel]=useState(initial.model);
   const analysisSource=useMemo(()=>serializeModel2D(model),[model]);
   const analysis=useFEAAnalysis(2,analysisSource,'frontend-fea2d-v1');
+  const [resultLeft,setResultLeft]=useState<HTMLDivElement|null>(null);
+  const [resultRight,setResultRight]=useState<HTMLDivElement|null>(null);
+  const [resultBottom,setResultBottom]=useState<HTMLDivElement|null>(null);
+  const [displayPattern,setDisplayPattern]=useState('');
+  const narrow=useNarrowWorkspace();
+  const post=analysis.postprocessing;
+  useEffect(()=>{if(post){setEditing(null);setTool('select');setPending([]);setPanelMode('properties');}},[post]);
   const [readError,setReadError]=useState(initial.error);
   const [storageError,setStorageError]=useState('');
   const [history,setHistory]=useState<Model2D[]>([]),[future,setFuture]=useState<Model2D[]>([]);
@@ -77,7 +87,9 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [nodeXY,setNodeXY]=useState(['0','0']);
   const definitions=model.definitions??defaultDefinitions2D();
   const [pending,setPending]=useState<number[]>([]);
+  const [focusedLoad,setFocusedLoad]=useState<number>();
   const [selections,setSelections]=useState<Selection2D[]>([]);
+  const [inspectionReturn,setInspectionReturn]=useState<Selection2D[]>([]);
   const selection=selections.length===1?selections[0]:null;
   const setSelection=(value:Selection2D|null)=>setSelections(value?[value]:[]);
   const [tab,setTab]=useState<'structure'|'properties'>('structure');
@@ -99,6 +111,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
     return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',up);};
   },[]);
   const [view,setView]=useState({x:0,y:0,width:1000,height:650});
+  const modelView=useRef(view);
+  useEffect(()=>{if(!post)modelView.current=view;},[post,view]);
   const svgRef=useRef<SVGSVGElement>(null),fileRef=useRef<HTMLInputElement>(null);
   useEffect(()=>{
     if(readError)return;
@@ -107,21 +121,21 @@ function TwoProject({storageKey}:{storageKey:string}) {
   },[model,storageKey,readError]);
   useEffect(()=>{
     const svg=svgRef.current;if(!svg)return;
-    const observer=new ResizeObserver(()=>{const rect=svg.getBoundingClientRect();if(rect.width&&rect.height)setView(v=>({...v,height:v.width*rect.height/rect.width}));});
+    const observer=new ResizeObserver(()=>{if(post&&analysis.viewer.scene){fit();return;}const rect=svg.getBoundingClientRect();if(rect.width&&rect.height)setView(v=>({...v,height:v.width*rect.height/rect.width}));});
     observer.observe(svg);return()=>observer.disconnect();
-  },[]);
+  },[post,analysis.viewer.scene]);
   function commit(next:Model2D) {
     // Apply the same validation used by import before committing edits.
     parseModel2D(JSON.stringify(next));
     setHistory(h=>[...h.slice(-49),model]);setFuture([]);setModel(next);setMessage('');
   }
   function perform(action:()=>void) {try{action();}catch(e){setMessage(e instanceof Error?e.message:String(e));}}
-  function inspect(value:Selection2D) {analysis.setOpen(false);setEditing(null);setSelection(value);if(panelMode!=='drawing')setPanelMode('properties');if(!leftPanelOpen)dispatch(toggleLeftPanel());}
+  function inspect(value:Selection2D) {navigate(()=>{analysis.setOpen(false);setEditing(null);setSelection(value);if(panelMode!=='drawing')setPanelMode('properties');if(!leftPanelOpen)dispatch(toggleLeftPanel());});}
   function switchTool(value:Tool) {analysis.viewer.hide();analysis.setOpen(false);setEditing(null);setTool(value);setPending([]);setMessage('');setPanelMode(value==='select'?'properties':'drawing');if(value!=='select')setSelection(null);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   function choosePoint(x:number,y:number,id?:number) {
     if(draggedRef.current)return;
     if(originMode){perform(()=>{const next=structuredClone(model);next.nodes.forEach(n=>{n.x-=x;n.y-=y;});commit(next);setView(v=>({...v,x:v.x-x*50,y:v.y+y*50}));setOriginMode(false);});return;}
-    if(tool==='select'){if(id)inspect({type:'node',id});else setSelection(null);return;}
+    if(tool==='select'){if(id)inspect({type:'node',id});else navigate(()=>setSelection(null));return;}
     perform(()=>{
       if(tool==='node'){
         if(id!==undefined){setTool('select');setPanelMode('properties');inspect({type:'node',id});return;}
@@ -144,23 +158,25 @@ function TwoProject({storageKey}:{storageKey:string}) {
     const next=structuredClone(model);addArea(next,pending);commit(next);
     stopDrawing();inspect({type:'area',id:next.areas[next.areas.length-1].id});
   });}
+  const currentCommands=useRef<FEACommands>({});
   const repeatDrawing=useDrawingCommandMemory({command:tool==='select'?null:tool,onCancel:stopDrawing,onRepeat:switchTool});
   useDrawingKeys({tool,onFinishArea:finishArea,onCancel:stopDrawing});
   function undo(){if(!history.length)return;setEditing(null);setFuture(f=>[model,...f]);setModel(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
   function redo(){if(!future.length)return;setEditing(null);setHistory(h=>[...h,model]);setModel(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
   function fit(widthOnly=false){
-    const points=analysis.viewer.scene?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y));
+    const points=(post?analysis.viewer.scene:null)?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y));
     if(!points.length){setView({x:0,y:0,width:1000,height:650});return;}
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
     const box=svgRef.current?.getBoundingClientRect();
     const ratio=box&&box.height>0?box.width/box.height:1000/650;
-    if(analysis.viewer.scene){const fitted=fitResultBounds2D(points,ratio);if(fitted)setView(fitted);return;}
+    if((post?analysis.viewer.scene:null)){const fitted=fitResultBounds2D(points,ratio);if(fitted)setView(fitted);return;}
     const width=Math.max(200,Math.max(...xs)-Math.min(...xs)+160);
     const height=Math.max(160,Math.max(...ys)-Math.min(...ys)+160);
     const fittedWidth=widthOnly?width:Math.max(width,height*ratio);
     setView({x:(Math.min(...xs)+Math.max(...xs)-fittedWidth)/2,y:(Math.min(...ys)+Math.max(...ys)-fittedWidth/ratio)/2,width:fittedWidth,height:fittedWidth/ratio});
   }
-  const resultKey=analysis.viewer.scene?JSON.stringify([analysis.overview?.result_id,analysis.viewer.scene.settings.mode,analysis.viewer.scene.settings.caseId,analysis.viewer.scene.settings.field,analysis.viewer.scene.settings.component,analysis.viewer.scene.settings.entity,analysis.viewer.scene.settings.side,analysis.viewer.scene.settings.scale,analysis.viewer.scene.settings.scaleMode,analysis.viewer.scene.settings.ordinate,analysis.viewer.scene.displayFactor]):'';
+  const visibleResult=post?analysis.viewer.scene:null;
+  const resultKey=visibleResult?JSON.stringify([analysis.overview?.result_id,visibleResult.settings.mode,visibleResult.settings.caseId,visibleResult.settings.field,visibleResult.settings.component,visibleResult.settings.entity,visibleResult.settings.side,visibleResult.settings.scale,visibleResult.settings.scaleMode,visibleResult.settings.ordinate,visibleResult.displayFactor]):'';
   useEffect(()=>{if(resultKey)fit();},[resultKey]);
   function zoom(factor:number){setView(v=>({x:v.x+v.width*(1-factor)/2,y:v.y+v.height*(1-factor)/2,width:v.width*factor,height:v.height*factor}));}
   const point=(id:number)=>{const n=model.nodes.find(n=>n.id===id)!;return modelToCanvas(n.x,n.y);};
@@ -184,7 +200,10 @@ function TwoProject({storageKey}:{storageKey:string}) {
     {id:'restraints',label:'Restraints',items:model.nodes.filter(n=>Object.values(n.restraints).some(Boolean)).map(n=>({id:`restraint:${n.id}`,objects:[`node:${n.id}`],label:`Restraint · N${n.id}`,detail:Object.entries(n.restraints).filter(([,on])=>on).map(([dof])=>dof.toUpperCase()).join(', ')}))},
     {id:'loads',label:'Load Assignments',items:(model.loads??[]).map(l=>({id:`load:${l.id}`,objects:[l.target],label:`L${l.id} · ${l.target}`,detail:definitions.patterns.find(p=>p.id===l.patternId)?.name}))},
   ];
-  function selectFromTree(keys:string[],multi:boolean){
+  function selectFromTree(keys:string[],multi:boolean){navigate(()=>selectTargets(keys,multi));}
+  function selectTargets(keys:string[],multi:boolean){
+    if(post)return;
+    setInspectionReturn([]);
     if((tool==='frame'||tool==='area')&&keys.every(k=>k.startsWith('node:'))){keys.forEach(key=>{const n=model.nodes.find(n=>n.id===Number(key.split(':')[1]));if(n)choosePoint(n.x,n.y,n.id);});return;}
     if(keys.length)analysis.setOpen(false);
     setEditing(null);
@@ -194,7 +213,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
     setSelections(previous=>multi?values.reduce((result,value)=>result.some(s=>s.type===value.type&&s.id===value.id)?result.filter(s=>s.type!==value.type||s.id!==value.id):[...result,value],previous):values);
     if(!leftPanelOpen)dispatch(toggleLeftPanel());
   }
-  const objectProperties=<TwoObjectInspector model={model} selection={selections} onCommit={commit} onDelete={()=>{let next=model;selections.forEach(item=>{next=deleteSelection(next,item);});commit(next);setSelection(null);setPending([]);}}/>;
+  const objectProperties=<TwoObjectInspector focusedLoad={focusedLoad} onAssignSection={()=>navigate(()=>openAssignment(selections[0]?.type==='frame'?'frames':'areas'))} onAssignLoads={()=>navigate(()=>openAssignment(selections[0]?.type==='node'?'jointLoads':selections[0]?.type==='frame'?'frameLoads':'areaLoads'))} model={model} selection={selections} onCommit={commit} onSelectNode={id=>navigate(()=>{selectTargets(['node:'+id],false);setInspectionReturn(selections);})} onDelete={()=>{let next=model;selections.forEach(item=>{next=deleteSelection(next,item);});commit(next);setSelection(null);setPending([]);}}/>;
   function screenPoint(clientX:number,clientY:number){const svg=svgRef.current,ctm=svg?.getScreenCTM();if(!svg||!ctm)return null;const p=svg.createSVGPoint();p.x=clientX;p.y=clientY;return p.matrixTransform(ctm.inverse());}
   function openAssignment(value:Assignment2D){analysis.setOpen(false);setEditing(null);setTool('select');setPending([]);setAssignment(value);setPanelMode('assignment');if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   function exportModel(){const url=URL.createObjectURL(new Blob([serializeModel2D(model,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='fea2d-project.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
@@ -213,27 +232,30 @@ function TwoProject({storageKey}:{storageKey:string}) {
     'edit.deselect':{run:()=>{setEditing(null);setSelection(null);},disabled:!selections.length},
     'view.fit':{run:()=>fit()},'view.reset':{run:()=>{const box=svgRef.current?.getBoundingClientRect();setView({x:0,y:0,width:1000,height:box&&box.width?1000*box.height/box.width:650});}},
     'view.grid':{run:()=>dispatch(toggleGrid()),checked:showGrid},'view.labels':{run:()=>setShowLabels(v=>!v),checked:showLabels},'view.assignments':{run:()=>setShowAssignments(v=>!v),checked:showAssignments},
-    'view.left':{run:()=>dispatch(toggleLeftPanel()),checked:leftPanelOpen},'view.right':{run:()=>dispatch(toggleRightPanel()),checked:rightPanelOpen},
+    'view.left':{run:()=>dispatch(toggleLeftPanel()),checked:leftPanelOpen},'view.right':{run:()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());else if(!narrow)dispatch(toggleRightPanel());},checked:rightPanelOpen&&(!narrow||!leftPanelOpen)},
     'draw.node':{run:()=>switchTool('node')},'draw.frame':{run:()=>switchTool('frame')},'draw.area':{run:()=>switchTool('area')},
     'define.areas':{run:()=>setDefinitionDialog('areaSections')},'define.patterns':{run:()=>setDefinitionDialog('patterns')},
     'define.cases':{run:()=>setAnalysisCategory('loadCases')},'define.mass':{run:()=>setAnalysisCategory('massSources')},'define.spectrum':{run:()=>setAnalysisCategory('spectrum')},'define.history':{run:()=>setAnalysisCategory('history')},'define.combinations':{run:()=>setCombinationsOpen(true)},
-    ...Object.fromEntries((['restraints','frames','areas','jointLoads','frameLoads','areaLoads'] as const).map(kind=>[`assign.${kind}`,{run:()=>openAssignment(kind)}])),
+    ...Object.fromEntries((['restraints','frames','areas','jointLoads','frameLoads','areaLoads'] as const).map(kind=>[`assign.${kind}`,{run:()=>openAssignment(kind),disabled:!selections.length||!selections.every(item=>item.type===(kind==='restraints'||kind==='jointLoads'?'node':kind==='frames'||kind==='frameLoads'?'frame':'area'))}])),
     'tools.check':{run:()=>{switchTool('select');analysis.openAnalysis('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
   };
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
+  currentCommands.current=commands;
   return <div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
-    <FEAChrome mode="2d" commands={commands} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen}/>
+    <FEAChrome mode="2d" readOnly={post} commands={Object.fromEntries(Object.entries(viewCommands(commands,post)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}/>
       <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseModel2D(await file.text());setEditing(null);commit(next);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>
     {(readError||storageError||message)&&<div role="status" className="text-xs px-3 py-2 border-b bg-amber-50 text-amber-900">{[readError,storageError,message].filter(Boolean).join(' • ')}</div>}
-    <AnalysisPanel modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
+    <WorkspaceViews patterns={definitions.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>{setView(modelView.current);analysis.exitResults();})} onResults={()=>navigate(()=>{setTool('select');setPending([]);setEditing(null);setPanelMode('properties');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
+    <AnalysisPanel resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom}} modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
       const node = message.match(/Node (\d+)/)?.[1];
       return { message, inspect: node ? () => { analysis.setOpen(false); setTool('select'); setPanelMode('properties'); selectFromTree([`node:${node}`], false); } : undefined };
     })}/>} analysis={analysis} dimension={2} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
     <div data-editor-workspace="true" className="relative flex flex-1 min-h-0 min-w-0 overflow-hidden bg-editor-workspace">
-      <ResizablePanel isOpen={leftPanelOpen} defaultWidth={280} minWidth={240} maxWidth={400} side="left" storageKey="test-pdf:left-panel-width" onCollapse={()=>{if(leftPanelOpen)dispatch(toggleLeftPanel());}} onExpand={()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}>
-        <aside aria-label="2D modeling inputs" className="h-full min-h-0 overflow-y-auto bg-editor-panel p-3">
-          {editing?<GeometryEditPanel key={editing} operation={editing} dimension={2} unit={unit} selectedCount={selections.length} onCancel={()=>setEditing(null)} onApply={parameters=>{const result=editGeometry(model,selectedKeys,editing,parameters);commit(result.model);setSelections(result.selection.map(key=>{const [type,id]=key.split(':');return {type:type as Selection2D['type'],id:Number(id)};}));setEditing(null);setPanelMode('properties');setPending([]);}}/>:panelMode==='assignment'?<TwoAssignmentPanel key={assignment} kind={assignment} model={model} selection={selections} onCommit={commit}/>:
-           panelMode==='drawing'&&tool==='node'?<div className="space-y-3">{nodeXY.map((value,i)=><label key={i} className="block space-y-1 text-xs"><span className="text-muted-foreground">{'XY'[i]} ({unit})</span><input className="w-full min-w-0 rounded border bg-background px-2 py-1.5 text-xs" type="number" step="any" aria-label={`New node ${'XY'[i]}`} value={value} onChange={e=>setNodeXY(nodeXY.map((v,j)=>i===j?e.target.value:v))}/></label>)}<Button className="w-full" size="sm" onClick={()=>perform(()=>{if(nodeXY.some(v=>!v.trim()))throw new Error('Enter finite XY coordinates.');const next=structuredClone(model);ensureNode(next,...nodeXY.map(v=>Number(v)/unitFactor) as [number,number]);commit(next);setSelection(null);})}>Add Node</Button></div>:objectProperties}
+      <ResizablePanel keepMounted isOpen={leftPanelOpen} defaultWidth={280} minWidth={240} maxWidth={400} side="left" storageKey="test-pdf:left-panel-width" onCollapse={()=>{if(leftPanelOpen)dispatch(toggleLeftPanel());}} onExpand={()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}>
+        <div ref={setResultLeft} hidden={!post} className="h-full overflow-y-auto"/>
+        <aside hidden={post} aria-label="2D modeling inputs" className="h-full min-h-0 overflow-y-auto bg-editor-panel p-3">
+          {editing?<GeometryEditPanel key={editing} operation={editing} dimension={2} unit={unit} selectedCount={selections.length} onCancel={()=>setEditing(null)} onApply={parameters=>{const result=editGeometry(model,selectedKeys,editing,parameters);commit(result.model);setSelections(result.selection.map(key=>{const [type,id]=key.split(':');return {type:type as Selection2D['type'],id:Number(id)};}));setEditing(null);setPanelMode('properties');setPending([]);}}/>:panelMode==='assignment'?<TwoAssignmentPanel key={assignment} kind={assignment} model={model} selection={selections} onCommit={next=>{commit(next);setPanelMode('properties');}}/>:
+           panelMode==='drawing'&&tool==='node'?<div className="space-y-3">{nodeXY.map((value,i)=><label key={i} className="block space-y-1 text-xs"><span className="text-muted-foreground">{'XY'[i]} ({unit})</span><input className="w-full min-w-0 rounded border bg-background px-2 py-1.5 text-xs" type="number" step="any" aria-label={`New node ${'XY'[i]}`} value={value} onChange={e=>setNodeXY(nodeXY.map((v,j)=>i===j?e.target.value:v))}/></label>)}<Button className="w-full" size="sm" onClick={()=>perform(()=>{if(nodeXY.some(v=>!v.trim()))throw new Error('Enter finite XY coordinates.');const next=structuredClone(model);ensureNode(next,...nodeXY.map(v=>Number(v)/unitFactor) as [number,number]);commit(next);setSelection(null);})}>Add Node</Button></div>:<>{!!inspectionReturn.length&&<button className="mb-2 text-xs text-accent" onClick={()=>navigate(()=>{selectTargets(inspectionReturn.map(item=>item.type+':'+item.id),false);setInspectionReturn([]);})}>Back to previous object</button>}{objectProperties}</>}
         </aside>
       </ResizablePanel>
       <div className="flex-1 relative min-w-0 min-h-0 overflow-hidden select-none bg-white shadow-sm">
@@ -243,44 +265,45 @@ function TwoProject({storageKey}:{storageKey:string}) {
           onPointerDown={e=>{pointerStartRef.current={x:e.clientX,y:e.clientY};e.currentTarget.focus({preventScroll:true});draggedRef.current=false;if(e.button===1||spaceRef.current){e.preventDefault();const ctm=svgRef.current?.getScreenCTM();if(!ctm)return;setDrawingPointer(null);panRef.current={x:e.clientX,y:e.clientY,vx:view.x,vy:view.y,sx:ctm.a,sy:ctm.d};e.currentTarget.setPointerCapture(e.pointerId);}}}
           onPointerMove={e=>{setDrawingPointer(panRef.current?null:{x:e.clientX,y:e.clientY});const p=screenPoint(e.clientX,e.clientY);if(p){const raw=canvasToModel(p.x,p.y);setCursor(tool==='node'&&snapEnabled&&!originMode?snapToGrid(raw.x,raw.y):raw);}const pan=panRef.current;if(pan){draggedRef.current=true;setView(v=>({...v,x:pan.vx-(e.clientX-pan.x)/pan.sx,y:pan.vy-(e.clientY-pan.y)/pan.sy}));}}}
           onPointerUp={e=>{panRef.current=null;if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);}}
-          onContextMenu={e=>{e.preventDefault();if(analysis.viewer.scene)return;if(!draggedRef.current&&Math.hypot(e.clientX-pointerStartRef.current.x,e.clientY-pointerStartRef.current.y)<4){if(originMode)setOriginMode(false);else repeatDrawing();}}}
+          onContextMenu={e=>{e.preventDefault();if(post)return;if(!draggedRef.current&&Math.hypot(e.clientX-pointerStartRef.current.x,e.clientY-pointerStartRef.current.y)<4){if(originMode)setOriginMode(false);else repeatDrawing();}}}
           onPointerCancel={()=>{panRef.current=null;setDrawingPointer(null);}} onPointerLeave={()=>{setCursor(null);setDrawingPointer(null);}}
-          onClick={e=>{if(analysis.viewer.scene||draggedRef.current)return;if(drawingActive){const node=candidateAt(e.clientX,e.clientY);choosePoint(0,0,node?.id);return;}const p=screenPoint(e.clientX,e.clientY);if(!p)return;const raw=canvasToModel(p.x,p.y),target=tool==='node'&&snapEnabled&&!originMode?snapToGrid(raw.x,raw.y):raw;choosePoint(target.x,target.y);}}>
+          onClick={e=>{if(post||draggedRef.current)return;if(drawingActive){const node=candidateAt(e.clientX,e.clientY);choosePoint(0,0,node?.id);return;}const p=screenPoint(e.clientX,e.clientY);if(!p)return;const raw=canvasToModel(p.x,p.y),target=tool==='node'&&snapEnabled&&!originMode?snapToGrid(raw.x,raw.y):raw;choosePoint(target.x,target.y);}}>
           <defs><marker id="fea2d-load-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M 0 0 L 6 3 L 0 6 z" fill="#dc2626"/></marker><pattern id="fea2d-grid" width={GRID_STEP*CANVAS_SCALE} height={GRID_STEP*CANVAS_SCALE} x={CANVAS_ORIGIN.x} y={CANVAS_ORIGIN.y} patternUnits="userSpaceOnUse"><path d={`M ${GRID_STEP*CANVAS_SCALE} 0 L 0 0 0 ${GRID_STEP*CANVAS_SCALE}`} fill="none" stroke="#cbd5e1" strokeWidth="0.5" /></pattern></defs>
           <rect x={view.x} y={view.y} width={view.width} height={view.height} fill="white"/>{showGrid&&<rect x={view.x} y={view.y} width={view.width} height={view.height} fill="url(#fea2d-grid)"/>}
-          {!analysis.viewer.scene&&<><path d={`M ${view.x} 600 H ${view.x+view.width} M 40 ${view.y} V ${view.y+view.height}`} stroke="#94a3b8" strokeWidth="1"/><text x="50" y="620" fontSize="12" fill="#64748b">O · X → · Y ↑</text></>}
-          <g visibility={analysis.viewer.scene?'hidden':'visible'}>
-          {model.areas.map(a=>{const points=a.nodes.map(id=>{const n=model.nodes.find(n=>n.id===id)!;return [n.x,n.y,0];});const outline=sourceAreaPath(points,a.openings,p=>modelToCanvas(p[0],p[1]));return <g key={`a${a.id}`} onClick={e=>{if(tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`area:${a.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><path d={outline.path} fillRule="evenodd" data-testid="area-element" data-area-id={a.id} fill={outline.valid?surfaceStyle(selected('area',a.id)).fill:'none'} fillOpacity={surfaceStyle(selected('area',a.id)).opacity} stroke={surfaceStyle(selected('area',a.id)).edge} strokeWidth="2"/><text x={a.nodes.reduce((s,id)=>s+point(id).x,0)/a.nodes.length} y={a.nodes.reduce((s,id)=>s+point(id).y,0)/a.nodes.length} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">A{a.id}</text></g>;})}
-          {model.frames.map(f=>{const a=point(f.nodes[0]),b=point(f.nodes[1]);return <g key={`f${f.id}`} onClick={e=>{if(tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`frame:${f.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth="14"/><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={frameStyle(selected('frame',f.id)).color} strokeWidth={frameStyle(selected('frame',f.id)).width} pointerEvents="none"/><text x={(a.x+b.x)/2+5} y={(a.y+b.y)/2-6} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">F{f.id}</text></g>;})}
-          {showAssignments&&(model.loads??[]).map(load=>{
+          {!(post?analysis.viewer.scene:null)&&<><path d={`M ${view.x} 600 H ${view.x+view.width} M 40 ${view.y} V ${view.y+view.height}`} stroke="#94a3b8" strokeWidth="1"/><text x="50" y="620" fontSize="12" fill="#64748b">O · X → · Y ↑</text></>}
+          <g visibility={(post?analysis.viewer.scene:null)?'hidden':'visible'}>
+          {model.areas.map(a=>{const points=a.nodes.map(id=>{const n=model.nodes.find(n=>n.id===id)!;return [n.x,n.y,0];});const outline=sourceAreaPath(points,a.openings,p=>modelToCanvas(p[0],p[1]));return <g key={`a${a.id}`} onClick={e=>{if(!post&&tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`area:${a.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><path d={outline.path} fillRule="evenodd" data-testid="area-element" data-area-id={a.id} fill={outline.valid?surfaceStyle(selected('area',a.id)).fill:'none'} fillOpacity={surfaceStyle(selected('area',a.id)).opacity} stroke={surfaceStyle(selected('area',a.id)).edge} strokeWidth="2"/><text x={a.nodes.reduce((s,id)=>s+point(id).x,0)/a.nodes.length} y={a.nodes.reduce((s,id)=>s+point(id).y,0)/a.nodes.length} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">A{a.id}</text></g>;})}
+          {model.frames.map(f=>{const a=point(f.nodes[0]),b=point(f.nodes[1]);return <g key={`f${f.id}`} onClick={e=>{if(!post&&tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`frame:${f.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth="14"/><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={frameStyle(selected('frame',f.id)).color} strokeWidth={frameStyle(selected('frame',f.id)).width} pointerEvents="none"/><text x={(a.x+b.x)/2+5} y={(a.y+b.y)/2-6} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">F{f.id}</text></g>;})}
+          {showAssignments&&(model.loads??[]).filter(load=>String(load.patternId)===displayPattern).map(load=>{
             const [kind,raw]=load.target.split(':'),id=Number(raw);
             const ids=kind==='node'?[id]:kind==='frame'?model.frames.find(f=>f.id===id)?.nodes:model.areas.find(a=>a.id===id)?.nodes;
             if(!ids?.length)return null;
             const anchor=ids.reduce((sum,id)=>{const p=point(id);return {x:sum.x+p.x/ids.length,y:sum.y+p.y/ids.length};},{x:0,y:0});
             return <LoadSymbols key={load.id} load={load} anchor={anchor} showLabels={showLabels}/>;
           })}
-          {model.nodes.map(n=>{const p=point(n.id),r=n.restraints;return <g key={`n${n.id}`} onClick={e=>{if(drawingActive)return;e.stopPropagation();if(draggedRef.current)return;if(tool==='select'&&!originMode)selectFromTree([`node:${n.id}`],e.ctrlKey||e.metaKey||e.shiftKey);else choosePoint(n.x,n.y,n.id);}}>
+          {model.nodes.map(n=>{const p=point(n.id),r=n.restraints;return <g key={`n${n.id}`} onClick={e=>{if(post||drawingActive)return;e.stopPropagation();if(draggedRef.current)return;if(tool==='select'&&!originMode)selectFromTree([`node:${n.id}`],e.ctrlKey||e.metaKey||e.shiftKey);else choosePoint(n.x,n.y,n.id);}}>
             {showAssignments&&<NodeSupport x={p.x} y={p.y} restraints={r}/>}
             <circle cx={p.x} cy={p.y} r="11" fill="transparent"/><circle cx={p.x} cy={p.y} r="4.5" fill={selected('node',n.id)||pending.includes(n.id)?'#f97316':'#0f172a'} pointerEvents="none"/><text x={p.x+8} y={p.y-8} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">N{n.id}</text>
           </g>;})}
           </g>
-          {analysis.viewer.scene&&<ResultLayer pixelsPerUnit={(svgRef.current?.clientWidth||view.width)/view.width} scene={analysis.viewer.scene} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{analysis.openResults();void analysis.viewer.select(row);}}/>}
+          {(post?analysis.viewer.scene:null)&&<ResultLayer pixelsPerUnit={(svgRef.current?.clientWidth||view.width)/view.width} scene={analysis.viewer.scene!} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{void analysis.viewer.select(row);}}/>}
           {gridPreview&&<g data-testid="grid-snap-preview" data-model-x={gridTarget!.x} data-model-y={gridTarget!.y} pointerEvents="none" transform={`translate(${gridPreview.x} ${gridPreview.y})`}><circle r="7" fill="#dbeafe" stroke="#2563eb" vectorEffect="non-scaling-stroke"/><path d="M -11 0 H 11 M 0 -11 V 11" stroke="#2563eb" vectorEffect="non-scaling-stroke"/></g>}
           {drawingActive&&<DrawingFeedback points={pending.filter(id=>model.nodes.some(n=>n.id===id)).map(point)} pointer={previewPointer} candidate={candidate} area={tool==='area'} pixelScale={Math.abs(svgRef.current?.getScreenCTM()?.a??1)}/> }
         </svg>
-        {analysis.viewer.scene&&<ResultCaption scene={analysis.viewer.scene} oldResult={analysis.oldResult}/>}
+        {(post?analysis.viewer.scene:null)&&<ResultCaption scene={analysis.viewer.scene!} oldResult={analysis.oldResult}/>}
       </div>
-      <ResizablePanel isOpen={rightPanelOpen} defaultWidth={280} minWidth={240} maxWidth={400} side="right" storageKey="test-pdf:right-panel-width" onCollapse={()=>{if(rightPanelOpen)dispatch(toggleRightPanel());}} onExpand={()=>{if(!rightPanelOpen)dispatch(toggleRightPanel());}}>
-        <InspectorPanel propertiesContent={<StructureTree branches={[{id:'area-sections',label:'Area Sections',items:definitions.areaSections.map(a=>({id:String(a.id),label:a.name,detail:`${a.thickness} m`}))}]} selected={[]} onSelect={()=>setDefinitionDialog('areaSections')} onInspect={()=>setDefinitionDialog('areaSections')}/> } showStorey={false} requestedTab={tab} onTabChange={setTab}
+      <ResizablePanel keepMounted isOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)} defaultWidth={280} minWidth={240} maxWidth={400} side="right" storageKey="test-pdf:right-panel-width" onCollapse={()=>{if(rightPanelOpen)dispatch(toggleRightPanel());}} onExpand={()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());}}>
+        <div ref={setResultRight} hidden={!post} className="h-full overflow-y-auto"/><div hidden={post} className="h-full"><InspectorPanel definitionUsage={(kind,id)=>({live:0,snapshots:[...model.frames,...model.areas].filter(element=>(kind==='material'?element.materialSource:element.sectionSource)?.id===id).length})} propertiesContent={<StructureTree branches={[{id:'area-sections',label:'Area Sections',items:definitions.areaSections.map(a=>({id:String(a.id),label:a.name,detail:`${a.thickness} m`}))}]} selected={[]} onSelect={()=>setDefinitionDialog('areaSections')} onInspect={()=>setDefinitionDialog('areaSections')}/> } showStorey={false} requestedTab={tab} onTabChange={setTab}
           structureContent={<><h2 className="mb-2 text-sm font-semibold">Structural Model</h2>
-            <StructureTree branches={branches} selected={selectedKeys} onSelect={selectFromTree} onInspect={()=>{analysis.setOpen(false);setTool('select');setPanelMode('properties');if(!leftPanelOpen)dispatch(toggleLeftPanel());}} />
+            <StructureTree onSelectItem={id=>setFocusedLoad(id.startsWith('load:')?Number(id.split(':')[1]):undefined)} branches={branches} selected={selectedKeys} onSelect={selectFromTree} onInspect={()=>{analysis.setOpen(false);setTool('select');setPanelMode('properties');if(!leftPanelOpen)dispatch(toggleLeftPanel());}} />
           </>}
-        />
+        /></div>
       </ResizablePanel>
     </div>
     {definitionDialog&&<TwoDefinitionDialog key={definitionDialog} category={definitionDialog} model={model} onCommit={commit} onClose={()=>setDefinitionDialog(null)}/>}
     {analysisCategory&&<AnalysisDefinitionDialog planar key={analysisCategory} category={analysisCategory} model={analysisModel} onClose={()=>setAnalysisCategory(null)} onCommit={value=>commit({...model,definitions:{...definitions,patterns:value.patterns,massSources:value.massSources,functions:value.functions,loadCases:value.loadCases}})}/>}
     {combinationsOpen&&<LoadCombinationsDialog combinations={definitions.combinations} cases={definitions.loadCases} onClose={()=>setCombinationsOpen(false)} onCommit={combinations=>commit({...model,definitions:{...definitions,combinations}})}/>}
+    <div ref={setResultBottom} hidden={!post} className="max-h-[35dvh] shrink-0 overflow-auto border-t"/>
     <EditorStatusBar onFitWidth={()=>fit(true)} onFitPage={()=>fit()} modelView={{label:`${tools.find(t=>t.id===tool)?.label} · ${selections.length} selected`,scale:1000/view.width,unit,cursor:cursor?{x:cursor.x*unitFactor,y:cursor.y*unitFactor}:null,onZoom:value=>zoom((1000/view.width)/value),onSetOrigin:()=>setOriginMode(true),onCancelOrigin:()=>setOriginMode(false),originMode}} />
   </div>;
 }

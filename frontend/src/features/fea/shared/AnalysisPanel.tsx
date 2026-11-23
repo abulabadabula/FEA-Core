@@ -1,3 +1,5 @@
+import { viewFields } from './useResultViewer';
+import { createPortal } from 'react-dom';
 import { StaticResultTable } from './StaticResultTable';
 import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
 import { ProjectPDeltaDefinition } from './ProjectPDeltaDefinition';
@@ -55,7 +57,7 @@ function resultDownloadMessage(code: string) {
 const EMPTY_SPECTRA: SpectrumSettings[] = [];
 const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
-export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [] }: { analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[] }) {
+export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[] }) {
 
   const [caseChoice, setCaseChoice] = useState<{ revision: string; id: string } | null>(null);
 
@@ -126,6 +128,51 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const step = a.dialog?.step ?? 'check';
   const hasResults = !!(a.overview || a.modalOverview || [a.pdelta?.status, a.axial?.status, a.materialStatic?.status, a.directHistory?.status].some(value => value?.job.state === 'succeeded'));
   const running = !!a.session.jobId && (!a.job || !['succeeded', 'failed', 'cancelled'].includes(a.job.state));
+  const taskDirectory = <details className="rounded border p-3"><summary className="cursor-pointer">Previous tasks</summary>
+    <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory()}>Restore server jobs</Button><Button size="sm" variant="outline" disabled={!a.session.jobId} onClick={a.reconnect}>{a.profile === 'cloud' ? 'Refresh task status' : 'Reconnect events'}</Button></div>
+
+    {a.history && <ul aria-label="Server jobs" className="max-h-40 overflow-auto">{a.history.items.filter(item => item.kind !== 'result_export' && item.kind !== 'spectrum_export' && item.kind !== 'modal_history').map(item => <li key={item.job_id}><button className="mb-1 w-full rounded border p-1 text-left break-all" disabled={a.busy} onClick={() => a.selectJob(item.job_id)}>{item.kind === 'response_spectrum' ? 'Spectrum · ' : item.kind === 'p_delta' ? 'EB second-order · ' : item.kind === 'unilateral_axial' ? 'Axial one-way · ' : ''}{item.state} · {item.job_id}</button></li>)}</ul>}
+
+    {a.history?.next_cursor && a.history.items.length < 200 && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory(true)}>More jobs</Button>}
+
+    </details>;
+  const resultContent = <>
+    {!hasResults && <div role="status" className="rounded border p-4"><p>{running ? 'Computation is still running. Results will be available after completion.' : 'No completed result is selected. Choose a completed task above, or run an analysis.'}</p><Button className="mt-3" size="sm" variant="outline" onClick={() => a.openAnalysis('submit')}>View task status</Button></div>}
+    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis results</summary>
+    <PDeltaControls mode="results" analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+    <DirectHistoryControls mode="results" analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+    <MaterialStaticControls mode="results" analysis={a} definition={materialStaticPath} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+    <AxialControls mode="results" analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+
+    </details>}
+    <ModalResultTable historyDefinitions={historyDefinitions} spectrumDefinitions={spectrumDefinitions} modalInput={modalChanged ? undefined : modalInput} analysis={a}/>
+
+    {a.overview && <div className="space-y-2">
+
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Analysis result · {a.overview.quality}</h3><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Result source</summary><p className="break-all">Saved revision {a.overview.revision_id}</p><p>{a.manifest?.engine} {a.manifest?.engine_version}</p></details></div>
+
+      {a.oldResult && <p role="status" className="text-amber-800">Current model differs. These results belong to the frozen revision.</p>}
+
+
+
+      <details open={!resultTargets} aria-label="Result memory status" className="rounded border bg-muted/30 px-3 py-2 text-xs"><summary>Result data · {a.resultData.status}</summary>
+        {a.resultData.data ? <p>{a.resultData.data.rows.length} rows ready in memory · {(a.resultData.data.byteLength / 1024).toFixed(1)} KiB downloaded once · tables, graphs and exports ready.</p> : a.resultData.status === 'error' ? <><p role="alert">{resultDownloadMessage(a.resultData.error)}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => void a.resultData.load().catch(() => {})}>Retry result download</Button></> : <><p>Downloading and verifying the complete result file…</p><Button className="mt-2" size="sm" variant="outline" onClick={a.resultData.cancel}>Stop download</Button></>}
+      </details>
+      <nav aria-label="Result presentation" className="flex flex-wrap gap-2 border-b pb-3">
+        {([['visualization', 'Model visualization'], ['table', 'Data table'], ['export', 'Export']] as const).map(([id, label]) => <Button key={id} size="sm" variant={resultMode === id ? 'default' : 'outline'} aria-pressed={resultMode === id} onClick={() => setResultMode(id)}>{label}</Button>)}
+      </nav>
+      {a.resultData.data && <div><StaticResultControls viewer={a.viewer} overview={a.overview} oldResult={a.oldResult}/></div>}
+
+      {a.resultData.data && resultTargets?.bottom && createPortal(<div hidden={resultMode !== 'export'} className="p-3"><ResultExportPanel overview={a.overview} data={a.resultData.data} active={true}/></div>,resultTargets.bottom)}
+
+      {a.resultData.data && resultTargets?.bottom && createPortal(<div hidden={resultMode !== 'table'} className="p-3"><StaticResultTable key={a.overview.result_id} data={a.resultData.data} onProbe={row => { setResultMode('visualization'); void a.viewer.select(row); }}/></div>,resultTargets.bottom)}
+      {!resultTargets&&a.resultData.data&&<><div hidden={resultMode!=='table'}><StaticResultTable data={a.resultData.data} onProbe={row=>{setResultMode('visualization');void a.viewer.select(row);}}/></div><div hidden={resultMode!=='export'}><ResultExportPanel overview={a.overview} data={a.resultData.data} active={resultMode==='export'}/></div>{a.viewer.scene&&<Button onClick={()=>a.setOpen(false)}>Show on model canvas</Button>}</>}
+    </div>}
+    </>;
+  if (a.postprocessing && resultTargets) return <>
+    {resultTargets.left && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result display controls">{a.error&&<p role="alert">{a.error}</p>}{resultContent}</div>,resultTargets.left)}
+    {resultTargets.right && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result directory"><h3>Result directory</h3>{a.oldResult&&<p role="status">Historical result · frozen revision</p>}{a.overview&&<p className="break-all">{a.overview.revision_id}</p>}{a.overview&&<div className="space-y-2">{a.overview.summary.case_ids.map(id=><details key={id} open={a.viewer.settings.caseId===id}><summary>{id}</summary>{(['deformation','diagram','surface'] as const).filter(mode=>viewFields(a.overview,mode).length>0).map(mode=><button key={mode} type="button" className="block w-full rounded border p-2 text-left disabled:opacity-40" onClick={()=>a.viewer.configure({caseId:id,mode})}>{mode==='deformation'?'Deformed shape':mode==='diagram'?'Member response':'Area / shell samples'}</button>)}</details>)}</div>}{a.modalOverview&&<details open><summary>Modal · {a.modalOverview.provenance.summary.case_id}</summary>{a.modalOverview.provenance.summary.modes.map(mode=><button type="button" key={mode.mode_id} className="block w-full rounded border p-2 text-left" onClick={()=>void a.loadModalView(mode.mode_id)}>{mode.mode_id} · {mode.frequency_hz.toPrecision(6)} Hz</button>)}</details>}{taskDirectory}</div>,resultTargets.right)}
+  </>;
   return <Dialog open={a.open} onOpenChange={a.setOpen}>
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
       <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">
@@ -286,47 +333,8 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     {dimension === 3 && modal && a.job?.kind === 'analysis' && <SpectrumWaitingControls parent={a.job} definitions={spectrumDefinitions} blocked={a.busy || a.dirty || a.oldResult || modalChanged || (!!a.plan && a.plan.plan.plan_id !== a.job.plan_id) || (!!a.revision && a.revision.metadata.revision_id !== a.job.revision_id)} selectedId={a.session.waitingSpectrumJobId} onOpen={id => { void a.selectJob(id); }}/>}
 
     </>}
-    <details className="rounded border p-3"><summary className="cursor-pointer">Previous tasks</summary>
-    <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory()}>Restore server jobs</Button><Button size="sm" variant="outline" disabled={!a.session.jobId} onClick={a.reconnect}>{a.profile === 'cloud' ? 'Refresh task status' : 'Reconnect events'}</Button></div>
-
-    {a.history && <ul aria-label="Server jobs" className="max-h-40 overflow-auto">{a.history.items.filter(item => item.kind !== 'result_export' && item.kind !== 'spectrum_export' && item.kind !== 'modal_history').map(item => <li key={item.job_id}><button className="mb-1 w-full rounded border p-1 text-left break-all" disabled={a.busy} onClick={() => a.selectJob(item.job_id)}>{item.kind === 'response_spectrum' ? 'Spectrum · ' : item.kind === 'p_delta' ? 'EB second-order · ' : item.kind === 'unilateral_axial' ? 'Axial one-way · ' : ''}{item.state} · {item.job_id}</button></li>)}</ul>}
-
-    {a.history?.next_cursor && a.history.items.length < 200 && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory(true)}>More jobs</Button>}
-
-    </details>
-    {results && <>
-    {!hasResults && <div role="status" className="rounded border p-4"><p>{running ? 'Computation is still running. Results will be available after completion.' : 'No completed result is selected. Choose a completed task above, or run an analysis.'}</p><Button className="mt-3" size="sm" variant="outline" onClick={() => a.openAnalysis('submit')}>View task status</Button></div>}
-    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis results</summary>
-    <PDeltaControls mode="results" analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
-    <DirectHistoryControls mode="results" analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
-    <MaterialStaticControls mode="results" analysis={a} definition={materialStaticPath} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
-    <AxialControls mode="results" analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
-
-    </details>}
-    <ModalResultTable historyDefinitions={historyDefinitions} spectrumDefinitions={spectrumDefinitions} modalInput={modalChanged ? undefined : modalInput} analysis={a}/>
-
-    {a.overview && <div className="space-y-2">
-
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Analysis result · {a.overview.quality}</h3><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Result source</summary><p className="break-all">Saved revision {a.overview.revision_id}</p><p>{a.manifest?.engine} {a.manifest?.engine_version}</p></details></div>
-
-      {a.oldResult && <p role="status" className="text-amber-800">Current model differs. These results belong to the frozen revision.</p>}
-
-
-
-      <div role="status" aria-label="Result memory status" className="rounded border bg-muted/30 px-3 py-2 text-xs">
-        {a.resultData.data ? <p>{a.resultData.data.rows.length} rows ready in memory · {(a.resultData.data.byteLength / 1024).toFixed(1)} KiB downloaded once · tables, graphs and exports ready.</p> : a.resultData.status === 'error' ? <><p role="alert">{resultDownloadMessage(a.resultData.error)}</p><Button className="mt-2" size="sm" variant="outline" onClick={() => void a.resultData.load().catch(() => {})}>Retry result download</Button></> : <><p>Downloading and verifying the complete result file…</p><Button className="mt-2" size="sm" variant="outline" onClick={a.resultData.cancel}>Stop download</Button></>}
-      </div>
-      <nav aria-label="Result presentation" className="flex flex-wrap gap-2 border-b pb-3">
-        {([['visualization', 'Model visualization'], ['table', 'Data table'], ['export', 'Export']] as const).map(([id, label]) => <Button key={id} size="sm" variant={resultMode === id ? 'default' : 'outline'} aria-pressed={resultMode === id} onClick={() => setResultMode(id)}>{label}</Button>)}
-      </nav>
-      {a.resultData.data && <div hidden={resultMode !== 'visualization'}><StaticResultControls viewer={a.viewer} overview={a.overview} oldResult={a.oldResult}/></div>}
-      {resultMode === 'visualization' && a.viewer.scene && <Button disabled={a.viewer.status==='loading'||a.viewer.status==='probing'} size="sm" onClick={() => a.setOpen(false)}>Show on model canvas</Button>}
-
-      {a.resultData.data && <div hidden={resultMode !== 'export'}><ResultExportPanel overview={a.overview} data={a.resultData.data} active={resultMode === 'export'}/></div>}
-
-      {a.resultData.data && <div hidden={resultMode !== 'table'}><StaticResultTable key={a.overview.result_id} data={a.resultData.data} onProbe={row => { setResultMode('visualization'); void a.viewer.select(row); }}/></div>}
-    </div>}
-    </>}
+    {taskDirectory}
+    {results && resultContent}
       </section>
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-muted/30 px-6 py-3">
         <span className="text-xs text-muted-foreground">{running ? 'Task in progress · closing does not cancel it' : results ? 'Results belong to the saved revision' : 'Submitting uses the existing free-tier limits'}</span>

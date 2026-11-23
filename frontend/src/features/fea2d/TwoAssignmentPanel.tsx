@@ -1,3 +1,4 @@
+import { assignFrameSection, assignAreaSection } from './assignProperties';
 import { useState } from 'react';
 import { useAppSelector } from '@/app/store/hooks';
 import { Button } from '@/components/ui/button';
@@ -25,10 +26,10 @@ export function TwoAssignmentPanel({ kind, model, selection, onCommit }: {
       else if (kind === 'frames') {
         const value = library.sections.find(s => s.id === section); if (!value) throw new Error('Choose a frame section.');
         const material = library.materials.find(m => m.id === value.materialId); if (!material) throw new Error('Section material is missing.');
-        next.frames.forEach(f => { if (ids.includes(f.id)) Object.assign(f, { E: material.youngsModulus * 1000, A: value.area / 1e6, I: value.Ix / 1e12 }); });
+        next.frames.forEach(f => { if (ids.includes(f.id)) assignFrameSection(f, value, material); });
       } else if (kind === 'areas') {
         const value = definitions.areaSections.find(s => String(s.id) === section); if (!value) throw new Error('Define and choose an area section first.');
-        next.areas.forEach(a => { if (ids.includes(a.id)) Object.assign(a, { E: value.E, nu: value.nu, thickness: value.thickness, behavior: value.behavior }); });
+        next.areas.forEach(a => { if (ids.includes(a.id)) assignAreaSection(a, value); });
       } else {
         if (!values.every(Number.isFinite)) throw new Error('Load components must be finite numbers.');
         if (!definitions.patterns.some(p => p.id === Number(pattern))) throw new Error('Choose a load pattern.');

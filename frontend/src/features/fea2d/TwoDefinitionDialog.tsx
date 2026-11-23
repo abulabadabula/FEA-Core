@@ -5,14 +5,14 @@ import { defaultDefinitions2D, type AreaSection2D } from './definitions';
 import { nextId, type Model2D } from './model';
 
 const style = 'w-full rounded border bg-background px-2 py-1.5 text-xs';
-export function TwoDefinitionDialog({ category, model, onCommit, onClose }: {
-  category: 'patterns' | 'areaSections'; model: Model2D; onCommit: (model: Model2D) => void; onClose: () => void;
+export function TwoDefinitionDialog({ category, model, onCommit, onClose, initialSection }: {
+  initialSection?:Omit<AreaSection2D,'id'>; category: 'patterns' | 'areaSections'; model: Model2D; onCommit: (model: Model2D) => void; onClose: () => void;
 }) {
   const definitions = model.definitions ?? defaultDefinitions2D();
   const items = definitions[category];
-  const [id, setId] = useState(0), [name, setName] = useState(''), [error, setError] = useState('');
-  const [E, setE] = useState(30e6), [nu, setNu] = useState(.2), [thickness, setThickness] = useState(.2);
-  const [behavior, setBehavior] = useState<AreaSection2D['behavior']>('plane-stress');
+  const [id, setId] = useState(0), [name, setName] = useState(initialSection?.name??''), [error, setError] = useState('');
+  const [E, setE] = useState(initialSection?.E??30e6), [nu, setNu] = useState(initialSection?.nu??.2), [thickness, setThickness] = useState(initialSection?.thickness??.2);
+  const [behavior, setBehavior] = useState<AreaSection2D['behavior']>(initialSection?.behavior??'plane-stress');
   const [patternType, setPatternType] = useState<'Dead' | 'Live' | 'Wind' | 'Other'>('Dead');
   const [selfWeight, setSelfWeight] = useState(0);
   function choose(value: number) {

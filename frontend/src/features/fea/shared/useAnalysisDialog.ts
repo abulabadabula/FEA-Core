@@ -7,18 +7,16 @@ type AnalysisDialog = { view: 'analysis' | 'results'; step: AnalysisStep } | nul
 export function useAnalysisDialog(hasSubmission: boolean) {
   const submission = useRef(hasSubmission);
   submission.current = hasSubmission;
+  const [postprocessing, setPostprocessing] = useState(false);
   const [dialog, setDialog] = useState<AnalysisDialog>(null);
   const openAnalysis = useCallback((step?: AnalysisStep) => {
+    setPostprocessing(false);
     setDialog({ view: 'analysis', step: step ?? (submission.current ? 'submit' : 'check') });
   }, []);
-  const openResults = useCallback(() => setDialog({ view: 'results', step: 'submit' }), []);
+  const openResults = useCallback(() => { setPostprocessing(true); setDialog({ view: 'results', step: 'submit' }); }, []);
+  const exitResults = useCallback(() => { setPostprocessing(false); setDialog(null); }, []);
   const setOpen = useCallback((value: boolean) => {
     setDialog(value ? { view: 'analysis', step: 'check' } : null);
   }, []);
-  const resultReady = useCallback(() => {
-    // Completion advances only the visible submission window. Do not interrupt modeling.
-    setDialog(value => value?.view === 'analysis' && value.step === 'submit'
-      ? { view: 'results', step: 'submit' } : value);
-  }, []);
-  return { dialog, open: dialog !== null, openAnalysis, openResults, setOpen, resultReady };
+  return { postprocessing, exitResults, dialog, open: dialog !== null, openAnalysis, openResults, setOpen };
 }
