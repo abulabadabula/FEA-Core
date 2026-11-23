@@ -82,13 +82,13 @@ class Settings(BaseSettings):
     def check_profile(self) -> Self:
         self._execution_mode = resolve_mode(self.runtime_mode)
         if self.cloud_analysis_enabled:
-            from fea_backend.workers.cloud.policy import FREE_PROFILE
+            from fea_backend.workers.cloud.policy import profile_dofs, profile_engines
 
             if (
                 self.execution_mode != "vercel"
                 or self.profile != "cloud"
-                or self.cloud_compute_profile != FREE_PROFILE
-                or self.solver_allowlist != ("native-2d",)
+                or not profile_engines(self.cloud_compute_profile)
+                or self.solver_allowlist != profile_engines(self.cloud_compute_profile)
                 or self.artifact_backend != "supabase"
                 or not self.cloud_snapshot_id
                 or re.fullmatch(r"snap_[A-Za-z0-9]+", self.cloud_snapshot_id) is None
@@ -96,10 +96,10 @@ class Settings(BaseSettings):
                 or os.environ.get("VERCEL_ENV") not in {None, "production"}
                 or self.analysis_wall_time_seconds > 30
                 or self.analysis_memory_mib > 512
-                or self.analysis_max_dofs > 300
+                or self.analysis_max_dofs > profile_dofs(self.cloud_compute_profile)
             ):
                 raise ValueError(
-                    "CONFIG_CLOUD_COST_LOCK: only the bounded native2d-free-v1 profile is allowed"
+                    "CONFIG_CLOUD_COST_LOCK: only a reviewed bounded free static profile is allowed"
                 )
         if self.execution_mode == "vercel":
             if self.profile != "cloud":

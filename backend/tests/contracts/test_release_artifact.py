@@ -53,9 +53,9 @@ def test_real_postprocessor_matches_snapshot_after_git_checkout_alignment(checko
     release = json.loads((checkout / "runtime/release.json").read_text())
     frozen = release["postprocessor_hash"]
     assert post_hash(package) != frozen  # Reproduces the actual failed cloud plan.
-    assert alignment.align_release(checkout) == 403
+    assert alignment.align_release(checkout) == 404
     assert post_hash(package) == frozen
-    assert alignment.align_release(checkout) == 403  # Repeat build is safe.
+    assert alignment.align_release(checkout) == 404  # Repeat build is safe.
     with zipfile.ZipFile(checkout / "runtime" / release["wheel"]) as archive:
         for target, data in alignment.approved_sources(checkout):
             assert (

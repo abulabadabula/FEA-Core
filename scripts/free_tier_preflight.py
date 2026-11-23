@@ -54,12 +54,12 @@ def check(root: Path) -> list[str]:
     )
     if subscribers != [{"entrypoint": "queues.native"}]:
         errors.append(
-            "Only the reviewed native2d-free-v1 private subscriber is permitted"
+            "Only the reviewed free static private subscriber is permitted"
         )
     policy = (root / "backend/src/fea_backend/workers/cloud/policy.py").read_text(
         encoding="utf-8"
     )
-    if "native2d-free-v1" not in policy or "cloud_compute_profile" not in policy:
+    if "native-static-free-v2" not in policy or "cloud_compute_profile" not in policy:
         errors.append("Fixed free-compute admission policy is missing")
     if "raise BackendError" not in (
         root / "backend/src/fea_backend/workers/cloud/policy.py"
@@ -93,6 +93,12 @@ def check(root: Path) -> list[str]:
         module.approved_sources(
             root / "backend"
         )  # Read-only artifact checks, no imports/numerics.
+        backend_config = json.loads((root / "backend/vercel.json").read_text(encoding="utf-8"))
+        for entrypoint in ("main.py", "queues/native.py"):
+            if backend_config["functions"][entrypoint].get("includeFiles") != (
+                "runtime/{release.json,fea_backend-0.1.0-py3-none-any.whl}"
+            ):
+                errors.append("Fixed runtime wheel must be bundled with API and queue functions")
         command = json.loads(
             (root / "backend/vercel.json").read_text(encoding="utf-8")
         )["installCommand"]

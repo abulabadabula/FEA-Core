@@ -21,7 +21,7 @@ from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 from fea_backend.infrastructure.identity.store import PostgresIdentityStore
 from fea_backend.solvers.registry import production_registry
 from fea_backend.workers.cloud.database import CloudQueue
-from fea_backend.workers.cloud.policy import require_cloud_execution
+from fea_backend.workers.cloud.policy import bounded_request, require_cloud_execution
 from fea_backend.workers.cloud.sandbox import SandboxExecutor
 from fea_backend.workers.runner.worker import Worker
 
@@ -50,8 +50,11 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         plans = AnalysisPlanService(
             auth,
             work,
-            production_registry(("native-2d",), offline_receipt=True),
-            lambda _: ResourceLimits(wall_time_seconds=30, memory_mib=512, max_dofs=300),
+            production_registry(settings.solver_allowlist, offline_receipt=True),
+            lambda _: ResourceLimits(
+                wall_time_seconds=30, memory_mib=512, max_dofs=settings.analysis_max_dofs
+            ),
+            request_policy=bounded_request,
         )
         jobs = JobService(auth, work, plans, settings.queue_policy)
         queue = CloudQueue(queue_engine, settings.queue_policy)
@@ -61,6 +64,9 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         artifacts = ArtifactService(
             auth, work, lambda: store, max_bytes=settings.artifact_max_bytes
         )
+        from fea_backend.application.analysis_plans.mesh_inputs import MeshInputs
+
+        plans.mesh_inputs = MeshInputs(artifacts)
         with tempfile.TemporaryDirectory(prefix="fea-cloud-parent-") as temporary:
             yield (
                 Worker(
@@ -73,7 +79,9 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
                     blas_threads=1,
                     output_bytes=1048576,
                     numerical_executor=SandboxExecutor(
-                        settings.cloud_snapshot_id, settings=settings, reserve=queue.reserve_sandbox
+                        settings.cloud_snapshot_id,
+                        settings=settings,
+                        reserve=queue.reserve_runtime_sandbox,
                     ),
                 ),
                 queue,

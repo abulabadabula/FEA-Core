@@ -73,6 +73,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   useEffect(() => { if (a.requestedKind === 'modal') { setKind('modal'); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
   const modal = dimension === 3 && kind === 'modal';
+  const cloudSpatialAvailable = a.capabilities.some(item => ['native-3d', 'native-shell-3d', 'native-connected-3d'].includes(item.engine));
 
   const parsed = parseModalDraft(draft, modalInput);
 
@@ -193,11 +194,12 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <RuntimeStatus engines={a.capabilities.map(item => `${item.engine} ${item.engine_version}`)}/>
 
     {a.profile === 'cloud' && <div className="space-y-1 rounded border p-2" aria-label="Free cloud computation">
-      <p>Free cloud: 2D linear static only · 300 DOFs · 30 seconds · 1 MiB results · one running task.</p>
+      <p>Free cloud: {cloudSpatialAvailable ? '2D/3D linear static' : '2D linear static only'} · {dimension === 3 && cloudSpatialAvailable ? '6000' : '300'} DOFs · 30 seconds · 512 MiB · 1 MiB results · one running task.</p>
+      {cloudSpatialAvailable && <p>3D: supported frames, plates/shells and rigid floor connections. At most 1000 source and meshed nodes, 2000 elements and one load case per job. Member results use three stations. Dense meshes or oversized results are refused; no automatic capacity purchase.</p>}
       <p>Limits: {a.freeBudget?.limits.account_day ?? 20} submissions per account/day; {a.freeBudget?.limits.global_day ?? 30} across the site/day and {a.freeBudget?.limits.global_month ?? 80}/month (UTC). Admitted jobs count toward these limits. VM and CPU budgets apply separately, including retries.</p>
       <Button size="sm" variant="outline" disabled={a.busy} onClick={a.refreshFreeBudget}>Check remaining free quota</Button>
       {a.freeBudget && <p>{a.freeBudget.accepting && a.freeBudget.profile_valid && a.freeBudget.resource_available ? 'Available' : 'Paused'} · Remaining: account today {a.freeBudget.remaining.account_day}; site today {a.freeBudget.remaining.global_day}; site this month {a.freeBudget.remaining.global_month}.</p>}
-      {dimension === 3 && <p>Online 3D, modal and nonlinear analysis remain unavailable. Use the local worker for these models.</p>}
+      {dimension === 3 && <p>{cloudSpatialAvailable ? 'Modal, time-history and nonlinear analysis remain local only.' : 'Online 3D, modal and nonlinear analysis remain unavailable. Use the local worker for these models.'}</p>}
     </div>}
     </details>
     </>}
@@ -226,7 +228,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     {!results && step === 'configure' && <>
     <h3 className="font-semibold">Select analysis and load case</h3>
     {(!a.revision || a.dirty) && <p role="status" className="rounded border border-amber-300 p-3">Save the current model in step 1 before reviewing a plan.</p>}
-    {dimension === 3 && <label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy || !!pending} onChange={e => { setKind(e.target.value as 'linear_static' | 'modal'); setEngine(''); }}><option value="linear_static">Linear static</option><option value="modal">Modal / normalized shapes</option></select></label>}
+    {dimension === 3 && <label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy || !!pending} onChange={e => { setKind(e.target.value as 'linear_static' | 'modal'); setEngine(''); }}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile === 'cloud'}>Modal / normalized shapes{a.profile === 'cloud' ? ' (local only)' : ''}</option></select></label>}
 
     {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced project definitions</summary>
     {dimension === 3 && applyPDeltaAnalysis && <ProjectPDeltaDefinition value={pDeltaAnalysis} cases={sourceStaticCases} onApply={applyPDeltaAnalysis} disabled={a.busy || !!pending}/>}

@@ -19,7 +19,7 @@ const noop = () => {};
 const fixtureKind = new URLSearchParams(location.search).get('module');
 const calls = window.__calls = { submit: 0, query: [], display: 0, cancelled: 0, capabilities: 0, downloads: 0, serverExports: 0 };
 window.__analysisTestAuth = { profile: fixtureKind === '3d-local' ? 'local' : 'cloud', user: { id: 'local-fixture-user' }, api: {
-  capabilities: async () => { calls.capabilities++; return []; },
+  capabilities: async () => { calls.capabilities++; return fixtureKind === '3d-cloud-static' ? [{ engine: 'native-connected-3d', engine_version: '0.1.0', adapter_version: 'local-ui-fixture', verified_rules: [] }] : []; },
 } };
 const native = structuredClone(nativeFixtures.find(value => value.kind === (fixtureKind?.startsWith('3d-result') ? 'body' : 'beam2d')));
 // Local display boundary fixture only: rescale recorded values without running a solver.

@@ -8,7 +8,7 @@ export function buildStaticPlan(model: CanonicalModel, capabilities: SolverCapab
   const frames = model.elements.filter(e => e.kind === 'frame2d' || e.kind === 'frame3d' || e.kind === 'truss2d');
   const surfaces = model.elements.filter(e => e.kind === 'surface');
   const constraints = model.constraints ?? [];
-  const spatial = model.dimension === 3 && (forceSpatial || constraints.length > 0 || model.building || model.elements.some(e => e.kind === 'frame3d' && (e.formulation === 'timoshenko' || e.end_geometry || e.stiffness_modifiers)) || surfaces.some(e => e.kind === 'surface' && e.stiffness_modifiers));
+  const spatial = model.dimension === 3 && (forceSpatial || constraints.length > 0 || model.building || model.elements.some(e => e.kind === 'frame3d' && (e.formulation === 'timoshenko' || e.end_geometry || e.stiffness_modifiers)) || surfaces.some(e => e.kind === 'surface' && (e.stiffness_modifiers || ['Membrane', 'Plate-Thin', 'Shell-Thin'].includes(e.formulation ?? ''))));
   const policies: Record<string, CompileSettings['constraint_policy']> = { Equal: 'equal_2d', Body: 'body_rigid_2d', Diaphragm: 'diaphragm_xy_2d' };
   const compiler: CompileSettings = {
     ...(prescribed.length ? { prescribed_displacements: prescribed } : {}),

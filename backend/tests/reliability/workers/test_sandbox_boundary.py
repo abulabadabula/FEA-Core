@@ -7,17 +7,14 @@ import pytest
 
 from fea_backend.domain.execution import ProcessMeasurements
 from fea_backend.errors import BackendError
-from fea_backend.solvers.registry import production_registry
 from fea_backend.workers.cloud.sandbox import SandboxExecutor, bounded_context, download
-from tests.reliability.workers.test_numerical import context as numerical_context
 
 
 @pytest.fixture(scope="module")
 def context():
-    original = numerical_context(production_registry(("native-2d",)))
-    return original.model_copy(
-        update={"limits": original.limits.model_copy(update={"output_bytes": 1048576})}
-    )
+    from tests.contracts.test_free_spatial import static_context
+
+    return static_context()
 
 
 class Stream:
@@ -164,6 +161,7 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
 
     # Local SDK fault-model test only; the SDK create call below is replaced.
     monkeypatch.setattr(subject, "require_cloud_execution", lambda *args: None)
+    monkeypatch.setattr(subject, "runtime_wheel", lambda _: (b"reviewed-package", "a" * 64))
 
     observed = {}
 
@@ -242,7 +240,8 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
         assert observed["create"]["name"] == "fea-core-attempt-" + context.attempt_id.hex
         assert observed["context.json"] == bounded_context(context)
         assert b"database_url" not in observed["context.json"]
-        assert observed["command"][1] == ["-I", "/vercel/sandbox/job/runner.py"]
+        assert observed["command"][1] == ["-I", "/vercel/sandbox/job/runner.py", "a" * 64]
+        assert observed["runtime.whl"] == b"reviewed-package"
     assert observed["destroy"] == {"delete_orphan_snapshots": False}
 
 
@@ -259,6 +258,9 @@ def test_denied_reservation_never_calls_sdk_and_retains_orphan_fence(
         raise AssertionError("No VM may be created after a rejected reservation")
 
     monkeypatch.setattr(sdk, "create_sandbox", forbidden)
+    monkeypatch.setattr(
+        "fea_backend.workers.cloud.sandbox.runtime_wheel", lambda _: (b"reviewed-package", "a" * 64)
+    )
     executor = SandboxExecutor("snap_test", settings=free_compute_settings(), reserve=denied)
     with pytest.raises(BackendError) as e:
         asyncio.run(

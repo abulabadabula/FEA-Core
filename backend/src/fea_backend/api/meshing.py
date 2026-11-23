@@ -30,15 +30,29 @@ def meshing(request: Request) -> RevisionMesher:
 Service = Annotated[RevisionMesher, Depends(meshing)]
 
 
+def bounded_settings(settings: MeshSettings, request: Request) -> MeshSettings:
+    if request.app.state.settings.execution_mode != "vercel":
+        return settings
+    from fea_backend.workers.cloud.policy import MAX_ELEMENTS, MAX_NODES
+
+    return settings.model_copy(
+        update={
+            "max_nodes": min(settings.max_nodes, MAX_NODES),
+            "max_elements": min(settings.max_elements, MAX_ELEMENTS),
+        }
+    )
+
+
 @router.post("/mesh-validation", response_model=MeshBuildResult)
 def validate_mesh(
+    request: Request,
     project_id: UUID,
     revision_id: UUID,
     settings: MeshSettings,
     identity: Identity,
     service: Service,
 ) -> JSONResponse:
-    value = service.validate(identity, project_id, revision_id, settings)
+    value = service.validate(identity, project_id, revision_id, bounded_settings(settings, request))
     return JSONResponse(
         value.model_dump(mode="json"),
         status_code=200,
@@ -48,6 +62,7 @@ def validate_mesh(
 
 @router.post("/meshes", status_code=201)
 def publish_mesh(
+    request: Request,
     project_id: UUID,
     revision_id: UUID,
     settings: MeshSettings,
@@ -56,7 +71,7 @@ def publish_mesh(
     response: Response,
 ) -> PublishedMesh:
     response.headers["Cache-Control"] = "private, no-store"
-    return service.publish(identity, project_id, revision_id, settings)
+    return service.publish(identity, project_id, revision_id, bounded_settings(settings, request))
 
 
 @router.get("/mesh-capabilities")

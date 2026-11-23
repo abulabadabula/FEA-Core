@@ -324,6 +324,10 @@ def production_registry(
             return Native3DAdapter()
 
         def verify_native3d(adapter: SolverAdapter) -> VerificationReceipt:
+            if offline_receipt:
+                from fea_backend.solvers.native.cloud_receipt import verify_offline
+
+                return verify_offline(adapter)
             from fea_backend.solvers.native.frame3d.verification import verify
 
             return verify(adapter)
@@ -348,6 +352,10 @@ def production_registry(
             return NativeShellAdapter()
 
         def verify_shell(adapter: SolverAdapter) -> VerificationReceipt:
+            if offline_receipt:
+                from fea_backend.solvers.native.cloud_receipt import verify_offline
+
+                return verify_offline(adapter)
             from fea_backend.solvers.native.shell.verification import verify
 
             return verify(adapter)
@@ -374,6 +382,10 @@ def production_registry(
             return NativeConnected3DAdapter()
 
         def verify_connected(adapter: SolverAdapter) -> VerificationReceipt:
+            if offline_receipt:
+                from fea_backend.solvers.native.cloud_receipt import verify_offline
+
+                return verify_offline(adapter)
             from fea_backend.solvers.native.connected3d.verification import verify
 
             return verify(adapter)

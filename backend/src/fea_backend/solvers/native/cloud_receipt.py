@@ -13,6 +13,7 @@ from fea_backend.solvers.base import SolverAdapter
 from fea_backend.solvers.registry import capabilities_hash
 
 MANIFEST = Path(__file__).with_name("cloud_receipt.json")
+SPATIAL_ENGINES = {"native-3d", "native-shell-3d", "native-connected-3d"}
 
 
 def source_hashes() -> dict[str, str]:
@@ -45,6 +46,12 @@ def manifest() -> dict[str, Any]:
             json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
         ):
             raise ValueError("Qualification evidence differs")
+        if set(value.get("spatial", {})) != SPATIAL_ENGINES:
+            raise ValueError("Spatial qualification missing")
+        for record in value["spatial"].values():
+            if record["receipt"]["evidence_hash"] != digest(record["evidence_json"].encode()):
+                raise ValueError("Spatial qualification evidence differs")
+            json.loads(record["evidence_json"])
         return dict(value)
     except (OSError, ValueError, KeyError, TypeError):
         raise BackendError(
@@ -53,8 +60,15 @@ def manifest() -> dict[str, Any]:
 
 
 def verify_offline(adapter: SolverAdapter) -> VerificationReceipt:
-    receipt = VerificationReceipt.model_validate(manifest()["receipt"])
     caps = adapter.capabilities()
+    fixed = manifest()
+    if caps.engine == "native-2d":
+        value = fixed["receipt"]
+    elif caps.engine in SPATIAL_ENGINES:
+        value = fixed["spatial"][caps.engine]["receipt"]
+    else:
+        raise BackendError("CAPABILITY_VERIFICATION_FAILED", "Unqualified cloud engine")
+    receipt = VerificationReceipt.model_validate(value)
     if receipt.capabilities_hash != capabilities_hash(caps) or set(receipt.rule_ids) != {
         r.rule_id for r in caps.verified_rules
     }:

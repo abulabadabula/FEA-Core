@@ -12,6 +12,7 @@ from fea_backend.application.security.service import AuthorizationService
 from fea_backend.domain.compilation import CompileSettings
 from fea_backend.domain.contracts import AnalysisPlan, PlanInput, PlanPreview, SolverCapabilities
 from fea_backend.domain.migrations import load_canonical
+from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.planning import ResourceLimits
 from fea_backend.domain.queries import FrozenPlan
 from fea_backend.domain.results import PostprocessSettings
@@ -28,10 +29,12 @@ class AnalysisPlanService:
         registry: SolverRegistry,
         limits: Callable[[UUID], ResourceLimits],
         artifacts: ArtifactService | None = None,
+        request_policy: Callable[[CanonicalModel, PlanInput], PlanInput] | None = None,
     ) -> None:
         self.authorization, self.work = authorization, work
         self.registry, self.limits = registry, limits
         self.mesh_inputs = MeshInputs(artifacts) if artifacts is not None else None
+        self.request_policy = request_policy
 
     def require_mesh_available(
         self, identity: AuthenticatedIdentity, project_id: UUID, plan: "AnalysisPlan"
@@ -97,6 +100,8 @@ class AnalysisPlanService:
         with self.work(scope) as uow:
             snapshot = uow.revisions.get(scope, revision_id)
         model = load_canonical(json.loads(snapshot.canonical_json)["model"])
+        if self.request_policy is not None:
+            request = self.request_policy(model, request)
         binding = None
         if request.settings.mesh is not None:
             if self.mesh_inputs is None:
@@ -128,6 +133,8 @@ class AnalysisPlanService:
                     )
                 )
             )
+        if self.request_policy is not None:
+            request = self.request_policy(model, request)
         return Planner(self.registry).preview(
             model,
             revision_id,

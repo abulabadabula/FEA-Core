@@ -153,6 +153,10 @@ def create_app(
         )
 
         assert analysis_plan_service is not None
+        if config.execution_mode == "vercel" and config.cloud_analysis_enabled:
+            from fea_backend.workers.cloud.policy import bounded_request
+
+            analysis_plan_service.request_policy = bounded_request
         job_service = JobService(
             authorization,
             lambda scope: PostgresUnitOfWork(

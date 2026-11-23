@@ -79,7 +79,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [history, setHistory] = useState<JobPage | null>(null);
   const [error, setError] = useState('');
   const [issues, setIssues] = useState<LocatedIssue[]>([]);
-  const [freeBudget, setFreeBudget] = useState<{ accepting: boolean; profile_valid: boolean; resource_available: boolean; limits: { account_day: number; global_day: number; global_month: number }; remaining: { account_day: number; global_day: number; global_month: number } } | null>(null);
+  const [freeBudget, setFreeBudget] = useState<{ profile?: string; accepting: boolean; profile_valid: boolean; resource_available: boolean; limits: { account_day: number; global_day: number; global_month: number; dofs?: number; nodes?: number; elements?: number; case_count?: number }; remaining: { account_day: number; global_day: number; global_month: number } } | null>(null);
   const [capabilities, setCapabilities] = useState<SolverCapabilities[]>([]);
   const [reviewChoice, setReviewChoice] = useState('');
   const [busy, setBusy] = useState(false);

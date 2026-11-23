@@ -15,10 +15,16 @@ def approved_sources(project: Path) -> list[tuple[Path, bytes]]:
     runtime = project / "runtime"
     release = json.loads((runtime / "release.json").read_text(encoding="utf-8"))
     if (
-        release.get("schema") != "fea-runtime-artifact/1"
+        release.get("schema") not in {"fea-runtime-artifact/1", "fea-runtime-artifact/2"}
         or release.get("wheel") != "fea_backend-0.1.0-py3-none-any.whl"
     ):
         raise RuntimeError("Invalid pinned runtime artifact descriptor")
+    if release["schema"] == "fea-runtime-artifact/2" and (
+        release.get("delivery") != "reviewed-wheel-on-approved-dependencies/1"
+        or release.get("dependency_snapshot_wheel_sha256")
+        != "77b5e88f1ede1bdaf873f24dfe9d31dce05919c4a9e0cd0b2cd0e1bd928fd596"
+    ):
+        raise RuntimeError("Unreviewed runtime dependency image")
     if os.environ.get("FEA_CLOUD_ANALYSIS_ENABLED", "").lower() == "true" and (
         os.environ.get("FEA_CLOUD_SNAPSHOT_ID") != release["snapshot_id"]
     ):

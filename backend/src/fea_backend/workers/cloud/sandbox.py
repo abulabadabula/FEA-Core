@@ -22,7 +22,13 @@ from fea_backend.domain.execution import (
 from fea_backend.domain.models import Contract
 from fea_backend.errors import BackendError
 from fea_backend.workers.cloud import sandbox_runner
-from fea_backend.workers.cloud.policy import require_cloud_execution
+from fea_backend.workers.cloud.artifact import runtime_wheel
+from fea_backend.workers.cloud.policy import (
+    MAX_DOFS,
+    STATIC_ENGINES,
+    bounded_model,
+    require_cloud_execution,
+)
 from fea_backend.workers.runner.numerical import validate_output
 
 if TYPE_CHECKING:
@@ -56,11 +62,26 @@ class Receipt(Contract):
 
 def bounded_context(context: SolveContext) -> bytes:
     limits = context.limits
+    bounded_model(context.model)
+    execution = context.plan.execution
+    dofs = 300 if context.model.dimension == 2 else MAX_DOFS
+    if context.mesh is not None:
+        if context.mesh.generation is not None:
+            bounded_model(context.mesh.generation.generated_model)
+        if (
+            len(context.mesh.dof_map.entries) > dofs
+            or context.mesh.settings.max_nodes > 1000
+            or context.mesh.settings.max_elements > 2000
+        ):
+            raise BackendError("CLOUD_MODEL_LIMIT", "Frozen mesh exceeds free static limits")
     if (
-        context.plan.solver.engine != "native-2d"
+        context.plan.solver.engine not in STATIC_ENGINES
+        or (context.model.dimension == 2) != (context.plan.solver.engine == "native-2d")
         or context.plan.request.kind != "linear_static"
-        or context.mesh is not None
-        or len(context.model.nodes) * 3 > 300
+        or len(context.plan.request.case_ids) != 1
+        or execution is None
+        or execution.budgets.max_dofs > dofs
+        or (context.model.dimension == 2 and len(context.model.nodes) * 3 > 300)
         or limits.wall_seconds > 30
         or limits.cpu_seconds > 30
         or limits.memory_mib > 512
@@ -162,6 +183,7 @@ class SandboxExecutor:
         progress: Callable[[ProgressEvent], None],
     ) -> ProcessMeasurements:
         require_cloud_execution(self.settings)
+        wheel, wheel_sha256 = runtime_wheel(self.snapshot_id)
         if self.reserve is None:
             raise BackendError("CLOUD_ALLOCATION_DENIED", "Durable attempt reservation required")
         # A rejected/unknown repeated reservation must not release an earlier orphan hold.
@@ -207,12 +229,13 @@ class SandboxExecutor:
                         await runtime.fs.mkdir(ROOT)
                         async with runtime.fs.batch(cwd=ROOT) as batch:
                             batch.write_bytes("context.json", data, mode=0o600)
+                            batch.write_bytes("runtime.whl", wheel, mode=0o600)
                             batch.write_bytes(
                                 "runner.py", Path(sandbox_runner.__file__).read_bytes(), mode=0o600
                             )
                         command = await runtime.create_command(
                             sandbox_runner.PYTHON,
-                            ["-I", ROOT + "/runner.py"],
+                            ["-I", ROOT + "/runner.py", wheel_sha256],
                             cwd=ROOT,
                             kill_after=40,
                             stdout=subprocess.DEVNULL,

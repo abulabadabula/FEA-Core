@@ -201,6 +201,16 @@ try {
     assert.equal(await page.evaluate(()=>window.__calls.downloads),1);
     checks.push(`${dimension}: ${amplitude} displacement multiplier fits the original canvas; popup has controls only; scaling reuses memory`);
   }
+  await page.evaluate(() => localStorage.clear()); // Only this loopback fixture origin.
+  await page.goto(origin + '/__analysis-ui?module=3d-cloud-static', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('button', { name: 'Analyze', exact: true }).click();
+  await page.getByRole('menuitem', { name: 'Run Analysis…', exact: true }).click();
+  await page.getByRole('heading', { name: 'Run analysis', exact: true }).waitFor();
+  await page.getByText('Runtime and free-tier limits', { exact: true }).click();
+  await page.getByText('Free cloud: 2D/3D linear static', { exact: false }).waitFor();
+  assert.ok((await page.getByText('3D: supported frames, plates/shells', { exact: false }).innerText()).includes('1000 source and meshed nodes'));
+  assert.equal(await page.evaluate(() => window.__calls.submit), 0);
+  checks.push('free 3D static availability and mesh/DOF/output limits are visible without submitting any job');
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
   await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ checks, errors, blocked, localOnly: true }, null, 2));
   console.log(JSON.stringify({ passed: checks.length, checks, output }));

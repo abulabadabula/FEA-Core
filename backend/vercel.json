@@ -10,10 +10,12 @@
   "installCommand": "python runtime/align_release.py && uv sync --frozen --no-dev --no-editable --extra cloud && python vercel_build.py",
   "functions": {
     "main.py": {
-      "maxDuration": 30
+      "maxDuration": 30,
+      "includeFiles": "runtime/{release.json,fea_backend-0.1.0-py3-none-any.whl}"
     },
     "queues/native.py": {
-      "maxDuration": 120
+      "maxDuration": 120,
+      "includeFiles": "runtime/{release.json,fea_backend-0.1.0-py3-none-any.whl}"
     }
   }
 }

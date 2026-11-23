@@ -5,6 +5,17 @@ import { FEAApi } from '../src/lib/backend/api.ts';
 
 const capabilities = [{ engine: 'native-plane-2d', engine_version: '1', adapter_version: '2', verified_rules: [] }];
 const base = { dimension: 2, nodes: [{ id: 'node:1' }], materials: [], sections: [], elements: [{ kind: 'surface', id: 'area:7', formulation: 'plane-stress' }], constraints: [] };
+test('standalone membrane, thin plate and thin shell select the verified spatial connected policy without deleting surfaces', () => {
+  for (const formulation of ['Membrane', 'Plate-Thin', 'Shell-Thin']) {
+    const model = { ...base, dimension: 3, elements: [{ kind: 'surface', id: 'shell:1', formulation }] };
+    const original = JSON.stringify(model);
+    const request = buildStaticPlan(model, capabilities, 'case:1');
+    assert.equal(request.settings.compiler.constraint_policy, 'spatial_rigid_3d');
+    assert.equal(request.settings.compiler.shell_policy, 'planar_surface_cartesian');
+    assert.equal(JSON.stringify(model), original);
+    assert.ok(request.analysis.output_fields.includes('shell_surface_stress'));
+  }
+});
 test('pure Area requests physical plane outputs without member or rotational fields', () => {
   const request = buildStaticPlan(base, capabilities, 'case:1');
   assert.deepEqual(request.analysis.output_fields, ['nodal_translation', 'support_force', 'plane_stress', 'plane_strain']);

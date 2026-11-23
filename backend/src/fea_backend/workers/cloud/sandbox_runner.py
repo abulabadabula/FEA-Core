@@ -12,8 +12,10 @@ import os
 import signal
 import stat
 import subprocess
+import sys
 import time
-from pathlib import Path
+import zipfile
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 ROOT = Path("/vercel/sandbox/job")
@@ -21,6 +23,49 @@ PYTHON = "/vercel/sandbox/backend/.venv/bin/python"
 FILES = frozenset(
     {"outcome.json", "header.json", "raw.json", "fields.bin", "fields.jsonl", "progress.jsonl"}
 )
+
+
+def unpack_runtime(wheel: Path, fingerprint: str, destination: Path) -> None:
+    """Extract a bounded reviewed package, never pip-install or run verification code."""
+    if len(fingerprint) != 64 or any(c not in "0123456789abcdef" for c in fingerprint):
+        raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+    with wheel.open("rb") as stream:
+        data = stream.read(2_097_153)
+    if len(data) > 2_097_152 or hashlib.sha256(data).hexdigest() != fingerprint:
+        raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+    from io import BytesIO
+
+    with zipfile.ZipFile(BytesIO(data)) as archive:
+        members = archive.infolist()
+        if len(members) > 1200 or sum(item.file_size for item in members) > 16_777_216:
+            raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+        names = set()
+        for item in members:
+            relative = PurePosixPath(item.filename)
+            if (
+                relative.is_absolute()
+                or ".." in relative.parts
+                or "\\" in item.filename
+                or ":" in item.filename
+                or item.filename in names
+                or item.flag_bits & 1
+                or stat.S_ISLNK(item.external_attr >> 16)
+            ):
+                raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+            names.add(item.filename)
+        if (
+            not {"fea_backend/__init__.py", "fea_backend/solvers/native/cloud_receipt.json"}
+            <= names
+        ):
+            raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+        destination.mkdir(mode=0o700)
+        for item in members:
+            if not item.filename.startswith("fea_backend/") or item.is_dir():
+                continue
+            target = destination.joinpath(*PurePosixPath(item.filename).parts)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            with target.open("xb") as output:
+                output.write(archive.read(item))
 
 
 def entries(directory: Path, maximum: int) -> tuple[int, list[dict[str, Any]]]:
@@ -175,6 +220,10 @@ def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[st
 
 
 def main() -> None:
+    if len(sys.argv) != 2:
+        raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+    runtime = ROOT / "runtime"
+    unpack_runtime(ROOT / "runtime.whl", sys.argv[1], runtime)
     with (ROOT / "context.json").open("rb") as stream:
         data = stream.read(1048577)
     if len(data) > 1048576:
@@ -191,7 +240,16 @@ def main() -> None:
     ):
         raise ValueError("SOLVE_CONTEXT_INVALID")
     receipt = supervise(
-        [PYTHON, "-I", "-m", "fea_backend.workers.child", str(ROOT / "context.json")],
+        [
+            PYTHON,
+            "-I",
+            "-c",
+            "import runpy,sys;sys.path.insert(0,sys.argv[1]);"
+            "sys.argv=['fea-child',sys.argv[2]];"
+            "runpy.run_module('fea_backend.workers.child',run_name='__main__')",
+            str(runtime),
+            str(ROOT / "context.json"),
+        ],
         limits,
         ROOT,
     )

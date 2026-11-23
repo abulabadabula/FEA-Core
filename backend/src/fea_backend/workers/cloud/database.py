@@ -44,7 +44,7 @@ class CloudJobRepository(PostgresJobRepository):
             )
         ):
             raise BackendError(
-                "CLOUD_PLAN_UNSUPPORTED", "Only free native-2d static analysis is enabled"
+                "CLOUD_PLAN_UNSUPPORTED", "Only bounded native linear-static analysis is enabled"
             )
         job = super().submit(*args, **kwargs)
         # Same transaction as the job/reservation. A failure rolls everything back.
@@ -67,6 +67,16 @@ class CloudUnitOfWork(PostgresUnitOfWork):
 
 
 class CloudQueue(PostgresWorkerQueue):
+    def reserve_runtime_sandbox(self, attempt_id: UUID, snapshot_id: str) -> None:
+        from fea_backend.workers.cloud.artifact import runtime_wheel
+
+        _, fingerprint = runtime_wheel(snapshot_id)
+        with self.transaction() as session:
+            session.execute(
+                text("SELECT fea.free_cloud_reserve_runtime_attempt(:attempt,:snapshot,:runtime)"),
+                {"attempt": attempt_id, "snapshot": snapshot_id, "runtime": fingerprint},
+            )
+
     def reserve_sandbox(self, attempt_id: UUID, snapshot_id: str) -> None:
         with self.transaction() as session:
             session.execute(
