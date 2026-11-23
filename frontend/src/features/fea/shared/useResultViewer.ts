@@ -5,7 +5,7 @@ import type { ComponentExtrema, ResultControl, ResultField, ResultOverview, Revi
 import { buildResultScene, rowIdentity, type ResultScene, type ViewSettings } from './resultGeometry';
 import { loadResultView, probeControl, probeResult, type ViewMetrics } from './resultLoading';
 
-const defaults:ViewSettings={mode:'deformation',caseId:'',field:'nodal_translation',component:'vector',entity:'',scale:100,side:'top',ordinate:'y'};
+const defaults:ViewSettings={mode:'deformation',caseId:'',field:'nodal_translation',component:'vector',entity:'',scale:100,scaleMode:'auto',side:'top',ordinate:'y'};
 export function viewFields(overview:ResultOverview|null,mode:ViewSettings['mode']):string[]{
   const values=[...new Set(overview?.summary.extrema.map(e=>e.field)??[])];
   const order=['member_force','member_moment','member_displacement','member_rotation','member_axial_stress'];
@@ -35,7 +35,7 @@ export function useResultViewer(project:string,identityKey:string,jobId:string|n
   const firstCase=overview?.summary.case_ids[0]??'';
   useEffect(()=>{hide();setSettings({...defaults,caseId:firstCase});return()=>{generation.current++;request.current?.abort();};},[binding,hide,firstCase]);
   const configure=(patch:Partial<ViewSettings>)=>{
-    if(Object.keys(patch).some(key=>key!=='scale'&&key!=='ordinate'))hide();
+    if(Object.keys(patch).some(key=>key!=='scale'&&key!=='scaleMode'&&key!=='ordinate'))hide();
     setSettings(previous=>{
       const next={...previous,...patch};
       if(patch.mode){next.field=viewFields(overview,next.mode)[0]??'';next.component=viewComponents(overview,next,revision?.canonical_model.dimension)[0]??'';}
@@ -105,12 +105,12 @@ export function useResultViewer(project:string,identityKey:string,jobId:string|n
   const scene=useMemo(()=>{
     if(!binding||data?.binding!==binding||!revision)return null;
     try{
-      const geometry=settings.scale===data.settings.scale&&settings.ordinate===data.settings.ordinate?data.initialScene:
-        buildResultScene(revision.canonical_model,data.rows,{...data.settings,scale:settings.scale,ordinate:settings.ordinate});
+      const geometry=settings.scale===data.settings.scale&&settings.scaleMode===data.settings.scaleMode&&settings.ordinate===data.settings.ordinate?data.initialScene:
+        buildResultScene(revision.canonical_model,data.rows,{...data.settings,scale:settings.scale,scaleMode:settings.scaleMode,ordinate:settings.ordinate});
       return {...geometry,resultId:overview?.result_id,revisionId:revision.metadata.revision_id,quality:overview?.quality};
     }
     catch{return null;}
-  },[binding,data,revision,settings.scale,settings.ordinate,overview?.result_id,overview?.quality]);
+  },[binding,data,revision,settings.scale,settings.scaleMode,settings.ordinate,overview?.result_id,overview?.quality]);
   return {dimension:revision?.canonical_model.dimension??3,entities:[...new Set(cache.data?.rows.map(row=>row.entity_id)??[])],settings,configure,load,cancel,hide,select,locate,scene,probe:probe?.binding===binding?probe.row:null,
     status:binding?status:'idle',error:binding?error:'',metrics:binding?metrics:null};
 }

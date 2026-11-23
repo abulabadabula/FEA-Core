@@ -1,3 +1,4 @@
+import { fitResultBounds2D } from '../src/features/fea/shared/resultFit.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -116,4 +117,47 @@ test('exact probes and extrema controls requery original native rows rather than
   const control=beam.overview.summary.extrema.find(e=>e.field==='member_moment'&&e.component==='Mz');
   const native=await probeControl(paged(beam).query,beam.overview,control,control.minimum,new AbortController().signal);
   assert.equal(bits(componentValue(native,'Mz')),bits(control.minimum.value));
+});
+
+
+test('automatic deformation normalizes enormous and tiny native displacement copies without changing source float64 values',()=>{
+  const reference=3; // Native cantilever spans 3 m along X.
+  for(const multiplier of [1e-200,1,1e200]){
+    const rows=structuredClone(beam.rows).map(row=>['nodal_translation','member_displacement'].includes(row.field)?{...row,components:row.components.map(value=>value===null?null:value*multiplier)}:row);
+    const before=structuredClone(rows),scene=buildResultScene(beam.model,rows,{...settings,scaleMode:'auto'});
+    const offsets=scene.markers.filter(marker=>marker.value!==null).map(marker=>Math.hypot(...marker.position.map((value,i)=>value-marker.origin[i])));
+    near(Math.max(...offsets),reference*.12);
+    assert.ok(scene.bounds.every(point=>point.every(Number.isFinite)));
+    assert.deepEqual(rows,before);
+    assert.equal(scene.deformationScale.mode,'auto');
+    near(scene.deformationScale.referenceLength,reference);
+    if(multiplier>1e100)assert.throws(()=>buildResultScene(beam.model,rows,{...settings,scaleMode:'manual',scale:1}),/RESULT_SCALE_INVALID/);
+    else { const manual=buildResultScene(beam.model,rows,{...settings,scaleMode:'manual',scale:1}); const tip=manual.markers.find(marker=>marker.row.field==='nodal_translation'&&marker.row.entity_id==='node:2'); near(tip.position[1]-tip.origin[1],tip.row.components[1]); }
+  }
+});
+
+test('automatic scale follows millimetre and kilometre geometries, selected components and cases',()=>{
+  for(const unitFactor of [1e-6,1,1e6]){
+    const model=structuredClone(beam.model);for(const node of model.nodes)node.coordinates=node.coordinates.map(n=>n*unitFactor);
+    const rows=structuredClone(beam.rows);for(const row of rows)if(row.coordinates)row.coordinates=row.coordinates.map(n=>n*unitFactor);
+    const scene=buildResultScene(model,rows,{...settings,scaleMode:'auto',component:'UY',caseId:'case:reverse'});
+    near(scene.deformationScale.displayedMaximum,3*unitFactor*.12);
+    assert.ok(scene.markers.every(marker=>marker.row.case_id==='case:reverse'));
+    const points=scene.bounds.map(([x,y])=>({x,y})),box=fitResultBounds2D(points,16/9);
+    assert.ok(box.width>0&&box.height>0);near(box.width/box.height,16/9);
+    for(const point of points)assert.ok(point.x>=box.x&&point.x<=box.x+box.width&&point.y>=box.y&&point.y<=box.y+box.height);
+  }
+});
+
+test('automatic scale uses local-to-global displacement vectors and handles zero or unavailable values explicitly',()=>{
+  const spatial=buildResultScene(body.model,body.rows,{...settings,scaleMode:'auto'});
+  const span=spatial.deformationScale.referenceLength;
+  const largest=Math.max(...spatial.markers.filter(m=>m.value!==null).map(m=>Math.hypot(...m.position.map((v,i)=>v-m.origin[i]))));
+  near(largest,span*.12);
+  const rows=structuredClone(beam.rows).map(row=>({...row,components:row.components.map(value=>value===null?null:0)}));
+  const zero=buildResultScene(beam.model,rows,{...settings,scaleMode:'auto'});
+  assert.equal(zero.displayFactor,1);assert.deepEqual(zero.range,[0,0]);assert.ok(zero.markers.every(marker=>marker.position.every((n,i)=>n===marker.origin[i])));
+  const missing=buildResultScene(beam.model,beam.rows,{...settings,scaleMode:'auto',component:'UZ'});
+  assert.equal(missing.range,null);assert.ok(missing.markers.every(marker=>marker.value===null));
+  assert.throws(()=>buildResultScene(beam.model,beam.rows,{...settings,scaleMode:'invalid'}),/RESULT_SCALE_INVALID/);
 });

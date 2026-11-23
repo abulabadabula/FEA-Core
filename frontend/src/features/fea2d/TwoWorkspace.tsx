@@ -1,3 +1,4 @@
+import { fitResultBounds2D } from '@/features/fea/shared/resultFit';
 import { ModelCheckSummary } from '@/features/fea/shared/ModelCheckSummary';
 import { sourceAreaPath } from '@/features/fea/shared/meshDefinition';
 import { MeshPanel } from '@/features/fea/shared/MeshPanel';
@@ -153,12 +154,13 @@ function TwoProject({storageKey}:{storageKey:string}) {
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
     const box=svgRef.current?.getBoundingClientRect();
     const ratio=box&&box.height>0?box.width/box.height:1000/650;
+    if(analysis.viewer.scene){const fitted=fitResultBounds2D(points,ratio);if(fitted)setView(fitted);return;}
     const width=Math.max(200,Math.max(...xs)-Math.min(...xs)+160);
     const height=Math.max(160,Math.max(...ys)-Math.min(...ys)+160);
     const fittedWidth=widthOnly?width:Math.max(width,height*ratio);
     setView({x:(Math.min(...xs)+Math.max(...xs)-fittedWidth)/2,y:(Math.min(...ys)+Math.max(...ys)-fittedWidth/ratio)/2,width:fittedWidth,height:fittedWidth/ratio});
   }
-  const resultKey=analysis.viewer.scene?JSON.stringify([analysis.overview?.result_id,analysis.viewer.scene.settings.mode,analysis.viewer.scene.settings.caseId,analysis.viewer.scene.settings.field,analysis.viewer.scene.settings.component,analysis.viewer.scene.settings.entity,analysis.viewer.scene.settings.side]):'';
+  const resultKey=analysis.viewer.scene?JSON.stringify([analysis.overview?.result_id,analysis.viewer.scene.settings.mode,analysis.viewer.scene.settings.caseId,analysis.viewer.scene.settings.field,analysis.viewer.scene.settings.component,analysis.viewer.scene.settings.entity,analysis.viewer.scene.settings.side,analysis.viewer.scene.settings.scale,analysis.viewer.scene.settings.scaleMode,analysis.viewer.scene.settings.ordinate,analysis.viewer.scene.displayFactor]):'';
   useEffect(()=>{if(resultKey)fit();},[resultKey]);
   function zoom(factor:number){setView(v=>({x:v.x+v.width*(1-factor)/2,y:v.y+v.height*(1-factor)/2,width:v.width*factor,height:v.height*factor}));}
   const point=(id:number)=>{const n=model.nodes.find(n=>n.id===id)!;return modelToCanvas(n.x,n.y);};
@@ -246,7 +248,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
           onClick={e=>{if(analysis.viewer.scene||draggedRef.current)return;if(drawingActive){const node=candidateAt(e.clientX,e.clientY);choosePoint(0,0,node?.id);return;}const p=screenPoint(e.clientX,e.clientY);if(!p)return;const raw=canvasToModel(p.x,p.y),target=tool==='node'&&snapEnabled&&!originMode?snapToGrid(raw.x,raw.y):raw;choosePoint(target.x,target.y);}}>
           <defs><marker id="fea2d-load-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M 0 0 L 6 3 L 0 6 z" fill="#dc2626"/></marker><pattern id="fea2d-grid" width={GRID_STEP*CANVAS_SCALE} height={GRID_STEP*CANVAS_SCALE} x={CANVAS_ORIGIN.x} y={CANVAS_ORIGIN.y} patternUnits="userSpaceOnUse"><path d={`M ${GRID_STEP*CANVAS_SCALE} 0 L 0 0 0 ${GRID_STEP*CANVAS_SCALE}`} fill="none" stroke="#cbd5e1" strokeWidth="0.5" /></pattern></defs>
           <rect x={view.x} y={view.y} width={view.width} height={view.height} fill="white"/>{showGrid&&<rect x={view.x} y={view.y} width={view.width} height={view.height} fill="url(#fea2d-grid)"/>}
-          <path d={`M ${view.x} 600 H ${view.x+view.width} M 40 ${view.y} V ${view.y+view.height}`} stroke="#94a3b8" strokeWidth="1"/><text x="50" y="620" fontSize="12" fill="#64748b">O · X → · Y ↑</text>
+          {!analysis.viewer.scene&&<><path d={`M ${view.x} 600 H ${view.x+view.width} M 40 ${view.y} V ${view.y+view.height}`} stroke="#94a3b8" strokeWidth="1"/><text x="50" y="620" fontSize="12" fill="#64748b">O · X → · Y ↑</text></>}
           <g visibility={analysis.viewer.scene?'hidden':'visible'}>
           {model.areas.map(a=>{const points=a.nodes.map(id=>{const n=model.nodes.find(n=>n.id===id)!;return [n.x,n.y,0];});const outline=sourceAreaPath(points,a.openings,p=>modelToCanvas(p[0],p[1]));return <g key={`a${a.id}`} onClick={e=>{if(tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`area:${a.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><path d={outline.path} fillRule="evenodd" data-testid="area-element" data-area-id={a.id} fill={outline.valid?surfaceStyle(selected('area',a.id)).fill:'none'} fillOpacity={surfaceStyle(selected('area',a.id)).opacity} stroke={surfaceStyle(selected('area',a.id)).edge} strokeWidth="2"/><text x={a.nodes.reduce((s,id)=>s+point(id).x,0)/a.nodes.length} y={a.nodes.reduce((s,id)=>s+point(id).y,0)/a.nodes.length} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">A{a.id}</text></g>;})}
           {model.frames.map(f=>{const a=point(f.nodes[0]),b=point(f.nodes[1]);return <g key={`f${f.id}`} onClick={e=>{if(tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`frame:${f.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth="14"/><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={frameStyle(selected('frame',f.id)).color} strokeWidth={frameStyle(selected('frame',f.id)).width} pointerEvents="none"/><text x={(a.x+b.x)/2+5} y={(a.y+b.y)/2-6} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">F{f.id}</text></g>;})}
@@ -262,7 +264,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
             <circle cx={p.x} cy={p.y} r="11" fill="transparent"/><circle cx={p.x} cy={p.y} r="4.5" fill={selected('node',n.id)||pending.includes(n.id)?'#f97316':'#0f172a'} pointerEvents="none"/><text x={p.x+8} y={p.y-8} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">N{n.id}</text>
           </g>;})}
           </g>
-          {analysis.viewer.scene&&<ResultLayer scene={analysis.viewer.scene} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{analysis.openResults();void analysis.viewer.select(row);}}/>}
+          {analysis.viewer.scene&&<ResultLayer pixelsPerUnit={(svgRef.current?.clientWidth||view.width)/view.width} scene={analysis.viewer.scene} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{analysis.openResults();void analysis.viewer.select(row);}}/>}
           {gridPreview&&<g data-testid="grid-snap-preview" data-model-x={gridTarget!.x} data-model-y={gridTarget!.y} pointerEvents="none" transform={`translate(${gridPreview.x} ${gridPreview.y})`}><circle r="7" fill="#dbeafe" stroke="#2563eb" vectorEffect="non-scaling-stroke"/><path d="M -11 0 H 11 M 0 -11 V 11" stroke="#2563eb" vectorEffect="non-scaling-stroke"/></g>}
           {drawingActive&&<DrawingFeedback points={pending.filter(id=>model.nodes.some(n=>n.id===id)).map(point)} pointer={previewPointer} candidate={candidate} area={tool==='area'} pixelScale={Math.abs(svgRef.current?.getScreenCTM()?.a??1)}/> }
         </svg>

@@ -320,7 +320,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
         {([['visualization', 'Model visualization'], ['table', 'Data table'], ['export', 'Export']] as const).map(([id, label]) => <Button key={id} size="sm" variant={resultMode === id ? 'default' : 'outline'} aria-pressed={resultMode === id} onClick={() => setResultMode(id)}>{label}</Button>)}
       </nav>
       {a.resultData.data && <div hidden={resultMode !== 'visualization'}><StaticResultControls viewer={a.viewer} overview={a.overview} oldResult={a.oldResult}/></div>}
-      {resultMode === 'visualization' && a.viewer.scene && <Button size="sm" onClick={() => a.setOpen(false)}>View on model canvas</Button>}
+      {resultMode === 'visualization' && a.viewer.scene && <Button disabled={a.viewer.status==='loading'||a.viewer.status==='probing'} size="sm" onClick={() => a.setOpen(false)}>Show on model canvas</Button>}
 
       {a.resultData.data && <div hidden={resultMode !== 'export'}><ResultExportPanel overview={a.overview} data={a.resultData.data} active={resultMode === 'export'}/></div>}
 

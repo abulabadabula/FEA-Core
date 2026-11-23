@@ -1,3 +1,4 @@
+import type { ResultScene } from './resultGeometry';
 const fields: Record<string, string> = {
   nodal_translation: 'Joint displacements', nodal_rotation: 'Joint rotations', support_force: 'Support reactions — forces', support_moment: 'Support reactions — moments',
   member_force: 'Member forces', member_moment: 'Member moments', member_displacement: 'Member displacements', member_rotation: 'Member rotations', member_axial_stress: 'Member axial stress',
@@ -16,4 +17,12 @@ export function displayNumber(value: number | null, factor = 1) {
   if (value === null) return 'n/a';
   const converted = value * factor, magnitude = Math.abs(converted);
   return magnitude > 0 && (magnitude < 1e-4 || magnitude >= 1e7) ? converted.toExponential(4) : converted.toLocaleString('en-US', { maximumSignificantDigits: 9 });
+}
+
+export function deformationScaleLabel(scene: ResultScene) {
+  const automatic = scene.deformationScale?.mode === 'auto';
+  const factor = scene.displayFactor;
+  const ratio = scene.deformationScale;
+  const value = Number.isFinite(factor) ? displayNumber(factor) : ratio && ratio.maximumDisplacement > 0 ? `10^${(Math.log10(ratio.displayedMaximum) - Math.log10(ratio.maximumDisplacement)).toFixed(2)}` : 'n/a';
+  return `${automatic ? 'Automatic' : 'Manual'} display × ${value}${automatic ? scene.range === null ? ' · no available displacement' : ratio?.maximumDisplacement === 0 ? ' · zero displacement' : ' · max drawn displacement = 12% of model size' : ''}`;
 }

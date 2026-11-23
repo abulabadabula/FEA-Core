@@ -67,13 +67,16 @@ try {
   await page.evaluate(() => window.__complete());
   await dialog.getByRole('heading', { name: 'Analysis results', exact: true }).waitFor();
   assert.equal(await dialog.getByRole('button', { name: 'Submit reviewed plan', exact: true }).count(), 0);
-  await dialog.getByLabel('Result graph preview', { exact: true }).waitFor();
+  await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).waitFor();
+  assert.equal(await dialog.getByLabel('Frozen result geometry', { exact: true }).count(), 0);
   assert.ok((await dialog.getByLabel('Result memory status', { exact: true }).innerText()).includes('ready in memory'));
   await page.screenshot({ path: path.join(output, 'memory-visualization.png') });
   await dialog.getByLabel('Result view mode', { exact: true }).selectOption('diagram');
-  await page.waitForFunction(() => document.querySelector('[aria-label="Result graph preview"]')?.textContent?.includes('Member forces diagram'));
+  await page.waitForFunction(() => document.querySelector('[aria-label="Result view status"]')?.textContent?.startsWith('ready'));
+  assert.equal(await dialog.getByLabel('Result view field', { exact: true }).inputValue(), 'member_force');
   await dialog.getByLabel('Result view field', { exact: true }).selectOption('member_moment');
-  await page.waitForFunction(() => document.querySelector('[aria-label="Result graph preview"]')?.textContent?.includes('Member moments diagram'));
+  await page.waitForFunction(() => document.querySelector('[aria-label="Result view status"]')?.textContent?.startsWith('ready'));
+  assert.equal(await dialog.getByLabel('Result view field', { exact: true }).inputValue(), 'member_moment');
   await page.screenshot({ path: path.join(output, 'memory-moment.png') });
   await dialog.getByLabel('Result view mode', { exact: true }).selectOption('deformation');
   await dialog.getByLabel('Result view component', { exact: true }).selectOption('UY');
@@ -162,6 +165,40 @@ try {
     await dialog.getByRole('heading', { name: 'Analysis results', exact: true }).waitFor();
     await page.keyboard.press('Escape');
     checks.push(`${dimension}: popup checks, left entity inspection, shared results menu, eight-action toolbar`);
+  }
+  for (const dimension of ['2d', '3d']) for (const amplitude of [1e-12, 1e12]) {
+    await page.goto(origin + `/__analysis-ui?module=${dimension}-result&amplitude=${amplitude}`, { waitUntil: 'domcontentloaded' });
+    await page.getByRole('button', { name: 'Tools', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).waitFor();
+    assert.equal(await dialog.locator('[aria-label="Frozen result geometry"]').count(), 0);
+    assert.equal(await dialog.getByLabel('Deformation scale mode', { exact: true }).inputValue(), 'auto');
+    await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).click();
+    assert.equal(await page.getByRole('dialog').count(), 0);
+    const graph = page.getByLabel('Frozen result geometry', { exact: true });
+    await graph.waitFor();
+    assert.equal(await graph.getAttribute('data-scale-mode'), 'auto');
+    const markers = graph.locator('[data-result-sample="true"]'); await markers.first().waitFor();
+    const measured = await markers.evaluateAll(elements => {
+      const available = elements.filter(e => e.getAttribute('data-value') !== 'n/a');
+      const offsets = available.map(e => { const a=e.getAttribute('data-origin').split(',').map(Number),b=e.getAttribute('data-position').split(',').map(Number);return Math.hypot(...a.map((v,i)=>b[i]-v)); });
+      const bounds = elements.map(e => {const b=e.getBoundingClientRect();return [b.x,b.y,b.width,b.height];});
+      return { maximum: Math.max(...offsets), positionsFinite: elements.every(e => e.getAttribute('data-position').split(',').map(Number).every(Number.isFinite)), bounds };
+    });
+    assert.ok(measured.maximum>0&&measured.positionsFinite);
+    const rootBounds = await (dimension==='2d'?page.getByLabel('2D finite element XY canvas',{exact:true}):graph).boundingBox();
+    for(const [x,y,width,height] of measured.bounds) {assert.ok(width<=16&&height<=16);assert.ok(x>=rootBounds.x-8&&x+width<=rootBounds.x+rootBounds.width+8&&y>=rootBounds.y-8&&y+height<=rootBounds.y+rootBounds.height+8);}
+    await page.screenshot({path:path.join(output,`${dimension}-auto-${amplitude}.png`)});
+    assert.ok((await page.getByLabel('Canvas display scale',{exact:true}).innerText()).includes('Automatic'));
+    // Existing memory is retained while adjusting only the drawing multiplier.
+    await page.getByRole('button', { name: 'Tools', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
+    await dialog.getByRole('button', { name: 'True scale (1:1)', exact: true }).click();
+    await dialog.getByLabel('Result display scale', { exact: true }).fill('0.01');
+    await dialog.getByLabel('Deformation scale mode', { exact: true }).selectOption('auto');
+    await dialog.getByRole('button', { name: 'Show on model canvas', exact: true }).click();
+    assert.equal(await page.evaluate(()=>window.__calls.downloads),1);
+    checks.push(`${dimension}: ${amplitude} displacement multiplier fits the original canvas; popup has controls only; scaling reuses memory`);
   }
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
   await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ checks, errors, blocked, localOnly: true }, null, 2));

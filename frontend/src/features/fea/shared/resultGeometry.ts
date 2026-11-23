@@ -1,10 +1,11 @@
 import type { CanonicalModel, ResultField } from '../../../lib/backend/contracts';
 
 export type Point3 = [number, number, number];
+export const AUTO_DEFORMATION_RATIO = 0.12;
 export type ResultMode = 'deformation' | 'diagram' | 'surface';
 export interface ViewSettings {
   mode: ResultMode; caseId: string; field: string; component: string;
-  entity: string; scale: number; side: 'top' | 'bottom'; ordinate: 'y' | 'z';
+  entity: string; scale: number; scaleMode?: 'auto' | 'manual'; side: 'top' | 'bottom'; ordinate: 'y' | 'z';
 }
 export interface ResultMarker {
   id: string; row: ResultField; origin: Point3; position: Point3;
@@ -16,6 +17,7 @@ export interface ResultScene {
   base: ResultLine[]; lines: ResultLine[]; markers: ResultMarker[];
   range: [number, number] | null; unit: string; displayFactor: number;
   settings: ViewSettings; bounds: Point3[];
+  deformationScale?: { mode: 'auto' | 'manual'; referenceLength: number; maximumDisplacement: number; displayedMaximum: number };
 }
 
 export function probeAxes(scene:ResultScene,probe:ResultField|null):ResultLine[]{
@@ -73,6 +75,7 @@ export function resultColor(value: number | null, maximum: number): string {
 export function buildResultScene(model: CanonicalModel, rows: readonly ResultField[], settings: ViewSettings): ResultScene {
   if (model.nodes.length > 10000 || model.elements.length > 20000 || rows.length > 4000)
     throw new Error('RESULT_VIEW_TOO_LARGE');
+  if (settings.scaleMode !== undefined && !['auto','manual'].includes(settings.scaleMode)) throw new Error('RESULT_SCALE_INVALID');
   if (!Number.isFinite(settings.scale) || settings.scale < 0 || settings.scale > 1e6)
     throw new Error('RESULT_SCALE_INVALID');
   const nodes = new Map(model.nodes.map(n=>[n.id,point(n.coordinates)]));
@@ -106,10 +109,22 @@ export function buildResultScene(model: CanonicalModel, rows: readonly ResultFie
   if(available.some(value=>!Number.isFinite(value)))throw new Error('RESULT_DISPLAY_RANGE_INVALID');
   let lo=Infinity,hi=-Infinity,maximum=0;
   for(const value of available){lo=Math.min(lo,value);hi=Math.max(hi,value);maximum=Math.max(maximum,Math.abs(value));}
-  const factor = settings.mode==='diagram' ? maximum ? span*0.15/maximum*(settings.scale/100) : 0 : settings.scale;
+  const referenceLength = Math.hypot(...spans) || 1;
+  let maximumDisplacement = 0;
+  for (const sample of samples) if (sample.displacement) maximumDisplacement = Math.max(maximumDisplacement, Math.hypot(...sample.displacement));
+  const automatic = settings.mode === 'deformation' && settings.scaleMode === 'auto';
+  const displayedMaximum = automatic ? maximumDisplacement > 0 ? referenceLength * AUTO_DEFORMATION_RATIO : 0 : maximumDisplacement * settings.scale;
+  const deformationFactor = automatic ? maximumDisplacement > 0 ? displayedMaximum / maximumDisplacement : 1 : settings.scale;
+  const factor = settings.mode==='diagram' ? maximum ? span*0.15/maximum*(settings.scale/100) : 0 : deformationFactor;
   const markers: ResultMarker[] = samples.map(({row,origin,value,displacement})=>{
     let position = origin;
-    if (settings.mode==='deformation' && displacement) position=add(origin,displacement,factor);
+    if (settings.mode==='deformation' && displacement) {
+      // Normalize first so extreme finite displacements cannot overflow or underflow
+      // during automatic scaling. The original values and rows are never changed.
+      position=automatic && maximumDisplacement>0
+        ? origin.map((value,i)=>value+(displacement[i]/maximumDisplacement)*displayedMaximum) as Point3
+        : add(origin,displacement,factor);
+    }
     if (settings.mode==='diagram' && value!==null && row.local_axes)
       position=add(origin,point(row.local_axes[settings.ordinate==='y'?1:2]),value*factor);
     return {id:rowIdentity(row),row,origin,position,value,color:resultColor(value,maximum)};
@@ -134,5 +149,6 @@ export function buildResultScene(model: CanonicalModel, rows: readonly ResultFie
       lines.push({id:'ordinate:'+marker.id,points:[marker.origin,marker.position],color:marker.color});
   }
   return {base,lines,markers,settings:{...settings},unit:settings.mode==='deformation'?'m':source[0]?.unit??'',
+    deformationScale:settings.mode==='deformation'?{mode:automatic?'auto':'manual',referenceLength,maximumDisplacement,displayedMaximum}:undefined,
     range:available.length?[lo,hi]:null,displayFactor:factor,bounds:[...coordinates,...markers.map(m=>m.position)]};
 }

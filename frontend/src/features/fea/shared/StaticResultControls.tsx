@@ -1,5 +1,4 @@
-import { ResultPreview } from './ResultPreview';
-import { displayNumber, displayUnit, resultFieldLabel, resultComponentLabel, resultEntityLabel } from './resultLabels';
+import { deformationScaleLabel, displayNumber, displayUnit, resultFieldLabel, resultComponentLabel, resultEntityLabel } from './resultLabels';
 import type { ResultOverview } from '@/lib/backend/contracts';
 import { Button } from '@/components/ui/button';
 import { ResultSampling } from './ResultSampling';
@@ -21,12 +20,17 @@ export function StaticResultControls({viewer:v,overview,oldResult}:{viewer:Resul
     {fields.length > 1 && <label className="block">Field<select aria-label="Result view field" className={input} value={s.field} onChange={e=>v.configure({field:e.target.value})}>{fields.map(field=><option key={field} value={field}>{resultFieldLabel(field)}</option>)}</select></label>}
     <label className="block">Component<select aria-label="Result view component" className={input} value={s.component} onChange={e=>v.configure({component:e.target.value})}>{components.map(component=><option key={component} value={component}>{resultComponentLabel(component)}</option>)}</select></label>
     </div>
-    {v.scene && <ResultPreview scene={v.scene} probe={v.probe} onProbe={row => void v.select(row)}/>}
+    <p className="rounded border bg-muted/30 p-3 text-sm">Graphs are drawn on the original model canvas. Choose the result here, then use “Show on model canvas” to return to the drawing.</p>
+    {s.mode==='deformation'&&<div className="space-y-2 rounded border p-3">
+      <label className="block">Deformation scale<select aria-label="Deformation scale mode" className={input} value={s.scaleMode??'manual'} onChange={e=>v.configure({scaleMode:e.target.value as 'auto'|'manual'})}><option value="auto">Automatic — fit the model size</option><option value="manual">Manual multiplier</option></select></label>
+      {s.scaleMode==='auto'?<p className="text-xs text-muted-foreground">Maximum displayed displacement is 12% of the saved model’s bounding-box diagonal. Large displacements are reduced and small displacements magnified. Actual result values do not change.</p>:<label className="block">Displacement multiplier<input aria-label="Result display scale" className={input} type="number" min={0} max={1000000} step="any" value={s.scale} onChange={e=>{const scale=Number(e.target.value);if(Number.isFinite(scale)&&scale>=0&&scale<=1e6)v.configure({scale});}}/></label>}
+      <Button size="sm" variant="outline" onClick={()=>v.configure({scaleMode:'manual',scale:1})}>True scale (1:1)</Button>
+    </div>}
     {working && <p role="status">Updating the graph from memory…</p>}
     <details className="rounded border p-2"><summary className="cursor-pointer text-xs">Object filter, magnification and local axes</summary>
     <div className="mt-2 grid gap-3 sm:grid-cols-2">
     <label className="block">Object<select aria-label="Result view entity" className={input} value={s.entity} onChange={e=>v.configure({entity:e.target.value})}><option value="">All objects</option>{v.entities.map(id=><option key={id} value={id}>{resultEntityLabel(id)}</option>)}</select></label>
-    {s.mode!=='surface'&&<label className="block">Display scale<input aria-label="Result display scale" className={input} type="number" min={0} max={1000000} value={s.scale} onChange={e=>{const scale=Number(e.target.value);if(Number.isFinite(scale)&&scale>=0&&scale<=1e6)v.configure({scale});}}/></label>}
+    {s.mode==='diagram'&&<label className="block">Display scale<input aria-label="Result display scale" className={input} type="number" min={0} max={1000000} value={s.scale} onChange={e=>{const scale=Number(e.target.value);if(Number.isFinite(scale)&&scale>=0&&scale<=1e6)v.configure({scale});}}/></label>}
     {s.mode==='diagram'&&<label className="block">Positive diagram ordinate<select aria-label="Result diagram ordinate" className={input} value={s.ordinate} onChange={e=>v.configure({ordinate:e.target.value as 'y'|'z'})}><option value="y">Frozen local y</option><option value="z">Frozen local z</option></select></label>}
     {s.mode==='surface'&&s.field==='shell_surface_stress'&&<label className="block">Surface side<select aria-label="Result surface side" className={input} value={s.side} onChange={e=>v.configure({side:e.target.value as 'top'|'bottom'})}><option>top</option><option>bottom</option></select></label>}
     </div>
@@ -40,7 +44,7 @@ export function StaticResultControls({viewer:v,overview,oldResult}:{viewer:Resul
     <p>Surface colors show raw integration-point values without cross-element or cross-material smoothing. Local axes and top/bottom refer to the frozen element ordering.</p>
     {v.metrics && <p>{v.metrics.pages} pages · {v.metrics.decodedBytes} decoded bytes · {v.metrics.elapsedMs.toFixed(1)} ms</p>}
     </details>
-    {v.scene&&<p aria-label="Result legend">{resultComponentLabel(v.scene.settings.component)} · {displayUnit(v.scene.unit).label} · range {v.scene.range?`${displayNumber(v.scene.range[0],displayUnit(v.scene.unit).factor)} to ${displayNumber(v.scene.range[1],displayUnit(v.scene.unit).factor)}`:'n/a'}{s.mode==='diagram'&&` · ordinate ${v.scene.displayFactor.toPrecision(7)} m per ${v.scene.unit}`}{s.mode==='deformation'&&` · display × ${s.scale}`} · {s.component==='vector'?'displacement magnitude':'signed values'} · gray n/a</p>}
+    {v.scene&&<p aria-label="Result legend">{resultComponentLabel(v.scene.settings.component)} · {displayUnit(v.scene.unit).label} · range {v.scene.range?`${displayNumber(v.scene.range[0],displayUnit(v.scene.unit).factor)} to ${displayNumber(v.scene.range[1],displayUnit(v.scene.unit).factor)}`:'n/a'}{s.mode==='diagram'&&` · ordinate ${v.scene.displayFactor.toPrecision(7)} m per ${v.scene.unit}`}{s.mode==='deformation'&&` · ${deformationScaleLabel(v.scene)}`} · {s.component==='vector'?'displacement magnitude':'signed values'} · gray n/a</p>}
     {v.scene&&!v.scene.markers.length&&<p>No samples with frozen coordinates match this view.</p>}
     <details><summary>Frozen result controls</summary><p>Across all frozen result cases. Basis: {overview.summary.extrema_basis}. Member polynomial candidates, sampled values and raw shell integration points have different scopes. No smoothed or design-code extremum is implied.</p>
       {overview.summary.extrema.filter(e=>e.field===s.field&&e.component===s.component).map(e=><div key={e.field+e.component} className="space-y-1 border-t py-1">{(['minimum','maximum'] as const).map(side=><div key={side}>{side} {exactValue(e[side].value)} {e.unit} · {e[side].case_id} · {e[side].entity_id}{e[side].station!=null&&` · ${e[side].station} m`}<Button size="sm" variant="outline" onClick={()=>void v.locate(e,e[side])}>{`Probe ${side} control`}</Button></div>)}</div>)}

@@ -101,16 +101,19 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
       const direct = directRef.current;
       if (direct && directGPU.current?.geometry === direct.geometry) directGPU.current.update(direct.frame, direct.scale);
       const modal = modalRef.current, geometry = modal?.geometry;
-      const bounds = direct ? new THREE.Box3().setFromObject(objects) : spectrumRef.current ? new THREE.Box3().setFromPoints(spectrumRef.current.nodes.map(n => new THREE.Vector3(...n.position))) : geometry && modal ? new THREE.Box3().setFromPoints(geometry.nodes.flatMap(n => {
+      const result = resultRef.current;
+      const bounds = result && !direct && !spectrumRef.current && !geometry ? new THREE.Box3().setFromPoints(result.bounds.map(p=>new THREE.Vector3(...p))) : direct ? new THREE.Box3().setFromObject(objects) : spectrumRef.current ? new THREE.Box3().setFromPoints(spectrumRef.current.nodes.map(n => new THREE.Vector3(...n.position))) : geometry && modal ? new THREE.Box3().setFromPoints(geometry.nodes.flatMap(n => {
         const amplitude = geometry.span * modal.motion.current.amplitude / 100;
         return [-1, 1].map(sign => new THREE.Vector3(...n.origin.map((v, i) => v + sign * amplitude * Math.abs(n.translation[i])) as [number,number,number]));
       })) : new THREE.Box3().setFromObject(objects);
       const center = bounds.isEmpty() ? new THREE.Vector3() : bounds.getCenter(new THREE.Vector3());
-      const size = bounds.isEmpty() ? 12 : Math.max(bounds.getSize(new THREE.Vector3()).length(), 4);
+      const extent = bounds.isEmpty() ? 0 : bounds.getSize(new THREE.Vector3()).length();
+      const resultFitting = !!result && !direct && !spectrumRef.current && !geometry;
+      const size = bounds.isEmpty() ? 12 : resultFitting ? extent || 1 : Math.max(extent, 4);
       const vector = direction.current === 'XY' ? new THREE.Vector3(0,0,1) : direction.current === 'XZ' ? new THREE.Vector3(0,-1,0) : direction.current === 'YZ' ? new THREE.Vector3(1,0,0) : new THREE.Vector3(1,-1,1).normalize();
       camera.up.set(0,direction.current === 'XY' ? 1 : 0,direction.current === 'XY' ? 0 : 1);
       camera.position.copy(center).addScaledVector(vector,size*1.8/Math.min(1,camera.aspect));
-      camera.near = Math.max(0.001,size/10000); camera.far = Math.max(10000,size*100); camera.updateProjectionMatrix();
+      camera.near = resultFitting ? Math.max(Number.MIN_VALUE,size/10000) : Math.max(0.001,size/10000); camera.far = resultFitting ? size*100 : Math.max(10000,size*100); camera.updateProjectionMatrix();
       controls.target.copy(center); controls.update();
     };
     const resize = new ResizeObserver(() => {
@@ -278,7 +281,7 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
       });
     }
   }, [model,selected,showLabels,showAssignments,resultScene,resultProbe,modalViewer?.geometry,spectrumMap,directMotion?.geometry]);
-  const resultKey=resultScene?JSON.stringify([resultScene.settings.mode,resultScene.settings.caseId,resultScene.settings.field,resultScene.settings.component,resultScene.settings.entity,resultScene.settings.side,pdeltaMember?.analysisId]):'';
+  const resultKey=resultScene?JSON.stringify([resultScene.settings.mode,resultScene.settings.caseId,resultScene.settings.field,resultScene.settings.component,resultScene.settings.entity,resultScene.settings.side,resultScene.resultId,resultScene.settings.scale,resultScene.settings.scaleMode,resultScene.settings.ordinate,resultScene.displayFactor,pdeltaMember?.analysisId]):'';
   useEffect(()=>{if(resultKey)fit.current();},[resultKey]);
   useEffect(() => { if (spectrumMap) fit.current(); }, [spectrumMap]);
   useEffect(() => { if (directMotion?.geometry) fit.current(); }, [directMotion?.geometry]);
@@ -290,7 +293,7 @@ export function ThreeViewport({ model, selected, onPick, fitVersion, view, showL
     {!pdeltaDeformation&&directMotion&&<div role="status" className="pointer-events-none absolute bottom-3 left-3 max-w-[90%] rounded bg-white/95 p-2 text-xs text-slate-700">Direct nonlinear history / sampled relative displacement<br/>Frozen revision {directMotion.revisionId}<br/>Internal step {directMotion.frame.step}; time {directMotion.frame.time.toPrecision(12)} s; display scale {directMotion.scale}<br/>Grey: original; blue: nodal chords. Between-node curvature and hinge rotations are not interpolated.</div>}
 
     {!directMotion&&spectrumMap && <SpectrumPeakLayer scene={spectrumMap} points={spectrumPoints} probe={spectrumProbe} onProbe={onSpectrumProbe} oldResult={oldResult}/>}
-    {!directMotion&&!spectrumMap&&resultScene&&<><svg className="pointer-events-none absolute inset-0 h-full w-full" aria-label="Frozen result geometry" data-result-id={resultScene.resultId} data-revision-id={resultScene.revisionId}>{resultPoints.map(p=>{
+    {!directMotion&&!spectrumMap&&resultScene&&<><svg className="pointer-events-none absolute inset-0 h-full w-full" aria-label="Frozen result geometry" data-result-id={resultScene.resultId} data-revision-id={resultScene.revisionId} data-result-mode={resultScene.settings.mode} data-result-field={resultScene.settings.field} data-scale-mode={resultScene.deformationScale?.mode??'manual'} data-display-factor={resultScene.displayFactor}>{resultPoints.map(p=>{
       const marker=resultScene.markers[p.index];return marker&&marker.id===p.id?<ResultSample key={p.id} marker={marker} position={p} selected={!!resultProbe&&rowIdentity(resultProbe)===p.id} onProbe={row=>onResultProbe?.(row)}/>:null;
     })}</svg>{pdeltaMember ? <div role="status" className="pointer-events-none absolute bottom-3 left-3 max-w-[90%] rounded bg-white/95 p-2 text-xs text-slate-700">P-Delta / signed local generalized end actions<br/>{pdeltaMember.sourceId} · {pdeltaMember.analysisId}<br/>Frozen revision {pdeltaMember.revisionId}; case {pdeltaMember.settings.caseId}<br/>{pdeltaMember.settings.component} ({pdeltaMember.unit}); positive ordinate local {pdeltaMember.settings.ordinate}<br/>Red positive; blue negative. End values only; no interpolation.</div> : <ResultCaption scene={resultScene} oldResult={oldResult}/>}</>}
     {!directMotion&&!spectrumMap&&modalViewer?.geometry && <>
