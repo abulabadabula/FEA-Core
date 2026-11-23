@@ -28,6 +28,11 @@ export function TwoObjectInspector({model,selection,onCommit,onDelete,onSelectNo
   const element=frame??area;
   const update=(action:(next:Model2D)=>void)=>{const next=structuredClone(draft);action(next);setDraft(next);setMessage('');};
   const definitions=draft.definitions??defaultDefinitions2D();
+  const materialId=element?.materialSource?.id??'';
+  const sectionId=element?.sectionSource?.id??'';
+  const sectionOptions=frame?library.sections:definitions.areaSections;
+  const missingMaterial=!!materialId&&!library.materials.some(item=>item.id===materialId);
+  const missingSection=!!sectionId&&!sectionOptions.some(item=>String(item.id)===sectionId);
   const loads=(draft.loads??[]).filter(l=>l.target===`${type}:${id}`);
   const coordinates=(ids:number[])=>ids.map(id=>draft.nodes.find(n=>n.id===id)!);
   const length=frame?Math.hypot(...(['x','y'] as const).map(axis=>coordinates(frame.nodes)[1][axis]-coordinates(frame.nodes)[0][axis])):0;
@@ -47,8 +52,32 @@ export function TwoObjectInspector({model,selection,onCommit,onDelete,onSelectNo
     }} title={node?`Node N${id}`:frame?`Frame F${id}`:`Area A${id}`}
     geometry={node?<>{(['x','y'] as const).map(axis=><PropertyNumber key={axis} label={`${axis.toUpperCase()} (${unit})`} value={node[axis]*factor} onChange={value=>update(m=>{m.nodes.find(n=>n.id===id)![axis]=value/factor;})}/>)}</>:null}
     constraints={node?<fieldset className="space-y-2"><legend className="text-xs">Restrained DOFs</legend><div className="grid grid-cols-3 gap-2">{(['ux','uy','rz'] as const).map(dof=><label key={dof} className="flex items-center gap-1 text-xs"><input aria-label={`Restrained DOFs ${dof.toUpperCase()}`} type="checkbox" checked={node.restraints[dof]} onChange={e=>update(m=>{m.nodes.find(n=>n.id===id)!.restraints[dof]=e.target.checked;})}/>{dof.toUpperCase()}</label>)}</div><div className="flex flex-wrap gap-1">{['Fixed','Pinned','Roller Y','Roller X','Free'].map(preset=><button key={preset} className="rounded border px-2 py-1 text-xs" onClick={()=>update(m=>{m.nodes.find(n=>n.id===id)!.restraints={ux:['Fixed','Pinned','Roller X'].includes(preset),uy:['Fixed','Pinned','Roller Y'].includes(preset),rz:preset==='Fixed'};})}>{preset}</button>)}</div></fieldset>:frame?<fieldset className="space-y-2"><legend>Local end releases</legend>{(['I','J'] as const).map(end=><label key={end} className="flex items-center gap-2"><input type="checkbox" aria-label={`End ${end} local RZ release`} checked={(end==='I'?frame.releasesI:frame.releasesJ)?.includes('RZ')??false} onChange={e=>update(m=>{m.frames.find(f=>f.id===id)![end==='I'?'releasesI':'releasesJ']=e.target.checked?['RZ']:[];})}/>End {end} · RZ</label>)}</fieldset>:null}
-    material={element?<PropertyField label="Choose material type"><select aria-label="Assigned material" className={propertyInputStyle} value="" onChange={e=>{const value=library.materials.find(m=>m.id===e.target.value);if(value)update(m=>assignMaterial((type==='frame'?m.frames:m.areas).find(v=>v.id===id)!,value));}}><option value="">Choose material…</option>{library.materials.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></PropertyField>:null}
-    section={element?<PropertyField label="Choose section type"><select aria-label="Assigned section" className={propertyInputStyle} value="" onChange={e=>update(m=>{if(frame){const section=library.sections.find(s=>s.id===e.target.value);const material=library.materials.find(v=>v.id===section?.materialId);if(section&&material)assignFrameSection(m.frames.find(v=>v.id===id)!,section,material);}else{const section=definitions.areaSections.find(s=>String(s.id)===e.target.value);if(section)assignAreaSection(m.areas.find(v=>v.id===id)!,section);}})}><option value="">Choose section…</option>{(frame?library.sections:definitions.areaSections).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></PropertyField>:null}
+    material={element?<PropertyField label="Choose material type">
+      <select aria-label="Assigned material" className={propertyInputStyle} value={materialId} onChange={event=>{
+        const material=library.materials.find(item=>item.id===event.target.value);
+        if(material)update(next=>assignMaterial((type==='frame'?next.frames:next.areas).find(item=>item.id===id)!,material));
+      }}>
+        <option value="" disabled>Choose material…</option>
+        {missingMaterial&&<option value={materialId} disabled>{element.materialSource!.name} (saved values)</option>}
+        {library.materials.map(material=><option key={material.id} value={material.id}>{material.name}</option>)}
+      </select>
+    </PropertyField>:null}
+    section={element?<PropertyField label="Choose section type">
+      <select aria-label="Assigned section" className={propertyInputStyle} value={sectionId} onChange={event=>update(next=>{
+        if(frame){
+          const section=library.sections.find(item=>item.id===event.target.value);
+          const material=library.materials.find(item=>item.id===section?.materialId);
+          if(section&&material)assignFrameSection(next.frames.find(item=>item.id===id)!,section,material);
+        }else{
+          const section=definitions.areaSections.find(item=>String(item.id)===event.target.value);
+          if(section)assignAreaSection(next.areas.find(item=>item.id===id)!,section);
+        }
+      })}>
+        <option value="" disabled>Choose section…</option>
+        {missingSection&&<option value={sectionId} disabled>{element.sectionSource!.name} (saved values)</option>}
+        {sectionOptions.map(section=><option key={section.id} value={section.id}>{section.name}</option>)}
+      </select>
+    </PropertyField>:null}
     loads={<>{!loads.length&&<p className="text-xs text-muted-foreground">None assigned.</p>}{loads.map(load=><div key={load.id} className="space-y-2 rounded border p-2">
       <p className="text-xs font-medium">{definitions.patterns.find(p=>p.id===load.patternId)?.name} · L{load.id}</p>
       {load.values.slice(0,type==='node'?3:2).map((value,index)=><PropertyNumber key={index} label={type==='node'?['FX (kN)','FY (kN)','MZ (kN·m)'][index]:`${['qX','qY','qZ'][index]} (${type==='frame'?'kN/m':'kN/m³'})`} value={value} onChange={value=>update(m=>{m.loads!.find(l=>l.id===load.id)!.values[index]=value;})}/>)}

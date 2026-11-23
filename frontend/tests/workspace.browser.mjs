@@ -30,6 +30,29 @@ const server = await createServer({
     },
   }],
 });
+async function verifyTypeDropdowns(inspector) {
+  for (const category of ['Material','Section']) {
+    const label=category==='Material'?'Assigned material':'Assigned section';
+    const group=inspector.getByRole('region',{name:category,exact:true});
+    await group.getByRole('button',{name:'Change',exact:true}).click();
+    const dropdown=inspector.getByLabel(label,{exact:true});
+    const choices=await dropdown.locator('option').evaluateAll(options=>options.filter(option=>option.value&&!option.disabled).map(option=>({value:option.value,label:option.textContent})));
+    assert.ok(choices.length>=2);
+    await dropdown.selectOption(choices[0].value);
+    assert.equal(await dropdown.inputValue(),choices[0].value);
+    assert.equal(await dropdown.evaluate(select=>select.selectedOptions[0].textContent),choices[0].label);
+    await inspector.getByRole('button',{name:'Apply Properties',exact:true}).click();
+    await group.getByRole('button',{name:'Change',exact:true}).click();
+    assert.equal(await dropdown.inputValue(),choices[0].value);
+    await dropdown.selectOption(choices[1].value);
+    assert.equal(await dropdown.evaluate(select=>select.selectedOptions[0].textContent),choices[1].label);
+    await inspector.getByRole('button',{name:'Cancel / return to summary',exact:true}).click();
+    await group.getByRole('button',{name:'Change',exact:true}).click();
+    assert.equal(await dropdown.inputValue(),choices[0].value);
+    await inspector.getByRole('button',{name:'Cancel / return to summary',exact:true}).click();
+  }
+}
+
 let browser;
 const errors = [], blocked = [], checks = [];
 try {
@@ -94,6 +117,20 @@ try {
   await page.keyboard.press('Escape');
 
 
+  await verifyTypeDropdowns(inspector);
+  await page.goto(origin + '/__analysis-ui?module=2d-inspection-area',{waitUntil:'domcontentloaded'});
+  await page.getByRole('treeitem',{name:'A1',exact:true}).click();
+  await inspector.getByText('Area A1',{exact:true}).waitFor();
+  await verifyTypeDropdowns(inspector);
+  await page.goto(origin + '/__analysis-ui?module=2d-inspection&missing=1',{waitUntil:'domcontentloaded'});
+  await page.getByRole('treeitem',{name:'F1',exact:true}).click();
+  for (const category of ['Material','Section']) {
+    await inspector.getByRole('region',{name:category,exact:true}).getByRole('button',{name:'Change',exact:true}).click();
+    const dropdown=inspector.getByLabel(category==='Material'?'Assigned material':'Assigned section',{exact:true});
+    assert.equal(await dropdown.evaluate(select=>select.selectedOptions[0].textContent),'Removed '+category+' (saved values)');
+    await inspector.getByRole('button',{name:'Cancel / return to summary',exact:true}).click();
+  }
+
   await page.goto(origin + '/__analysis-ui?module=3d-inspection',{waitUntil:'networkidle'});
   await page.getByRole('treeitem',{name:/S1.*nodes/}).click();
   await inspector.getByText('Shell S1',{exact:true}).waitFor();
@@ -102,10 +139,19 @@ try {
   await inspector.getByRole('region',{name:'Section',exact:true}).getByRole('button',{name:'Change',exact:true}).click();
   assert.equal(await inspector.getByLabel('Surface thickness (m)',{exact:true}).count(),0);
   await inspector.getByLabel('Assigned shell section',{exact:true}).selectOption('2');
+  assert.equal(await inspector.getByLabel('Assigned shell section',{exact:true}).inputValue(),'2');
+  assert.equal(await inspector.getByLabel('Assigned shell section',{exact:true}).evaluate(select=>select.selectedOptions[0].textContent),'Other');
   await inspector.getByRole('button',{name:'Apply Properties',exact:true}).click();
   const stored=await page.evaluate(()=>JSON.parse(localStorage.getItem('test-pdf:fea3d:'+location.pathname)));
   assert.equal(stored.model.shells[0].sectionId,'2');assert.equal(stored.model.shells[1].sectionId,'1');
   assert.equal(stored.model.shellSections[0].thickness,0.2);
+  await inspector.getByRole('region',{name:'Material',exact:true}).getByRole('button',{name:'Change',exact:true}).click();
+  const compatible=inspector.getByLabel('Compatible material section',{exact:true});
+  await compatible.selectOption('3');
+  assert.equal(await compatible.inputValue(),'3');
+  assert.ok((await compatible.evaluate(select=>select.selectedOptions[0].textContent)).startsWith('Other material · '));
+  await inspector.getByRole('button',{name:'Cancel / return to summary',exact:true}).click();
+
   await page.screenshot({path:path.join(output,'3d-shell.png')});
   for (const dimension of ['2d','3d']) {
     await page.goto(origin+'/__analysis-ui?module='+dimension+'-result',{waitUntil:'domcontentloaded'});

@@ -1,3 +1,4 @@
+import { defaultDefinitions2D } from '../../src/features/fea2d/definitions';
 // Local UI fixtures only: no credentials, solver, network API, or hosted resources.
 import { createRoot } from 'react-dom/client';
 import { StrictMode, useState } from 'react';
@@ -81,5 +82,13 @@ const Workspace = kind?.startsWith('2d') ? (await import('../../src/features/fea
 if (kind?.startsWith('2d')) localStorage.setItem(`test-pdf:fea2d:${location.pathname}`, JSON.stringify({ version: 1, nodes: [{ id: 1, x: 0, y: 0, restraints: { ux: true, uy: true, rz: true } }], frames: [], areas: [] }));
 if (kind?.startsWith('3d')) localStorage.setItem(`test-pdf:fea3d:${location.pathname}`, JSON.stringify({ model: { ...emptyModel(), nodes: [{ id: 1, x: 0, y: 0, z: 0, restraints: ['UX', 'UY', 'UZ'] }] } }));
 if (kind==='2d-inspection') localStorage.setItem('test-pdf:fea2d:'+location.pathname,JSON.stringify({version:1,nodes:[{id:1,x:0,y:0,restraints:{ux:true,uy:true,rz:true}},{id:2,x:4,y:0,restraints:{ux:false,uy:false,rz:false}}],frames:[{id:1,nodes:[1,2],E:200e6,A:0.01,I:8.33e-6,releasesJ:['RZ']}],areas:[]}));
-if (kind==='3d-inspection') localStorage.setItem('test-pdf:fea3d:'+location.pathname,JSON.stringify({model:{...emptyModel(),nodes:[{id:1,x:0,y:0,z:0,restraints:['UX']},{id:2,x:4,y:0,z:0,restraints:[]},{id:3,x:4,y:4,z:0,restraints:[]},{id:4,x:0,y:4,z:0,restraints:[]}],shells:[{id:1,nodes:[1,2,3],sectionId:'1'},{id:2,nodes:[1,3,4],sectionId:'1'}],shellSections:[{id:1,name:'Original',materialId:'m1',thickness:0.2,behavior:'Shell-Thin'},{id:2,name:'Other',materialId:'m1',thickness:0.3,behavior:'Shell-Thin'}]}}));
+if (kind==='3d-inspection') localStorage.setItem('test-pdf:fea3d:'+location.pathname,JSON.stringify({model:{...emptyModel(),nodes:[{id:1,x:0,y:0,z:0,restraints:['UX']},{id:2,x:4,y:0,z:0,restraints:[]},{id:3,x:4,y:4,z:0,restraints:[]},{id:4,x:0,y:4,z:0,restraints:[]}],shells:[{id:1,nodes:[1,2,3],sectionId:'1'},{id:2,nodes:[1,3,4],sectionId:'1'}],shellSections:[{id:1,name:'Original',materialId:'mat-1',thickness:0.2,behavior:'Shell-Thin'},{id:2,name:'Other',materialId:'mat-1',thickness:0.3,behavior:'Shell-Thin'},{id:3,name:'Other material',materialId:'mat-2',thickness:0.3,behavior:'Shell-Thin'}]}}));
+if (kind==='2d-inspection-area') localStorage.setItem('test-pdf:fea2d:'+location.pathname,JSON.stringify({version:1,nodes:[{id:1,x:0,y:0,restraints:{ux:true,uy:true,rz:true}},{id:2,x:4,y:0,restraints:{ux:false,uy:false,rz:false}},{id:3,x:0,y:4,restraints:{ux:false,uy:false,rz:false}}],frames:[],areas:[{id:1,nodes:[1,2,3],E:30e6,nu:0.2,thickness:0.2,behavior:'plane-stress'}],definitions:{...defaultDefinitions2D(),areaSections:[{id:1,name:'Plane A',E:30e6,nu:0.2,thickness:0.2,behavior:'plane-stress'},{id:2,name:'Plane B',E:25e6,nu:0.25,thickness:0.3,behavior:'plane-stress'}]}}));
+if (kind==='2d-inspection'&&new URLSearchParams(location.search).has('missing')) {
+  const key='test-pdf:fea2d:'+location.pathname;
+  const model=JSON.parse(localStorage.getItem(key));
+  model.frames[0].materialSource={id:'removed-material',name:'Removed Material'};
+  model.frames[0].sectionSource={id:'removed-section',name:'Removed Section'};
+  localStorage.setItem(key,JSON.stringify(model));
+}
 createRoot(document.getElementById('root')).render(<StrictMode><Provider store={store}><TooltipProvider><div className="flex h-screen flex-col"><Workspace/></div></TooltipProvider></Provider></StrictMode>);
