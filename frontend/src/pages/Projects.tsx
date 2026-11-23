@@ -1,6 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation } from "wouter";
-import { FileText, FolderOpen, Plus, Trash2, LogOut, Pencil } from "lucide-react";
+import { FileText, FolderOpen, Plus, Trash2, LogOut, Pencil, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -11,23 +11,19 @@ export type Project = UIProject;
 
 export default function Projects() {
   const [, navigate] = useLocation();
-  const { user, signOut, projects: projectProvider } = useAuth();
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { user, signOut, projects: projectProvider, projectListCache } = useAuth();
+  const userId = user?.id ?? '';
+  const getSnapshot = useCallback(() => projectListCache.getSnapshot(projectProvider, userId), [projectListCache, projectProvider, userId]);
+  const snapshot = useSyncExternalStore(projectListCache.subscribe, getSnapshot, getSnapshot);
+  const projects = snapshot.projects ?? [];
+  const loading = snapshot.projects === null && !snapshot.error;
   const [newProjectName, setNewProjectName] = useState("");
   const [creating, setCreating] = useState(false);
 
   useEffect(() => {
     if (!user) { navigate("/login"); return; }
-    const controller = new AbortController();
-    setLoading(true);
-    void projectProvider.list(user.id, controller.signal).then(data => {
-      if (!controller.signal.aborted) setProjects(data);
-    }).catch(error => {
-      if (!controller.signal.aborted) toast.error(error instanceof Error ? error.message : 'Failed to load projects');
-    }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
-    return () => controller.abort();
-  }, [user?.id, navigate, projectProvider]);
+    void projectListCache.load(projectProvider, user.id);
+  }, [user?.id, navigate, projectProvider, projectListCache]);
 
   async function handleCreate() {
     const name = newProjectName.trim();
@@ -36,33 +32,32 @@ export default function Projects() {
 
     setCreating(true);
     try {
-      const data = await projectProvider.create(name, user.id);
+      await projectListCache.mutate(projectProvider, user.id, () => projectProvider.create(name, user.id), (previous, data) => [data, ...previous.filter(project => project.id !== data.id)]);
       setNewProjectName("");
       toast.success("Project created.");
-      setProjects(previous => [data, ...previous]);
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Failed to create project'); }
     finally { setCreating(false); }
   }
 
   async function handleDelete(project: Project) {
+    if (!user) return;
     const confirmed = window.confirm(`Delete project "${project.name}"?`);
     if (!confirmed) return;
 
     try {
-      await projectProvider.remove(project.id);
+      await projectListCache.mutate(projectProvider, user.id, () => projectProvider.remove(project.id), previous => previous.filter((p) => p.id !== project.id));
       toast.success("Project deleted.");
-      setProjects(previous => previous.filter((p) => p.id !== project.id));
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Failed to delete project'); }
   }
 
   async function handleRename(project: Project) {
+    if (!user) return;
     const name = window.prompt("Enter a new project name", project.name);
     if (name === null || !name.trim()) return;
 
     try {
-      await projectProvider.rename(project.id, name.trim());
+      await projectListCache.mutate(projectProvider, user.id, () => projectProvider.rename(project.id, name.trim()), previous => previous.map((p) => (p.id === project.id ? { ...p, name: name.trim() } : p)));
       toast.success("Project renamed.");
-      setProjects(previous => previous.map((p) => (p.id === project.id ? { ...p, name: name.trim() } : p)));
     } catch (error) { toast.error(error instanceof Error ? error.message : 'Failed to rename project'); }
   }
 
@@ -116,14 +111,21 @@ export default function Projects() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between mb-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-medium">Projects</h2>
-          <span className="text-xs text-muted-foreground">{projects.length} projects</span>
+          <div className="flex items-center gap-3">
+            <span role="status" className="text-xs text-muted-foreground">{snapshot.refreshing && snapshot.projects !== null ? 'Updating projects…' : `${projects.length} projects`}</span>
+            <Button variant="outline" size="sm" disabled={snapshot.refreshing} onClick={() => { if (user) void projectListCache.load(projectProvider, user.id, true); }} className="gap-2">
+              <RefreshCw className="h-4 w-4" />Refresh projects
+            </Button>
+          </div>
         </div>
 
+        {snapshot.error && <div role="alert" className="mb-4 break-words text-sm text-destructive">{snapshot.projects !== null ? 'Could not update projects. Showing the previously loaded list. ' : 'Could not load projects. '}{snapshot.error} · Use Refresh projects to retry.</div>}
+
         {loading ? (
-          <div className="text-sm text-muted-foreground py-12 text-center">Loading projects...</div>
-        ) : projects.length === 0 ? (
+          <div role="status" className="text-sm text-muted-foreground py-12 text-center">Loading projects...</div>
+        ) : snapshot.projects === null ? null : projects.length === 0 ? (
           <div className="border border-dashed border-border rounded-xl py-20 text-center">
             <FolderOpen className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
             <p className="font-medium">No projects yet</p>
