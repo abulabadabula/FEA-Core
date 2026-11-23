@@ -23,10 +23,12 @@ export function EndpointRows({points,unit,onSelect}: {
 export function PropertySummary({label,children}: {label:string;children:ReactNode}) {
   return <div className="flex items-baseline gap-2 text-xs"><span className="shrink-0 text-muted-foreground">{label}</span><span className="ml-auto min-w-0 break-words text-right tabular-nums">{children}</span></div>;
 }
-export function EntityProperties({title,geometry,constraints,material,section,loads,actions,message,summaries,constraintsLabel='Constraints',onCancel,hasChanges=false,onApply}: {
+export function EntityProperties({title,geometry,constraints,material,section,loads,actions,footer,message,summaries,assignmentNames,constraintsLabel='Constraints',onCancel,hasChanges=false,onApply}: {
   title:string;geometry?:ReactNode;constraints?:ReactNode;material?:ReactNode;section?:ReactNode;loads?:ReactNode;actions?:ReactNode;message?:string;
   summaries?:Partial<Record<'Geometry'|'Constraints'|'Material'|'Section'|'Loads',ReactNode>>;constraintsLabel?:string;onCancel?:()=>void;
   hasChanges?:boolean;onApply?:()=>boolean;
+  footer?:ReactNode;
+  assignmentNames?:Partial<Record<'Material'|'Section',string>>;
 }) {
   const [active,setActive]=useState<string|null>(null);
   const {register}=useInspectionNavigation();
@@ -39,13 +41,16 @@ export function EntityProperties({title,geometry,constraints,material,section,lo
   return <section className="space-y-2" aria-label="Selected Object Properties">
     <h3 className="text-sm font-semibold">{title}</h3>
     {groups.map(([label,content])=>(content||summaries?.[label])?<section key={label} aria-label={label} className="space-y-1.5 border-t pt-2">
-      <div className="flex items-center justify-between gap-2"><h4 className="text-xs font-medium">{label==='Constraints'?constraintsLabel:label==='Loads'?'Direct loads':label}</h4>
-        {summaries&&content&&active===null&&<button type="button" className="text-xs text-accent" onClick={()=>setActive(label)}>{label==='Material'||label==='Section'?'Change':'Edit'}</button>}
+      <div className="flex items-baseline justify-between gap-2"><h4 className="min-w-0 flex-1 text-xs font-medium">
+        {label==='Material'||label==='Section'?<span className="flex items-baseline gap-2"><span className="shrink-0 text-muted-foreground">{label}</span><span className="min-w-0 break-words">{assignmentNames?.[label]}</span></span>:label==='Constraints'?constraintsLabel:label==='Loads'?'Direct loads':label}
+      </h4>
+        {summaries&&content&&active===null&&<button type="button" className="shrink-0 text-xs text-accent" onClick={()=>setActive(label)}>{label==='Material'||label==='Section'?'Change':'Edit'}</button>}
       </div>
       {summaries&&active!==label?summaries[label]:content}
       {summaries&&active===label&&<div className="flex flex-col gap-2 pt-2">{actions}<button type="button" className="text-xs text-accent" onClick={()=>{onCancel?.();setActive(null);}}>Cancel / return to summary</button></div>}
     </section>:null)}
     {!summaries&&actions}
     {message&&<p role="status" className="text-xs">{message}</p>}
+    {footer&&<div role="group" aria-label="Object actions" className="border-t pt-3">{footer}</div>}
   </section>;
 }

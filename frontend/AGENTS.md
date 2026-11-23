@@ -25,6 +25,7 @@ Preserve the shared editor layout and styling across PDF, 2D FEA and 3D FEA.
 - In 3D Draw Node, show coordinate entry without the selected-entity inspector. Creating a node does not select it. Explicitly picking an existing entity exits Draw Node and shows its properties in the left panel.
 
 - Use the shared EntityProperties layout for 2D and 3D selected nodes, frames and area/shell elements: entity label first, compact endpoint rows, object-owned restraints/releases, material/section assignments and direct loads (omit inapplicable groups). Show summaries by default and enter one explicit edit at a time. Frame endpoints never list node restraints. Library constants are read-only in object inspectors; only type assignments may change there. Shell section edits belong in the library. Keep editable fields and Apply Properties consistent.
+- Keep a single destructive Delete selected action at the bottom of the whole object inspector. Field editors contain only their apply/cancel controls. Show brief material and section values directly beneath their names, without disclosure controls.
 - FEA coordinate-unit and general drawing settings belong in menus, not the entity panel. Geometry remains stored in canonical metres; changing display units must not alter the model.
 - The 3D left panel uses a single continuous scroll area. Do not cap the inspector at a percentage height or reserve an empty lower workflow pane. Keep workflow components mounted for command effects, but hide idle Draw controls.
 

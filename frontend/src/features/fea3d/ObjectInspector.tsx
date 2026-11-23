@@ -1,3 +1,4 @@
+import { useInspectionNavigation } from '@/features/fea/shared/InspectionNavigation';
 import { DirectLoadsSummary } from '@/features/fea/shared/DirectLoadsSummary';
 import { SelectionSummary } from '@/features/fea/shared/SelectionSummary';
 import { sameSectionGeometry } from '@/features/fea/shared/sectionCompatibility';
@@ -13,7 +14,8 @@ import { RigidEndFields,StiffnessFields } from './ConnectedElementFields';
 import type { FrameStiffnessModifiers,SurfaceStiffnessModifiers } from '@/lib/backend/contracts';
 
 const inputStyle = propertyInputStyle;
-export function ObjectInspector({ model, selection, onCommit, onSelectNode, onAssignSection, onAssignLoads }: { model: Model; selection: string[]; onCommit: (model: Model)=>void; onSelectNode?:(id:number)=>void;onAssignSection?:()=>void;onAssignLoads?:()=>void }) {
+export function ObjectInspector({ model, selection, onCommit, onSelectNode, onAssignSection, onAssignLoads, onDelete }: { model: Model; selection: string[]; onCommit: (model: Model)=>void; onSelectNode?:(id:number)=>void;onDelete?:()=>void;onAssignSection?:()=>void;onAssignLoads?:()=>void }) {
+  const {navigate}=useInspectionNavigation();
   const {sections,materials} = useAppSelector(s=>s.properties);
   const unit=useAppSelector(s=>s.ui.feaCoordinateUnit),factor=unit==='m'?1:unit==='cm'?100:1000;
   const [draft,setDraft] = useState(()=>structuredClone(model));
@@ -69,12 +71,14 @@ export function ObjectInspector({ model, selection, onCommit, onSelectNode, onAs
   </div>;
   const sectionChoices=frame?sections:draft.shellSections;
   const matchingSections=assignedSection?sectionChoices.filter(s=>sameSectionGeometry(s,assignedSection)):[];
-  return <EntityProperties hasChanges={JSON.stringify(model)!==JSON.stringify(draft)} onApply={apply} key={selection[0]} onCancel={()=>{setDraft(structuredClone(model));setMessage('');}} constraintsLabel={frame?'End releases · local axes':'Node restraints / constraints'}
+  const materialValues=material?<p className="text-xs text-muted-foreground tabular-nums">E {material.youngsModulus/1000} GPa · ν {material.poissonRatio} · ρ {material.density} kg/m³</p>:null;
+  const sectionValues=assignedSection?('area' in assignedSection?<p className="text-xs text-muted-foreground tabular-nums">A {assignedSection.area/1e6} m² · Iy {assignedSection.Ix/1e12} m⁴ · Iz {assignedSection.Iy/1e12} m⁴</p>:<p className="text-xs text-muted-foreground tabular-nums">t {assignedSection.thickness*factor} {unit} · {assignedSection.behavior}</p>):null;
+  return <EntityProperties assignmentNames={{Material:material?.name??'Unassigned',Section:assignedSection?.name??'Unassigned'}} hasChanges={JSON.stringify(model)!==JSON.stringify(draft)} onApply={apply} key={selection[0]} onCancel={()=>{setDraft(structuredClone(model));setMessage('');}} constraintsLabel={frame?'End releases · local axes':'Node restraints / constraints'}
     summaries={{
       Geometry: node?<PropertySummary label={'Global · '+unit}>{[node.x,node.y,node.z].map(v=>Number((v*factor).toPrecision(8))).join(', ')}</PropertySummary>:frame||shell?<><EndpointRows unit={unit} onSelect={onSelectNode} points={points.map(n=>({id:n.id,coordinates:[n.x*factor,n.y*factor,n.z*factor]}))}/>{frame&&<PropertySummary label="Length">{Number((memberLength*factor).toPrecision(8))} {unit}</PropertySummary>}<details><summary className="cursor-pointer text-xs">More object settings{((frame??shell)?.stiffnessModifiers||frame?.endGeometry||frame?.rotation)?' · Modified':''}</summary>{shell&&<SurfaceGeometryInfo points={points}/>}<p className="text-xs">{frame&&'Local rotation '+frame.rotation+'° · '+(frame.formulation??'euler_bernoulli')}</p></details></>:group?<p className="text-xs">{group.objects.length} members · {group.objects.join(', ')}</p>:pattern?<p className="text-xs">{pattern.type} · Self-weight {pattern.selfWeight}</p>:null,
       Constraints: frame?<>{(['I','J'] as const).map(end=><PropertySummary key={end} label={end+' end'}>{(end==='I'?frame.releasesI:frame.releasesJ).join(', ')||'No releases'}</PropertySummary>)}</>:node||support?<><PropertySummary label="Global restraints">{(node??support)!.restraints.join(', ')||'Free'}</PropertySummary>{draft.constraints.filter(c=>c.nodes.includes(id)).map(c=><p key={c.id} className="text-xs">{c.name} · {c.type} · {c.dofs.join(', ')}</p>)}</>:constraint?<p className="text-xs">{constraint.type} · {constraint.dofs.join(', ')} · {constraint.nodes.length} nodes</p>:null,
-      Material: frame||shell?<><PropertySummary label="Material">{material?.name??'Unassigned'} · follows section</PropertySummary>{material&&<details><summary className="cursor-pointer text-xs">Effective material values</summary><p className="text-xs">E {material.youngsModulus*1000} kN/m² · ν {material.poissonRatio} · ρ {material.density} kg/m³</p></details>}</>:null,
-      Section: frame||shell?<><PropertySummary label="Section">{assignedSection?.name??'Unassigned'}</PropertySummary>{assignedSection&&'thickness' in assignedSection&&<PropertySummary label="Thickness / behavior">{assignedSection.thickness*factor} {unit} · {assignedSection.behavior}</PropertySummary>}</>:null,
+      Material: frame||shell?materialValues??<p className="text-xs text-muted-foreground">Choose a section.</p>:null,
+      Section: sectionValues,
       Loads: node||frame||shell||load?<DirectLoadsSummary loads={load?[load]:assignedLoads} patterns={model.patterns} dimension={3} onAssign={load?undefined:onAssignLoads}/>:null
 
     }} title={title}
@@ -83,23 +87,19 @@ export function ObjectInspector({ model, selection, onCommit, onSelectNode, onAs
       {shell&&<SurfaceGeometryInfo points={points}/>}
       {(frame||shell)&&<StiffnessFields kind={frame?'frame':'surface'} value={(frame??shell)!.stiffnessModifiers} onChange={value=>update(next=>{if(frame){const target=next.frames.find(f=>f.id===id)!;if(value)target.stiffnessModifiers=value as FrameStiffnessModifiers;else delete target.stiffnessModifiers;}else{const target=next.shells.find(s=>s.id===id)!;if(value)target.stiffnessModifiers=value as SurfaceStiffnessModifiers;else delete target.stiffnessModifiers;}})}/>}
       {frame&&<RigidEndFields value={frame.endGeometry} onChange={value=>update(next=>{const target=next.frames.find(f=>f.id===id)!;if(value)target.endGeometry=value;else delete target.endGeometry;})}/>}
-      {frame&&<><p className="text-xs">Length: {Number((memberLength*factor).toPrecision(8))} {unit}</p><PropertyNumber label="Local-axis rotation (degrees)" value={frame.rotation} onChange={value=>update(next=>{next.frames.find(f=>f.id===id)!.rotation=value;})}/></>}
+      {frame&&<><p className="text-xs">Length: {Number((memberLength*factor).toPrecision(8))} {unit}</p><PropertyNumber label="Local-axis rotation (degrees)" value={frame.rotation} onChange={value=>update(next=>{next.frames.find(f=>f.id===id)!.rotation=value;})}/>
+        <Field label="Beam theory"><select aria-label="Beam theory" className={inputStyle} value={frame.formulation ?? 'euler_bernoulli'} onChange={e=>update(next=>{next.frames.find(f=>f.id===id)!.formulation=e.target.value as 'euler_bernoulli'|'timoshenko';})}><option value="euler_bernoulli">Euler–Bernoulli</option><option value="timoshenko">Timoshenko</option></select></Field></>}
     </>:group?<p className="text-xs">Members: {group.objects.join(', ')||'None'}. Edit membership through Define → Groups.</p>:pattern?<p className="text-xs">{pattern.type} · Self-weight multiplier: {pattern.selfWeight}. Edit through Define → Load Patterns.</p>:null}
     constraints={node||support?<><DofPicker label="Restrained DOFs" value={(node??support)!.restraints} onChange={value=>update(next=>{next.nodes.find(n=>n.id===id)!.restraints=value;})}/>{draft.constraints.filter(c=>c.nodes.includes(id)).map(c=><p key={c.id} className="text-xs">{c.name} · {c.type} · {c.dofs.join(', ')}</p>)}</>:frame?<>
       <DofPicker local label="I-end releases" value={frame.releasesI} onChange={value=>update(next=>{next.frames.find(f=>f.id===id)!.releasesI=value;})}/><DofPicker local label="J-end releases" value={frame.releasesJ} onChange={value=>update(next=>{next.frames.find(f=>f.id===id)!.releasesJ=value;})}/>
     </>:constraint?<><p className="text-xs">{constraint.type} · {constraint.dofs.join(', ')}</p><p className="text-xs">Nodes: {constraint.nodes.map(id=>`N${id}`).join(', ')||'Unassigned'}</p><Button variant="outline" size="sm" onClick={()=>update(next=>{next.constraints.find(c=>c.id===id)!.nodes=[];})}>Remove Node Assignments</Button></>:null}
     material={frame||shell?<><Field label="Section / material combination"><select aria-label="Compatible material section" className={inputStyle} value={(frame??shell)!.sectionId} onChange={e=>update(next=>{if(frame)next.frames.find(f=>f.id===id)!.sectionId=e.target.value;else next.shells.find(s=>s.id===id)!.sectionId=e.target.value;})}><option value={(frame??shell)!.sectionId}>{assignedSection?.name??'Unassigned'} · {material?.name??'Unassigned'}</option>{matchingSections.filter(s=>String(s.id)!==(frame??shell)!.sectionId).map(s=><option key={s.id} value={s.id}>{s.name} · {materials.find(m=>m.id===s.materialId)?.name??'Missing material'}</option>)}</select></Field><p className="text-xs text-muted-foreground">Choose an existing compatible section. To use another material, copy the section in the material and section library, choose its material, then assign the new section here.</p></>:null}
     section={frame?<><Field label="Frame section"><select aria-label="Assigned frame section" className={inputStyle} value={frame.sectionId} onChange={e=>update(next=>{next.frames.find(f=>f.id===id)!.sectionId=e.target.value;})}><option value="">Unassigned</option>{sections.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-      <Field label="Beam theory"><select aria-label="Beam theory" className={inputStyle} value={frame.formulation ?? 'euler_bernoulli'} onChange={e=>update(next=>{next.frames.find(f=>f.id===id)!.formulation=e.target.value as 'euler_bernoulli'|'timoshenko';})}><option value="euler_bernoulli">Euler–Bernoulli</option><option value="timoshenko">Timoshenko</option></select></Field>
-      {assignedSection&&'area' in assignedSection&&<div className="space-y-1 text-xs">
-        <p>Local Iy = library Ix; local Iz = library Iy. Rotation is about the member local x axis.</p>
-        <p>{assignedSection.torsion ? `J: ${assignedSection.torsion.J*1e-12} m⁴ · ${assignedSection.torsion.source}` : ['Circular','Circular Tube'].includes(assignedSection.type) ? 'J: from circular geometry' : 'J missing: edit this section in the material and section library.'}</p>
-        {assignedSection.shear ? <p>Ay: {assignedSection.shear.Ay*1e-6} m² · Az: {assignedSection.shear.Az*1e-6} m² · {assignedSection.shear.source} · includes shear correction</p> : <p>Effective Ay/Az: not supplied (required for Timoshenko).</p>}
-      </div>}
-      {assignedSection&&'area' in assignedSection&&<div className="space-y-2 text-xs"><p>Area A: {assignedSection.area/1e6} m²</p><p>Inertia Ix: {assignedSection.Ix/1e12} m⁴</p><p>Inertia Iy: {assignedSection.Iy/1e12} m⁴</p></div>}
+
+      {sectionValues}
     </>:shell?<><Field label="Shell section"><select aria-label="Assigned shell section" className={inputStyle} value={shell.sectionId} onChange={e=>update(next=>{next.shells.find(s=>s.id===id)!.sectionId=e.target.value;})}><option value="">Unassigned</option>{draft.shellSections.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>
-      {assignedSection&&'thickness' in assignedSection&&<p className="text-xs">{assignedSection.thickness*factor} {unit} · {assignedSection.behavior} · {material?.name}</p>}
+      {sectionValues}
     </>:null}
     loads={node||frame||shell?<> {assignedLoads.length?assignedLoads.map(loadEditor):<p className="text-xs text-muted-foreground">None assigned.</p>}</>:load?loadEditor(load):null}
-    actions={(node||frame||shell||support||constraint||load)&&<Button size="sm" className="w-full" onClick={apply}>Apply Properties</Button>} message={message}/>;
+    actions={(node||frame||shell||support||constraint||load)&&<Button size="sm" className="w-full" onClick={apply}>Apply Properties</Button>} footer={onDelete&&<Button size="sm" className="w-full" variant="destructive" onClick={()=>navigate(onDelete)}>Delete selected</Button>} message={message}/>;
 }
