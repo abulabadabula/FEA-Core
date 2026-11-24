@@ -37,11 +37,14 @@ def spatial_schema(free_compute_schema, admin_engine, app_url, queue_engine):
         worker = connection.scalar(text("SELECT current_user"))
 
     def script(name):
-        return (
+        value = (
             (DEPLOY / name)
             .read_text()
             .replace("fea_core_api", api)
             .replace("fea_core_worker", worker)
+        )
+        return value.replace("snap_nVYeomt7fjUZ1mLNr1f7bxskS6W7", "snap_local").replace(
+            "fa38465f7d4b30550922c4c1571189b287c9fa811de6d2fe411151340eab851d", RUNTIME
         )
 
     with admin_engine.begin() as connection:
@@ -231,4 +234,67 @@ def test_migration_and_rollback_preserve_counts_and_do_not_expose_helpers(
         )
         connection.exec_driver_sql(
             script("cloud-static-v2.sql"), execution_options={"no_parameters": True}
+        )
+
+
+def test_release_activation_preserves_existing_approval_and_all_resource_counters(
+    spatial_cloud,
+    spatial_schema,
+    admin_engine,
+):
+    script, _ = spatial_schema
+    with admin_engine.begin() as connection:
+        connection.exec_driver_sql(
+            "UPDATE fea.cloud_control SET snapshot_expires_at=free_approval_expires_at"
+        )
+        before = connection.execute(
+            text(
+                "SELECT approved_snapshot,free_approved_at,"
+                "free_approval_expires_at,snapshot_expires_at "
+                "FROM fea.cloud_control"
+            )
+        ).one()
+        connection.exec_driver_sql(
+            script("cloud-static-v2-activate.sql"), execution_options={"no_parameters": True}
+        )
+        assert connection.scalar(text("SELECT accepting FROM fea.cloud_control")) is False
+        assert (
+            connection.execute(
+                text(
+                    "SELECT approved_snapshot,free_approved_at,"
+                    "free_approval_expires_at,snapshot_expires_at "
+                    "FROM fea.cloud_control"
+                )
+            ).one()
+            == before
+        )
+        assert connection.scalar(text("SELECT count(*) FROM fea.free_cloud_usage")) == 0
+        connection.exec_driver_sql(
+            script("cloud-static-v2-resume.sql"), execution_options={"no_parameters": True}
+        )
+        assert connection.scalar(text("SELECT accepting FROM fea.cloud_control")) is True
+
+
+def test_release_activation_refuses_pending_user_job_without_changing_it(
+    spatial_cloud,
+    spatial_schema,
+    pipeline,
+    admin_engine,
+):
+    job = submit_floor(spatial_cloud, pipeline)
+    with (
+        admin_engine.begin() as connection,
+        pytest.raises(DBAPIError, match="requires existing tasks"),
+    ):
+        connection.exec_driver_sql(
+            spatial_schema[0]("cloud-static-v2-activate.sql"),
+            execution_options={"no_parameters": True},
+        )
+    with admin_engine.connect() as connection:
+        assert connection.scalar(text("SELECT accepting FROM fea.cloud_control")) is True
+        assert (
+            connection.scalar(
+                text("SELECT state FROM fea.analysis_jobs WHERE id=:job"), {"job": job.job_id}
+            )
+            == "queued"
         )
