@@ -26,7 +26,8 @@ test('node deletion cascades to its frame and area connectivity, without mutatin
 });
 test('basic checks distinguish area translations from frame rotation restraints',()=>{
   const m=square();addArea(m,[1,2,3,4]);m.nodes[0].restraints={ux:true,uy:true,rz:true};
-  assert.ok(checkModel2D(m).some(s=>s.includes('RZ')));addFrame(m,1,2);assert.deepEqual(checkModel2D(m),[]);
+  m.gravity=[0,-9.81,0];m.areas[0].massDensity=2400;
+  assert.ok(checkModel2D(m).some(s=>s.includes('RZ')));addFrame(m,1,2);m.frames[0].massDensity=7850;assert.deepEqual(checkModel2D(m),[]);
 });
 
 

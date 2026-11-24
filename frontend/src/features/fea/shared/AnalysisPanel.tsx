@@ -31,7 +31,7 @@ import { PrescribedDisplacements } from './PrescribedDisplacements';
 
 import { GravityFields } from './GravityFields';
 
-import type { Gravity } from './gravity';
+import { selfWeightGravityIssue, type Gravity, type SelfWeightPattern } from './gravity';
 
 import { StaticResultControls } from './StaticResultControls';
 
@@ -57,7 +57,7 @@ function resultDownloadMessage(code: string) {
 const EMPTY_SPECTRA: SpectrumSettings[] = [];
 const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
-export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[] }) {
+export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
 
   const [caseChoice, setCaseChoice] = useState<{ revision: string; id: string } | null>(null);
 
@@ -116,6 +116,8 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const choiceChanged = !!a.plan && (a.plan.plan.request.kind !== kind || (modal ? (modalChanged || (!!a.reviewChoice && !!modalInput && a.reviewChoice !== modalChoice(modalInput, engine))) : (!!displacements.error || !a.plan.plan.request.case_ids.includes(caseId) || (!!a.reviewChoice && a.reviewChoice !== staticPlanChoice(caseId, engine, displacements.values)))));
 
   const diagnostics = groupAnalysisIssues(a.issues);
+  const gravityIssue = selfWeightGravityIssue(selfWeightPatterns ?? [], gravity);
+  const checksBlocked = !modal && (modelCheckErrors || !!gravityIssue);
 
   const scrollBody = useRef<HTMLElement>(null);
   useEffect(() => { scrollBody.current?.scrollTo({ top: 0 }); }, [a.dialog?.view, a.dialog?.step, resultMode]);
@@ -210,23 +212,26 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     </>}
     {!results && step === 'check' && <>
-    <details className="rounded border p-3"><summary className="cursor-pointer">Gravity and mesh settings</summary>
+    <details open={!!gravityIssue || diagnostics.errors.some(issue => issue.code === 'GRAVITY_REQUIRED')} aria-label="Gravity and mesh settings" className="rounded border p-3"><summary className="cursor-pointer">Gravity and mesh settings</summary>
     <GravityFields dimension={dimension} gravity={gravity} onApply={applyGravity} disabled={a.busy || !!pending}/>
 
     {meshEditor}
     </details>
+    <p className="text-xs text-muted-foreground">Save revision stores a versioned input snapshot. It does not submit a solve or confirm analysis readiness.</p>
     <Button size="sm" disabled={a.busy || !!pending} onClick={a.save}>Save revision</Button>
 
-    {a.revision && <div className="space-y-1"><p role="status">{a.dirty ? 'Current edits are not saved. Save again before continuing.' : 'Current model saved.'}</p><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Saved revision details</summary><p className="break-all">{a.revision.metadata.revision_id}</p></details></div>}
+    {a.revision && <div className="space-y-1"><p role="status">{a.dirty ? 'Current edits are not saved. Save again before continuing.' : 'Input revision saved. Analysis readiness still requires plan review.'}</p><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Saved revision details</summary><p className="break-all">{a.revision.metadata.revision_id}</p></details></div>}
 
     <p className="text-xs text-muted-foreground">Plan review checks whether the saved model is supported by the selected solver.</p>
 
     {a.revision?.metadata.source_profile === 'frontend-fea3d-workspace-v1' && <p>Full property library saved. Analysis uses assigned sections.</p>}
 
-    <div className="flex justify-end"><Button size="sm" disabled={!a.revision || a.dirty || a.busy} onClick={() => a.openAnalysis('configure')}>Continue to load case</Button></div>
+    <div className="flex justify-end"><Button size="sm" disabled={!a.revision || a.dirty || a.busy || checksBlocked} onClick={() => a.openAnalysis('configure')}>Continue to load case</Button></div>
     </>}
     {!results && step === 'configure' && <>
     <h3 className="font-semibold">Select analysis and load case</h3>
+    {!modal && gravityIssue && <div role="alert" className="space-y-2 rounded border border-red-300 p-3"><p>{gravityIssue}</p><Button size="sm" variant="outline" onClick={() => a.openAnalysis('check')}>Edit gravity settings</Button></div>}
+    {checksBlocked && !gravityIssue && <div role="alert" className="space-y-2 rounded border border-red-300 p-3"><p>Resolve the errors in step 1 before reviewing a static analysis plan.</p><Button size="sm" variant="outline" onClick={() => a.openAnalysis('check')}>Review model checks</Button></div>}
     {(!a.revision || a.dirty) && <p role="status" className="rounded border border-amber-300 p-3">Save the current model in step 1 before reviewing a plan.</p>}
     {dimension === 3 && <label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy || !!pending} onChange={e => { setKind(e.target.value as 'linear_static' | 'modal'); setEngine(''); }}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile === 'cloud'}>Modal / normalized shapes{a.profile === 'cloud' ? ' (local only)' : ''}</option></select></label>}
 
@@ -264,7 +269,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     {!modal && displacements.error && <p role="alert">{displacements.error}</p>}
 
     </details>
-    <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || (modal ? modalChanged || !modalInput : !caseId || !!displacements.error)} onClick={() => modal && modalInput ? a.reviewModal(modalInput, engine) : a.review(caseId, engine, displacements.values)}>Review analysis plan</Button>
+    <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || checksBlocked || (modal ? modalChanged || !modalInput : !caseId || !!displacements.error)} onClick={() => modal && modalInput ? a.reviewModal(modalInput, engine) : a.review(caseId, engine, displacements.values)}>Review analysis plan</Button>
     {dimension === 3 && a.profile !== 'cloud' && !modal && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || !caseId || !!displacements.error} onClick={() => a.reviewPDeltaScope(caseId, engine, displacements.values)}>Create EB second-order input scope</Button>}
     </>}
     {!results && step === 'submit' && <>

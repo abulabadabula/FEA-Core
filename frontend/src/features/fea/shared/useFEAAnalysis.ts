@@ -1,5 +1,6 @@
 import { useStaticResultData } from './useStaticResultData';
 import { useAnalysisDialog } from './useAnalysisDialog';
+import { selfWeightGravityIssue } from './gravity';
 import { useDirectHistory } from './useDirectHistory';
 import { useMaterialStatic } from './useMaterialStatic';
 import { useModalMass } from './useModalMass';
@@ -221,6 +222,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const review = (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = [], forceSpatial = false, extraCases: string[] = []) => run(async signal => {
     if (!revision || revision.source_document !== sourceRef.current) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
+    if (selfWeightGravityIssue((revision.canonical_model.load_patterns ?? []).map(pattern => ({ name: pattern.id, selfWeight: pattern.self_weight_multiplier })), revision.canonical_model.gravity)) throw new APIError('GRAVITY_REQUIRED');
     commit({ planId: null }); setPlan(null);
     const deployed = await api.capabilities(project, signal);
     if (!signal.aborted) setCapabilities(deployed);

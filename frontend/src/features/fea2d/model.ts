@@ -1,7 +1,7 @@
 import { validateMeshDefinition } from '../fea/shared/meshDefinition.ts';
 import type { MeshSettings, RectangularOpening } from '../../lib/backend/contracts';
 import { validateDefinitions2D, defaultDefinitions2D, type Definitions2D, type Load2D } from './definitions.ts';
-import { validateGravity, type Gravity } from '../fea/shared/gravity.ts';
+import { selfWeightGravityIssue, validateGravity, type Gravity } from '../fea/shared/gravity.ts';
 export type Restraints = { ux: boolean; uy: boolean; rz: boolean };
 export type Node2D = { id: number; x: number; y: number; restraints: Restraints };
 import type { PropertySource } from './assignProperties';
@@ -120,6 +120,16 @@ export function parseModel2D(value: string): Model2D {
 }
 export function checkModel2D(model: Model2D): string[] {
   const issues: string[] = [];
+  const patterns = (model.definitions ?? defaultDefinitions2D()).patterns;
+  const gravityIssue = selfWeightGravityIssue(patterns, model.gravity);
+  if (gravityIssue) issues.push(gravityIssue);
+  if (patterns.some(pattern => pattern.selfWeight !== 0)) {
+    for (const [kind, elements] of [['Frame', model.frames], ['Area', model.areas]] as const) {
+      for (const element of elements) if (element.massDensity === undefined || !Number.isFinite(element.massDensity) || element.massDensity <= 0) {
+        issues.push(`MASS_DENSITY_REQUIRED · ${kind} ${element.id} needs positive mass density in kg/m³ for self-weight. Set the material/element density or disable self-weight if it is not intended.`);
+      }
+    }
+  }
   if (!model.frames.length && !model.areas.length) issues.push('No frame or area elements.');
   for (const n of model.nodes) {
     if (!model.frames.some(f=>f.nodes.includes(n.id))&&!model.areas.some(a=>a.nodes.includes(n.id))) issues.push(`Node ${n.id} is unused.`);

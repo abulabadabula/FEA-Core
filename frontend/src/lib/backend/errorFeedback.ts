@@ -1,4 +1,6 @@
 const feedback: Record<string, string> = {
+  GRAVITY_REQUIRED: 'Self-weight needs explicit model gravity. Apply all global acceleration components in step 1, save a new revision, then review its plan; use a zero self-weight multiplier if self-weight is not intended.',
+  PLAN_MODEL_INVALID: 'The selected analysis cannot use this saved input. Review the field diagnostics, correct the model and save a new revision before reviewing another plan. No solve was submitted by this review.',
   PINNED_POSTPROCESSOR_UNAVAILABLE: 'The execution package differs from the reviewed plan. After the deployment fix, review a new plan before submitting again; your model is retained.',
   REVISION_INPUT_INVALID: 'The revision could not be published. Your draft is retained; review the field diagnostics below.',
   FREE_TIER_QUOTA_EXHAUSTED: 'Free-tier request quota reached. Wait before retrying; automatic upgrades are disabled.',

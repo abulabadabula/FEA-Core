@@ -17,7 +17,7 @@ import type { BuildingDefinition, FrameEndGeometry, FrameStiffnessModifiers, Sur
 import { validateConnectedInputs } from './connectedInputs.ts';
 import * as THREE from 'three';
 import { validateSurfaceLoad } from './surfaceSemantics.ts';
-import { validateGravity, type Gravity } from '../fea/shared/gravity.ts';
+import { selfWeightGravityIssue, validateGravity, type Gravity } from '../fea/shared/gravity.ts';
 import { validateAnalysisDefinitions, type AnalysisDefinitions } from './analysisDefinitions.ts';
 import { validateCombinations, type LoadCombination } from '../fea/shared/combinations.ts';
 
@@ -142,9 +142,22 @@ export function deleteObjects(model: Model, keys: ObjectKey[]): Model {
   return next;
 }
 export type ModelIssue = { severity: 'error' | 'warning'; text: string; objects: ObjectKey[] };
-export function checkModel(model: Model, sections: { id: string; materialId: string }[], materials: { id: string }[]): ModelIssue[] {
+export function checkModel(model: Model, sections: { id: string; materialId: string }[], materials: { id: string; density?: number }[]): ModelIssue[] {
   const issues: ModelIssue[] = [];
   const issue = (text: string, objects: ObjectKey[], severity: 'error' | 'warning' = 'warning') => issues.push({ text, objects, severity });
+  const gravityIssue = selfWeightGravityIssue(model.patterns, model.gravity);
+  if (gravityIssue) issue(gravityIssue, [], 'error');
+  if (model.patterns.some(pattern => pattern.selfWeight !== 0)) {
+    for (const material of materials) {
+      const objects: ObjectKey[] = [
+        ...model.frames.filter(frame => sections.some(section => section.id === frame.sectionId && section.materialId === material.id)).map(frame => `frame:${frame.id}` as ObjectKey),
+        ...model.shells.filter(shell => model.shellSections.some(section => String(section.id) === shell.sectionId && section.materialId === material.id)).map(shell => `shell:${shell.id}` as ObjectKey),
+      ];
+      if (objects.length && (material.density === undefined || !Number.isFinite(material.density) || material.density <= 0)) {
+        issue(`MASS_DENSITY_REQUIRED · Material ${material.id} needs positive density in kg/m³ for self-weight. Edit it in the Properties library or disable self-weight if it is not intended.`, objects, 'error');
+      }
+    }
+  }
   if (!model.frames.length && !model.shells.length) issue('No structural members have been created.', []);
   if (!model.nodes.some(n => n.restraints.length)) issue('No ground restraints are assigned. Review support conditions.', []);
   const used = new Set([...model.frames.flatMap(f => f.nodes), ...model.shells.flatMap(s => s.nodes)]);
