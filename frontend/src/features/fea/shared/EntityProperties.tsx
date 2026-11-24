@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { useInspectionNavigation } from './InspectionNavigation';
+import { useModelReadOnly } from './ModelEditScope';
 
 export const propertyInputStyle='w-full min-w-0 rounded border bg-background px-2 py-1.5 text-xs';
 export function PropertyField({label,children}: {label:string;children:ReactNode}) {
@@ -31,11 +32,13 @@ export function EntityProperties({title,geometry,constraints,material,section,lo
   assignmentNames?:Partial<Record<'Material'|'Section',string>>;
 }) {
   const [active,setActive]=useState<string|null>(null);
+  const readOnly = useModelReadOnly();
+  useEffect(() => { if (readOnly) { setActive(null); onCancel?.(); } }, [readOnly]);
   const {register}=useInspectionNavigation();
   useEffect(()=>{
-    register(hasChanges&&onApply?{apply:onApply,discard:()=>onCancel?.()}:null);
+    register(!readOnly&&hasChanges&&onApply?{apply:onApply,discard:()=>onCancel?.()}:null);
     return()=>register(null);
-  },[hasChanges,onApply,onCancel,register]);
+  },[hasChanges,onApply,onCancel,register,readOnly]);
   useEffect(()=>{if(message==='Properties updated.')setActive(null);},[message]);
   const groups=[['Geometry',geometry],['Constraints',constraints],['Material',material],['Section',section],['Loads',loads]] as const;
   return <section className="space-y-2" aria-label="Selected Object Properties">
@@ -44,13 +47,13 @@ export function EntityProperties({title,geometry,constraints,material,section,lo
       <div className="flex items-baseline justify-between gap-2"><h4 className="min-w-0 flex-1 text-xs font-medium">
         {label==='Material'||label==='Section'?<span className="flex items-baseline gap-2"><span className="shrink-0 text-muted-foreground">{label}</span><span className="min-w-0 break-words">{assignmentNames?.[label]}</span></span>:label==='Constraints'?constraintsLabel:label==='Loads'?'Direct loads':label}
       </h4>
-        {summaries&&content&&active===null&&<button type="button" className="shrink-0 text-xs text-accent" onClick={()=>setActive(label)}>{label==='Material'||label==='Section'?'Change':'Edit'}</button>}
+        {summaries&&content&&active===null&&<button type="button" disabled={readOnly} className="shrink-0 text-xs text-accent disabled:opacity-40" onClick={()=>setActive(label)}>{label==='Material'||label==='Section'?'Change':'Edit'}</button>}
       </div>
-      {summaries&&active!==label?summaries[label]:content}
+      <fieldset disabled={readOnly} className="min-w-0">{summaries&&active!==label?summaries[label]:content}</fieldset>
       {summaries&&active===label&&<div className="flex flex-col gap-2 pt-2">{actions}<button type="button" className="text-xs text-accent" onClick={()=>{onCancel?.();setActive(null);}}>Cancel / return to summary</button></div>}
     </section>:null)}
-    {!summaries&&actions}
+    {!summaries&&<fieldset disabled={readOnly}>{actions}</fieldset>}
     {message&&<p role="status" className="text-xs">{message}</p>}
-    {footer&&<div role="group" aria-label="Object actions" className="border-t pt-3">{footer}</div>}
+    {footer&&<div role="group" aria-label="Object actions" className="border-t pt-3"><fieldset disabled={readOnly}>{footer}</fieldset></div>}
   </section>;
 }

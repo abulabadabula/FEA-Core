@@ -31,6 +31,8 @@ for (const model of models) {
 }
 const wait = async ms => new Promise(resolve => setTimeout(resolve, ms));
 const api = {
+  modelRevisions: async (_project, model) => ({items:[...revisions.values()].filter(r=>r.metadata.model_id===model).map(r=>r.metadata),next_cursor:null}),
+  modelAnalysisJobs: async () => ({items:[],next_cursor:null}),
   root: project => `/api/v1/projects/${project}`,
   capabilities: async () => [],
   models: async (project, offset) => {

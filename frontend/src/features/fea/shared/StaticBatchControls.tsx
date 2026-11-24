@@ -3,6 +3,7 @@ import { MAX_BATCH_CASES, staticBatchChoice } from '@/lib/backend/staticBatch';
 import type { FEAAnalysis } from './useFEAAnalysis';
 import type { PrescribedDisplacement } from '@/lib/backend/contracts';
 import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
+import { CaseResultsControls } from './CaseResultsControls';
 
 const explanations: Record<string, string> = {
   BATCH_PAUSED: 'Paused. An already submitted task is not cancelled. Resume manually to check it before continuing.',
@@ -13,7 +14,7 @@ const explanations: Record<string, string> = {
   BATCH_RESOLVE_CURRENT_TASK_FIRST: 'Resolve the current saved task before replacing this batch. No later case has been submitted.',
   BATCH_OTHER_TAB_BUSY: 'Another tab is handling this batch. Use that tab, or wait until it pauses.',
   BATCH_RECOVERY_CHANGED: 'The saved batch changed in another tab. Its list has been refreshed. Check it before continuing.',
-  BATCH_BROWSER_LOCK_REQUIRED: 'This browser does not support safe cross-tab batch coordination. Use a current supported browser or single-case submissions.',
+  BATCH_BROWSER_LOCK_REQUIRED: 'This browser does not support safe cross-tab run coordination. Use a current supported browser.',
   BATCH_TAB_HIDDEN: 'The page became hidden. Resume manually with the page visible; no new task starts in the background.',
   PLAN_EXPIRED: 'An unsubmitted plan expired. Review the remaining cases again. Existing jobs and results are retained.',
   BATCH_SELECTION_CHANGED: 'The selection or parameters changed. Review a new batch before submitting remaining cases.',
@@ -67,6 +68,7 @@ export function StaticBatchControls({ analysis: a, ids, engine, prescribed, bloc
 }
 
 export function BatchResultLinks({ analysis: a }: { analysis: FEAAnalysis }) {
+  if (a.caseResults) return <CaseResultsControls analysis={a}/>;
   const entries = a.batch?.batch?.entries.filter(e => e.state === 'succeeded' && e.jobId) ?? [];
   if (!entries.length) return null;
   return <section aria-label="Batch case results" className="space-y-2 rounded border p-2"><h4>Batch case results</h4>

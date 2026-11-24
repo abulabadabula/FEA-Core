@@ -15,7 +15,7 @@ await mkdir(output, { recursive: true });
 const server = await createServer({
   root, envDir: false,
   define: { 'import.meta.env.VITE_FEA_PROFILE': JSON.stringify('local'), 'import.meta.env.VITE_FEA_API_URL': JSON.stringify('http://127.0.0.1:1'), 'import.meta.env.VITE_SUPABASE_URL': 'undefined' },
-  server: { host: '127.0.0.1', port: 0, open: false },
+  server: { host: '127.0.0.1', port: 0, open: false, hmr: false },
   plugins: [{
     name: 'local-analysis-ui-fixtures', enforce: 'pre',
     load(id) {
@@ -137,15 +137,15 @@ try {
   await page.getByRole('button',{name:'Show left panel',exact:true}).click();
   assert.ok(await inspector.getByLabel('End I local RZ release',{exact:true}).isChecked());
 
-  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
+  await page.getByRole('button',{name:'Check model',exact:true}).click();
   await page.getByRole('button',{name:'Stay here',exact:true}).click();
   assert.ok(await inspector.getByLabel('End I local RZ release',{exact:true}).isChecked());
-  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
+  await page.getByRole('button',{name:'Check model',exact:true}).click();
   await page.getByRole('button',{name:'Apply and continue',exact:true}).click();
-  await page.getByLabel('Result directory',{exact:true}).waitFor();
-  assert.equal(await page.getByRole('dialog').count(),0);
-  await page.screenshot({path:path.join(output,'2d-results.png')});
-  await page.getByRole('button',{name:'Preprocessing',exact:true}).click();
+  await page.getByRole('heading',{name:'Run analysis',exact:true}).waitFor();
+  assert.equal(await page.getByRole('dialog').count(),1);
+  await page.screenshot({path:path.join(output,'2d-checks.png')});
+  await page.getByRole('contentinfo').getByRole('button',{name:'Close',exact:true}).click();
   await inspector.getByText('Frame F1',{exact:true}).waitFor();
   assert.ok((await inspector.innerText()).includes('RZ'));
   await inspector.getByRole('button',{name:'N1',exact:true}).click();

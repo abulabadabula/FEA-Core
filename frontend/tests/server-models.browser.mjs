@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('..', import.meta.url)), output = path.resolv
 await mkdir(output, { recursive: true });
 const server = await createServer({ root, envDir: false,
   define: { 'import.meta.env.VITE_FEA_PROFILE': JSON.stringify('local'), 'import.meta.env.VITE_FEA_API_URL': JSON.stringify('http://127.0.0.1:1'), 'import.meta.env.VITE_SUPABASE_URL': 'undefined' },
-  server: { host: '127.0.0.1', port: 0, open: false },
+  server: { host: '127.0.0.1', port: 0, open: false, hmr: false },
   plugins: [{ name: 'server-model-fixture', enforce: 'pre', load(id) {
     if (id.replaceAll('\\', '/').endsWith('/src/contexts/AuthContext.tsx')) return 'export function useAuth(){return window.__analysisTestAuth;}';
   }, configureServer(vite) { vite.middlewares.use(async (req, res, next) => {
@@ -56,16 +56,15 @@ try {
   assert.equal((await page.evaluate(() => window.__calls.saves)).length, 0);
   assert.equal(await page.evaluate(() => window.__calls.submitted), 0);
   checks.push('fresh-device 2D read restores geometry only after confirmation and preserves the previous local draft');
-  await page.getByRole('button', { name: 'Check model', exact: true }).click();
-  await page.getByRole('button', { name: 'Save revision', exact: true }).click();
-  await page.waitForFunction(() => window.__calls.saves.length === 1);
-  let saved = await page.evaluate(() => window.__calls.saves[0]);
-  assert.equal(saved.binding.model.model_id.endsWith('12'), true);
-  assert.equal(saved.binding.etag, '"branch:00000000-0000-4000-8000-000000000022:3"');
-  assert.equal(JSON.parse(saved.source).nodes[0].id, 17);
-  assert.equal(await page.evaluate(() => window.__calls.creates), 0);
-  await page.getByRole('contentinfo').getByRole('button', { name: 'Close', exact: true }).click();
-  checks.push('Save revision after load reuses the original model, branch and ETag rather than creating a model');
+  await page.getByRole('button',{name:'File',exact:true}).click();
+  await page.getByRole('menuitem',{name:'Save Model',exact:true}).click();
+  await page.waitForTimeout(200);
+  assert.equal(await page.evaluate(()=>window.__calls.creates),0);
+  assert.equal(await page.evaluate(()=>window.__calls.submitted),0);
+  const bound=await page.evaluate(()=>JSON.parse(localStorage.getItem('fea-analysis/1:alice:00000000-0000-4000-8000-000000000001:2')).binding);
+  assert.equal(bound.model.model_id.endsWith('12'),true);
+  assert.equal(bound.etag,'"branch:00000000-0000-4000-8000-000000000022:3"');
+  checks.push('Save Model preserves the loaded model, branch and ETag without submitting a solve');
   await page.getByRole('button', { name: 'Back to Projects', exact: true }).click();
   await openProject('B'); assert.equal(await page.getByRole('button', { name: '3D FEA', exact: true }).isVisible(), true);
   await page.getByRole('button', { name: 'Back to Projects', exact: true }).click(); await openProject('A');

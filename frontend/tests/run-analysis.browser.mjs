@@ -1,0 +1,78 @@
+// Actual workspace and hooks. All API/solver responses are local fixture data.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {fileURLToPath} from 'node:url';
+import {mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {createServer} from 'vite';
+const require=createRequire(import.meta.url),{chromium}=require(process.env.FEA_BROWSER_MODULE||'playwright');
+const root=fileURLToPath(new URL('..',import.meta.url)),output=path.resolve(root,'../.operations/ui-run-analysis');await mkdir(output,{recursive:true});
+const server=await createServer({root,envDir:false,define:{'import.meta.env.VITE_FEA_PROFILE':JSON.stringify('local'),'import.meta.env.VITE_FEA_API_URL':JSON.stringify('http://127.0.0.1:1'),'import.meta.env.VITE_SUPABASE_URL':'undefined'},server:{host:'127.0.0.1',port:0,open:false,hmr:false},plugins:[{name:'run-analysis-fixture',enforce:'pre',load(id){if(id.replaceAll('\\','/').endsWith('/src/contexts/AuthContext.tsx'))return 'export function useAuth(){return window.__analysisTestAuth;}';},configureServer(vite){vite.middlewares.use(async(req,res,next)=>{if(!req.url?.startsWith('/editor/'))return next();res.setHeader('Content-Type','text/html');res.end(await vite.transformIndexHtml('/editor/local','<html><body><div id="root"></div><script type="module" src="/tests/fixtures/run-analysis.tsx"></script></body></html>'));});}}]});
+let browser,debugPage;const errors=[],blocked=[],checks=[];
+try{
+ await server.listen();const origin=`http://127.0.0.1:${server.httpServer.address().port}`;
+ browser=await chromium.launch({headless:true,...(process.env.FEA_BROWSER_EXECUTABLE?{executablePath:process.env.FEA_BROWSER_EXECUTABLE}:{})});
+ for(const dimension of [2,3]){
+  const context=await browser.newContext({viewport:{width:1440,height:1000}});await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==origin||u.pathname.startsWith('/api/')){blocked.push(u.origin+u.pathname);return route.abort();}return route.continue();});
+  const page=await context.newPage();debugPage=page;page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push(e.message));
+  const url=origin+`/editor/00000000-0000-4000-8000-000000000001?dimension=${dimension}`;
+  async function open(){await page.getByRole('button',{name:'Check model',exact:true}).click();await page.getByRole('heading',{name:'Run analysis',exact:true}).waitFor();}
+  await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await open();
+  for(const name of ['Save revision','Review analysis plan','Submit reviewed plan'])assert.equal(await page.getByRole('button',{name,exact:true}).count(),0);
+  await page.getByLabel('Submit cases sequentially',{exact:true}).check();await page.getByLabel('Batch case case:2',{exact:true}).check();
+  await page.getByText('Engine and prescribed movements',{exact:true}).click();
+  await page.getByRole('button',{name:'Add prescribed displacement',exact:true}).click();
+  await page.getByLabel('Prescribed value 1',{exact:true}).fill('0.001');
+  assert.equal(await page.evaluate(()=>window.__runServer().saves),0);assert.equal(await page.evaluate(()=>window.__runServer().requests.length),0);
+  checks.push(`${dimension}D selects unsaved model cases without a preliminary save or plan request`);
+  await page.evaluate(()=>{window.__holdSave=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();
+  await page.waitForFunction(()=>typeof window.__releaseSave==='function');
+  await page.getByRole('contentinfo').getByRole('button',{name:'Close',exact:true}).click();
+  assert.equal(await page.getByRole('button',{name:'Import JSON',exact:true}).isDisabled(),true);
+  await open();await page.evaluate(()=>{window.__releaseSave();window.__holdSave=false;});
+  await page.waitForFunction(()=>Object.keys(window.__runServer().jobs).length===2);
+  await page.getByRole('button',{name:'Choose result data',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Run Analysis',exact:true}).isDisabled(),true);
+  let state=await page.evaluate(()=>window.__runServer());assert.equal(state.saves,1);assert.equal(state.creates,1);assert.equal(state.requests.length,2);assert.equal(new Set(state.requests.map(r=>r.key)).size,2);
+  checks.push(`${dimension}D one click saves once, reviews and submits both cases, and locks editing during and after the run`);
+  await page.getByLabel('Analysis log',{exact:true}).locator('summary').click();
+  const log=await page.getByLabel('Analysis process entries',{exact:true}).innerText();for(const text of ['Local checks passed','Revision published','read-back verified','Analysis plan accepted','All selected cases completed'])assert.ok(log.includes(text),text);
+  await page.screenshot({path:path.join(output,`${dimension}d-analysis-log.png`),fullPage:true});
+  checks.push(`${dimension}D logs local checks, server save acknowledgement, verified input, solver limits and terminal task feedback`);
+  await page.getByRole('contentinfo').getByRole('button',{name:'Close',exact:true}).click();
+  await page.getByRole('button',{name:'Unlock model',exact:true}).click();await page.getByRole('button',{name:'Unlock and delete results',exact:true}).click();await page.getByRole('button',{name:'Lock model',exact:true}).waitFor();
+  assert.equal(await page.getByRole('button',{name:'Postprocessing',exact:true}).isDisabled(),true);checks.push(`${dimension}D integrates confirmed unlock and clears analysis results`);
+  await context.clearCookies();await page.evaluate(()=>localStorage.clear());await page.reload({waitUntil:'domcontentloaded',timeout:60000});await open();
+  await page.evaluate(()=>{window.__denySave=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();await page.getByRole('alert').first().waitFor();
+  state=await page.evaluate(()=>window.__runServer());assert.equal(state.requests.length,0);assert.equal(Object.keys(state.plans).length,0);
+  checks.push(`${dimension}D save failure stops before plan review or submission`);
+  await page.evaluate(()=>{window.__denySave=false;window.__denyPlan=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();await page.getByText('SECTION_PROPERTY_REQUIRED',{exact:true}).waitFor();
+  assert.equal(await page.evaluate(()=>window.__runServer().requests.length),0);await page.getByLabel('Analysis log',{exact:true}).locator('summary').click();assert.ok((await page.getByLabel('Analysis process entries',{exact:true}).innerText()).includes('local-trace'));
+  checks.push(`${dimension}D rejected plan records located diagnostics and trace without submitting a task`);
+  await page.evaluate(()=>{window.__denyPlan=false;window.__loseReply=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();await page.getByRole('button',{name:'Resume saved batch',exact:true}).waitFor();
+  state=await page.evaluate(()=>window.__runServer());assert.equal(Object.keys(state.jobs).length,1);assert.equal(state.requests.length,1);
+  await page.getByRole('contentinfo').getByRole('button',{name:'Close',exact:true}).click();await page.reload({waitUntil:'domcontentloaded',timeout:60000});await open();
+  assert.equal(await page.evaluate(()=>window.__runServer().requests.length),1,'reload must not submit');
+  await page.getByRole('button',{name:'Resume saved batch',exact:true}).click();await page.getByText(/Completed · 1\/1 succeeded/).waitFor();state=await page.evaluate(()=>window.__runServer());assert.equal(Object.keys(state.jobs).length,1);assert.equal(state.requests.length,2);assert.equal(state.requests[0].key,state.requests[1].key);
+  checks.push(`${dimension}D lost acknowledgement locks the model, reload does not submit, and manual resume reuses the same request key`);
+  await page.evaluate(()=>localStorage.clear());await page.reload({waitUntil:'domcontentloaded',timeout:60000});await open();
+  await page.getByLabel('Submit cases sequentially',{exact:true}).check();await page.getByLabel('Batch case case:2',{exact:true}).check();
+  await page.evaluate(()=>{window.__failTask=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'A task failed or was cancelled'}).waitFor();
+  assert.equal(await page.evaluate(()=>window.__runServer().requests.length),1);
+  await page.getByLabel('Analysis log',{exact:true}).locator('summary').click();assert.ok((await page.getByLabel('Analysis process entries',{exact:true}).innerText()).includes('NUMERICAL_INSTABILITY'));
+  checks.push(`${dimension}D a failed solve logs its server error and never submits the next selected case`);
+  await page.evaluate(()=>localStorage.clear());await page.reload({waitUntil:'domcontentloaded',timeout:60000});await open();
+  await page.evaluate(()=>{window.__holdSave=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();await page.waitForFunction(()=>typeof window.__releaseSave==='function');
+  await page.evaluate(()=>window.__runIdentity('different-local-owner'));
+  await page.getByRole('button',{name:'Lock model',exact:true}).waitFor();
+  await page.evaluate(()=>{window.__releaseSave();window.__holdSave=false;});
+  await page.getByRole('button',{name:'Check model',exact:true}).click();await page.getByRole('button',{name:'Run Analysis',exact:true}).waitFor();
+  await page.waitForFunction(()=>Array.from(document.querySelectorAll('[role="dialog"] button')).some(button=>button.textContent==='Run Analysis'&&!button.disabled));
+  assert.equal(await page.getByRole('button',{name:'Run Analysis',exact:true}).isEnabled(),true);
+  assert.equal(await page.evaluate(()=>window.__runServer().requests.length),0);
+  checks.push(`${dimension}D identity change aborts preparation without submitting and releases the new identity's temporary lock`);
+  await context.close();
+ }
+ assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);await writeFile(path.join(output,'receipt.json'),JSON.stringify({passed:true,localOnly:true,checks,errors,blocked},null,2));console.log(JSON.stringify({passed:true,checks:checks.length,externalRequests:blocked.length}));
+}catch(error){if(debugPage&&!debugPage.isClosed()){await writeFile(path.join(output,'failure.json'),JSON.stringify({errors,blocked,text:await debugPage.locator('body').innerText()},null,2));await debugPage.screenshot({path:path.join(output,'failure.png'),fullPage:true});}throw error;}finally{await browser?.close();await server.close();}

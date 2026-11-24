@@ -11,7 +11,7 @@ import type {
   Project, ProjectPage, Publication, ResultManifest, ResultOverview, ResultQuery,
   ResultSlice, RevisionDetail, SavedDraft, ValidationReport, ErrorIssue, SolverCapabilities, PlanPreview,
   ExportRequest, ExportStatus, ArtifactRef,
-  RuntimeReadiness,
+  RuntimeReadiness, RevisionPage,
   ModalReferenceQuery, ModalContext, ModalContributionPage, ModalContributionQuery, ModalOverview, ModalShapePage, ModalShapeQuery, ModalGeometryOverview,
   ResultDescriptor,
   SpectrumDependencyQuery, SpectrumDependencyReview,
@@ -161,14 +161,24 @@ export class FEAApi {
   branches(project: string, model: string, signal?: AbortSignal): Promise<Branch[]> {
     return this.json(this.root(project) + `/models/${encodeURIComponent(model)}/branches`, { signal });
   }
+  modelRevisions(project: string, model: string, before?: string, signal?: AbortSignal): Promise<RevisionPage> {
+    return this.json(this.root(project) + `/models/${encodeURIComponent(model)}/revisions?limit=100` + (before ? `&before=${encodeURIComponent(before)}` : ''), { signal });
+  }
+  modelAnalysisJobs(project: string, cursor?: string, signal?: AbortSignal): Promise<JobPage> {
+    return this.json(this.root(project) + '/analysis-jobs?limit=100' + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''), { signal });
+  }
+  async deleteAnalysisResult(project: string, result: string, signal?: AbortSignal): Promise<void> {
+    await this.json(this.root(project) + `/results/${encodeURIComponent(result)}`, { method: 'DELETE', signal });
+  }
   async saveRevision(project: string, binding: CreatedModel, source: string, profile: string, signal?: AbortSignal,
-    previous?: { id: string; etag: string } | null, onDraft?: (draft: { id: string; etag: string }) => void): Promise<Publication> {
+    previous?: { id: string; etag: string } | null, onDraft?: (draft: { id: string; etag: string }) => void, beforePublish?: () => Promise<void>): Promise<Publication> {
     const path = this.root(project) + `/branches/${binding.branch.branch_id}`;
     const input = { source_document: source, source_profile: profile, base_revision_id: binding.branch.head_revision_id };
     const draft: SavedDraft = previous
       ? await this.json(path + `/drafts/${encodeURIComponent(previous.id)}`, { method: 'PUT', body: JSON.stringify(input), signal, headers: { 'If-Match': previous.etag, 'Content-Type': 'application/json' } })
       : await this.post(path + '/drafts', input, { signal });
     onDraft?.({ id: draft.draft.draft_id, etag: draft.etag });
+    await beforePublish?.();
     return this.post(path + '/revisions', { ...input, draft_id: draft.draft.draft_id, draft_etag: draft.etag }, { signal, headers: { 'If-Match': binding.etag } });
   }
   revision(project: string, revision: string, signal?: AbortSignal): Promise<RevisionDetail> {

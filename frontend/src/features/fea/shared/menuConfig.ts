@@ -11,6 +11,7 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
     { label: 'File', items: [
       { label: 'New Model', action: 'file.new' },
       { label: 'Open Server Model…', action: 'file.server' },
+      { label: 'Save Model', action: 'file.save' },
       { label: 'Import JSON', action: 'file.import' },
       { label: 'Export JSON', action: 'file.export' },
       { label: 'Back to Start', action: 'file.back' },

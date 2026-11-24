@@ -9,12 +9,14 @@ import { PropertiesLibraryTree } from '@/components/properties/PropertiesLibrary
 import { Building2, TreePine, Sliders } from 'lucide-react';
 import { PropertyEditorDialog } from '@/features/tree-view/PropertyEditorDialog';
 import type { Material, Section } from '@/app/store/slices/propertiesSlice';
+import { useModelReadOnly } from '@/features/fea/shared/ModelEditScope';
 
 const normalizeName = (value: string) =>
   value.toLowerCase().replace(/[×x\s_\-]/g, '');
 
 export function InspectorPanel({ showStorey = true, structureContent, propertiesContent, requestedTab, onTabChange, definitionUsage }: { definitionUsage?:(type:'material'|'section',id:string)=>{live:number;snapshots:number}; showStorey?: boolean; structureContent?: ReactNode; propertiesContent?: ReactNode; requestedTab?: 'structure' | 'properties'; onTabChange?: (tab: 'structure' | 'properties') => void } = {}) {
   const mode = useAppSelector((state) => state.ui.modelingMode);
+  const readOnly = useModelReadOnly();
   const canShowStorey = showStorey && mode !== '2d' && mode !== '3d';
   const [activeTab, setActiveTab] = useState('storey');
   const shapes = useAppSelector((state) => state.drawing.shapes);
@@ -167,18 +169,18 @@ export function InspectorPanel({ showStorey = true, structureContent, properties
         </TabsContent>
 
         <TabsContent value="properties" className="flex-1 min-h-0 overflow-y-auto mt-0 p-2">
-          {propertiesContent}
+          <fieldset disabled={readOnly}>{propertiesContent}</fieldset>
           <PropertiesLibraryTree
             selectedMaterialId={materialId}
             selectedSectionId={sectionId}
             onEditMaterial={(material) =>
-              setEditingProperty({
+              !readOnly && setEditingProperty({
                 nodeType: 'material',
                 data: material,
               })
             }
             onEditSection={(section) =>
-              setEditingProperty({
+              !readOnly && setEditingProperty({
                 nodeType: 'section',
                 data: section,
               })
@@ -192,7 +194,7 @@ export function InspectorPanel({ showStorey = true, structureContent, properties
         usage={editingProperty?definitionUsage?.(editingProperty.nodeType,editingProperty.data.id):undefined}
         nodeType={editingProperty?.nodeType ?? 'material'}
         data={editingProperty?.data ?? null}
-        open={editingProperty !== null}
+        open={editingProperty !== null && !readOnly}
         onOpenChange={(open) => {
           if (!open) setEditingProperty(null);
         }}

@@ -1,11 +1,11 @@
 import type { FEAApi } from './api';
 import { APIError } from './api.ts';
-import type { JobResponse, RevisionDetail, ResultOverview, ModalOverview, ResultManifest } from './contracts';
+import type { JobResponse, RevisionDetail, ResultOverview, ModalOverview, ResultManifest, ResultDescriptor } from './contracts';
 
 export type LoadedAnalysisResult = { kind: 'modal'; overview: ModalOverview; manifest: ResultManifest } | { kind: 'linear_static'; overview: ResultOverview; manifest: ResultManifest };
-export async function loadAnalysisResult(api: FEAApi, project: string, job: JobResponse, revision: RevisionDetail, signal: AbortSignal): Promise<LoadedAnalysisResult> {
+export async function loadAnalysisResult(api: Pick<FEAApi, 'resultDescriptor' | 'modalSummary' | 'summary' | 'manifest'>, project: string, job: JobResponse, revision: RevisionDetail, signal: AbortSignal, knownDescriptor?: ResultDescriptor): Promise<LoadedAnalysisResult> {
   if ((job.kind ?? 'analysis') !== 'analysis') throw new APIError('RESULT_KIND_REQUIRES_TYPED_WORKFLOW');
-  const descriptor = await api.resultDescriptor(project, job.job_id, signal);
+  const descriptor = knownDescriptor ?? await api.resultDescriptor(project, job.job_id, signal);
   if (!['modal', 'linear_static'].includes(descriptor.analysis)) throw new APIError('RESULT_BINDING_INVALID');
   if (descriptor.job_id !== job.job_id || descriptor.revision_id !== job.revision_id || descriptor.plan_id !== job.plan_id) throw new APIError('RESULT_BINDING_INVALID');
   const [overview, manifest] = await Promise.all([

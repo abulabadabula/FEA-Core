@@ -10,7 +10,7 @@ export function defaultStaticCase(model: CanonicalModel | undefined, requested: 
     ?? cases.find(c => c.kind === 'linear_static')?.id ?? '';
 }
 
-export function parseDisplacements(rows: DisplacementDraft[], model: CanonicalModel | null): { values: PrescribedDisplacement[]; error: string } {
+export function parseDisplacements(rows: DisplacementDraft[], model: Pick<CanonicalModel, 'supports'> | null): { values: PrescribedDisplacement[]; error: string } {
   const values: PrescribedDisplacement[] = [];
   if (rows.length > 32) return { values, error: 'At most 32 prescribed displacements per plan.' };
   const seen = new Set<string>();

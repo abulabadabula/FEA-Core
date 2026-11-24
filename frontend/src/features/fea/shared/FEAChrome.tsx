@@ -1,5 +1,5 @@
 import { useInspectionNavigation } from './InspectionNavigation';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import * as Primitive from '@radix-ui/react-dropdown-menu';
 import { ArrowLeft, Check, ChevronRight, FileText, MousePointer2, Undo2, Redo2, CheckCircle2, PanelLeft, PanelRight, Upload, Download } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -15,6 +15,7 @@ export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, read
   const {navigate}=useInspectionNavigation();
   const [materials, setMaterials] = useState(false);
   const [sections, setSections] = useState(false);
+  useEffect(() => { if (readOnly) { setMaterials(false); setSections(false); } }, [readOnly]);
   const actions: FEACommands = {
     ...commands,
     'define.materials': { disabled: readOnly, run: () => navigate(()=>setMaterials(true)) },

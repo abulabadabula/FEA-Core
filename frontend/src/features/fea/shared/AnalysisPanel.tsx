@@ -1,4 +1,6 @@
+import { AnalysisLog } from './AnalysisLog';
 import { BatchCaseSelection, StaticBatchControls, BatchResultLinks } from './StaticBatchControls';
+import { CaseResultsControls } from './CaseResultsControls';
 import { viewFields } from './useResultViewer';
 import { createPortal } from 'react-dom';
 import { StaticResultTable } from './StaticResultTable';
@@ -12,7 +14,6 @@ import { SpectrumWaitingControls } from './SpectrumWaitingControls';
 import { PDeltaControls } from './PDeltaControls';
 import { AxialControls } from './AxialControls';
 import { ProjectSpectrumDefinitions, ProjectHistoryDefinitions, ProjectUnilateralDefinition } from './ProjectSpectrumDefinitions';
-import { PlanMassTrace } from './ModalMassControls';
 import { useEffect, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
@@ -26,7 +27,7 @@ import { Button } from '@/components/ui/button';
 
 import { engineKey, type LocatedIssue } from '@/lib/backend/staticPlan';
 
-import { defaultStaticCase, parseDisplacements, staticPlanChoice, type DisplacementDraft } from '@/lib/backend/planParameters';
+import { defaultStaticCase, parseDisplacements, type DisplacementDraft } from '@/lib/backend/planParameters';
 
 import { PrescribedDisplacements } from './PrescribedDisplacements';
 
@@ -58,7 +59,7 @@ function resultDownloadMessage(code: string) {
 const EMPTY_SPECTRA: SpectrumSettings[] = [];
 const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
-export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
+export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modelCheckItems = [], inputCases, inputSupports, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; modelCheckItems?:{message:string;severity?:'error'|'warning'}[]; inputCases?:{id:string;kind:string}[]; inputSupports?:import('@/lib/backend/contracts').CanonicalModel['supports']; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
 
   const [caseChoice, setCaseChoice] = useState<{ revision: string; id: string } | null>(null);
 
@@ -91,20 +92,22 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const [resultMode, setResultMode] = useState<'visualization' | 'table' | 'export'>('visualization');
   useEffect(() => { if (a.viewer.probe) setResultMode('visualization'); }, [a.viewer.probe]);
 
-  const cases = [...(a.revision?.canonical_model.load_cases ?? []), ...(a.revision?.canonical_model.load_combinations ?? [])];
+  const cases = inputCases ?? [...(a.revision?.canonical_model.load_cases ?? []), ...(a.revision?.canonical_model.load_combinations ?? [])];
 
   const revisionId = a.revision?.metadata.revision_id ?? '';
+  const selectionKey = a.inputKey ?? revisionId;
 
   const requested = a.plan?.plan.revision_id === revisionId ? a.plan.plan.request.case_ids : [];
 
-  const caseId = caseChoice?.revision === revisionId && cases.some(c => c.id === caseChoice.id)
+  const caseId = caseChoice?.revision === selectionKey && cases.some(c => c.id === caseChoice.id)
 
-    ? caseChoice.id : defaultStaticCase(a.revision?.canonical_model, requested);
+    ? caseChoice.id : (defaultStaticCase(a.revision?.canonical_model, requested) && cases.some(c=>c.id===defaultStaticCase(a.revision?.canonical_model,requested)) ? defaultStaticCase(a.revision?.canonical_model,requested) : cases.find(c=>c.kind==='linear_static'||c.kind==='linear_add')?.id ?? '');
 
-  const batchMode = dimension === 3 && !modal && !!a.batch && (batchSelection?.revision === revisionId ? batchSelection.enabled : !!a.batch.batch && !a.plan);
-  const batchIds = (batchSelection?.revision === revisionId ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
-  const setBatchCases = (ids: string[], enabled = batchMode) => setBatchSelection({ revision: revisionId, ids, enabled });
-  const displacements = parseDisplacements(prescribed, a.revision?.canonical_model ?? null);
+  const batchMode = !modal && !!a.batch && (batchSelection?.revision === selectionKey ? batchSelection.enabled : !!a.batch.batch && !a.plan);
+  const batchIds = (batchSelection?.revision === selectionKey ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
+  const setBatchCases = (ids: string[], enabled = batchMode) => setBatchSelection({ revision: selectionKey, ids, enabled });
+  const supportModel = inputSupports ? {supports:inputSupports} : a.revision?.canonical_model ?? null;
+  const displacements = parseDisplacements(prescribed, supportModel);
 
   useEffect(() => {
 
@@ -112,13 +115,12 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   }, [a.plan]);
 
-  const submitted = a.session.submissionKey && a.session.jobId;
 
   const pending = a.session.submissionKey && !a.session.jobId;
 
   const expired = !!a.plan && Date.parse(a.plan.expires_at) <= Date.now();
 
-  const choiceChanged = !!a.plan && (a.plan.plan.request.kind !== kind || (modal ? (modalChanged || (!!a.reviewChoice && !!modalInput && a.reviewChoice !== modalChoice(modalInput, engine))) : (!!displacements.error || !a.plan.plan.request.case_ids.includes(caseId) || (!!a.reviewChoice && a.reviewChoice !== staticPlanChoice(caseId, engine, displacements.values)))));
+
 
   const diagnostics = groupAnalysisIssues(a.issues);
   const gravityIssue = selfWeightGravityIssue(selfWeightPatterns ?? [], gravity);
@@ -126,24 +128,11 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   const scrollBody = useRef<HTMLElement>(null);
   useEffect(() => { scrollBody.current?.scrollTo({ top: 0 }); }, [a.dialog?.view, a.dialog?.step, resultMode]);
-  const lastPlan = useRef(a.plan?.plan.plan_id);
-  useEffect(() => {
-    const changed = lastPlan.current !== a.plan?.plan.plan_id;
-    lastPlan.current = a.plan?.plan.plan_id;
-    if (changed && a.plan && a.dialog?.view === 'analysis') a.openAnalysis('submit');
-  }, [a.plan, a.dialog?.view, a.openAnalysis]);
-  const lastBatch = useRef(a.batch?.batch?.id);
-  useEffect(() => {
-    const id = a.batch?.batch?.id, changed = id !== lastBatch.current;
-    lastBatch.current = id;
-    if (changed && id && a.dialog?.view === 'analysis') a.openAnalysis('submit');
-  }, [a.batch?.batch?.id, a.dialog?.view, a.openAnalysis]);
   const results = a.dialog?.view === 'results';
-  const step = a.dialog?.step ?? 'check';
   const hasResults = !!(a.overview || a.modalOverview || [a.pdelta?.status, a.axial?.status, a.materialStatic?.status, a.directHistory?.status].some(value => value?.job.state === 'succeeded'));
   const running = !!a.session.jobId && (!a.job || !['succeeded', 'failed', 'cancelled'].includes(a.job.state));
   const taskDirectory = <details className="rounded border p-3"><summary className="cursor-pointer">Previous tasks</summary>
-    <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory()}>Restore server jobs</Button><Button size="sm" variant="outline" disabled={!a.session.jobId} onClick={a.reconnect}>{a.profile === 'cloud' ? 'Refresh task status' : 'Reconnect events'}</Button></div>
+    <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory()}>Restore server jobs</Button><Button size="sm" variant="outline" disabled={a.busy||!a.session.jobId} onClick={a.reconnect}>{a.profile === 'cloud' ? 'Refresh task status' : 'Reconnect events'}</Button></div>
 
     {a.history && <ul aria-label="Server jobs" className="max-h-40 overflow-auto">{a.history.items.filter(item => item.kind !== 'result_export' && item.kind !== 'spectrum_export' && item.kind !== 'modal_history').map(item => <li key={item.job_id}><button className="mb-1 w-full rounded border p-1 text-left break-all" disabled={a.busy} onClick={() => a.selectJob(item.job_id)}>{item.kind === 'response_spectrum' ? 'Spectrum · ' : item.kind === 'p_delta' ? 'EB second-order · ' : item.kind === 'unilateral_axial' ? 'Axial one-way · ' : ''}{item.state} · {item.job_id}</button></li>)}</ul>}
 
@@ -162,6 +151,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <ModalResultTable historyDefinitions={historyDefinitions} spectrumDefinitions={spectrumDefinitions} modalInput={modalChanged ? undefined : modalInput} analysis={a}/>
 
     {a.overview && <div className="space-y-2">
+      {!resultTargets && <CaseResultsControls analysis={a}/>}
 
       <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="font-semibold">Analysis result · {a.overview.quality}</h3><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Result source</summary><p className="break-all">Saved revision {a.overview.revision_id}</p><p>{a.manifest?.engine} {a.manifest?.engine_version}</p></details></div>
 
@@ -191,16 +181,35 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
       <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">
         <DialogTitle>{results ? 'Analysis results' : 'Run analysis'}</DialogTitle>
-        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : 'Check and save the model, select a load case, then submit a reviewed plan.'}</DialogDescription>
+        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : 'Select cases and parameters, then run. Model checks, server saving, plan review and submission happen automatically.'}</DialogDescription>
       </DialogHeader>
-      {!results && <nav aria-label="Analysis steps" className="grid shrink-0 grid-cols-3 gap-1 border-b bg-muted/40 p-2">
-        {([['check', '1. Check & save'], ['configure', '2. Case & plan'], ['submit', '3. Submit & status']] as const).map(([id, label]) => <Button key={id} size="sm" variant={step === id ? 'default' : 'ghost'} aria-current={step === id ? 'step' : undefined} onClick={() => a.openAnalysis(id)}>{label}</Button>)}
-      </nav>}
       <section ref={scrollBody} aria-label={results ? 'Postprocessing' : 'Analysis workflow'} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 text-sm" aria-busy={a.busy}>
 
     {a.error && <p role="alert" className="break-all text-red-700">{a.error}</p>}
     {a.busy && <p role="status" className="rounded border bg-muted/40 p-3">{a.batch?.active ? 'Processing the case batch sequentially; no parallel submissions.' : 'Waiting for the backend response…'}</p>}
-    {!results && step === 'check' && <>
+    {!results && <>
+    {!!diagnostics.errors.length && <ul aria-label="Analysis issues" className="space-y-2">{diagnostics.errors.map((issue, i) => <li key={`${issue.code}:${issue.pointer}:${i}`} className="rounded border border-red-300 p-2 break-all"><p>{issue.code}</p><p>{issueMessage(issue)}</p><p>{issue.pointer}</p><p>{issue.entity_ids?.join(', ')}</p>{a.issueTarget(issue) && <Button size="sm" variant="outline" onClick={() => locateIssue(issue)}>Inspect issue</Button>}</li>)}</ul>}
+
+    {!!diagnostics.notices.length && <details className="rounded border p-2 text-muted-foreground"><summary className="cursor-pointer">Warnings and information ({diagnostics.notices.length})</summary>{!!diagnostics.unusedSections && <p className="mt-2">{diagnostics.unusedSections} unassigned library sections are retained. These warnings do not block saving or analysis.</p>}<ul aria-label="Analysis warnings" className="mt-2 space-y-2">{diagnostics.notices.map((issue, i) => <li key={`${issue.code}:${issue.pointer}:${i}`} className="break-all"><p>{issue.code}</p><p>{issueMessage(issue)}</p><p>{issue.pointer}</p></li>)}</ul></details>}
+
+    </>}
+    {!results && <>
+    <h3 className="font-semibold">Analysis settings</h3>
+    {dimension===3&&<label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy||!!pending} onChange={e=>{setKind(e.target.value as 'linear_static'|'modal');setEngine('');}}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile==='cloud'}>Modal / normalized shapes{a.profile==='cloud'?' (local only)':''}</option></select></label>}
+    {modal && <ModalRequestFields draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending || a.modelLock?.locked} nodes={modalNodes} patterns={modalPatterns}/>}
+
+    {modal && modalInput && <Button size="sm" variant="outline" disabled={a.busy || !!pending || a.modelLock?.locked} onClick={() => applyModalInput?.(undefined)}>Remove modal request</Button>}
+
+    {!modal&&!cases.some(c=>c.kind==='linear_static'||c.kind==='linear_add')&&<div role="status" className="rounded border p-3"><p>No static case is defined. Define a case in the model before running analysis.</p>{openLoadCases&&<Button size="sm" variant="outline" disabled={a.busy||a.modelLock?.locked} onClick={openLoadCases}>Define a static load case</Button>}</div>}
+    {!modal&&a.batch&&<label className="flex items-center gap-2"><input type="checkbox" aria-label="Submit cases sequentially" checked={batchMode} disabled={a.busy||!!pending} onChange={event=>setBatchCases(batchIds,event.target.checked)}/>Select multiple cases for separate sequential jobs</label>}
+    {batchMode&&<BatchCaseSelection cases={cases} selected={batchIds} onChange={setBatchCases} disabled={a.busy||!!pending}/>}
+    {!modal&&!batchMode&&<label className="block">Static case or linear combination<select aria-label="Analysis load case" disabled={a.busy||!!pending} className="mt-1 w-full rounded border bg-background p-1" value={caseId} onChange={event=>setCaseChoice({revision:selectionKey,id:event.target.value})}>{!cases.length&&<option value="">No static cases</option>}{cases.map(item=><option key={item.id} value={item.id} disabled={item.kind!=='linear_static'&&item.kind!=='linear_add'}>{item.id} · {item.kind}</option>)}</select></label>}
+    <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Engine and prescribed movements</summary>
+      <label className="block">Native engine<select aria-label="Analysis native engine" disabled={a.busy||!!pending} className="mt-1 w-full rounded border bg-background p-1" value={engine} onChange={event=>setEngine(event.target.value)}><option value="">Automatic verified native selection</option>{a.capabilities.filter(c=>c.engine.startsWith('native-')&&c.verified_rules?.some(r=>r.analysis===kind)).map(c=><option key={engineKey(c)} value={engineKey(c)}>{engineKey(c)}</option>)}</select></label>
+      {!modal&&<PrescribedDisplacements model={supportModel} rows={prescribed} onChange={setPrescribed} disabled={a.busy||!!pending}/>}
+      {displacements.error&&<p role="alert">{displacements.error}</p>}
+    </details>
+<details className="rounded border p-3"><summary className="cursor-pointer">Model checks and free-tier limits</summary>
     <h3 className="font-semibold">Model checks</h3>
     {modelChecks}
     <details className="rounded border p-3"><summary className="cursor-pointer">Runtime and free-tier limits</summary>
@@ -215,38 +224,10 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       {dimension === 3 && <p>{cloudSpatialAvailable ? 'Modal, time-history and nonlinear analysis remain local only.' : 'Online 3D, modal and nonlinear analysis remain unavailable. Use the local worker for these models.'}</p>}
     </div>}
     </details>
-    </>}
-    {!results && <>
-    {!!diagnostics.errors.length && <ul aria-label="Analysis issues" className="space-y-2">{diagnostics.errors.map((issue, i) => <li key={`${issue.code}:${issue.pointer}:${i}`} className="rounded border border-red-300 p-2 break-all"><p>{issue.code}</p><p>{issueMessage(issue)}</p><p>{issue.pointer}</p><p>{issue.entity_ids?.join(', ')}</p>{a.issueTarget(issue) && <Button size="sm" variant="outline" onClick={() => locateIssue(issue)}>Inspect issue</Button>}</li>)}</ul>}
-
-    {!!diagnostics.notices.length && <details className="rounded border p-2 text-muted-foreground"><summary className="cursor-pointer">Warnings and information ({diagnostics.notices.length})</summary>{!!diagnostics.unusedSections && <p className="mt-2">{diagnostics.unusedSections} unassigned library sections are retained. These warnings do not block saving or analysis.</p>}<ul aria-label="Analysis warnings" className="mt-2 space-y-2">{diagnostics.notices.map((issue, i) => <li key={`${issue.code}:${issue.pointer}:${i}`} className="break-all"><p>{issue.code}</p><p>{issueMessage(issue)}</p><p>{issue.pointer}</p></li>)}</ul></details>}
-
-    </>}
-    {!results && step === 'check' && <>
-    <details open={!!gravityIssue || diagnostics.errors.some(issue => issue.code === 'GRAVITY_REQUIRED')} aria-label="Gravity and mesh settings" className="rounded border p-3"><summary className="cursor-pointer">Gravity and mesh settings</summary>
-    <GravityFields dimension={dimension} gravity={gravity} onApply={applyGravity} disabled={a.busy || !!pending}/>
-
-    {meshEditor}
     </details>
-    <p className="text-xs text-muted-foreground">Save revision stores a versioned input snapshot. It does not submit a solve or confirm analysis readiness.</p>
-    <Button size="sm" disabled={a.busy || !!pending} onClick={a.save}>Save revision</Button>
 
-    {a.revision && <div className="space-y-1"><p role="status">{a.dirty ? 'Current edits are not saved. Save again before continuing.' : 'Input revision saved. Analysis readiness still requires plan review.'}</p><details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Saved revision details</summary><p className="break-all">{a.revision.metadata.revision_id}</p></details></div>}
-
-    <p className="text-xs text-muted-foreground">Plan review checks whether the saved model is supported by the selected solver.</p>
-
-    {a.revision?.metadata.source_profile === 'frontend-fea3d-workspace-v1' && <p>Full property library saved. Analysis uses assigned sections.</p>}
-
-    <div className="flex justify-end"><Button size="sm" disabled={!a.revision || a.dirty || a.busy || checksBlocked} onClick={() => a.openAnalysis('configure')}>Continue to load case</Button></div>
-    </>}
-    {!results && step === 'configure' && <>
-    <h3 className="font-semibold">Select analysis and load case</h3>
-    {!modal && gravityIssue && <div role="alert" className="space-y-2 rounded border border-red-300 p-3"><p>{gravityIssue}</p><Button size="sm" variant="outline" onClick={() => a.openAnalysis('check')}>Edit gravity settings</Button></div>}
-    {checksBlocked && !gravityIssue && <div role="alert" className="space-y-2 rounded border border-red-300 p-3"><p>Resolve the errors in step 1 before reviewing a static analysis plan.</p><Button size="sm" variant="outline" onClick={() => a.openAnalysis('check')}>Review model checks</Button></div>}
-    {(!a.revision || a.dirty) && <p role="status" className="rounded border border-amber-300 p-3">Save the current model in step 1 before reviewing a plan.</p>}
-    {dimension === 3 && <label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy || !!pending} onChange={e => { setKind(e.target.value as 'linear_static' | 'modal'); setEngine(''); }}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile === 'cloud'}>Modal / normalized shapes{a.profile === 'cloud' ? ' (local only)' : ''}</option></select></label>}
-
-    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced project definitions</summary>
+    <details open={!!gravityIssue} aria-label="Gravity and mesh settings" className="rounded border p-3"><summary className="cursor-pointer">Gravity and mesh settings</summary><fieldset disabled={a.modelLock?.locked||a.busy}><GravityFields dimension={dimension} gravity={gravity} onApply={applyGravity} disabled={a.busy||!!pending}/>{meshEditor}</fieldset></details>
+<fieldset disabled={a.busy || a.modelLock?.locked}>    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced project definitions</summary>
     {dimension === 3 && applyPDeltaAnalysis && <ProjectPDeltaDefinition value={pDeltaAnalysis} cases={sourceStaticCases} onApply={applyPDeltaAnalysis} disabled={a.busy || !!pending}/>}
     {dimension === 3 && applyDirectHistory && <ProjectDirectDefinition value={directHistory} onApply={applyDirectHistory} frames={sourceFrames} nodes={modalNodes} patterns={modalPatterns} disabled={a.busy || !!pending}/>}
     {dimension === 3 && applyMaterialStaticPath && <ProjectMaterialStaticDefinition value={materialStaticPath} onApply={applyMaterialStaticPath} shells={sourceShells} frames={sourceFrames} nodes={modalNodes} cases={cases.filter(c => c.kind === 'linear_static' || c.kind === 'linear_add').map(c => c.id)} disabled={a.busy || !!pending}/>}
@@ -257,39 +238,15 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     {dimension === 3 && applySpectrumDefinitions && <ProjectSpectrumDefinitions definitions={spectrumDefinitions} onApply={applySpectrumDefinitions} disabled={a.busy || !!pending}/>}
 
     </details>}
-    {modal && <ModalRequestFields draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending} nodes={modalNodes} patterns={modalPatterns}/>}
-
-    {modal && modalInput && <Button size="sm" variant="outline" disabled={a.busy || !!pending} onClick={() => applyModalInput?.(undefined)}>Remove modal request</Button>}
-    {!modal && a.revision && !cases.some(c=>c.kind==='linear_static'||c.kind==='linear_add') && <div role="status" className="rounded border p-2">
-      <p>No static load case is defined. Create a Linear Static case and choose its load pattern(s), then save the revision again.</p>
-      {openLoadCases && <Button size="sm" variant="outline" disabled={a.busy} onClick={openLoadCases}>Define a static load case</Button>}
-    </div>}
-    {dimension === 3 && !modal && a.batch && <label className="flex items-center gap-2"><input type="checkbox" aria-label="Submit cases sequentially" checked={batchMode} disabled={a.busy || !!pending || !a.revision || a.dirty} onChange={event => setBatchCases(batchIds, event.target.checked)}/>Select multiple cases for separate sequential jobs</label>}
-    {batchMode && <BatchCaseSelection cases={cases} selected={batchIds} onChange={setBatchCases} disabled={a.busy || !!pending || !a.revision || a.dirty}/>}
-    {!modal && !batchMode && <label className="block">Static case or linear combination<select aria-label="Analysis load case" disabled={a.busy || !!pending || !a.revision} className="mt-1 w-full rounded border bg-background p-1" value={caseId} onChange={event => setCaseChoice({ revision: revisionId, id: event.target.value })}>
-
-      {!cases.length && <option value="">Save a complete model first</option>}
-
-      {cases.map(item => <option key={item.id} value={item.id} disabled={item.kind !== 'linear_static' && item.kind !== 'linear_add'}>{item.id} · {item.kind}</option>)}
-
-    </select></label>}
-
-    <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Engine and prescribed movements</summary>
-    <label className="block">Native engine<select aria-label="Analysis native engine" disabled={a.busy || !!pending || !a.revision} className="mt-1 w-full rounded border bg-background p-1" value={engine} onChange={event => setEngine(event.target.value)}><option value="">Automatic verified native selection</option>{a.capabilities.filter(c => c.engine.startsWith('native-') && c.verified_rules?.some(r => r.analysis === kind)).map(c => <option key={engineKey(c)} value={engineKey(c)}>{engineKey(c)}</option>)}{engine && !a.capabilities.some(c => engineKey(c) === engine) && <option value={engine}>Unavailable · {engine}</option>}</select></label>
-
-    {!modal && <PrescribedDisplacements model={a.revision?.canonical_model ?? null} rows={prescribed} onChange={setPrescribed} disabled={a.busy || !!pending}/>}
-
-    {!modal && displacements.error && <p role="alert">{displacements.error}</p>}
-
-    </details>
-    {!batchMode && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || checksBlocked || (!!a.batch && !a.batch.replaceable) || (modal ? modalChanged || !modalInput : !caseId || !!displacements.error)} onClick={() => modal && modalInput ? a.reviewModal(modalInput, engine) : a.review(caseId, engine, displacements.values)}>Review analysis plan</Button>}
-    {batchMode && a.batch && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || checksBlocked || !a.revision || !batchIds.length || !!displacements.error || !a.batch.replaceable} onClick={() => a.batch.review(batchIds, engine, displacements.values)}>Review selected cases ({batchIds.length} {batchIds.length === 1 ? 'plan' : 'plans'})</Button>}
-    {dimension === 3 && a.profile !== 'cloud' && !modal && !batchMode && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || !caseId || !!displacements.error} onClick={() => a.reviewPDeltaScope(caseId, engine, displacements.values)}>Create EB second-order input scope</Button>}
-    </>}
-    {!results && step === 'submit' && <>
-    <h3 className="font-semibold">Submit and follow progress</h3>
-    {!modal && a.batch && (batchMode || a.batch.batch || a.batch.error) && <StaticBatchControls analysis={a} ids={batchIds} engine={engine} prescribed={displacements.values} blocked={a.dirty || checksBlocked || !!displacements.error}/>}
-    {!a.plan && !a.batch?.batch && <p>No reviewed plan yet. Complete the checks and select a load case first.</p>}
+</fieldset>
+    <div className="space-y-2 rounded border bg-muted/30 p-3">
+      <Button disabled={a.busy||!!pending||a.modelLock?.locked||(!modal&&(!caseId&&!batchMode||batchMode&&!batchIds.length||!!displacements.error))||(modal&&(modalChanged||!modalInput))} onClick={()=>void a.runAnalysis({ids:batchMode?batchIds:[caseId],engine,prescribed:displacements.values,checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
+      <p role="status">{a.runActive ? a.runStage : a.modelLock?.locked ? 'Model locked. View existing results, resume an unfinished run, or unlock to change the model.' : 'Ready. One click checks, saves, reviews and submits the selected analysis.'}</p>
+      <p className="text-xs text-muted-foreground">Each selected case uses one existing quota admission. The model is read-only during preparation and stays locked once submission begins. Closing this window does not cancel a task.</p>
+    </div>
+    <AnalysisLog entries={a.analysisLog??[]}/>
+    {!modal&&a.batch&&(a.batch.batch||a.batch.error)&&<StaticBatchControls analysis={a} ids={batchIds.length?batchIds:[caseId]} engine={engine} prescribed={displacements.values} blocked={a.dirty||checksBlocked||!!displacements.error}/>}
+    {pending&&a.plan&&<Button variant="outline" disabled={a.busy} onClick={()=>{const input=modalInput??a.plan?.plan.execution?.modal?.analysis;return a.plan?.plan.request.kind==='modal'&&input?a.submitModal(input,engine):a.submit(caseId,engine,displacements.values);}}>Resolve saved submission</Button>}
     {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis tasks</summary>
     <PDeltaControls analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <DirectHistoryControls analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
@@ -297,42 +254,6 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <AxialControls analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
 
     </details>}
-    {a.plan && !batchMode && <div className="space-y-1 rounded border p-2">
-
-      <h4 className="font-semibold">Reviewed plan</h4>
-      <p>{a.plan.plan.solver.engine} {a.plan.plan.solver.engine_version}</p>
-
-      <details><summary className="cursor-pointer">Revision and solver details</summary>
-      <p className="break-all">Frozen revision {a.plan.plan.revision_id} · {a.plan.plan.revision_hash}</p>
-
-      {a.plan.plan.execution?.modal && <p>Frozen mass contributions {a.plan.plan.execution.modal.mass_contributions.length} / Reduced DOFs {a.plan.plan.execution.modal.reduced_dofs} / Requested modes {a.plan.plan.execution.modal.analysis.settings.modes}</p>}
-      {a.plan.plan.execution?.modal && <p aria-label="Frozen modal method">Frozen modal method: {a.plan.plan.execution.modal.analysis.settings.method ?? 'reciprocal_symmetric_dense/1 (legacy default)'} · Reduced DOF budget {a.plan.plan.execution.modal.analysis.settings.max_reduced_dofs ?? 600}. Method changes require a new plan.</p>}
-      {a.plan.plan.execution?.modal && <p aria-label="Frozen modal verification">Frozen modal verification: {a.plan.plan.execution.modal.reference_version ?? 'dense_spectral/1 (legacy default)'}. Verification changes require a new plan.</p>}
-
-      {a.plan.plan.execution?.modal && <PlanMassTrace key={a.plan.plan.plan_id} rows={a.plan.plan.execution.modal.mass_contributions} geometry={a.plan.plan.execution.modal.geometry} model={a.revision?.metadata.revision_id === a.plan.plan.revision_id ? a.revision.canonical_model : undefined}/>}
-      </details>
-      <p>Cases: {a.plan.plan.request.case_ids.join(', ')}</p>
-
-      <details><summary className="cursor-pointer">Outputs and resource limits</summary>
-      <p>Outputs: {a.plan.plan.request.output_fields.join(', ')}</p>
-
-      <p>Requested: {a.plan.plan.request.wall_time_seconds}s · {a.plan.plan.request.memory_mib} MiB</p>
-
-      <p>Effective: {a.plan.plan.execution?.budgets.wall_time_seconds}s · {a.plan.plan.execution?.budgets.memory_mib} MiB · {a.plan.plan.execution?.budgets.max_dofs} DOFs</p>
-
-      <details><summary>Frozen compiler and solver parameters</summary><pre className="overflow-auto whitespace-pre-wrap break-all">{JSON.stringify(a.plan.plan.execution, null, 2)}</pre></details>
-
-      <p className="break-all">Plan hash {a.plan.plan.plan_hash}</p>
-
-      </details>
-      <p>Valid until {new Date(a.plan.expires_at).toLocaleTimeString()}{expired ? ' · Expired' : ''}</p>
-
-      {choiceChanged && <p role="status">Selection changed. Review a new plan.</p>}
-
-      <Button size="sm" disabled={a.busy || ((a.dirty || choiceChanged) && !pending) || (!!submitted) || (expired && !pending)} onClick={() => { const input = modalInput ?? a.plan?.plan.execution?.modal?.analysis; return modal && input ? a.submitModal(input, engine) : a.submit(caseId, engine, displacements.values); }}>{pending ? 'Retry same submission' : 'Submit reviewed plan'}</Button>
-
-    </div>}
-
     {a.job && <div role="status" className="space-y-1 rounded border p-2 break-all">
 
       <h4 className="font-semibold">Task feedback</h4><p>{a.signal?.state ?? a.job.state} · {a.signal?.phase ?? a.job.phase ?? 'Waiting'}</p>
@@ -361,7 +282,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-muted/30 px-6 py-3">
         <span className="text-xs text-muted-foreground">{running ? 'Task in progress · closing does not cancel it' : results ? 'Results belong to the saved revision' : 'Submitting uses the existing free-tier limits'}</span>
         <div className="flex gap-2">
-          {!results && <Button size="sm" variant="outline" onClick={a.openResults}>View results</Button>}
+          {!results && <Button size="sm" variant="outline" disabled={!!a.modelLock&&!a.modelLock.hasResults} onClick={a.openResults}>View results</Button>}
           {results && <Button size="sm" variant="outline" onClick={() => a.openAnalysis()}>Run analysis</Button>}
           <Button size="sm" variant="outline" onClick={() => a.setOpen(false)}>{results ? 'Return to model canvas' : 'Close'}</Button>
         </div>

@@ -14,7 +14,7 @@ import { issueEntity } from '@/lib/backend/staticPlan';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { setModelingMode, setFeaCoordinateUnit, toggleLeftPanel, toggleRightPanel } from '@/app/store/slices/uiSlice';
-import { mergePropertyLibrary, replacePropertyLibrary } from '@/app/store/slices/propertiesSlice';
+import { replacePropertyLibrary } from '@/app/store/slices/propertiesSlice';
 import { mergeProjectLibrary, type ProjectSnapshot } from './projectHistory';
 import { ResizablePanel } from '@/components/layout/ResizablePanel';
 import { InspectorPanel } from '@/components/editor/InspectorPanel';
@@ -31,6 +31,7 @@ import type { FEACommands } from '@/features/fea/shared/menuConfig';
 import { LoadCombinationsDialog } from '@/features/fea/shared/LoadCombinationsDialog';
 import { parseProject, readProject } from './projectStorage';
 import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
+import { ModelEditScope } from '@/features/fea/shared/ModelEditScope';
 import { backupLocalWorkspace } from '@/lib/backend/serverModels';
 
 export function ThreeWorkspace() { return <InspectionNavigation><ThreeProject key={window.location.pathname} storageKey={`test-pdf:fea3d:${window.location.pathname}`}/></InspectionNavigation>; }
@@ -45,6 +46,8 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const [model,setModel] = useState(initial.model);
   const analysisSource=useMemo(()=>JSON.stringify({format:'Test-PDF 3D Preprocessor',units:{force:'kN',length:'m'},model,library}),[model,library]);
   const analysis=useFEAAnalysis(3,analysisSource,'frontend-fea3d-workspace-v1');
+  const locked = analysis.modelLock.locked;
+  const lockedRef = useRef(locked); lockedRef.current = locked;
   const [serverOpen, setServerOpen] = useState(() => analysis.profile === 'cloud' && window.location.pathname.startsWith('/editor/'));
   const checkItems = useMemo(() => checkModel(model, library.sections, library.materials), [model, library.sections, library.materials]);
   const [history,setHistory] = useState<ProjectSnapshot[]>([]);
@@ -57,7 +60,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const [displayPattern,setDisplayPattern]=useState('');
   const narrow=useNarrowWorkspace();
   const post=analysis.postprocessing;
-  useEffect(()=>{if(post){setEditing(null);setTool('select');setWorkflow('Draw');}},[post]);
+  useEffect(()=>{if(post || locked){setEditing(null);setTool('select');setWorkflow('Draw');}},[post,locked]);
   const [readError,setReadError] = useState(initial.error??'');
   const [libraryReady,setLibraryReady] = useState(false);
   const [storageError,setStorageError] = useState('');
@@ -77,8 +80,9 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const consumedDrawEvent=useRef(0);
   const [drawEvent,setDrawEvent]=useState<{kind:'finish'|'cancel';serial:number}>();
   const [combinationsOpen,setCombinationsOpen]=useState(false);
+  useEffect(()=>{if(locked){setCombinationsOpen(false);setBuildingOpen(false);setCommand(undefined);}},[locked]);
   const importInput = useRef<HTMLInputElement>(null);
-  useEffect(()=>{ if(initial.library) dispatch(mergePropertyLibrary(initial.library)); setLibraryReady(true); },[dispatch,initial]);
+  useEffect(()=>{ if(initial.library) dispatch(replacePropertyLibrary(initial.library)); setLibraryReady(true); },[dispatch,initial]);
   useEffect(()=>{
     if(!libraryReady||readError) return;
     try { localStorage.setItem(storageKey,JSON.stringify({model,library}));setStorageError(''); }
@@ -94,11 +98,12 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
     snapshot.current={model,library};
   },[library,libraryReady,model]);
   function commit(next:Model, nextLibrary=library) {
+    if (lockedRef.current) { setStorageError('Model locked. Unlock before editing.'); return; }
     setHistory(previous=>[...previous.slice(-49),{model,library}]);setFuture([]);
     snapshot.current={model:next,library:nextLibrary};setModel(next);
     if (nextLibrary !== library) dispatch(replacePropertyLibrary(nextLibrary));
   }
-  function restore(value:ProjectSnapshot) {snapshot.current=value;setModel(value.model);dispatch(replacePropertyLibrary(value.library));setSelection([]);}
+  function restore(value:ProjectSnapshot) {if(lockedRef.current)return;snapshot.current=value;setModel(value.model);dispatch(replacePropertyLibrary(value.library));setSelection([]);}
   function enterInspection() {analysis.setOpen(false);setEditing(null);setWorkflow('Draw');setTool('select');}
   function inspectSelection() {
     enterInspection();
@@ -163,7 +168,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const visualSelection=[...selection];
   selection.forEach(key=>{const[kind,id]=key.split(':');if(kind==='restraint')visualSelection.push(`node:${id}`);if(kind==='constraint')visualSelection.push(...(model.constraints.find(c=>c.id===Number(id))?.nodes??[]).map(id=>`node:${id}`));if(kind==='group')visualSelection.push(...(model.groups.find(g=>g.id===Number(id))?.objects??[]));if(kind==='load'){const target=model.loads.find(l=>l.id===Number(id))?.target;if(target)visualSelection.push(target);}});
   const changeWorkflow=(value:Workflow)=>{analysis.setOpen(false);setEditing(null);setWorkflow(value);if(!leftPanelOpen)dispatch(toggleLeftPanel());if(value==='Assign')setTool('select');};
-  function chooseTool(value:DrawTool){analysis.viewer.hide();analysis.setOpen(false);setEditing(null);setWorkflow('Draw');setTool(value);if(value!=='select')setSelection([]);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
+  function chooseTool(value:DrawTool){if(locked && value!=='select')return;analysis.viewer.hide();analysis.setOpen(false);setEditing(null);setWorkflow('Draw');setTool(value);if(value!=='select')setSelection([]);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   function sendCommand(id:string){analysis.setOpen(false);
     if(id==='define.combinations'){setCombinationsOpen(true);return;}
     if(id.startsWith('assign.'))changeWorkflow('Assign');
@@ -175,6 +180,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const canEdit=geometricSelection(model,selection),frameOnly=canEdit&&selection.every(key=>key.startsWith('frame:'));
   const commands:FEACommands={
     'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
+    'file.save': { run: () => { void navigate(analysis.save); }, disabled: analysis.busy || locked },
     'define.modal':{run:()=>{chooseTool('select');analysis.openModalInputs();}},
     'define.building':{run:()=>setBuildingOpen(true)},
     'analysis.open':{run:()=>{chooseTool('select');analysis.openAnalysis();}},
@@ -199,22 +205,22 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const displayedModel=useMemo(()=>({...model,loads:model.loads.filter(load=>String(load.patternId)===displayPattern)}),[model,displayPattern]);
   const repeatDrawing=useDrawingCommandMemory({command:workflow==='Draw'&&tool!=='select'?tool:null,onCancel:stopDrawing,onRepeat:chooseTool});
   useDrawingKeys({tool:workflow==='Draw'?tool:'select',onFinishArea:finishDrawing,onCancel:stopDrawing});
-  currentCommands.current=commands;
-  return <div className="flex flex-1 min-h-0 min-w-0 flex-col">
-    <ServerModelDialog dimension={3} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={loaded => {
+  currentCommands.current=viewCommands(commands,post,locked);
+  return <ModelEditScope readOnly={locked || post}><div className="flex flex-1 min-h-0 min-w-0 flex-col">
+    <ServerModelDialog dimension={3} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async loaded => {
       const restored = parseProject(loaded.revision.source_document);
       analysis.assertServerModelLoadAvailable();
       backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource);
-      analysis.restoreServerModel(loaded);
-      commit(restored.model, restored.library ?? library);
+      await analysis.restoreServerModel(loaded);
+      setModel(restored.model); if (restored.library) dispatch(replacePropertyLibrary(restored.library)); setHistory([]); setFuture([]);
       setReadError(''); setStorageError(''); setSelection([]); setEditing(null); setWorkflow('Draw'); setTool('select'); setDisplayPattern(''); setFitVersion(v => v + 1);
     }}/>
-    <FEAChrome mode="3d" readOnly={post} commands={Object.fromEntries(Object.entries(viewCommands(commands,post)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
+    <FEAChrome mode="3d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={model.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>analysis.exitResults())} onResults={()=>navigate(()=>{setEditing(null);setWorkflow('Draw');setTool('select');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
     {buildingOpen&&<BuildingDefinitionDialog model={model} onApply={commit} onClose={()=>setBuildingOpen(false)}/>}
       <input ref={importInput} aria-label="Import 3D model JSON" type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const project=parseProject(await file.text());setEditing(null);commit(project.model,project.library?mergeProjectLibrary(library,project.library):library);setReadError('');setStorageError('');setSelection([]);setFitVersion(v=>v+1);}catch(error){setStorageError(`Import failed: ${(error as Error).message}`);}}}/>
-    <AnalysisPanel modelCheckErrors={checkItems.some(issue=>issue.severity==='error')} selfWeightPatterns={model.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom}} modelChecks={<ModelCheckSummary issues={checkItems.map(issue => ({ message: issue.text, severity: issue.severity, inspect: issue.objects.length ? () => { enterInspection(); select(issue.objects); } : undefined }))}/>} analysis={analysis} dimension={3} pDeltaAnalysis={model.pDeltaAnalysis} applyPDeltaAnalysis={value=>commit({...model,pDeltaAnalysis:value})} sourceStaticCases={[...pDeltaCaseIds(model)]} sourceShells={model.shells.map(shell=>{const section=model.shellSections.find(s=>String(s.id)===shell.sectionId);return {id:`shell:${shell.id}`,thickness:section?.thickness??NaN,formulation:section?.behavior??'',nodeCount:shell.nodes.length,modified:!!shell.stiffnessModifiers,openings:!!shell.openings?.length};})} directHistory={model.directHistory} applyDirectHistory={value=>commit({...model,directHistory:value})} materialStaticPath={model.materialStaticPath} applyMaterialStaticPath={value=>commit({...model,materialStaticPath:value})} unilateralAnalysis={model.unilateralAnalysis} applyUnilateralAnalysis={value=>commit({...model,unilateralAnalysis:value})} sourceFrames={model.frames.map(f=>`frame:${f.id}`)} historyDefinitions={model.historyDefinitions} applyHistoryDefinitions={value=>commit({...model,historyDefinitions:value})} spectrumDefinitions={model.spectrumDefinitions} applySpectrumDefinitions={value=>commit({...model,spectrumDefinitions:value})} modalInput={model.modalAnalysis} applyModalInput={value=>commit({...model,modalAnalysis:value})} modalNodes={model.nodes.map(n=>`node:${n.id}`)} modalPatterns={model.patterns.map(p=>`pattern:${p.id}`)} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{enterInspection();select([id]);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){enterInspection();select([key]);}}}/>
+    <AnalysisPanel inputSupports={model.nodes.map(n=>({node_id:`node:${n.id}`,fixed_dofs:n.restraints}))} inputCases={[...pDeltaCaseIds(model)].map(id=>({id,kind:id.startsWith('combination:')?'linear_add':'linear_static'}))} modelCheckItems={checkItems.map(issue=>({message:issue.text,severity:issue.severity}))} modelCheckErrors={checkItems.some(issue=>issue.severity==='error')} selfWeightPatterns={model.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom}} modelChecks={<ModelCheckSummary issues={checkItems.map(issue => ({ message: issue.text, severity: issue.severity, inspect: issue.objects.length ? () => { enterInspection(); select(issue.objects); } : undefined }))}/>} analysis={analysis} dimension={3} pDeltaAnalysis={model.pDeltaAnalysis} applyPDeltaAnalysis={value=>commit({...model,pDeltaAnalysis:value})} sourceStaticCases={[...pDeltaCaseIds(model)]} sourceShells={model.shells.map(shell=>{const section=model.shellSections.find(s=>String(s.id)===shell.sectionId);return {id:`shell:${shell.id}`,thickness:section?.thickness??NaN,formulation:section?.behavior??'',nodeCount:shell.nodes.length,modified:!!shell.stiffnessModifiers,openings:!!shell.openings?.length};})} directHistory={model.directHistory} applyDirectHistory={value=>commit({...model,directHistory:value})} materialStaticPath={model.materialStaticPath} applyMaterialStaticPath={value=>commit({...model,materialStaticPath:value})} unilateralAnalysis={model.unilateralAnalysis} applyUnilateralAnalysis={value=>commit({...model,unilateralAnalysis:value})} sourceFrames={model.frames.map(f=>`frame:${f.id}`)} historyDefinitions={model.historyDefinitions} applyHistoryDefinitions={value=>commit({...model,historyDefinitions:value})} spectrumDefinitions={model.spectrumDefinitions} applySpectrumDefinitions={value=>commit({...model,spectrumDefinitions:value})} modalInput={model.modalAnalysis} applyModalInput={value=>commit({...model,modalAnalysis:value})} modalNodes={model.nodes.map(n=>`node:${n.id}`)} modalPatterns={model.patterns.map(p=>`pattern:${p.id}`)} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{enterInspection();select([id]);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){enterInspection();select([key]);}}}/>
     <div className="flex flex-1 min-h-0">
       <ResizablePanel keepMounted isOpen={leftPanelOpen} defaultWidth={260} minWidth={190} maxWidth={440} side="left" storageKey="test-pdf:3d-left-panel-width" onCollapse={()=>{if(leftPanelOpen)dispatch(toggleLeftPanel());}} onExpand={()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}>
         <div ref={setResultLeft} hidden={!post} className="h-full overflow-y-auto"/><div hidden={post} className="h-full min-h-0 overflow-y-auto bg-editor-panel" aria-label="3D left panel">
@@ -230,12 +236,12 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
           </div>
         </div>
       </ResizablePanel>
-      <ThreeViewport postprocessing={post} drawingKind={!post&&workflow==='Draw'&&tool==='frame'?'frame':workflow==='Draw'&&tool==='shell'?'area':undefined} drawingNodes={selection.filter(key=>key.startsWith('node:')).map(key=>Number(key.split(':')[1]))} nodePickingOnly={!post&&workflow==='Draw'&&(tool==='frame'||tool==='shell')} showGrid={showGrid} onDrawingContextMenu={post?undefined:repeatDrawing} model={displayedModel} selected={visualSelection} onPick={(key,multi)=>{if(post)return;if(workflow==='Draw'&&(tool==='frame'||tool==='shell')){if(key?.startsWith('node:'))selectFromTree([key],multi);return;}if(key)selectFromTree([key],multi);else if(!multi)select([]);}} fitVersion={fitVersion} view={view} showLabels={showLabels} showAssignments={showAssignments} spectrumMap={post?(analysis.spectrum.map ?? null):null} spectrumProbe={analysis.spectrum.mapProbe?.channel.entity_id ?? null} onSpectrumProbe={id=>{void analysis.spectrum.probeMap(id);}} pdeltaMember={post?(analysis.pdelta.memberScene):null} pdeltaDeformation={post?(analysis.pdelta.deformationScene):null} directMotion={post?(analysis.directHistory.motionScene):null} modalViewer={post?analysis.modalViewer:undefined} resultScene={post?(analysis.viewer.scene):null} resultProbe={analysis.viewer.probe} oldResult={analysis.oldResult} onResultProbe={row=>{void analysis.viewer.select(row);}}/>
+      <ThreeViewport postprocessing={post} drawingKind={!post&&workflow==='Draw'&&tool==='frame'?'frame':workflow==='Draw'&&tool==='shell'?'area':undefined} drawingNodes={selection.filter(key=>key.startsWith('node:')).map(key=>Number(key.split(':')[1]))} nodePickingOnly={!post&&workflow==='Draw'&&(tool==='frame'||tool==='shell')} showGrid={showGrid} onDrawingContextMenu={post || locked?undefined:repeatDrawing} model={displayedModel} selected={visualSelection} onPick={(key,multi)=>{if(post)return;if(workflow==='Draw'&&(tool==='frame'||tool==='shell')){if(key?.startsWith('node:'))selectFromTree([key],multi);return;}if(key)selectFromTree([key],multi);else if(!multi)select([]);}} fitVersion={fitVersion} view={view} showLabels={showLabels} showAssignments={showAssignments} spectrumMap={post?(analysis.spectrum.map ?? null):null} spectrumProbe={analysis.spectrum.mapProbe?.channel.entity_id ?? null} onSpectrumProbe={id=>{void analysis.spectrum.probeMap(id);}} pdeltaMember={post?(analysis.pdelta.memberScene):null} pdeltaDeformation={post?(analysis.pdelta.deformationScene):null} directMotion={post?(analysis.directHistory.motionScene):null} modalViewer={post?analysis.modalViewer:undefined} resultScene={post?(analysis.viewer.scene):null} resultProbe={analysis.viewer.probe} oldResult={analysis.oldResult} onResultProbe={row=>{void analysis.viewer.select(row);}}/>
       <ResizablePanel keepMounted isOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)} defaultWidth={300} minWidth={220} maxWidth={480} side="right" storageKey="test-pdf:3d-right-panel-width" onCollapse={()=>{if(rightPanelOpen)dispatch(toggleRightPanel());}} onExpand={()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());}}>
         <div ref={setResultRight} hidden={!post} className="h-full overflow-y-auto"/><div hidden={post} className="h-full"><InspectorPanel definitionUsage={(kind,id)=>({snapshots:0,live:model.frames.filter(frame=>kind==='section'?frame.sectionId===id:library.sections.find(section=>section.id===frame.sectionId)?.materialId===id).length+(kind==='material'?model.shells.filter(shell=>model.shellSections.find(section=>String(section.id)===shell.sectionId)?.materialId===id).length:0)})} propertiesContent={<StructureTree branches={[{id:'shell-sections',label:'Shell Sections',items:model.shellSections.map(section=>({id:String(section.id),label:section.name,detail:`${section.thickness} m`}))}]} selected={[]} onSelect={()=>sendCommand('define.areas')} onInspect={()=>sendCommand('define.areas')}/>} showStorey={false} requestedTab={activeTab} onTabChange={setActiveTab} structureContent={<>
           <h2 className="mb-2 text-sm font-semibold">Structural Model</h2>
           <StructureTree branches={branches} selected={selection} onSelect={selectFromTree} onInspect={()=>navigate(inspectSelection)}/>
-          <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={!selection.length} onClick={()=>navigate(inspectSelection)}>Inspect Selection</Button><Button size="sm" variant="outline" disabled={!selection.length} onClick={()=>changeWorkflow('Assign')}>Assign...</Button></div>
+          <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={!selection.length} onClick={()=>navigate(inspectSelection)}>Inspect Selection</Button><Button size="sm" variant="outline" disabled={locked || !selection.length} onClick={()=>changeWorkflow('Assign')}>Assign...</Button></div>
           {selection.length===1&&selection[0].startsWith('group:')&&<Button className="mt-2" size="sm" variant="outline" onClick={()=>{enterInspection();select(model.groups.find(g=>`group:${g.id}`===selection[0])?.objects??[]);}}>Select Group Objects</Button>}
         </>}/></div>
       </ResizablePanel>
@@ -246,5 +252,5 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
       <span className="truncate">{readError||storageError||`${!post&&workflow==='Draw'?tool:workflow} · ${selection.length} selected · kN, ${unit} · ${!post&&workflow==='Draw'&&tool!=='select'?'Existing nodes only; frames chain; Enter closes shells; right-click exits.':'Saved locally'}`}</span>
       <div className="flex items-center gap-2 shrink-0"><select aria-label="View orientation" className="rounded border bg-background text-xs" value={view} onChange={e=>setView(e.target.value as typeof view)}>{['ISO','XY','XZ','YZ'].map(value=><option key={value}>{value}</option>)}</select><button onClick={()=>setFitVersion(v=>v+1)}>Fit View</button><button onClick={()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>setStorageError('Fullscreen is unavailable.'));}}>Fullscreen</button></div>
     </footer>
-  </div>;
+  </div></ModelEditScope>;
 }

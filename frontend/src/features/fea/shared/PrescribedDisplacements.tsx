@@ -4,7 +4,7 @@ import type { CanonicalModel, PrescribedDisplacement } from '@/lib/backend/contr
 import type { DisplacementDraft } from '@/lib/backend/planParameters';
 
 export function PrescribedDisplacements({ model, rows, onChange, disabled }: {
-  model: CanonicalModel | null; rows: DisplacementDraft[]; onChange: (rows: DisplacementDraft[]) => void; disabled: boolean;
+  model: Pick<CanonicalModel, 'supports'> | null; rows: DisplacementDraft[]; onChange: (rows: DisplacementDraft[]) => void; disabled: boolean;
 }) {
   const id = useId();
   const supports = model?.supports ?? [];

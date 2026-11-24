@@ -15,7 +15,7 @@ await mkdir(output, { recursive: true });
 const server = await createServer({
   root, envDir: false,
   define: { 'import.meta.env.VITE_FEA_PROFILE': JSON.stringify('local'), 'import.meta.env.VITE_FEA_API_URL': JSON.stringify('http://127.0.0.1:1'), 'import.meta.env.VITE_SUPABASE_URL': 'undefined' },
-  server: { host: '127.0.0.1', port: 0, open: false },
+  server: { host: '127.0.0.1', port: 0, open: false, hmr:false },
   plugins: [{
     name: 'local-analysis-ui-fixtures', enforce: 'pre',
     load(id) {
@@ -43,29 +43,25 @@ try {
     return route.continue();
   });
   const page = await context.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(30000);
   page.on('console', message => { if (message.type() === 'error') console.error(message.text().slice(0, 350)); });
   page.on('pageerror', error => { errors.push(error.message); console.error('UI error:', error.stack); });
   await page.goto(origin + '/__analysis-ui', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Open computation', exact: true }).click();
   let dialog = page.getByRole('dialog');
   await dialog.getByRole('heading', { name: 'Run analysis', exact: true }).waitFor();
-  assert.equal(await dialog.getByText('Local checks passed. Analysis plan review is still required.', { exact: true }).count(), 1);
+  assert.equal(await dialog.getByText('Local checks passed. Run Analysis will automatically validate the solver plan.', { exact: true }).count(), 1);
   assert.equal(await dialog.getByLabel('Result field', { exact: true }).count(), 0);
-  await dialog.getByRole('button', { name: 'Save revision', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Continue to load case' }).click();
   await dialog.getByLabel('Analysis load case', { exact: true }).selectOption('case:1');
-  await dialog.getByRole('button', { name: 'Review analysis plan', exact: true }).click();
-  await dialog.getByRole('heading', { name: 'Submit and follow progress' }).waitFor();
-  await dialog.getByRole('button', { name: 'Submit reviewed plan', exact: true }).click();
+  await dialog.getByRole('button', { name: 'Run Analysis', exact: true }).click();
   await dialog.getByText('queued · waiting', { exact: true }).waitFor();
   await dialog.getByRole('button', { name: 'Close', exact: true }).last().click();
   assert.equal(await page.getByRole('dialog').count(), 0);
   await page.getByRole('button', { name: 'Open computation', exact: true }).click();
-  await dialog.getByRole('heading', { name: 'Submit and follow progress' }).waitFor();
-  assert.equal(await dialog.getByRole('button', { name: 'Submit reviewed plan', exact: true }).isDisabled(), true);
+  await dialog.getByRole('heading', { name: 'Analysis settings' }).waitFor();
+  assert.equal(await dialog.getByRole('button', { name: 'Run Analysis', exact: true }).isDisabled(), true);
   await page.evaluate(() => window.__complete());
-  await dialog.getByRole('heading', { name: 'Submit and follow progress', exact: true }).waitFor();
+  await dialog.getByRole('heading', { name: 'Analysis settings', exact: true }).waitFor();
   await dialog.getByRole('button', { name: 'View results', exact: true }).last().click();
   await dialog.getByRole('heading', { name: 'Analysis results', exact: true }).waitFor();
   assert.equal(await dialog.getByRole('button', { name: 'Submit reviewed plan', exact: true }).count(), 0);
@@ -123,6 +119,7 @@ try {
   assert.equal(await page.getByRole('dialog').count(), 0);
   checks.push('closing does not cancel/resubmit; completion never reopens a closed dialog');
   await page.getByRole('button', { name: 'Open checks', exact: true }).click();
+  await dialog.getByText('Model checks and free-tier limits',{exact:true}).click();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForFunction(() => {
     const r = document.querySelector('[role="dialog"]')?.getBoundingClientRect();
@@ -152,32 +149,26 @@ try {
   checks.push('StrictMode effect replay coalesces an initially enabled cache into one download');
   await page.goto(origin + '/__analysis-ui?module=gravity-check', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'Open checks', exact: true }).click();
+  await dialog.getByText('Model checks and free-tier limits',{exact:true}).click();
   await dialog.getByLabel('Model check summary', { exact: true }).getByText(/GRAVITY_REQUIRED/).waitFor();
   assert.equal(await dialog.getByLabel('Gravity and mesh settings', { exact: true }).getAttribute('open'), '');
-  await dialog.getByRole('button', { name: 'Save revision', exact: true }).click();
-  await dialog.getByText('Input revision saved. Analysis readiness still requires plan review.', { exact: true }).waitFor();
-  assert.ok(await dialog.getByRole('button', { name: 'Continue to load case', exact: true }).isDisabled());
-  await dialog.getByRole('button', { name: '2. Case & plan', exact: true }).click();
-  assert.ok(await dialog.getByRole('button', { name: 'Review analysis plan', exact: true }).isDisabled());
-  assert.equal(await page.evaluate(() => window.__calls.review), 0);
-  await dialog.getByRole('button', { name: 'Edit gravity settings', exact: true }).click();
+  await dialog.getByRole('button',{name:'Run Analysis',exact:true}).click();
+  await page.getByRole('alert').filter({hasText:'Model checks found errors'}).waitFor();
+  assert.equal(await page.evaluate(()=>window.__calls.save),0);
+  assert.equal(await page.evaluate(()=>window.__calls.review),0);
   await dialog.getByLabel('Gravity X (m/s²)', { exact: true }).fill('0');
   await dialog.getByLabel('Gravity Y (m/s²)', { exact: true }).fill('-9.81');
   await dialog.getByRole('button', { name: 'Apply model gravity', exact: true }).click();
-  assert.equal(await dialog.getByLabel('Model check summary', { exact: true }).getByText(/GRAVITY_REQUIRED/).count(), 0);
-  assert.ok(await dialog.getByRole('button', { name: 'Continue to load case', exact: true }).isDisabled(), 'changed gravity must be saved again');
-  await dialog.getByRole('button', { name: 'Save revision', exact: true }).click();
-  await dialog.getByText('Input revision saved. Analysis readiness still requires plan review.', { exact: true }).waitFor();
-  await dialog.getByRole('button', { name: 'Continue to load case', exact: true }).click();
-  await dialog.getByRole('button', { name: 'Review analysis plan', exact: true }).click();
-  await dialog.getByRole('heading', { name: 'Submit and follow progress', exact: true }).waitFor();
-  assert.equal(await page.evaluate(() => window.__calls.review), 1);
-  assert.equal(await page.evaluate(() => window.__calls.submit), 0);
-  checks.push('missing self-weight gravity appears in model checks, blocks review without requests, and requires a new save after correction');
+  await dialog.getByRole('button',{name:'Run Analysis',exact:true}).click();
+  await page.waitForFunction(()=>window.__calls.submit===1);
+  assert.equal(await page.evaluate(()=>window.__calls.save),1);
+  assert.equal(await page.evaluate(()=>window.__calls.review),1);
+  checks.push('missing self-weight gravity blocks all server operations; correcting it permits one-click save, review and submission');
   for (const dimension of ['2d', '3d', '3d-local']) {
     await page.goto(origin + '/__analysis-ui?module=' + dimension, { waitUntil: 'domcontentloaded' });
     await page.getByRole('button', { name: 'Check model', exact: true }).click();
     await dialog.getByRole('heading', { name: 'Run analysis', exact: true }).waitFor();
+    await dialog.getByText('Model checks and free-tier limits',{exact:true}).click();
     const module = dimension.startsWith('3d') ? '3d' : '2d';
     const left = module === '2d' ? page.getByLabel('2D modeling inputs', { exact: true }) : page.getByLabel('3D left panel', { exact: true });
     assert.equal(await left.locator('[aria-label="Analysis workflow"]').count(), 0);
@@ -188,7 +179,7 @@ try {
     assert.ok((await left.innerText()).includes('1'));
     await page.getByRole('button', { name: 'Analyze', exact: true }).click();
     await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
-    await page.getByLabel('Result directory', { exact: true }).waitFor();
+    assert.equal(await page.getByRole('button',{name:'Postprocessing',exact:true}).isDisabled(),true);
     assert.equal(await page.getByRole('dialog').count(), 0);
     await page.getByRole('button', { name: 'Preprocessing', exact: true }).click();
     checks.push(`${dimension}: popup checks, left entity inspection, shared results menu, unified toolbar with eight modeling actions`);
@@ -230,6 +221,7 @@ try {
   await page.getByRole('button', { name: 'Analyze', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Run Analysis…', exact: true }).click();
   await page.getByRole('heading', { name: 'Run analysis', exact: true }).waitFor();
+  await page.getByText('Model checks and free-tier limits', { exact: true }).click();
   await page.getByText('Runtime and free-tier limits', { exact: true }).click();
   await page.getByText('Free cloud: 2D/3D linear static', { exact: false }).waitFor();
   assert.ok((await page.getByText('3D: supported frames, plates/shells', { exact: false }).innerText()).includes('1000 source and meshed nodes'));

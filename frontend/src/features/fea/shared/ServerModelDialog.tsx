@@ -8,7 +8,7 @@ import { checkServerBranches, checkServerModels, checkServerRevision, SERVER_MOD
 
 export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, blocked, storageKey }: {
   dimension: 2 | 3; open: boolean; onOpenChange: (open: boolean) => void;
-  onLoad: (loaded: LoadedServerModel) => void; blocked: boolean; storageKey: string;
+  onLoad: (loaded: LoadedServerModel) => void | Promise<void>; blocked: boolean; storageKey: string;
 }) {
   const { api, user, tenantId } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
@@ -29,7 +29,7 @@ export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, block
   function active(signal: AbortSignal) { return !signal.aborted && current.current.open && current.current.scope === scope; }
   function report(failure: unknown) {
     const code = failure instanceof Error ? failure.message : 'SERVER_MODEL_READ_FAILED';
-    setError(code === 'CLEAR_BATCH_BEFORE_LOADING_MODEL' ? 'Clear the saved batch list in Run Analysis before loading another model. Resolve any uncertain task first.' : code === 'RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL' ? 'Wait for or resolve the current analysis task before loading another model.' : code);
+    setError(code === 'CLEAR_BATCH_BEFORE_LOADING_MODEL' || code === 'BATCH_RESOLVE_CURRENT_TASK_FIRST' ? 'Resolve any uncertain task first. Finished batch lists are cleared automatically before loading another model.' : code === 'RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL' ? 'Wait for or resolve the current analysis task before loading another model.' : code);
   }
   useEffect(() => {
     if (!open || !project || !user) return;
@@ -85,7 +85,7 @@ export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, block
       const revision = await api.revision(project, branch.head_revision_id, signal);
       const loaded = await checkServerRevision(project, dimension, model, branch, revision);
       if (!active(signal)) return;
-      onLoad(loaded); close(false);
+      await onLoad(loaded); close(false);
     } catch (failure) { if (active(signal)) report(failure); }
     finally { if (active(signal)) setBusy(false); }
   }

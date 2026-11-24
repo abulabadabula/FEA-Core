@@ -1,3 +1,4 @@
+import { pDeltaCaseIds } from '@/lib/backend/pdeltaProject';
 import { InspectionNavigation, useInspectionNavigation } from '@/features/fea/shared/InspectionNavigation';
 import { WorkspaceViews, viewCommands, useNarrowWorkspace } from '@/features/fea/shared/WorkspaceViews';
 import { fitResultBounds2D } from '@/features/fea/shared/resultFit';
@@ -11,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFEAAnalysis } from '@/features/fea/shared/useFEAAnalysis';
 import { AnalysisPanel } from '@/features/fea/shared/AnalysisPanel';
 import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
+import { ModelEditScope } from '@/features/fea/shared/ModelEditScope';
 import { backupLocalWorkspace } from '@/lib/backend/serverModels';
 import { issueEntity } from '@/lib/backend/staticPlan';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
@@ -67,6 +69,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [model,setModel]=useState(initial.model);
   const analysisSource=useMemo(()=>serializeModel2D(model),[model]);
   const analysis=useFEAAnalysis(2,analysisSource,'frontend-fea2d-v1');
+  const locked = analysis.modelLock.locked;
+  const lockedRef = useRef(locked); lockedRef.current = locked;
   const [serverOpen, setServerOpen] = useState(() => analysis.profile === 'cloud' && window.location.pathname.startsWith('/editor/'));
   const [resultLeft,setResultLeft]=useState<HTMLDivElement|null>(null);
   const [resultRight,setResultRight]=useState<HTMLDivElement|null>(null);
@@ -74,7 +78,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [displayPattern,setDisplayPattern]=useState('');
   const narrow=useNarrowWorkspace();
   const post=analysis.postprocessing;
-  useEffect(()=>{if(post){setEditing(null);setTool('select');setPending([]);setPanelMode('properties');}},[post]);
+  useEffect(()=>{if(post || locked){setEditing(null);setTool('select');setPending([]);setPanelMode('properties');}},[post,locked]);
   const [readError,setReadError]=useState(initial.error);
   const [storageError,setStorageError]=useState('');
   const [history,setHistory]=useState<Model2D[]>([]),[future,setFuture]=useState<Model2D[]>([]);
@@ -100,6 +104,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [cursor,setCursor]=useState<{x:number;y:number}|null>(null);
   const [drawingPointer,setDrawingPointer]=useState<DrawingPoint|null>(null);
   const [originMode,setOriginMode]=useState(false);
+  useEffect(()=>{if(locked){setDefinitionDialog(null);setAnalysisCategory(null);setCombinationsOpen(false);setOriginMode(false);}},[locked]);
   useEffect(()=>setDrawingPointer(null),[tool,originMode]);
   const unit=useAppSelector(s=>s.ui.feaCoordinateUnit);
   const unitFactor=unit==='m'?1:unit==='cm'?100:1000;
@@ -128,13 +133,14 @@ function TwoProject({storageKey}:{storageKey:string}) {
     observer.observe(svg);return()=>observer.disconnect();
   },[post,analysis.viewer.scene]);
   function commit(next:Model2D) {
+    if (lockedRef.current) { setMessage('Model locked. Unlock before editing.'); return; }
     // Apply the same validation used by import before committing edits.
     parseModel2D(JSON.stringify(next));
     setHistory(h=>[...h.slice(-49),model]);setFuture([]);setModel(next);setMessage('');
   }
   function perform(action:()=>void) {try{action();}catch(e){setMessage(e instanceof Error?e.message:String(e));}}
   function inspect(value:Selection2D) {navigate(()=>{analysis.setOpen(false);setEditing(null);setSelection(value);if(panelMode!=='drawing')setPanelMode('properties');if(!leftPanelOpen)dispatch(toggleLeftPanel());});}
-  function switchTool(value:Tool) {analysis.viewer.hide();analysis.setOpen(false);setEditing(null);setTool(value);setPending([]);setMessage('');setPanelMode(value==='select'?'properties':'drawing');if(value!=='select')setSelection(null);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
+  function switchTool(value:Tool) {if(locked && value!=='select')return;analysis.viewer.hide();analysis.setOpen(false);setEditing(null);setTool(value);setPending([]);setMessage('');setPanelMode(value==='select'?'properties':'drawing');if(value!=='select')setSelection(null);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   function choosePoint(x:number,y:number,id?:number) {
     if(draggedRef.current)return;
     if(originMode){perform(()=>{const next=structuredClone(model);next.nodes.forEach(n=>{n.x-=x;n.y-=y;});commit(next);setView(v=>({...v,x:v.x-x*50,y:v.y+y*50}));setOriginMode(false);});return;}
@@ -164,8 +170,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const currentCommands=useRef<FEACommands>({});
   const repeatDrawing=useDrawingCommandMemory({command:tool==='select'?null:tool,onCancel:stopDrawing,onRepeat:switchTool});
   useDrawingKeys({tool,onFinishArea:finishArea,onCancel:stopDrawing});
-  function undo(){if(!history.length)return;setEditing(null);setFuture(f=>[model,...f]);setModel(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
-  function redo(){if(!future.length)return;setEditing(null);setHistory(h=>[...h,model]);setModel(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
+  function undo(){if(lockedRef.current || !history.length)return;setEditing(null);setFuture(f=>[model,...f]);setModel(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
+  function redo(){if(lockedRef.current || !future.length)return;setEditing(null);setHistory(h=>[...h,model]);setModel(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
   function fit(widthOnly=false){
     const points=(post?analysis.viewer.scene:null)?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y));
     if(!points.length){setView({x:0,y:0,width:1000,height:650});return;}
@@ -225,6 +231,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const canEdit=geometricSelection(model,selectedKeys),frameOnly=canEdit&&selectedKeys.every(key=>key.startsWith('frame:'));
   const commands:FEACommands={
     'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
+    'file.save': { run: () => { void navigate(analysis.save); }, disabled: analysis.busy || locked },
     'analysis.open':{run:()=>{switchTool('select');analysis.openAnalysis();}},
     'analysis.results':{run:analysis.openResults},
     ...Object.fromEntries((['move','multiple','split','combine'] as const).map(operation=>[`edit.${operation}`,{disabled:!canEdit||((operation==='split'||operation==='combine')&&!frameOnly)||(operation==='combine'&&selectedKeys.length<2),run:()=>{switchTool('select');setEditing(operation);}}])),
@@ -244,22 +251,22 @@ function TwoProject({storageKey}:{storageKey:string}) {
     'tools.check':{run:()=>{switchTool('select');analysis.openAnalysis('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
   };
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
-  currentCommands.current=commands;
-  return <div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
-    <ServerModelDialog dimension={2} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={loaded => {
+  currentCommands.current=viewCommands(commands,post,locked);
+  return <ModelEditScope readOnly={locked || post}><div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
+    <ServerModelDialog dimension={2} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async loaded => {
       const next = parseModel2D(loaded.revision.source_document);
       analysis.assertServerModelLoadAvailable();
       backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource);
-      analysis.restoreServerModel(loaded);
-      commit(next); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
+      await analysis.restoreServerModel(loaded);
+      setModel(next); setHistory([]); setFuture([]); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
       setMessage('Server revision loaded. Further edits stay local until Save revision succeeds.');
     }}/>
-    <FEAChrome mode="2d" readOnly={post} commands={Object.fromEntries(Object.entries(viewCommands(commands,post)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
+    <FEAChrome mode="2d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={definitions.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>{setView(modelView.current);analysis.exitResults();})} onResults={()=>navigate(()=>{setTool('select');setPending([]);setEditing(null);setPanelMode('properties');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
       <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseModel2D(await file.text());setEditing(null);commit(next);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>
     {(readError||storageError||message)&&<div role="status" className="text-xs px-3 py-2 border-b bg-amber-50 text-amber-900">{[readError,storageError,message].filter(Boolean).join(' • ')}</div>}
-    <AnalysisPanel modelCheckErrors={checkItems.some(message=>/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message))} selfWeightPatterns={definitions.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom}} modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
+    <AnalysisPanel inputSupports={model.nodes.map(n=>({node_id:`node:${n.id}`,fixed_dofs:(['ux','uy','rz'] as const).filter(dof=>n.restraints[dof]).map(dof=>({ux:'UX',uy:'UY',rz:'RZ'} as const)[dof])}))} inputCases={[...pDeltaCaseIds(definitions)].map(id=>({id,kind:id.startsWith('combination:')?'linear_add':'linear_static'}))} modelCheckItems={checkItems.map(message=>({message,severity:/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message)?'error' as const:'warning' as const}))} modelCheckErrors={checkItems.some(message=>/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message))} selfWeightPatterns={definitions.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom}} modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
       const node = message.match(/Node (\d+)/)?.[1];
       return { message, severity: /^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message) ? 'error' as const : undefined, inspect: node ? () => { analysis.setOpen(false); setTool('select'); setPanelMode('properties'); selectFromTree([`node:${node}`], false); } : undefined };
     })}/>} analysis={analysis} dimension={2} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
@@ -317,6 +324,6 @@ function TwoProject({storageKey}:{storageKey:string}) {
     {analysisCategory&&<AnalysisDefinitionDialog planar key={analysisCategory} category={analysisCategory} model={analysisModel} onClose={()=>setAnalysisCategory(null)} onCommit={value=>commit({...model,definitions:{...definitions,patterns:value.patterns,massSources:value.massSources,functions:value.functions,loadCases:value.loadCases}})}/>}
     {combinationsOpen&&<LoadCombinationsDialog combinations={definitions.combinations} cases={definitions.loadCases} onClose={()=>setCombinationsOpen(false)} onCommit={combinations=>commit({...model,definitions:{...definitions,combinations}})}/>}
     <div ref={setResultBottom} hidden={!post} className="max-h-[35dvh] shrink-0 overflow-auto border-t"/>
-    <EditorStatusBar onFitWidth={()=>fit(true)} onFitPage={()=>fit()} modelView={{label:`${tools.find(t=>t.id===tool)?.label} · ${selections.length} selected`,scale:1000/view.width,unit,cursor:cursor?{x:cursor.x*unitFactor,y:cursor.y*unitFactor}:null,onZoom:value=>zoom((1000/view.width)/value),onSetOrigin:()=>setOriginMode(true),onCancelOrigin:()=>setOriginMode(false),originMode}} />
-  </div>;
+    <EditorStatusBar onFitWidth={()=>fit(true)} onFitPage={()=>fit()} modelView={{label:`${tools.find(t=>t.id===tool)?.label} · ${selections.length} selected`,scale:1000/view.width,unit,cursor:cursor?{x:cursor.x*unitFactor,y:cursor.y*unitFactor}:null,onZoom:value=>zoom((1000/view.width)/value),onSetOrigin:locked?undefined:()=>setOriginMode(true),onCancelOrigin:()=>setOriginMode(false),originMode}} />
+  </div></ModelEditScope>;
 }

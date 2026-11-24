@@ -48,7 +48,8 @@ const localAPI = {
 };
 // Batch fixtures simulate idempotent server records in local browser storage only.
 const batchCases = Array.from({length:6},(_,i)=>({id:`case:${i+1}`,kind:'linear_static',patterns:[]}));
-const batchRevision = {...revision,source_document:'local-batch-source',canonical_model:{...revision.canonical_model,dimension:3,load_cases:batchCases}};
+const batchDimension = new URLSearchParams(location.search).get('dimension') === '2' ? 2 : 3;
+const batchRevision = {...revision,source_document:'local-batch-source',canonical_model:{...revision.canonical_model,dimension:batchDimension,load_cases:batchCases}};
 const readBatchServer = () => JSON.parse(localStorage.getItem('local-batch-fixture-server') ?? '{"plans":{},"jobs":{},"submitted":[]}');
 const saveBatchServer = value => localStorage.setItem('local-batch-fixture-server',JSON.stringify(value));
 const batchAPI = {
@@ -88,7 +89,12 @@ function WorkflowFixture() {
   window.__complete = complete;
   window.__fail = () => { setJob({ job_id: '00000000-0000-4000-8000-000000000112', revision_id: '00000000-0000-4000-8000-000000000111', state: 'failed', attempt_count: 1, error_code: 'NUMERICAL_INSTABILITY' }); };
   const a = {
-    ...ui, batch:fixtureKind==='batch'?batch:undefined, resultData, profile: 'cloud', freeBudget: null, refreshFreeBudget: noop, capabilities: [], busy:busy||batch.active, error: failure, issues: [], requestedKind: null, setRequestedKind: noop,
+    ...ui, modelLock:{locked:!!job,hasResults:ready},
+    runAnalysis: async options=>{
+      if(options.checks.some(item=>item.severity==='error')){setFailure('Model checks found errors. No task was submitted.');return;}
+      await a.save();await a.review();a.submit();
+    },
+    batch:fixtureKind==='batch'?batch:undefined, resultData, profile: 'cloud', freeBudget: null, refreshFreeBudget: noop, capabilities: [], busy:busy||batch.active, error: failure, issues: [], requestedKind: null, setRequestedKind: noop,
     openAnalysis:step=>ui.openAnalysis(step??(fixtureKind==='batch'&&batch.batch?'submit':undefined)),
     modalMass: { invalidateVerification: noop }, session: { submissionKey: job ? 'same-key' : null, jobId: job?.job_id }, revision: saved ? currentRevision : null, plan, job, signal: null, overview: ready ? overview : null, modalOverview: null, history: null, manifest: ready ? manifest : null, slice, dirty: gravityDirty, oldResult: false, issueTarget: () => null,
     save: async () => { calls.save++; setBusy(true); await new Promise(r => setTimeout(r, 100)); setSaved(true); setGravityDirty(false); setBusy(false); },
@@ -99,13 +105,13 @@ function WorkflowFixture() {
     viewer,
   };
   return <main className="p-6"><button onClick={() => ui.openAnalysis()}>Open computation</button><button onClick={ui.openResults}>Open results</button><button onClick={() => ui.openAnalysis('check')}>Open checks</button><button onClick={() => setFailure('A local test error')}>Set error</button>
-    <AnalysisPanel analysis={a} dimension={fixtureKind==='batch'?3:2} selfWeightPatterns={selfWeightPatterns} gravity={gravity} applyGravity={value=>{setGravity(value);setGravityDirty(true);}} locateIssue={noop} modelChecks={<ModelCheckSummary issues={gravityIssue?[{message:gravityIssue,severity:'error'}]:[]}/>}/>
+    <AnalysisPanel inputCases={fixtureKind==='batch'?batchCases:[...(currentRevision.canonical_model.load_cases??[]),...(currentRevision.canonical_model.load_combinations??[])]} analysis={a} dimension={fixtureKind==='batch'?batchDimension:2} selfWeightPatterns={selfWeightPatterns} gravity={gravity} applyGravity={value=>{setGravity(value);setGravityDirty(true);}} locateIssue={noop} modelChecks={<ModelCheckSummary issues={gravityIssue?[{message:gravityIssue,severity:'error'}]:[]}/>}/>
   </main>;
 }
 if (fixtureKind?.endsWith('-result')) {
   const completed = { job_id: overview.job_id, project_id: '', revision_id: overview.revision_id, plan_id: overview.plan_id, plan_hash: overview.provenance.plan_hash, kind: 'analysis', state: 'succeeded', attempt_count: 1, event_sequence: 0 };
   Object.assign(window.__analysisTestAuth.api, localAPI, {
-    root: () => '/api/v1/projects/local', revision: async () => revision, job: async () => completed,
+    root: () => '/api/v1/projects/local', revision: async () => revision, job: async () => completed, jobs: async () => ({items:[completed],next_cursor:null}),
     resultDescriptor: async () => ({ ...overview, analysis: 'linear_static' }), summary: async () => overview, manifest: async () => manifest,
   });
   const dimension = fixtureKind.startsWith('3d') ? 3 : 2;

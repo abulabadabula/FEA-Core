@@ -1,5 +1,6 @@
 import { normalizeModel } from './model';
 import { useEffect, useState } from 'react';
+import { useModelReadOnly } from '@/features/fea/shared/ModelEditScope';
 import { PropertyField as Field } from '@/features/fea/shared/EntityProperties';
 import { useAppSelector } from '@/app/store/hooks';
 import { Button } from '@/components/ui/button';
@@ -47,7 +48,9 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
   const [sectionDialog,setSectionDialog] = useState(false);
   const [definition,setDefinition] = useState('shell');
   const [definitionOpen,setDefinitionOpen] = useState(false);
+  const readOnly = useModelReadOnly();
   const [analysisCategory,setAnalysisCategory] = useState<AnalysisCategory | null>(null);
+  useEffect(() => { if (readOnly) { setMaterialDialog(false); setSectionDialog(false); setDefinitionOpen(false); setAnalysisCategory(null); } }, [readOnly]);
   const [editingId,setEditingId] = useState('');
   const [name,setName] = useState('');
   const [materialId,setMaterialId] = useState(materials[0]?.id ?? '');

@@ -1,0 +1,62 @@
+import { APIError } from './api.ts';
+import type { FEAApi } from './api';
+import { pause } from './events.ts';
+
+export interface ModelResultState { active: number; results: string[]; unsupported: boolean }
+export class ModelLockService {
+  private api: FEAApi; private project: string; private model: string; private cloud: boolean;
+  private nextRead = 0; private nextWrite = 0;
+  constructor(api: FEAApi, project: string, model: string, cloud: boolean) { this.api = api; this.project = project; this.model = model; this.cloud = cloud; }
+  private async read<T>(work: () => Promise<T>, signal: AbortSignal) {
+    signal.throwIfAborted(); if (this.cloud) await pause(Math.max(0, this.nextRead - Date.now()), signal);
+    signal.throwIfAborted(); this.nextRead = Date.now() + (this.cloud ? 3000 : 0); return work();
+  }
+  async inspect(signal: AbortSignal, firstResultOnly = false): Promise<ModelResultState> {
+    const revisions = new Set<string>(), seen = new Set<string>(); let before: string | undefined;
+    for (let page = 0; ; page++) {
+      if (page >= 5) throw new Error('MODEL_LOCK_HISTORY_LIMIT');
+      const value = await this.read(() => this.api.modelRevisions(this.project, this.model, before, signal), signal);
+      if (!Array.isArray(value.items) || value.items.length > 100 || value.items.some(r => r.model_id !== this.model)) throw new Error('API_MODEL_BINDING_INVALID');
+      value.items.forEach(r => revisions.add(r.revision_id));
+      if (!value.next_cursor) break;
+      if (seen.has(value.next_cursor)) throw new Error('API_CURSOR_STALLED'); seen.add(value.next_cursor); before = value.next_cursor;
+    }
+    const jobs = []; seen.clear(); let cursor: string | undefined;
+    for (let page = 0; ; page++) {
+      if (page >= 5) throw new Error('MODEL_LOCK_HISTORY_LIMIT');
+      const value = await this.read(() => this.api.modelAnalysisJobs(this.project, cursor, signal), signal);
+      if (!Array.isArray(value.items) || value.items.length > 100 || value.items.some(j => j.project_id !== this.project)) throw new Error('API_JOB_BINDING_INVALID');
+      jobs.push(...value.items.filter(j => revisions.has(j.revision_id)));
+      if (!value.next_cursor) break;
+      if (seen.has(value.next_cursor)) throw new Error('API_CURSOR_STALLED'); seen.add(value.next_cursor); cursor = value.next_cursor;
+    }
+    const result: ModelResultState = { active: jobs.filter(j => !['succeeded', 'failed', 'cancelled'].includes(j.state)).length, results: [], unsupported: false };
+    for (const job of jobs) {
+      if (job.state !== 'succeeded') continue;
+      if ((job.kind ?? 'analysis') !== 'analysis') { if (!['result_export', 'spectrum_export'].includes(job.kind ?? '')) result.unsupported = true; continue; }
+      try {
+        const descriptor = await this.read(() => this.api.resultDescriptor(this.project, job.job_id, signal), signal);
+        if (descriptor.job_id !== job.job_id || descriptor.revision_id !== job.revision_id || descriptor.plan_id !== job.plan_id) throw new Error('RESULT_BINDING_INVALID');
+        if (!result.results.includes(descriptor.result_id)) result.results.push(descriptor.result_id);
+        if (firstResultOnly) break;
+      } catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }
+    }
+    return result;
+  }
+  async unlock(signal: AbortSignal, progress: (done: number, total: number) => void): Promise<void> {
+    const initial = await this.inspect(signal);
+    if (initial.active) throw new Error('MODEL_ANALYSIS_RUNNING');
+    if (initial.unsupported) throw new Error('MODEL_HAS_TYPED_RESULTS');
+    if (initial.results.length > 50) throw new Error('MODEL_UNLOCK_RESULT_LIMIT');
+    progress(0, initial.results.length);
+    for (let i = 0; i < initial.results.length; i++) {
+      signal.throwIfAborted(); if (this.cloud) await pause(Math.max(0, this.nextWrite - Date.now()), signal);
+      signal.throwIfAborted(); this.nextWrite = Date.now() + (this.cloud ? 11000 : 0);
+      try { await this.api.deleteAnalysisResult(this.project, initial.results[i], signal); }
+      catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }
+      progress(i + 1, initial.results.length);
+    }
+    const final = await this.inspect(signal);
+    if (final.active || final.results.length || final.unsupported) throw new Error('MODEL_UNLOCK_NOT_CONFIRMED');
+  }
+}

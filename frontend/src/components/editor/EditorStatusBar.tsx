@@ -17,7 +17,7 @@ import { Button } from '@/components/ui/button';
 
 export interface ModelStatusView {
   label: string; scale: number; unit: string; cursor: { x: number; y: number } | null;
-  onZoom: (scale: number) => void; onSetOrigin: () => void; onCancelOrigin: () => void;
+  onZoom: (scale: number) => void; onSetOrigin?: () => void; onCancelOrigin: () => void;
   originMode: boolean;
 }
 
@@ -159,7 +159,7 @@ export function EditorStatusBar({
         {/* =====================================================
             SET ORIGIN
             ===================================================== */}
-        <Button variant="ghost" size="sm" className="h-6 text-xs px-2 gap-1 whitespace-nowrap" onClick={() => modelView ? modelView.onSetOrigin() : dispatch(setOriginMode(true))}>
+        <Button variant="ghost" size="sm" disabled={!!modelView && !modelView.onSetOrigin} className="h-6 text-xs px-2 gap-1 whitespace-nowrap" onClick={() => modelView ? modelView.onSetOrigin?.() : dispatch(setOriginMode(true))}>
           <Crosshair className="w-3.5 h-3.5" />
           Set Origin
         </Button>

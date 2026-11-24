@@ -63,5 +63,5 @@ test('2D checks use the same visible default patterns and require density only w
 
 test('late backend gravity diagnostics explain how to update the saved input', () => {
   const text=analysisIssueMessage({code:'GRAVITY_REQUIRED',pointer:'/load_patterns/0'});
-  assert.match(text,/step 1/);assert.match(text,/Apply model gravity/);assert.match(text,/Save a new revision/);
+  assert.match(text,/Apply model gravity/);assert.match(text,/Run Analysis again/);assert.match(text,/saved and its plan checked automatically/);
 });

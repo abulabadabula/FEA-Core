@@ -9,7 +9,10 @@ interface Context {
   revision: RevisionDetail | null; source: string;
   assertAvailable: () => void;
   onFailure?: (error: unknown) => void;
-  reviewPlans: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], signal: AbortSignal) => Promise<FrozenPlan[]>;
+  reviewPlans: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], signal: AbortSignal, revision?: RevisionDetail) => Promise<FrozenPlan[]>;
+  onUpdate?: (batch: StaticBatch) => void;
+  beforeRequest?: (write:boolean, signal:AbortSignal) => Promise<void>;
+  onProgress?: (job:string,state:string,phase?:string|null,error?:string|null) => void;
 }
 interface State { scope: string; batch: StaticBatch | null; active: boolean; error: string }
 const message = (error: unknown) => error instanceof Error && /^[A-Z_]+$/.test(error.message) ? error.message : 'BATCH_REQUEST_UNCONFIRMED';
@@ -41,15 +44,16 @@ export function useStaticBatch(context: Context) {
     const text = JSON.stringify(batch); parseStaticBatch(text, context.scope);
     try { localStorage.setItem(storageKey, text); } catch { throw new APIError('BATCH_STORAGE_UNAVAILABLE'); }
     setState(value => ({ ...value, scope: context.scope, batch, error: '' }));
+    latest.current.onUpdate?.(batch);
   }
-  async function operate(work: (batch: StaticBatch | null, signal: AbortSignal) => Promise<void>) {
+  async function operate<T>(work: (batch: StaticBatch | null, signal: AbortSignal) => Promise<T>): Promise<T | undefined> {
     if (request.current) return;
     const controller = new AbortController(); request.current = controller;
     setState(value => ({ ...value, scope: context.scope, active: true, error: '' }));
     try {
       // Serialize across tabs as well as React event handlers. No unsafe fallback.
       if (!navigator.locks) throw new APIError('BATCH_BROWSER_LOCK_REQUIRED');
-      await navigator.locks.request(storageKey, { ifAvailable: true }, async lock => {
+      return await navigator.locks.request(storageKey, { ifAvailable: true }, async lock => {
         if (!lock) throw new APIError('BATCH_OTHER_TAB_BUSY');
         controller.signal.throwIfAborted(); assertIdentity();
         const stored = read();
@@ -57,7 +61,7 @@ export function useStaticBatch(context: Context) {
           setState(value => ({ ...value, batch: stored }));
           throw new APIError('BATCH_RECOVERY_CHANGED');
         }
-        await work(stored, controller.signal);
+        return await work(stored, controller.signal);
       });
     } catch (error) {
       if (mounted.current && latest.current.scope === context.scope && latest.current.api === context.api) {
@@ -69,15 +73,48 @@ export function useStaticBatch(context: Context) {
       if (mounted.current && latest.current.scope === context.scope && latest.current.api === context.api) setState(value => ({ ...value, active: false }));
     }
   }
-  function assertCurrentSource(batch?: StaticBatch) {
+  function assertCurrentSource(batch?: StaticBatch, prepared?: RevisionDetail) {
     assertIdentity();
     const current = latest.current;
     current.assertAvailable();
-    if (!current.revision || current.revision.source_document !== current.source || batch && current.revision.metadata.revision_id !== batch.revisionId) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+    const revision = prepared ?? current.revision;
+    if (!revision || revision.source_document !== current.source || batch && revision.metadata.revision_id !== batch.revisionId) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
     if (typeof document !== 'undefined' && document.hidden) throw new APIError('BATCH_TAB_HIDDEN');
   }
+  async function executeBatch(batch: StaticBatch, choice: string, signal: AbortSignal, prepared?: RevisionDetail) {
+    const progress=(id:string,state:string,phase?:string|null,error?:string|null)=>{assertIdentity();latest.current.onProgress?.(id,state,phase,error);};
+    return runStaticBatch(batch, {
+        project: context.project, signal, interval: context.cloud ? CLOUD_BATCH_SUBMISSION_INTERVAL : 0, now: Date.now,
+        assertIdentity, assertCurrentSource: () => { assertCurrentSource(batch, prepared); if (choice !== batch.choice) throw new APIError('BATCH_SELECTION_CHANGED'); },
+        save: next => persist(next, batch.id),
+        plan: async (id, s) => {await latest.current.beforeRequest?.(false,s);return context.api.frozenPlan(context.project,id,s);},
+        submit: async (plan, key, s) => {await latest.current.beforeRequest?.(true,s);assertIdentity();s.throwIfAborted();const value=await context.api.submit(context.project,plan,key,s);progress(value.job_id,value.state,value.phase,value.error_code);return value;},
+        job: async (id, s) => {const value=await context.api.job(context.project,id,s);progress(id,value.state,value.phase,value.error_code);return value;},
+        watch: (id, after, s, onJob, onSequence) => watchJob(context.api, context.project, id, { pollOnly: context.cloud, after, signal: s, onEvent: event => progress(id,event.state,event.phase), onStatus: value=>{onJob(value);progress(id,value.state,value.phase,value.error_code);}, onSequence }),
+        delay: pause,
+      });
+  }
+  function assertFinished() {
+    assertIdentity(); const stored = read();
+    if (request.current || !canReplaceBatch(stored)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
+    if (!stored && canReplaceBatch(visible.batch)) return;
+    if ((stored?.id ?? null) !== (visible.batch?.id ?? null)) throw new APIError('BATCH_RECOVERY_CHANGED');
+  }
   return {
-    ...visible, replaceable: canReplaceBatch(visible.batch),
+    ...visible, replaceable: canReplaceBatch(visible.batch), assertFinished,
+    clearFinished: async () => {
+      assertFinished();
+      if (!visible.batch) return;
+      if (!navigator.locks) throw new APIError('BATCH_BROWSER_LOCK_REQUIRED');
+      await navigator.locks.request(storageKey, { ifAvailable: true }, lock => {
+        if (!lock) throw new APIError('BATCH_OTHER_TAB_BUSY');
+        assertIdentity(); const stored = read();
+        if (!stored && canReplaceBatch(visible.batch)) { setState({ scope: context.scope, batch: null, active: false, error: '' }); return; }
+        if (stored?.id !== visible.batch?.id) throw new APIError('BATCH_RECOVERY_CHANGED');
+        if (!canReplaceBatch(stored)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
+        localStorage.removeItem(storageKey); setState({ scope: context.scope, batch: null, active: false, error: '' });
+      });
+    },
     review: (ids: string[], engine: string, prescribed: PrescribedDisplacement[]) => operate(async (old, signal) => {
       selectedBatchCases(ids);
       if (!canReplaceBatch(old)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
@@ -91,16 +128,19 @@ export function useStaticBatch(context: Context) {
     start: (choice: string) => operate(async (batch, signal) => {
       if (!batch) throw new APIError('BATCH_REVIEW_REQUIRED');
       latest.current.assertAvailable();
-      await runStaticBatch(batch, {
-        project: context.project, signal, interval: context.cloud ? CLOUD_BATCH_SUBMISSION_INTERVAL : 0, now: Date.now,
-        assertIdentity, assertCurrentSource: () => { assertCurrentSource(batch); if (choice !== batch.choice) throw new APIError('BATCH_SELECTION_CHANGED'); },
-        save: next => persist(next, batch.id),
-        plan: (id, s) => context.api.frozenPlan(context.project, id, s),
-        submit: (plan, key, s) => context.api.submit(context.project, plan, key, s),
-        job: (id, s) => context.api.job(context.project, id, s),
-        watch: (id, after, s, onJob, onSequence) => watchJob(context.api, context.project, id, { pollOnly: context.cloud, after, signal: s, onEvent: () => {}, onStatus: onJob, onSequence }),
-        delay: pause,
-      });
+      return executeBatch(batch, choice, signal);
+    }),
+    execute: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], prepare: (signal: AbortSignal) => Promise<RevisionDetail>) => operate(async (old, signal) => {
+      selectedBatchCases(ids);
+      if (!canReplaceBatch(old)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
+      latest.current.assertAvailable();
+      const prepared = await prepare(signal);
+      signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
+      const plans = await latest.current.reviewPlans(ids, engine, prescribed, signal, prepared);
+      signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
+      const batch = createStaticBatch(context.scope, staticBatchChoice(ids, engine, prescribed), ids, plans);
+      persist(batch, old?.id ?? null);
+      return executeBatch(batch, batch.choice, signal, prepared);
     }),
     pause: () => request.current?.abort(),
     clear: () => operate(async batch => {
