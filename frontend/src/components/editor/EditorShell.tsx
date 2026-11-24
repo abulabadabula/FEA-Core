@@ -1,18 +1,36 @@
-import React, { useRef } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { PdfProvider } from '@/features/pdf-viewer/usePdfDocument';
 import { AppHeader } from './AppHeader';
 import { EditorToolbar } from './EditorToolbar';
 import { EditorWorkspace } from './EditorWorkspace';
 import { EditorStatusBar } from './EditorStatusBar';
-import { useAppSelector } from '@/app/store/hooks';
+import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
+import { setModelingMode } from '@/app/store/slices/uiSlice';
+import { useAuth } from '@/contexts/AuthContext';
+import { useRoute } from 'wouter';
 
 export function EditorShell() {
+  const { user, tenantId, profile } = useAuth();
+  const [, params] = useRoute('/editor/:projectId');
+  const scope = `${profile}:${tenantId}:${user?.id}:${params?.projectId}`;
+  return <ProjectEditor key={scope} />;
+}
+
+function ProjectEditor() {
+  const dispatch = useAppDispatch();
+  const [entered, setEntered] = useState(false);
+  useLayoutEffect(() => {
+    dispatch(setModelingMode('start'));
+    setEntered(true);
+  }, [dispatch]);
   const pdfViewerRef = useRef<{ handleFitWidth: () => void; handleFitPage: () => void }>(null);
 
   const toolbarCollapsed = useAppSelector((state) => state.ui.toolbarCollapsed);
   const mode = useAppSelector((state) => state.ui.modelingMode);
   const hasPdf = useAppSelector((state) => state.pdf.totalPages > 0 && !state.ui.pdfWorkspaceHidden);
+  // Do not mount the previous project's workspace before resetting its global mode.
+  if (!entered) return <div role="status">Opening project…</div>;
   
   return (
     <TooltipProvider>

@@ -30,6 +30,8 @@ import { FEAChrome } from '@/features/fea/shared/FEAChrome';
 import type { FEACommands } from '@/features/fea/shared/menuConfig';
 import { LoadCombinationsDialog } from '@/features/fea/shared/LoadCombinationsDialog';
 import { parseProject, readProject } from './projectStorage';
+import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
+import { backupLocalWorkspace } from '@/lib/backend/serverModels';
 
 export function ThreeWorkspace() { return <InspectionNavigation><ThreeProject key={window.location.pathname} storageKey={`test-pdf:fea3d:${window.location.pathname}`}/></InspectionNavigation>; }
 function ThreeProject({ storageKey }: { storageKey: string }) {
@@ -43,6 +45,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const [model,setModel] = useState(initial.model);
   const analysisSource=useMemo(()=>JSON.stringify({format:'Test-PDF 3D Preprocessor',units:{force:'kN',length:'m'},model,library}),[model,library]);
   const analysis=useFEAAnalysis(3,analysisSource,'frontend-fea3d-workspace-v1');
+  const [serverOpen, setServerOpen] = useState(() => analysis.profile === 'cloud' && window.location.pathname.startsWith('/editor/'));
   const checkItems = useMemo(() => checkModel(model, library.sections, library.materials), [model, library.sections, library.materials]);
   const [history,setHistory] = useState<ProjectSnapshot[]>([]);
   const [future,setFuture] = useState<ProjectSnapshot[]>([]);
@@ -171,6 +174,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const sameKind=(kind:string)=>!!selection.length&&selection.every(key=>key.startsWith(`${kind}:`)&&hasObject(model,key));
   const canEdit=geometricSelection(model,selection),frameOnly=canEdit&&selection.every(key=>key.startsWith('frame:'));
   const commands:FEACommands={
+    'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
     'define.modal':{run:()=>{chooseTool('select');analysis.openModalInputs();}},
     'define.building':{run:()=>setBuildingOpen(true)},
     'analysis.open':{run:()=>{chooseTool('select');analysis.openAnalysis();}},
@@ -197,6 +201,14 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   useDrawingKeys({tool:workflow==='Draw'?tool:'select',onFinishArea:finishDrawing,onCancel:stopDrawing});
   currentCommands.current=commands;
   return <div className="flex flex-1 min-h-0 min-w-0 flex-col">
+    <ServerModelDialog dimension={3} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={loaded => {
+      const restored = parseProject(loaded.revision.source_document);
+      analysis.assertServerModelLoadAvailable();
+      backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource);
+      analysis.restoreServerModel(loaded);
+      commit(restored.model, restored.library ?? library);
+      setReadError(''); setStorageError(''); setSelection([]); setEditing(null); setWorkflow('Draw'); setTool('select'); setDisplayPattern(''); setFitVersion(v => v + 1);
+    }}/>
     <FEAChrome mode="3d" readOnly={post} commands={Object.fromEntries(Object.entries(viewCommands(commands,post)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={model.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>analysis.exitResults())} onResults={()=>navigate(()=>{setEditing(null);setWorkflow('Draw');setTool('select');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>

@@ -10,6 +10,8 @@ import { editGeometry, geometricSelection, type GeometryEdit } from '@/features/
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useFEAAnalysis } from '@/features/fea/shared/useFEAAnalysis';
 import { AnalysisPanel } from '@/features/fea/shared/AnalysisPanel';
+import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
+import { backupLocalWorkspace } from '@/lib/backend/serverModels';
 import { issueEntity } from '@/lib/backend/staticPlan';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { setModelingMode, setFeaCoordinateUnit, toggleRightPanel, toggleLeftPanel, toggleGrid, toggleFeaGridSnap } from '@/app/store/slices/uiSlice';
@@ -65,6 +67,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const [model,setModel]=useState(initial.model);
   const analysisSource=useMemo(()=>serializeModel2D(model),[model]);
   const analysis=useFEAAnalysis(2,analysisSource,'frontend-fea2d-v1');
+  const [serverOpen, setServerOpen] = useState(() => analysis.profile === 'cloud' && window.location.pathname.startsWith('/editor/'));
   const [resultLeft,setResultLeft]=useState<HTMLDivElement|null>(null);
   const [resultRight,setResultRight]=useState<HTMLDivElement|null>(null);
   const [resultBottom,setResultBottom]=useState<HTMLDivElement|null>(null);
@@ -221,6 +224,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   function openPanel(value:typeof panelMode){analysis.setOpen(false);setEditing(null);setPanelMode(value);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   const canEdit=geometricSelection(model,selectedKeys),frameOnly=canEdit&&selectedKeys.every(key=>key.startsWith('frame:'));
   const commands:FEACommands={
+    'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
     'analysis.open':{run:()=>{switchTool('select');analysis.openAnalysis();}},
     'analysis.results':{run:analysis.openResults},
     ...Object.fromEntries((['move','multiple','split','combine'] as const).map(operation=>[`edit.${operation}`,{disabled:!canEdit||((operation==='split'||operation==='combine')&&!frameOnly)||(operation==='combine'&&selectedKeys.length<2),run:()=>{switchTool('select');setEditing(operation);}}])),
@@ -242,6 +246,14 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
   currentCommands.current=commands;
   return <div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
+    <ServerModelDialog dimension={2} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={loaded => {
+      const next = parseModel2D(loaded.revision.source_document);
+      analysis.assertServerModelLoadAvailable();
+      backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource);
+      analysis.restoreServerModel(loaded);
+      commit(next); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
+      setMessage('Server revision loaded. Further edits stay local until Save revision succeeds.');
+    }}/>
     <FEAChrome mode="2d" readOnly={post} commands={Object.fromEntries(Object.entries(viewCommands(commands,post)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={definitions.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>{setView(modelView.current);analysis.exitResults();})} onResults={()=>navigate(()=>{setTool('select');setPending([]);setEditing(null);setPanelMode('properties');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>

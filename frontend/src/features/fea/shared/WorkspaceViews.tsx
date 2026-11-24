@@ -16,7 +16,7 @@ export function useNarrowWorkspace() {
 export function viewCommands(commands: FEACommands, postprocessing: boolean): FEACommands {
   if (!postprocessing) return commands;
   return Object.fromEntries(Object.entries(commands).map(([key,value])=>[
-    key, /^(edit\.|draw\.|define\.|assign\.|file\.(new|import)$)/.test(key)
+    key, /^(edit\.|draw\.|define\.|assign\.|file\.(new|import|server)$)/.test(key)
       ? { ...value, disabled: true, run: () => {} } : value,
   ]));
 }

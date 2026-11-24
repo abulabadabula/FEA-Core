@@ -7,7 +7,7 @@ import type { AxialRequest, AxialReview, AxialSubmission, AxialStatus, AxialQuer
 import type { HistoryDependencyQuery, HistoryReview, HistorySubmission, HistoryStatus, HistoryMetadata, HistorySliceQuery, HistorySlicePage } from './contracts';
 import type { PDeltaRequest, PDeltaReview, PDeltaSubmission, PDeltaStatus, PDeltaQuery, PDeltaResponsePage, PDeltaIterationPage } from './contracts';
 import type {
-  AuthenticatedIdentity, CreatedModel, FrozenPlan, JobPage, JobResponse, PlanInput, CompileSettings,
+  AuthenticatedIdentity, CreatedModel, StoredModel, Branch, FrozenPlan, JobPage, JobResponse, PlanInput, CompileSettings,
   Project, ProjectPage, Publication, ResultManifest, ResultOverview, ResultQuery,
   ResultSlice, RevisionDetail, SavedDraft, ValidationReport, ErrorIssue, SolverCapabilities, PlanPreview,
   ExportRequest, ExportStatus, ArtifactRef,
@@ -154,6 +154,12 @@ export class FEAApi {
   }
   createModel(project: string, dimension: 2 | 3, signal?: AbortSignal): Promise<CreatedModel> {
     return this.post(this.root(project) + '/models', { name: `${dimension}D analysis model`, dimension }, { signal });
+  }
+  models(project: string, offset = 0, signal?: AbortSignal): Promise<StoredModel[]> {
+    return this.json(this.root(project) + `/models?limit=25&offset=${offset}`, { signal });
+  }
+  branches(project: string, model: string, signal?: AbortSignal): Promise<Branch[]> {
+    return this.json(this.root(project) + `/models/${encodeURIComponent(model)}/branches`, { signal });
   }
   async saveRevision(project: string, binding: CreatedModel, source: string, profile: string, signal?: AbortSignal,
     previous?: { id: string; etag: string } | null, onDraft?: (draft: { id: string; etag: string }) => void): Promise<Publication> {
