@@ -1,3 +1,4 @@
+import { BatchCaseSelection, StaticBatchControls, BatchResultLinks } from './StaticBatchControls';
 import { viewFields } from './useResultViewer';
 import { createPortal } from 'react-dom';
 import { StaticResultTable } from './StaticResultTable';
@@ -62,6 +63,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const [caseChoice, setCaseChoice] = useState<{ revision: string; id: string } | null>(null);
 
   const [engine, setEngine] = useState('');
+  const [batchSelection, setBatchSelection] = useState<{ revision: string; ids: string[]; enabled: boolean } | null>(null);
 
   const [kind, setKind] = useState<'linear_static' | 'modal'>(dimension === 3 && modalInput ? 'modal' : 'linear_static');
 
@@ -99,6 +101,9 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     ? caseChoice.id : defaultStaticCase(a.revision?.canonical_model, requested);
 
+  const batchMode = dimension === 3 && !modal && !!a.batch && (batchSelection?.revision === revisionId ? batchSelection.enabled : !!a.batch.batch && !a.plan);
+  const batchIds = (batchSelection?.revision === revisionId ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
+  const setBatchCases = (ids: string[], enabled = batchMode) => setBatchSelection({ revision: revisionId, ids, enabled });
   const displacements = parseDisplacements(prescribed, a.revision?.canonical_model ?? null);
 
   useEffect(() => {
@@ -127,6 +132,12 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     lastPlan.current = a.plan?.plan.plan_id;
     if (changed && a.plan && a.dialog?.view === 'analysis') a.openAnalysis('submit');
   }, [a.plan, a.dialog?.view, a.openAnalysis]);
+  const lastBatch = useRef(a.batch?.batch?.id);
+  useEffect(() => {
+    const id = a.batch?.batch?.id, changed = id !== lastBatch.current;
+    lastBatch.current = id;
+    if (changed && id && a.dialog?.view === 'analysis') a.openAnalysis('submit');
+  }, [a.batch?.batch?.id, a.dialog?.view, a.openAnalysis]);
   const results = a.dialog?.view === 'results';
   const step = a.dialog?.step ?? 'check';
   const hasResults = !!(a.overview || a.modalOverview || [a.pdelta?.status, a.axial?.status, a.materialStatic?.status, a.directHistory?.status].some(value => value?.job.state === 'succeeded'));
@@ -174,7 +185,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </>;
   if (a.postprocessing && resultTargets) return <>
     {resultTargets.left && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result display controls">{a.error&&<p role="alert">{a.error}</p>}{resultContent}</div>,resultTargets.left)}
-    {resultTargets.right && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result directory"><h3>Result directory</h3>{a.oldResult&&<p role="status">Historical result · frozen revision</p>}{a.overview&&<p className="break-all">{a.overview.revision_id}</p>}{a.overview&&<div className="space-y-2">{a.overview.summary.case_ids.map(id=><details key={id} open={a.viewer.settings.caseId===id}><summary>{id}</summary>{(['deformation','diagram','surface'] as const).filter(mode=>viewFields(a.overview,mode).length>0).map(mode=><button key={mode} type="button" className="block w-full rounded border p-2 text-left disabled:opacity-40" onClick={()=>a.viewer.configure({caseId:id,mode})}>{mode==='deformation'?'Deformed shape':mode==='diagram'?'Member response':'Area / shell samples'}</button>)}</details>)}</div>}{a.modalOverview&&<details open><summary>Modal · {a.modalOverview.provenance.summary.case_id}</summary>{a.modalOverview.provenance.summary.modes.map(mode=><button type="button" key={mode.mode_id} className="block w-full rounded border p-2 text-left" onClick={()=>void a.loadModalView(mode.mode_id)}>{mode.mode_id} · {mode.frequency_hz.toPrecision(6)} Hz</button>)}</details>}{taskDirectory}</div>,resultTargets.right)}
+    {resultTargets.right && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result directory"><h3>Result directory</h3><BatchResultLinks analysis={a}/>{a.oldResult&&<p role="status">Historical result · frozen revision</p>}{a.overview&&<p className="break-all">{a.overview.revision_id}</p>}{a.overview&&<div className="space-y-2">{a.overview.summary.case_ids.map(id=><details key={id} open={a.viewer.settings.caseId===id}><summary>{id}</summary>{(['deformation','diagram','surface'] as const).filter(mode=>viewFields(a.overview,mode).length>0).map(mode=><button key={mode} type="button" className="block w-full rounded border p-2 text-left disabled:opacity-40" onClick={()=>a.viewer.configure({caseId:id,mode})}>{mode==='deformation'?'Deformed shape':mode==='diagram'?'Member response':'Area / shell samples'}</button>)}</details>)}</div>}{a.modalOverview&&<details open><summary>Modal · {a.modalOverview.provenance.summary.case_id}</summary>{a.modalOverview.provenance.summary.modes.map(mode=><button type="button" key={mode.mode_id} className="block w-full rounded border p-2 text-left" onClick={()=>void a.loadModalView(mode.mode_id)}>{mode.mode_id} · {mode.frequency_hz.toPrecision(6)} Hz</button>)}</details>}{taskDirectory}</div>,resultTargets.right)}
   </>;
   return <Dialog open={a.open} onOpenChange={a.setOpen}>
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
@@ -188,7 +199,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       <section ref={scrollBody} aria-label={results ? 'Postprocessing' : 'Analysis workflow'} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 text-sm" aria-busy={a.busy}>
 
     {a.error && <p role="alert" className="break-all text-red-700">{a.error}</p>}
-    {a.busy && <p role="status" className="rounded border bg-muted/40 p-3">Waiting for the backend response…</p>}
+    {a.busy && <p role="status" className="rounded border bg-muted/40 p-3">{a.batch?.active ? 'Processing the case batch sequentially; no parallel submissions.' : 'Waiting for the backend response…'}</p>}
     {!results && step === 'check' && <>
     <h3 className="font-semibold">Model checks</h3>
     {modelChecks}
@@ -197,7 +208,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     {a.profile === 'cloud' && <div className="space-y-1 rounded border p-2" aria-label="Free cloud computation">
       <p>Free cloud: {cloudSpatialAvailable ? '2D/3D linear static' : '2D linear static only'} · {dimension === 3 && cloudSpatialAvailable ? '6000' : '300'} DOFs · 30 seconds · 512 MiB · 1 MiB results · one running task.</p>
-      {cloudSpatialAvailable && <p>3D: supported frames, plates/shells and rigid floor connections. At most 1000 source and meshed nodes, 2000 elements and one load case per job. Member results use three stations. Dense meshes or oversized results are refused; no automatic capacity purchase.</p>}
+      {cloudSpatialAvailable && <p>3D: supported frames, plates/shells and rigid floor connections. At most 1000 source and meshed nodes, 2000 elements and one load case per job. Sequential batches can submit up to 5 independent jobs; each case counts separately. Member results use three stations. Dense meshes or oversized results are refused; no automatic capacity purchase.</p>}
       <p>Limits: {a.freeBudget?.limits.account_day ?? 20} submissions per account/day; {a.freeBudget?.limits.global_day ?? 30} across the site/day and {a.freeBudget?.limits.global_month ?? 80}/month (UTC). Admitted jobs count toward these limits. VM and CPU budgets apply separately, including retries.</p>
       <Button size="sm" variant="outline" disabled={a.busy} onClick={a.refreshFreeBudget}>Check remaining free quota</Button>
       {a.freeBudget && <p>{a.freeBudget.accepting && a.freeBudget.profile_valid && a.freeBudget.resource_available ? 'Available' : 'Paused'} · Remaining: account today {a.freeBudget.remaining.account_day}; site today {a.freeBudget.remaining.global_day}; site this month {a.freeBudget.remaining.global_month}.</p>}
@@ -253,7 +264,9 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       <p>No static load case is defined. Create a Linear Static case and choose its load pattern(s), then save the revision again.</p>
       {openLoadCases && <Button size="sm" variant="outline" disabled={a.busy} onClick={openLoadCases}>Define a static load case</Button>}
     </div>}
-    {!modal && <label className="block">Static case or linear combination<select aria-label="Analysis load case" disabled={a.busy || !!pending || !a.revision} className="mt-1 w-full rounded border bg-background p-1" value={caseId} onChange={event => setCaseChoice({ revision: revisionId, id: event.target.value })}>
+    {dimension === 3 && !modal && a.batch && <label className="flex items-center gap-2"><input type="checkbox" aria-label="Submit cases sequentially" checked={batchMode} disabled={a.busy || !!pending || !a.revision || a.dirty} onChange={event => setBatchCases(batchIds, event.target.checked)}/>Select multiple cases for separate sequential jobs</label>}
+    {batchMode && <BatchCaseSelection cases={cases} selected={batchIds} onChange={setBatchCases} disabled={a.busy || !!pending || !a.revision || a.dirty}/>}
+    {!modal && !batchMode && <label className="block">Static case or linear combination<select aria-label="Analysis load case" disabled={a.busy || !!pending || !a.revision} className="mt-1 w-full rounded border bg-background p-1" value={caseId} onChange={event => setCaseChoice({ revision: revisionId, id: event.target.value })}>
 
       {!cases.length && <option value="">Save a complete model first</option>}
 
@@ -269,12 +282,14 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     {!modal && displacements.error && <p role="alert">{displacements.error}</p>}
 
     </details>
-    <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || checksBlocked || (modal ? modalChanged || !modalInput : !caseId || !!displacements.error)} onClick={() => modal && modalInput ? a.reviewModal(modalInput, engine) : a.review(caseId, engine, displacements.values)}>Review analysis plan</Button>
-    {dimension === 3 && a.profile !== 'cloud' && !modal && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || !caseId || !!displacements.error} onClick={() => a.reviewPDeltaScope(caseId, engine, displacements.values)}>Create EB second-order input scope</Button>}
+    {!batchMode && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || checksBlocked || (!!a.batch && !a.batch.replaceable) || (modal ? modalChanged || !modalInput : !caseId || !!displacements.error)} onClick={() => modal && modalInput ? a.reviewModal(modalInput, engine) : a.review(caseId, engine, displacements.values)}>Review analysis plan</Button>}
+    {batchMode && a.batch && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || checksBlocked || !a.revision || !batchIds.length || !!displacements.error || !a.batch.replaceable} onClick={() => a.batch.review(batchIds, engine, displacements.values)}>Review selected cases ({batchIds.length} {batchIds.length === 1 ? 'plan' : 'plans'})</Button>}
+    {dimension === 3 && a.profile !== 'cloud' && !modal && !batchMode && <Button size="sm" variant="outline" disabled={a.busy || a.dirty || !!pending || !caseId || !!displacements.error} onClick={() => a.reviewPDeltaScope(caseId, engine, displacements.values)}>Create EB second-order input scope</Button>}
     </>}
     {!results && step === 'submit' && <>
     <h3 className="font-semibold">Submit and follow progress</h3>
-    {!a.plan && <p>No reviewed plan yet. Complete the checks and select a load case first.</p>}
+    {!modal && a.batch && (batchMode || a.batch.batch || a.batch.error) && <StaticBatchControls analysis={a} ids={batchIds} engine={engine} prescribed={displacements.values} blocked={a.dirty || checksBlocked || !!displacements.error}/>}
+    {!a.plan && !a.batch?.batch && <p>No reviewed plan yet. Complete the checks and select a load case first.</p>}
     {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis tasks</summary>
     <PDeltaControls analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <DirectHistoryControls analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
@@ -282,7 +297,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <AxialControls analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
 
     </details>}
-    {a.plan && <div className="space-y-1 rounded border p-2">
+    {a.plan && !batchMode && <div className="space-y-1 rounded border p-2">
 
       <h4 className="font-semibold">Reviewed plan</h4>
       <p>{a.plan.plan.solver.engine} {a.plan.plan.solver.engine_version}</p>

@@ -1,4 +1,8 @@
 import { useStaticResultData } from './useStaticResultData';
+import { useStaticBatch } from './useStaticBatch';
+import { apiOrigin } from '@/lib/backend/config';
+import type { AnalysisStep } from './useAnalysisDialog';
+import { validateBatchJob } from '@/lib/backend/staticBatch';
 import { useAnalysisDialog } from './useAnalysisDialog';
 import { selfWeightGravityIssue } from './gravity';
 import { useDirectHistory } from './useDirectHistory';
@@ -57,7 +61,7 @@ function read(key: string): Session {
   } catch { return empty(); }
 }
 export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: string) {
-  const { profile, api, user } = useAuth();
+  const { profile, api, user, tenantId } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
   const project = params?.projectId ?? '';
   const key = `fea-analysis/1:${user?.id}:${project}:${dimension}`;
@@ -220,6 +224,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     setPlan(null);commit({planId:null,submissionKey:null});setMeshReview({...reviewed,published});
   });
   const review = (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = [], forceSpatial = false, extraCases: string[] = []) => run(async signal => {
+    if (batch.active || !batch.replaceable) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
     if (!revision || revision.source_document !== sourceRef.current) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     if (selfWeightGravityIssue((revision.canonical_model.load_patterns ?? []).map(pattern => ({ name: pattern.id, selfWeight: pattern.self_weight_multiplier })), revision.canonical_model.gravity)) throw new APIError('GRAVITY_REQUIRED');
@@ -237,6 +242,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     commit({ planId: value.plan.plan_id, submissionKey: null }); setPlan(value); setReviewChoice(staticPlanChoice(caseId, engine, prescribed));
   });
   const submit = (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => run(async signal => {
+    if (batch.active || !batch.replaceable) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
     if (plan?.plan.request.kind !== 'linear_static') throw new APIError('REVIEW_CURRENT_REVISION_FIRST');
     if (!plan || !revision || plan.plan.revision_id !== revision.metadata.revision_id || (!current.current.submissionKey && (revision.source_document !== sourceRef.current || (reviewChoice && reviewChoice !== staticPlanChoice(caseId, engine, prescribed)) || !plan.plan.request.case_ids.includes(caseId)))) throw new APIError('REVIEW_CURRENT_REVISION_FIRST');
     const submissionKey = current.current.submissionKey ?? crypto.randomUUID();
@@ -245,6 +251,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     commit({ jobId: submitted.job_id }); setJob(submitted);
   });
   const reviewModal = (input: ModalInput, engine = '') => run(async signal => {
+    if (batch.active || !batch.replaceable) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
     if (!revision || revision.source_document !== sourceRef.current) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     commit({ planId: null }); setPlan(null);
@@ -259,6 +266,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     commit({ planId: value.plan.plan_id, submissionKey: null }); setPlan(value); setReviewChoice(modalChoice(input, engine));
   });
   const submitModal = (input: ModalInput, engine = '') => run(async signal => {
+    if (batch.active || !batch.replaceable) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
     if (!plan || plan.plan.request.kind !== 'modal' || !revision || plan.plan.revision_id !== revision.metadata.revision_id || (!current.current.submissionKey && (revision.source_document !== sourceRef.current || !reviewChoice || reviewChoice !== modalChoice(input, engine)))) throw new APIError('REVIEW_CURRENT_REVISION_FIRST');
     const submissionKey = current.current.submissionKey ?? crypto.randomUUID();
     commit({ submissionKey, jobId: null, sequence: 0 });
@@ -277,10 +285,12 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       return { kind: 'waiting' as const, value: await resolveWaitingHistory(api, project, value, dimension, signal) };
     }
   }
-  const selectJob = (id: string) => run(async signal => {
+  const selectJob = (id: string, showResults = false) => run(async signal => {
     viewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     const value = await api.job(project, id, signal);
+    const batchEntry = showResults ? batch.batch?.entries.find(entry => entry.jobId === id) : undefined;
+    if (batchEntry && batch.batch) validateBatchJob(value, batch.batch, batchEntry, project);
     if (value.kind === 'direct_history') { await directHistory.refresh(id); return; }
     if (value.kind === 'material_static') { await materialStatic.refresh(id); return; }
     if (value.kind === 'unilateral_axial') { await axial.refresh(id); return; }
@@ -299,6 +309,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (frozen.canonical_model.dimension !== dimension) throw new APIError('RESULT_DIMENSION_MISMATCH');
     if (activeIdentity.current !== key) throw new APIError('ANALYSIS_IDENTITY_CHANGED');
     commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setWatchEpoch(epoch => epoch + 1);
+    if (showResults) openResults();
   });
   const refreshFreeBudget = () => run(async signal => {
     const value = await api.json<NonNullable<typeof freeBudget>>(api.root(project) + '/analysis-jobs/free-budget', { signal });
@@ -350,7 +361,33 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!caseIds.length) return;
     return review(caseIds[0], '', [], true, caseIds.slice(1));
   }
-  return { resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis, openResults, postprocessing, exitResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
+  const batch = useStaticBatch({
+    api, project, scope: `${key}:${profile}:${tenantId}:${apiOrigin}`, cloud: profile === 'cloud', revision, source,
+    onFailure: report,
+    assertAvailable: () => {
+      if (operating.current) throw new APIError('BATCH_OTHER_OPERATION_ACTIVE');
+      if (current.current.submissionKey && !current.current.jobId || current.current.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state))) throw new APIError('BATCH_SINGLE_TASK_ACTIVE');
+    },
+    reviewPlans: async (ids, engine, prescribed, signal) => {
+      if (dimension !== 3 || !revision || revision.source_document !== sourceRef.current) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+      if (selfWeightGravityIssue((revision.canonical_model.load_patterns ?? []).map(p => ({ name: p.id, selfWeight: p.self_weight_multiplier })), revision.canonical_model.gravity)) throw new APIError('GRAVITY_REQUIRED');
+      commit({ planId: null }); setPlan(null); setReviewChoice(''); setError(''); setIssues([]);
+      const deployed = await api.capabilities(project, signal);
+      signal.throwIfAborted(); setCapabilities(deployed);
+      if ((revision.canonical_model.metadata?.mesh_settings || revision.canonical_model.elements.some(e => e.kind === 'surface' && e.openings?.length)) && !publishedMesh) throw new APIError('APPROVE_CURRENT_MESH_FIRST');
+      const mesh = meshPreview?.mesh, plans: FrozenPlan[] = [];
+      for (const caseId of ids) {
+        signal.throwIfAborted();
+        if (revision.source_document !== sourceRef.current) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+        const request = buildStaticPlan(mesh?.generation?.generated_model ?? revision.canonical_model, deployed, caseId, engine, prescribed);
+        if (publishedMesh && mesh) request.settings = { ...request.settings, mesh: { artifact_id: publishedMesh.artifact.artifact_id, mesh_hash: publishedMesh.mesh_hash }, compiler: { ...mesh.compiler_settings, prescribed_displacements: prescribed } };
+        plans.push(await api.plan(project, revision.metadata.revision_id, request, signal));
+      }
+      return plans;
+    },
+  });
+  const openBatchAnalysis = useCallback((step?: AnalysisStep) => openAnalysis(step ?? (batch.batch ? 'submit' : undefined)), [openAnalysis, batch.batch?.id]);
+  return { batch, resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis: openBatchAnalysis, openResults, postprocessing, exitResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy: busy || batch.active, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
     save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => setWatchEpoch(epoch => epoch + 1) };

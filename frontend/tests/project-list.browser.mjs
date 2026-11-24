@@ -52,7 +52,7 @@ try {
   page.on('pageerror', error => { errors.push(error.message); console.error('Local UI error:', error.message); });
   const calls = () => page.evaluate(() => ({ ...window.__calls }));
   const resolve = async (error = false) => { await page.waitForFunction(() => window.__pending() > 0); await page.evaluate(value => window.__resolveList(value), error); };
-  const back = async () => { await page.getByRole('button', { name: 'Open Project', exact: true }).first().click(); await page.getByRole('button', { name: 'Back to projects' }).click(); };
+  const back = async () => { await page.getByRole('button', { name: 'Open Project', exact: true }).first().click(); await page.getByRole('button', { name: 'Back to Projects', exact: true }).click(); };
 
   await page.goto(origin + '/projects', { waitUntil: 'domcontentloaded', timeout: 45000 });
   await page.getByText('Loading projects...', { exact: true }).waitFor();

@@ -12,6 +12,7 @@ Preserve the shared editor layout and styling across PDF, 2D FEA and 3D FEA.
 - Draw menus contain only geometry tools. Closing/finishing/cancelling a drawing sequence belongs to canvas events, not menu commands.
 - Keep Select, Undo, Redo, Check model, left/right panel visibility, Import JSON and Export JSON in the modeling-tools group. Place Preprocessing, Postprocessing and the displayed load-pattern selector in this same shared toolbar row. Use English UI labels and tooltips. On smaller screens keep a single horizontally scrollable row, with compact icon buttons and accessible names; put other commands in menus or left inputs.
 - Keep a visible Back to Start button in the shared FEA header for both 2D and 3D, wired to file.back. Keep the File menu entry as well; menu access must not replace the visible button.
+- Keep a visible English Back to Projects button in the project launcher, PDF header and shared 2D/3D header. Navigate directly to /projects without reloading the app so the session list cache is preserved; respect unapplied object-edit navigation guards in FEA. Back to Start still returns to the module launcher within the current project.
 - New model data must remain compatible with older geometry-only projects; validate references and include additions in save, import/export and undo/redo.
 
 - Frame and area/shell drawing must only consume existing node IDs, never create nodes on blank canvas clicks. Among Draw commands, only Node creates nodes; explicit Edit Multiple/Split Frame operations may create nodes from validated parameters.

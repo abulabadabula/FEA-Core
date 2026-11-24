@@ -13,6 +13,7 @@ import { AnalysisPanel } from '../../src/features/fea/shared/AnalysisPanel';
 import { ModelCheckSummary } from '../../src/features/fea/shared/ModelCheckSummary';
 import { selfWeightGravityIssue } from '../../src/features/fea/shared/gravity';
 import { useAnalysisDialog } from '../../src/features/fea/shared/useAnalysisDialog';
+import { useStaticBatch } from '../../src/features/fea/shared/useStaticBatch';
 import { emptyModel } from '../../src/features/fea3d/model';
 import '../../src/index.css';
 
@@ -45,13 +46,41 @@ const localAPI = {
   query: () => { calls.query.push('unexpected server query'); throw new Error('Unexpected remote query'); },
   submitExport: () => { calls.serverExports++; throw new Error('Unexpected server export'); },
 };
+// Batch fixtures simulate idempotent server records in local browser storage only.
+const batchCases = Array.from({length:6},(_,i)=>({id:`case:${i+1}`,kind:'linear_static',patterns:[]}));
+const batchRevision = {...revision,source_document:'local-batch-source',canonical_model:{...revision.canonical_model,dimension:3,load_cases:batchCases}};
+const readBatchServer = () => JSON.parse(localStorage.getItem('local-batch-fixture-server') ?? '{"plans":{},"jobs":{},"submitted":[]}');
+const saveBatchServer = value => localStorage.setItem('local-batch-fixture-server',JSON.stringify(value));
+const batchAPI = {
+  frozenPlan: async (_project,id) => readBatchServer().plans[id],
+  job: async (_project,id) => Object.values(readBatchServer().jobs).find(job=>job.job_id===id),
+  submit: async (_project,plan,key) => {
+    const state=readBatchServer();
+    state.submitted.push({key,caseId:plan.plan.request.case_ids[0],planId:plan.plan.plan_id,time:Date.now()});
+    if(!state.jobs[key]) state.jobs[key]={job_id:crypto.randomUUID(),project_id:'project-local',revision_id:plan.plan.revision_id,plan_id:plan.plan.plan_id,plan_hash:plan.plan.plan_hash,kind:'analysis',state:'succeeded',event_sequence:0};
+    saveBatchServer(state);
+    if(window.__loseBatchReply){window.__loseBatchReply=false;throw new TypeError('local fixture lost reply');}
+    return state.jobs[key];
+  },
+};
+window.__batchServer = readBatchServer;
 function WorkflowFixture() {
-  const [saved, setSaved] = useState(false), [plan, setPlan] = useState(null), [job, setJob] = useState(null), [ready, setReady] = useState(fixtureKind === 'memory-initial'), [slice, setSlice] = useState(null), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
+  const [saved, setSaved] = useState(fixtureKind === 'batch'), [plan, setPlan] = useState(null), [job, setJob] = useState(null), [ready, setReady] = useState(fixtureKind === 'memory-initial'), [slice, setSlice] = useState(null), [busy, setBusy] = useState(false), [failure, setFailure] = useState('');
   const [gravity, setGravity] = useState(undefined), [gravityDirty, setGravityDirty] = useState(false);
   const selfWeightPatterns = fixtureKind === 'gravity-check' ? [{ name: 'DEAD', selfWeight: 1 }] : [];
   const gravityIssue = selfWeightGravityIssue(selfWeightPatterns, gravity);
   const ui = useAnalysisDialog(!!job);
   const [identity, setIdentity] = useState('local-fixture-user');
+  const currentRevision=fixtureKind==='batch'?batchRevision:revision;
+  const batch=useStaticBatch({api:batchAPI,project:'project-local',scope:`batch-ui:${identity}:project-local`,cloud:true,revision:currentRevision,source:currentRevision.source_document,assertAvailable:noop,
+    reviewPlans:async ids=>{
+      calls.batchReviews=(calls.batchReviews??0)+1;
+      if(window.__holdBatchReview) await new Promise(resolve=>{window.__releaseBatchReview=resolve;});
+      const state=readBatchServer();
+      const values=ids.map(id=>({expires_at:new Date(Date.now()+600000).toISOString(),plan:{plan_id:crypto.randomUUID(),plan_hash:'sha256:'+crypto.randomUUID().replaceAll('-','').repeat(2),revision_id:revision.metadata.revision_id,revision_hash:revision.metadata.content_hash,solver:{engine:'native-3d',engine_version:'0.1.0'},request:{kind:'linear_static',case_ids:[id],output_fields:['nodal_translation'],wall_time_seconds:30,memory_mib:512},execution:{settings:{},budgets:{wall_time_seconds:30,memory_mib:512,max_dofs:6000}}}}));
+      values.forEach(value=>{state.plans[value.plan.plan_id]=value;});saveBatchServer(state);return values;
+    }});
+  window.__batchSnapshot=()=>batch;
   window.__changeIdentity = value => setIdentity(value);
   const resultData = useStaticResultData(localAPI, 'project-local', identity, ready ? overview : null, ready ? manifest : null, ready && (ui.dialog?.view === 'results' || fixtureKind === 'memory-initial'));
   const viewer = useResultViewer('project-local', identity, job?.job_id ?? null, ready ? overview : null, ready ? revision : null, noop, resultData, ui.dialog?.view === 'results');
@@ -59,17 +88,18 @@ function WorkflowFixture() {
   window.__complete = complete;
   window.__fail = () => { setJob({ job_id: '00000000-0000-4000-8000-000000000112', revision_id: '00000000-0000-4000-8000-000000000111', state: 'failed', attempt_count: 1, error_code: 'NUMERICAL_INSTABILITY' }); };
   const a = {
-    ...ui, resultData, profile: 'cloud', freeBudget: null, refreshFreeBudget: noop, capabilities: [], busy, error: failure, issues: [], requestedKind: null, setRequestedKind: noop,
-    modalMass: { invalidateVerification: noop }, session: { submissionKey: job ? 'same-key' : null, jobId: job?.job_id }, revision: saved ? revision : null, plan, job, signal: null, overview: ready ? overview : null, modalOverview: null, history: null, manifest: ready ? manifest : null, slice, dirty: gravityDirty, oldResult: false, issueTarget: () => null,
+    ...ui, batch:fixtureKind==='batch'?batch:undefined, resultData, profile: 'cloud', freeBudget: null, refreshFreeBudget: noop, capabilities: [], busy:busy||batch.active, error: failure, issues: [], requestedKind: null, setRequestedKind: noop,
+    openAnalysis:step=>ui.openAnalysis(step??(fixtureKind==='batch'&&batch.batch?'submit':undefined)),
+    modalMass: { invalidateVerification: noop }, session: { submissionKey: job ? 'same-key' : null, jobId: job?.job_id }, revision: saved ? currentRevision : null, plan, job, signal: null, overview: ready ? overview : null, modalOverview: null, history: null, manifest: ready ? manifest : null, slice, dirty: gravityDirty, oldResult: false, issueTarget: () => null,
     save: async () => { calls.save++; setBusy(true); await new Promise(r => setTimeout(r, 100)); setSaved(true); setGravityDirty(false); setBusy(false); },
     review: async () => { calls.review++; setPlan({ expires_at: new Date(Date.now() + 600000).toISOString(), plan: { plan_id: '00000000-0000-4000-8000-000000000113', revision_id: '00000000-0000-4000-8000-000000000111', revision_hash: 'local-hash', solver: { engine: 'native-2d', engine_version: '0.1.0' }, request: { kind: 'linear_static', case_ids: ['case:1'], output_fields: ['nodal_translation'], wall_time_seconds: 30, memory_mib: 512 }, execution: { settings: {}, budgets: { wall_time_seconds: 30, memory_mib: 512, max_dofs: 300 } } } }); },
     submit: () => { calls.submit++; setJob({ job_id: '00000000-0000-4000-8000-000000000112', revision_id: '00000000-0000-4000-8000-000000000111', state: 'queued', phase: 'waiting', attempt_count: 0 }); },
     query: (filter, more) => { calls.query.push({ filter, more }); setSlice({ rows: [], next_cursor: null }); }, clearSlice: () => setSlice(null),
-    loadHistory: noop, reconnect: noop, selectJob: noop, redeliver: noop, cancel: () => { calls.cancelled++; },
+    loadHistory: noop, reconnect: noop, selectJob: (id,show)=>{window.__selectedBatchResult={id,show};}, redeliver: noop, cancel: () => { calls.cancelled++; },
     viewer,
   };
   return <main className="p-6"><button onClick={() => ui.openAnalysis()}>Open computation</button><button onClick={ui.openResults}>Open results</button><button onClick={() => ui.openAnalysis('check')}>Open checks</button><button onClick={() => setFailure('A local test error')}>Set error</button>
-    <AnalysisPanel analysis={a} dimension={2} selfWeightPatterns={selfWeightPatterns} gravity={gravity} applyGravity={value=>{setGravity(value);setGravityDirty(true);}} locateIssue={noop} modelChecks={<ModelCheckSummary issues={gravityIssue?[{message:gravityIssue,severity:'error'}]:[]}/>}/>
+    <AnalysisPanel analysis={a} dimension={fixtureKind==='batch'?3:2} selfWeightPatterns={selfWeightPatterns} gravity={gravity} applyGravity={value=>{setGravity(value);setGravityDirty(true);}} locateIssue={noop} modelChecks={<ModelCheckSummary issues={gravityIssue?[{message:gravityIssue,severity:'error'}]:[]}/>}/>
   </main>;
 }
 if (fixtureKind?.endsWith('-result')) {

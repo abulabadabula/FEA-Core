@@ -2,6 +2,9 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useLocation } from 'wouter';
+import { Provider } from 'react-redux';
+import { store } from '../../src/app/store';
+import { AppHeader } from '../../src/components/editor/AppHeader';
 import { AuthProvider, useAuth } from '../../src/contexts/AuthContext';
 import Projects from '../../src/pages/Projects';
 import { Toaster } from '../../src/components/ui/sonner';
@@ -62,7 +65,7 @@ function Fixture() {
   const [location, navigate] = useLocation();
   if (auth.loading) return <p>Fixture session loading</p>;
   if (!auth.user) return <button onClick={() => { window.__emitAuth('alice'); navigate('/projects'); }}>Fixture login</button>;
-  if (location.startsWith('/editor/')) return <button onClick={() => navigate('/projects')}>Back to projects</button>;
+  if (location.startsWith('/editor/')) return <AppHeader/>;
   return <Projects/>;
 }
-createRoot(document.getElementById('root')).render(<StrictMode><AuthProvider><Toaster/><Fixture/></AuthProvider></StrictMode>);
+createRoot(document.getElementById('root')).render(<StrictMode><Provider store={store}><AuthProvider><Toaster/><Fixture/></AuthProvider></Provider></StrictMode>);

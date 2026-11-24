@@ -13,6 +13,7 @@ import {
   PanelRightClose,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { BackToProjectsButton } from './BackToProjectsButton';
 import { DisplaySettingsDialog } from './DisplaySettingsDialog';
 import { MaterialManagerDialog } from './MaterialManagerDialog';
 import { SectionManagerDialog } from './SectionManagerDialog';
@@ -92,6 +93,7 @@ export function AppHeader() {
 
   if (mode === 'start' && !hasPdf) return (
     <header className="h-12 flex items-center gap-2 px-4 bg-editor-toolbar border-b border-border shrink-0 font-semibold">
+      <BackToProjectsButton />
       <div className="w-6 h-6 bg-accent rounded flex items-center justify-center text-accent-foreground">
         <FileText className="w-4 h-4" />
       </div>
@@ -103,9 +105,10 @@ export function AppHeader() {
 
   return (
     <>
-      <header className="h-12 flex items-center justify-between px-4 bg-editor-toolbar border-b border-border shrink-0">
+      <header className="h-12 flex items-center justify-between gap-4 overflow-x-auto px-4 bg-editor-toolbar border-b border-border shrink-0">
         <div className="flex items-center gap-4">
-          <button aria-label="Back to Start" title="返回初始页面" onClick={()=>dispatch(setModelingMode('start'))} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs text-muted-foreground hover:bg-editor-hover hover:text-foreground"><ArrowLeft className="h-4 w-4"/>Back to Start</button>
+          <BackToProjectsButton />
+          <button aria-label="Back to Start" title="Back to Start" onClick={()=>dispatch(setModelingMode('start'))} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs text-muted-foreground hover:bg-editor-hover hover:text-foreground"><ArrowLeft className="h-4 w-4"/>Back to Start</button>
           <div className="flex items-center gap-2 font-semibold text-base tracking-tight">
             <div className="w-6 h-6 bg-accent rounded flex items-center justify-center text-accent-foreground">
               <FileText className="w-4 h-4" />

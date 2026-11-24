@@ -5,6 +5,7 @@ import { ArrowLeft, Check, ChevronRight, FileText, MousePointer2, Undo2, Redo2, 
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { MaterialManagerDialog } from '@/components/editor/MaterialManagerDialog';
 import { SectionManagerDialog } from '@/components/editor/SectionManagerDialog';
+import { BackToProjectsButton } from '@/components/editor/BackToProjectsButton';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { availableEntries, getFEAMenus, type FEACommands, type FEAModule, type MenuEntry } from './menuConfig';
 
@@ -45,6 +46,7 @@ export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, read
   ];
   return <>
     <header data-fea-module={mode} className="h-12 flex items-center gap-4 overflow-x-auto px-4 bg-editor-toolbar border-b border-border shrink-0">
+      <BackToProjectsButton />
       <button aria-label="Back to Start" title="Back to Start" disabled={actions['file.back']?.disabled} onClick={actions['file.back']?.run} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs text-muted-foreground hover:bg-editor-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"><ArrowLeft className="h-4 w-4"/><span>Back to Start</span></button>
       <div className="flex items-center gap-2 font-semibold text-base tracking-tight whitespace-nowrap"><div className="w-6 h-6 bg-accent rounded flex items-center justify-center text-accent-foreground"><FileText className="w-4 h-4" /></div>{mode.toUpperCase()} FEA</div>
       <nav aria-label="FEA menu bar" className="flex items-center gap-1 text-sm text-muted-foreground">
