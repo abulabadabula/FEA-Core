@@ -1,3 +1,6 @@
+import { AUTOMATIC_SECTION_VERSION, automaticSectionAnalysis } from './automaticSectionAnalysis.ts';
+import type { SectionDimensions, SectionType } from './sectionGeometry.ts';
+
 export interface ExplicitSectionProperty {
   unit: 'mm4'; J: number; source: string; method?: 'explicit'; version?: string;
 }
@@ -39,4 +42,16 @@ export function parseSectionAnalysis(draft: SectionAnalysisDraft): SectionAnalys
     basis: 'effective_includes_shear_correction' as const, method: 'explicit' as const, version: draft.shearVersion ?? 'section-input/1',
   } : undefined;
   const result = { torsion, shear }; validateSectionAnalysis(result); return result;
+}
+
+/** Resolve the default geometry mode without effects or hidden form-state updates. */
+export function withAutomaticSectionDraft(draft: SectionAnalysisDraft, type: SectionType, dimensions: SectionDimensions, nu?: number): SectionAnalysisDraft {
+  const automatic = sectionAnalysisDraft(automaticSectionAnalysis(type, dimensions, nu));
+  return {
+    ...draft,
+    ...(!draft.J.trim() && !draft.torsionSource.trim() || draft.torsionVersion === AUTOMATIC_SECTION_VERSION
+      ? { J: automatic.J, torsionSource: automatic.torsionSource, torsionVersion: automatic.torsionVersion } : {}),
+    ...(!draft.Ay.trim() && !draft.Az.trim() && !draft.shearSource.trim() || draft.shearVersion === AUTOMATIC_SECTION_VERSION
+      ? { Ay: automatic.Ay, Az: automatic.Az, shearSource: automatic.shearSource, shearVersion: automatic.shearVersion } : {}),
+  };
 }

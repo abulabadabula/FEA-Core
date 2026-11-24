@@ -1,5 +1,5 @@
 import { useInspectionNavigation } from './InspectionNavigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import * as Primitive from '@radix-ui/react-dropdown-menu';
 import { ArrowLeft, Check, ChevronRight, FileText, MousePointer2, Undo2, Redo2, CheckCircle2, PanelLeft, PanelRight, Upload, Download } from 'lucide-react';
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/components/ui/dropdown-menu';
@@ -8,8 +8,8 @@ import { SectionManagerDialog } from '@/components/editor/SectionManagerDialog';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { availableEntries, getFEAMenus, type FEACommands, type FEAModule, type MenuEntry } from './menuConfig';
 
-export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, readOnly=false }: {
-  readOnly?:boolean; mode: FEAModule; commands: FEACommands; selecting: boolean; leftOpen: boolean; rightOpen: boolean;
+export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, readOnly=false, children }: {
+  readOnly?:boolean; mode: FEAModule; commands: FEACommands; selecting: boolean; leftOpen: boolean; rightOpen: boolean; children?: ReactNode;
 }) {
   const {navigate}=useInspectionNavigation();
   const [materials, setMaterials] = useState(false);
@@ -45,7 +45,7 @@ export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, read
   ];
   return <>
     <header data-fea-module={mode} className="h-12 flex items-center gap-4 overflow-x-auto px-4 bg-editor-toolbar border-b border-border shrink-0">
-      <button aria-label="Back to Start" title="返回初始页面" disabled={actions['file.back']?.disabled} onClick={actions['file.back']?.run} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs text-muted-foreground hover:bg-editor-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"><ArrowLeft className="h-4 w-4"/><span>Back to Start</span></button>
+      <button aria-label="Back to Start" title="Back to Start" disabled={actions['file.back']?.disabled} onClick={actions['file.back']?.run} className="flex shrink-0 items-center gap-1.5 rounded px-2 py-1.5 text-xs text-muted-foreground hover:bg-editor-hover hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-40"><ArrowLeft className="h-4 w-4"/><span>Back to Start</span></button>
       <div className="flex items-center gap-2 font-semibold text-base tracking-tight whitespace-nowrap"><div className="w-6 h-6 bg-accent rounded flex items-center justify-center text-accent-foreground"><FileText className="w-4 h-4" /></div>{mode.toUpperCase()} FEA</div>
       <nav aria-label="FEA menu bar" className="flex items-center gap-1 text-sm text-muted-foreground">
         {getFEAMenus(mode).map(group => {
@@ -54,8 +54,11 @@ export function FEAChrome({ mode, commands, selecting, leftOpen, rightOpen, read
         })}
       </nav>
     </header>
-    <div aria-label={`${mode.toUpperCase()} FEA toolbar`} className="h-11 flex items-center gap-1 px-2 bg-editor-toolbar border-b border-border shrink-0 overflow-x-auto">
-      {toolbar.map(({ id, label, icon: Icon }) => <Tooltip key={id}><TooltipTrigger asChild><button aria-label={label} aria-pressed={id === 'select' ? selecting : undefined} disabled={actions[id]?.disabled} onClick={actions[id]?.run} className={`h-8 flex items-center gap-1.5 rounded px-2 text-xs whitespace-nowrap disabled:opacity-40 ${id === 'select' && selecting ? 'bg-editor-active text-accent' : 'text-muted-foreground hover:bg-editor-hover hover:text-foreground'}`}><Icon className="h-4 w-4" />{label}</button></TooltipTrigger><TooltipContent>{label}</TooltipContent></Tooltip>)}
+    <div role="toolbar" aria-label={`${mode.toUpperCase()} FEA toolbar`} className="min-h-11 flex min-w-0 items-center gap-2 px-2 py-1 bg-editor-toolbar border-b border-border shrink-0 overflow-x-auto">
+      <div role="group" aria-label="Modeling tools" className="flex shrink-0 items-center gap-1">
+        {toolbar.map(({ id, label, icon: Icon }) => <Tooltip key={id}><TooltipTrigger asChild><button aria-label={label} aria-pressed={id === 'select' ? selecting : undefined} disabled={actions[id]?.disabled} onClick={actions[id]?.run} className={`h-8 flex shrink-0 items-center gap-1.5 rounded px-2 text-xs whitespace-nowrap disabled:opacity-40 ${id === 'select' && selecting ? 'bg-editor-active text-accent' : 'text-muted-foreground hover:bg-editor-hover hover:text-foreground'}`}><Icon className="h-4 w-4" /><span className="hidden 2xl:inline">{label}</span></button></TooltipTrigger><TooltipContent>{label}</TooltipContent></Tooltip>)}
+      </div>
+      {children && <><div role="separator" aria-orientation="vertical" className="h-6 shrink-0 border-l border-border"/>{children}</>}
     </div>
     <MaterialManagerDialog open={materials} onOpenChange={setMaterials} />
     <SectionManagerDialog open={sections} onOpenChange={setSections} />

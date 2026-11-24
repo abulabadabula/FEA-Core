@@ -1,6 +1,7 @@
 import type { PropertiesState } from '@/app/store/slices/propertiesSlice';
 import { emptyModel, normalizeModel, type Model } from './model.ts';
 import { validateSectionAnalysis } from '../../core/section/sectionAnalysis.ts';
+import { completeSectionLibrary } from '../../core/section/automaticSectionAnalysis.ts';
 export type Project3D = { model: Model; library?: PropertiesState };
 export function parseProject(text: string): Project3D {
   const raw = JSON.parse(text);
@@ -12,7 +13,7 @@ export function parseProject(text: string): Project3D {
     if (library.sections.some(s=>typeof s.id!=='string'||typeof s.name!=='string'||typeof s.materialId!=='string'||![s.area,s.Ix,s.Iy].every(Number.isFinite)||s.area<=0||s.Ix<0||s.Iy<0||!s.dimensions||typeof s.dimensions!=='object')) throw new Error('Invalid frame section properties.');
     library.sections.forEach(validateSectionAnalysis);
   }
-  return {model,library};
+  return {model,library: library ? completeSectionLibrary(library) : undefined};
 }
 export function readProject(key: string): Project3D & { error?: string } {
   try { const text=localStorage.getItem(key); return text?parseProject(text):{model:emptyModel()}; }

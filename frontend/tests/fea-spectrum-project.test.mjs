@@ -17,7 +17,10 @@ test('project JSON round-trip preserves SI definitions and property library', ()
   const saved = parseProject(JSON.stringify(project));
   const restored = parseProject(JSON.stringify(saved));
   assert.deepEqual(restored.model.spectrumDefinitions, spectrumDefinitions([definition()]));
-  assert.deepEqual(restored.library, project.library);
+  assert.deepEqual(restored.library, saved.library);
+  assert.deepEqual(restored.library.materials, project.library.materials);
+  assert.deepEqual(restored.library.sections.map(({ torsion, shear, ...section }) => section), project.library.sections);
+  assert.ok(restored.library.sections.every(section => section.torsion.J > 0));
   assert.equal(restored.model.spectrumDefinitions[0].excitations[0].scale_m_s2, 2);
 });
 test('upsert edits one named definition without mutating project snapshots', () => {

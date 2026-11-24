@@ -157,7 +157,7 @@ try {
     const module = dimension.startsWith('3d') ? '3d' : '2d';
     const left = module === '2d' ? page.getByLabel('2D modeling inputs', { exact: true }) : page.getByLabel('3D left panel', { exact: true });
     assert.equal(await left.locator('[aria-label="Analysis workflow"]').count(), 0);
-    assert.equal(await page.getByLabel(`${module.toUpperCase()} FEA toolbar`, { exact: true }).getByRole('button', { includeHidden: true }).count(), 8);
+    assert.equal(await page.getByLabel('Modeling tools', { exact: true }).getByRole('button', { includeHidden: true }).count(), 8);
     await page.screenshot({ path: path.join(output, dimension + '-compute.png') });
     await dialog.getByRole('button', { name: 'Inspect objects', exact: true }).first().click();
     assert.equal(await page.getByRole('dialog').count(), 0);
@@ -166,8 +166,8 @@ try {
     await page.getByRole('menuitem', { name: 'View Results…', exact: true }).click();
     await page.getByLabel('Result directory', { exact: true }).waitFor();
     assert.equal(await page.getByRole('dialog').count(), 0);
-    await page.getByRole('button', { name: '前处理 · 模型', exact: true }).click();
-    checks.push(`${dimension}: popup checks, left entity inspection, shared results menu, eight-action toolbar`);
+    await page.getByRole('button', { name: 'Preprocessing', exact: true }).click();
+    checks.push(`${dimension}: popup checks, left entity inspection, shared results menu, unified toolbar with eight modeling actions`);
   }
   for (const dimension of ['2d', '3d']) for (const amplitude of [1e-12, 1e12]) {
     await page.goto(origin + `/__analysis-ui?module=${dimension}-result&amplitude=${amplitude}`, { waitUntil: 'domcontentloaded' });

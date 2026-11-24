@@ -25,11 +25,12 @@ export function WorkspaceViews({analysis,onModel,onResults,patterns,patternId,on
   patterns?:{id:number;name:string}[];patternId?:string;onPattern?:(id:string)=>void;
 }) {
   const revision=analysis.directHistory.motionScene?.revisionId??analysis.pdelta.memberScene?.revisionId??analysis.pdelta.deformationScene?.revisionId??analysis.spectrum.map?.revisionId??analysis.modalViewer.geometry?.revisionId??analysis.overview?.revision_id;
-  return <div className="flex shrink-0 flex-wrap items-center gap-2 border-b bg-editor-toolbar px-3 py-1.5 text-xs" aria-label="Workspace views">
-    <button type="button" aria-pressed={!analysis.postprocessing} className="rounded border px-2 py-1 aria-pressed:bg-editor-active" onClick={onModel}>前处理 · 模型</button>
-    <button type="button" aria-pressed={analysis.postprocessing} className="rounded border px-2 py-1 aria-pressed:bg-editor-active" onClick={onResults}>后处理 · 结果</button>
-    {analysis.postprocessing&&<span role="status" className="min-w-0 break-all">{analysis.oldResult?'历史结果 · ':''}{revision??analysis.job?.state??'选择已完成任务查看结果'}</span>}
-    {!analysis.postprocessing&&analysis.job?.state==='succeeded'&&<button className="text-accent" onClick={onResults}>计算完成 · 查看结果</button>}
-    {!analysis.postprocessing&&patterns&&<label className="ml-auto flex items-center gap-2">显示荷载模式<select aria-label="Displayed load pattern" className="max-w-48 rounded border bg-background p-1" value={patternId} onChange={event=>onPattern?.(event.target.value)}><option value="">隐藏荷载</option>{patterns.map(pattern=><option key={pattern.id} value={pattern.id}>{pattern.name}</option>)}</select></label>}
+  const resultStatus = `${analysis.oldResult ? 'Historical result · ' : ''}${revision ?? analysis.job?.state ?? 'Select a completed job to view results'}`;
+  return <div role="group" className="flex min-w-0 flex-1 items-center gap-2 whitespace-nowrap text-xs" aria-label="Workspace views">
+    <button type="button" aria-pressed={!analysis.postprocessing} className="h-8 shrink-0 rounded border px-2 aria-pressed:bg-editor-active" onClick={onModel}>Preprocessing</button>
+    <button type="button" aria-pressed={analysis.postprocessing} className="h-8 shrink-0 rounded border px-2 aria-pressed:bg-editor-active" onClick={onResults}>Postprocessing</button>
+    {analysis.postprocessing&&<span role="status" title={resultStatus} className="min-w-0 truncate">{resultStatus}</span>}
+    {!analysis.postprocessing&&analysis.job?.state==='succeeded'&&<button className="shrink-0 text-accent" onClick={onResults}>Analysis complete · View results</button>}
+    {!analysis.postprocessing&&patterns&&<label className="ml-auto flex shrink-0 items-center gap-2">Load pattern<select aria-label="Displayed load pattern" className="h-8 max-w-48 rounded border bg-background p-1" value={patternId} onChange={event=>onPattern?.(event.target.value)}><option value="">Hide loads</option>{patterns.map(pattern=><option key={pattern.id} value={pattern.id}>{pattern.name}</option>)}</select></label>}
   </div>;
 }

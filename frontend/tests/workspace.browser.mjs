@@ -69,6 +69,39 @@ async function verifyTypeDropdowns(inspector) {
   }
 }
 
+async function verifyUnifiedToolbar(page, dimension) {
+  const toolbar = page.getByRole('toolbar', { name: `${dimension.toUpperCase()} FEA toolbar`, exact: true });
+  assert.equal(await toolbar.count(), 1);
+  assert.equal(await toolbar.getByRole('group', { name: 'Modeling tools', exact: true }).getByRole('button').count(), 8);
+  assert.equal(await toolbar.getByRole('group', { name: 'Workspace views', exact: true }).count(), 1);
+  assert.equal(await page.getByRole('group', { name: 'Workspace views', exact: true }).count(), 1);
+  assert.equal(await toolbar.getByRole('button', { name: 'Preprocessing', exact: true }).getAttribute('aria-pressed'), 'true');
+  assert.equal(await toolbar.getByRole('button', { name: 'Postprocessing', exact: true }).getAttribute('aria-pressed'), 'false');
+  assert.doesNotMatch(await toolbar.innerText(), /\p{Script=Han}/u);
+  const verifyRow = async () => {
+    const ys = await toolbar.locator('button, select').evaluateAll(elements => elements.map(element => element.getBoundingClientRect().top));
+    assert.ok(Math.max(...ys) - Math.min(...ys) < 2, 'all toolbar controls must share one row');
+  };
+  await verifyRow();
+  const pattern = toolbar.getByLabel('Displayed load pattern', { exact: true });
+  const first = await pattern.locator('option').nth(1).getAttribute('value');
+  await pattern.selectOption(first);
+  assert.equal(await pattern.inputValue(), first);
+  await pattern.selectOption('');
+  await toolbar.screenshot({ path: path.join(output, `${dimension}-unified-toolbar.png`) });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await verifyRow();
+  assert.ok(await toolbar.evaluate(element => element.scrollWidth > element.clientWidth), 'narrow toolbar should scroll horizontally');
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'toolbar must not widen the page');
+  await pattern.scrollIntoViewIfNeeded();
+  await pattern.selectOption(first);
+  assert.equal(await pattern.inputValue(), first);
+  await toolbar.screenshot({ path: path.join(output, `${dimension}-unified-toolbar-narrow.png`) });
+  await pattern.selectOption('');
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await toolbar.evaluate(element => { element.scrollLeft = 0; });
+}
+
 let browser;
 const errors = [], blocked = [], checks = [];
 try {
@@ -104,15 +137,15 @@ try {
   await page.getByRole('button',{name:'Show left panel',exact:true}).click();
   assert.ok(await inspector.getByLabel('End I local RZ release',{exact:true}).isChecked());
 
-  await page.getByRole('button',{name:'后处理 · 结果',exact:true}).click();
+  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
   await page.getByRole('button',{name:'Stay here',exact:true}).click();
   assert.ok(await inspector.getByLabel('End I local RZ release',{exact:true}).isChecked());
-  await page.getByRole('button',{name:'后处理 · 结果',exact:true}).click();
+  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
   await page.getByRole('button',{name:'Apply and continue',exact:true}).click();
   await page.getByLabel('Result directory',{exact:true}).waitFor();
   assert.equal(await page.getByRole('dialog').count(),0);
   await page.screenshot({path:path.join(output,'2d-results.png')});
-  await page.getByRole('button',{name:'前处理 · 模型',exact:true}).click();
+  await page.getByRole('button',{name:'Preprocessing',exact:true}).click();
   await inspector.getByText('Frame F1',{exact:true}).waitFor();
   assert.ok((await inspector.innerText()).includes('RZ'));
   await inspector.getByRole('button',{name:'N1',exact:true}).click();
@@ -185,8 +218,15 @@ try {
   await page.getByRole('treeitem',{name:/S1.*nodes/}).waitFor();
 
   for (const dimension of ['2d','3d']) {
+    await page.goto(origin+'/__analysis-ui?module='+dimension,{waitUntil:'domcontentloaded'});
+    await page.getByRole('button',{name:'Preprocessing',exact:true}).waitFor();
+    await verifyUnifiedToolbar(page, dimension);
     await page.goto(origin+'/__analysis-ui?module='+dimension+'-result',{waitUntil:'domcontentloaded'});
-    await page.getByRole('button',{name:'后处理 · 结果',exact:true}).click();
+    await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
+    const toolbar=page.getByRole('toolbar',{name:`${dimension.toUpperCase()} FEA toolbar`,exact:true});
+    assert.equal(await toolbar.getByRole('button',{name:'Postprocessing',exact:true}).getAttribute('aria-pressed'),'true');
+    assert.equal(await toolbar.getByLabel('Displayed load pattern',{exact:true}).count(),0);
+    assert.doesNotMatch(await toolbar.innerText(),/\p{Script=Han}/u);
     const graph=page.getByLabel('Frozen result geometry',{exact:true});
     await graph.waitFor();
     assert.equal(await page.getByRole('dialog').count(),0);

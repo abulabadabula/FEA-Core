@@ -20,7 +20,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Material, Section } from '@/app/store/slices/propertiesSlice';
 import { SectionAnalysisFields } from '@/components/editor/SectionAnalysisFields';
-import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft } from '@/core/section/sectionAnalysis';
+import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft, withAutomaticSectionDraft } from '@/core/section/sectionAnalysis';
 
 interface PropertyEditorDialogProps {
   usage?:{live:number;snapshots:number};
@@ -84,6 +84,8 @@ export function PropertyEditorDialog({
     () => getSectionDimensionFields(sectionForm.type),
     [sectionForm.type],
   );
+  const sectionDimensions: SectionDimensions = Object.fromEntries(dimensionFields.map(field => [field.key, Number(sectionForm.dimensions[field.key])]));
+  const poissonRatio = materials.find(m => m.id === sectionForm.materialId)?.poissonRatio;
 
   useEffect(() => {
     if (!open || !data) return;
@@ -222,7 +224,7 @@ export function PropertyEditorDialog({
     }
 
     let properties: ReturnType<typeof parseSectionAnalysis>;
-    try { properties = parseSectionAnalysis(analysis); }
+    try { properties = parseSectionAnalysis(withAutomaticSectionDraft(analysis, sectionForm.type, dimensions, poissonRatio)); }
     catch (failure) { setError((failure as Error).message); return; }
     dispatch(
       updateSection({
@@ -418,6 +420,7 @@ export function PropertyEditorDialog({
                     min="0"
                     step="any"
                     value={sectionForm.dimensions[field.key] ?? ''}
+                    aria-label={field.label}
                     onChange={(e) =>
                       handleSectionDimensionChange(field.key, e.target.value)
                     }
@@ -426,7 +429,7 @@ export function PropertyEditorDialog({
               ))}
             </div>
 
-            <SectionAnalysisFields value={analysis} onChange={setAnalysis}/>
+            <SectionAnalysisFields value={analysis} onChange={setAnalysis} type={sectionForm.type} dimensions={sectionDimensions} poissonRatio={poissonRatio}/>
             <div className="rounded-md border bg-muted/20 px-3 py-2 text-[10px] text-muted-foreground">
               Area, Ix and Iy are recalculated automatically from the section
               dimensions when you save. For Custom sections, enter Area, Ix and

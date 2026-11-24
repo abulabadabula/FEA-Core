@@ -8,9 +8,9 @@ Preserve the shared editor layout and styling across PDF, 2D FEA and 3D FEA.
 - Selecting an entity in the canvas or tree updates the left panel and opens it when collapsed. Inspect and double-click target the left panel without switching the right tab to Properties.
 - Vary module tools, object categories and property fields within this common layout. Reuse the existing panels, TreeView, viewport and statusbar conventions.
 
-- FEA menus and the eight-action toolbar must use the shared FEAChrome/menuConfig components, driven by the module flag and workspace command adapters. Extend this configuration instead of duplicating module toolbars.
+- FEA menus and the toolbar must use the shared FEAChrome/menuConfig components, driven by the module flag and workspace command adapters. Extend this configuration instead of duplicating module toolbars.
 - Draw menus contain only geometry tools. Closing/finishing/cancelling a drawing sequence belongs to canvas events, not menu commands.
-- Keep the toolbar to Select, Undo, Redo, Check model, left/right panel visibility, Import JSON and Export JSON; put other commands in the menus or left inputs.
+- Keep Select, Undo, Redo, Check model, left/right panel visibility, Import JSON and Export JSON in the modeling-tools group. Place Preprocessing, Postprocessing and the displayed load-pattern selector in this same shared toolbar row. Use English UI labels and tooltips. On smaller screens keep a single horizontally scrollable row, with compact icon buttons and accessible names; put other commands in menus or left inputs.
 - Keep a visible Back to Start button in the shared FEA header for both 2D and 3D, wired to file.back. Keep the File menu entry as well; menu access must not replace the visible button.
 - New model data must remain compatible with older geometry-only projects; validate references and include additions in save, import/export and undo/redo.
 

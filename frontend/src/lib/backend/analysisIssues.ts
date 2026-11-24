@@ -14,7 +14,7 @@ export function groupAnalysisIssues(issues: LocatedIssue[]) {
 }
 export function analysisIssueMessage(issue: LocatedIssue): string | undefined {
   if (issue.code === 'SECTION_PROPERTY_MISSING' && /\/library\/sections\/\d+\/(?:torsion\/)?J$/.test(issue.pointer ?? '')) {
-    return 'The assigned frame section is missing torsion constant J (mm⁴). In the right Properties tab, double-click that section and enter J with its source, then save the revision again. Existing geometry and loads are preserved.';
+    return 'The assigned frame section is missing torsion constant J (mm⁴). Open its definition in the right Properties tab and check its shape and dimensions; supported standard sections calculate J automatically. Custom or thick-walled sections need a verified value and source. Save a new revision after updating the definition.';
   }
   if (issue.code === 'STIFFNESS_STABILITY_NOT_CHECKED') return 'Model validation does not establish stiffness stability. Stability is checked during the solve.';
   if (issue.code === 'ANALYSIS_NOT_READY') return 'Save the model, then review an analysis plan before submitting.';

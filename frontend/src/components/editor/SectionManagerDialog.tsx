@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { SectionAnalysisFields } from './SectionAnalysisFields';
-import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft } from '@/core/section/sectionAnalysis';
+import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft, withAutomaticSectionDraft } from '@/core/section/sectionAnalysis';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { addSection } from '@/app/store/slices/propertiesSlice';
 import { Button } from '@/components/ui/button';
@@ -78,6 +78,8 @@ export function SectionManagerDialog({
   }, [materials, secMatId, initialSnapshot]);
 
   const dimensionFields = useMemo(() => getSectionDimensionFields(secType), [secType]);
+  const numericDimensions: SectionDimensions = Object.fromEntries(dimensionFields.map(field => [field.key, Number(dimensions[field.key])]));
+  const poissonRatio = materials.find(m => m.id === secMatId)?.poissonRatio;
 
   const handleTypeChange = (value: string) => {
     const nextType = value as SectionType;
@@ -100,10 +102,6 @@ export function SectionManagerDialog({
       return;
     }
 
-    const numericDimensions: SectionDimensions = Object.fromEntries(
-      dimensionFields.map((field) => [field.key, Number(dimensions[field.key])]),
-    );
-
     const invalidDimension = dimensionFields.some(
       (field) => !Number.isFinite(numericDimensions[field.key]) || numericDimensions[field.key] <= 0,
     );
@@ -119,7 +117,7 @@ export function SectionManagerDialog({
     }
 
     let properties: ReturnType<typeof parseSectionAnalysis>;
-    try { properties = parseSectionAnalysis(analysis); }
+    try { properties = parseSectionAnalysis(withAutomaticSectionDraft(analysis, secType, numericDimensions, poissonRatio)); }
     catch (failure) { setError((failure as Error).message); return; }
     dispatch(addSection({
       name: secName.trim(),
@@ -200,6 +198,7 @@ export function SectionManagerDialog({
                   min="0"
                   step="any"
                   value={dimensions[field.key] ?? ''}
+                  aria-label={field.label}
                   onChange={(e) =>
                     { setDimensions((current) => ({ ...current, [field.key]: e.target.value })); setAnalysis(emptySectionAnalysis()); }
                   }
@@ -213,7 +212,7 @@ export function SectionManagerDialog({
             <div className="mt-1">Properties: Area, Ix and Iy are calculated automatically in mm² and mm⁴.</div>
           </div>
 
-          <SectionAnalysisFields value={analysis} onChange={setAnalysis}/>
+          <SectionAnalysisFields value={analysis} onChange={setAnalysis} type={secType} dimensions={numericDimensions} poissonRatio={poissonRatio}/>
           {error && (
             <div className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-xs text-destructive">
               {error}
