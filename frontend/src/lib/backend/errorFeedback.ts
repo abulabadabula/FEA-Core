@@ -1,4 +1,5 @@
 const feedback: Record<string, string> = {
+  PLAN_INPUT_BINDING_INVALID: 'The server plan does not match the latest saved model. Analysis stopped before submission. Your local model is kept.',
   MODEL_CHECK_FAILED: 'Model checks found errors. Review the analysis log, correct the model and run again. No task was submitted.',
   MODEL_LOCKED: 'The model is locked. View its results or confirm unlocking before editing or starting a new analysis.',
   MESH_SETTINGS_REQUIRED: 'Define a mesh size for the model openings before running analysis.',

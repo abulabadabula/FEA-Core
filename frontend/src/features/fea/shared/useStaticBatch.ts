@@ -138,6 +138,7 @@ export function useStaticBatch(context: Context) {
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
       const plans = await latest.current.reviewPlans(ids, engine, prescribed, signal, prepared);
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
+      if(plans.some(value=>value.plan.revision_id!==prepared.metadata.revision_id||value.plan.revision_hash!==prepared.metadata.content_hash))throw new APIError('PLAN_INPUT_BINDING_INVALID');
       const batch = createStaticBatch(context.scope, staticBatchChoice(ids, engine, prescribed), ids, plans);
       persist(batch, old?.id ?? null);
       return executeBatch(batch, batch.choice, signal, prepared);

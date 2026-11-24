@@ -1,3 +1,4 @@
+import { toast } from 'sonner';
 import type { AnalysisLogEntry } from './AnalysisLog';
 import { useStaticResultData } from './useStaticResultData';
 import { useStaticCaseResults } from './useStaticCaseResults';
@@ -77,6 +78,9 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const identityReady = sessionScope === analysisScope;
   const current = useRef(session);
   const [revision, setRevision] = useState<RevisionDetail | null>(null);
+  const latestRevision=useRef(revision);latestRevision.current=revision;
+  const saveToastId=useRef(crypto.randomUUID());
+  useEffect(()=>()=>{toast.dismiss(saveToastId.current);},[analysisScope]);
   const [meshReview,setMeshReview]=useState<{scope:string;source:string;revision:string;settings:MeshSettings;preview:MeshBuildResult;published:PublishedMesh|null}|null>(null);
   const meshPreview=meshReview?.scope===key&&meshReview.source===source&&meshReview.revision===revision?.metadata.revision_id?meshReview.preview:null;
   const publishedMesh=meshPreview?meshReview?.published??null:null;
@@ -240,9 +244,10 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const text=sourceRef.current, scope=analysisScope;
     const verify=()=>{signal.throwIfAborted();if(logScope.current!==scope)throw new APIError('ANALYSIS_IDENTITY_CHANGED');if(sourceRef.current!==text)throw new APIError('SAVE_CURRENT_EDITS_FIRST');};
     verify();
-    if(revision && revision.source_document===text && !current.current.draft) {
-      appendLog('Save', 'Current input is already saved on the server.', `Revision: ${revision.metadata.revision_id}`);
-      return revision;
+    const saved=latestRevision.current;
+    if(saved && saved.source_document===text && saved.metadata.revision_id===current.current.revisionId && saved.metadata.model_id===current.current.binding?.model.model_id && !current.current.draft) {
+      appendLog('Save', 'Current input is already saved on the server.', `Revision: ${saved.metadata.revision_id}`);
+      return saved;
     }
     setRunStage('Saving model'); appendLog('Save','Saving the current model input to the server.');
     let binding=current.current.binding;
@@ -250,6 +255,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     await pace(true,signal);verify();
     const publication=await api.saveRevision(project,binding,text,sourceProfile,signal,current.current.draft,draft=>{verify();commit({draft});appendLog('Save','Server draft acknowledged.',`Draft: ${draft.id}`);},async()=>{await pace(true,signal);verify();});
     verify();
+    if(publication.revision.model_id!==binding.model.model_id || publication.branch.model_id!==binding.model.model_id || publication.branch.branch_id!==binding.branch.branch_id || publication.branch.head_revision_id!==publication.revision.revision_id)throw new APIError('API_MODEL_BINDING_INVALID');
     commit({binding:{...binding,branch:publication.branch,etag:publication.etag},draft:null,revisionId:publication.revision.revision_id,planId:null,submissionKey:null});
     appendLog('Save','Revision published by the server.',`Revision: ${publication.revision.revision_id}\nBranch: ${publication.branch.branch_id}\nVersion: ${publication.branch.version}`);
     await pace(false,signal);verify();
@@ -257,11 +263,24 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     verify();
     if(frozen.source_document!==text || frozen.metadata.revision_id!==publication.revision.revision_id || frozen.metadata.model_id!==binding.model.model_id || frozen.canonical_model.dimension!==dimension)throw new APIError('API_MODEL_BINDING_INVALID');
     if(sourceRef.current!==text)throw new APIError('SAVE_CURRENT_EDITS_FIRST');
-    setPlan(null);setRevision(frozen);setMeshReview(null);
+    latestRevision.current=frozen;setPlan(null);setRevision(frozen);setMeshReview(null);
     appendLog('Save','Saved model read-back verified.',`Input hash: ${frozen.metadata.content_hash}`);
     return frozen;
   }
-  const save = () => run(async signal => {modelLock.assertEditable();await saveInput(signal);});
+  const save = () => {
+    if(operating.current||runRequest.current||batch.active){toast.info('An operation is already in progress.');return;}
+    const scope=analysisScope;
+    return run(async signal=>{
+      toast.loading('Saving model to server...', {id:saveToastId.current,description:'Your local changes are kept. Requests may wait for the free request window.'});
+      try{
+        modelLock.assertEditable();const saved=await saveInput(signal);
+        if(logScope.current===scope)toast.success('Model saved to server',{id:saveToastId.current,description:`Revision ${saved.metadata.revision_id}`,duration:6000});
+      }catch(failure){
+        if(logScope.current===scope)toast.error('Model was not saved',{id:saveToastId.current,description:failure instanceof APIError?`${analysisErrorFeedback(failure.code)}${failure.traceId?` - ${failure.traceId}`:''}`:'Unable to confirm saving. Your local changes are kept.',duration:10000});
+        throw failure;
+      }
+    });
+  };
   const previewMesh=(settings:MeshSettings)=>run(async signal=>{
     if(current.current.submissionKey&&!current.current.jobId)throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     setMeshReview(null);setPlan(null);commit({planId:null,submissionKey:null});
@@ -491,6 +510,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
         await pace(true,signal);
         const value=await api.plan(project,frozen.metadata.revision_id,request,signal);
         if(sourceRef.current!==frozen.source_document)throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+        if(value.plan.revision_id!==frozen.metadata.revision_id || value.plan.revision_hash!==frozen.metadata.content_hash)throw new APIError('PLAN_INPUT_BINDING_INVALID');
         plans.push(value);logPlan(value);
         if(prepared){setPlan(value);setReviewChoice(staticPlanChoice(caseId,engine,prescribed));}
       }
@@ -514,6 +534,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       appendLog('Run','Run Analysis requested.',options.modal?'Modal analysis':`Selected cases: ${options.ids.join(', ')} · ${options.ids.length} independent submission(s)`);
       for(const issue of options.checks)appendLog('Model check',issue.message,'',issue.severity??'warning');
       if(options.checks.some(issue=>issue.severity==='error'))throw new APIError('MODEL_CHECK_FAILED');
+      commit({jobId:null,planId:null,submissionKey:null,sequence:0});setJob(null);setJobRevision(null);setOverview(null);setModalOverview(null);setManifest(null);setPlan(null);clearSlice();
       appendLog('Model check','Local checks passed. Solver support is checked in the plan; stability is evaluated during the solve.');
       if(!options.modal && (!options.ids.length||options.ids.length>5||new Set(options.ids).size!==options.ids.length))throw new APIError('BATCH_CASE_SELECTION_INVALID');
       if(options.modal){
@@ -527,6 +548,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
         if(published&&mesh)request.settings={...request.settings,mesh:{artifact_id:published.artifact.artifact_id,mesh_hash:published.mesh_hash},compiler:mesh.compiler_settings};
         await pace(true,lifetime.current.signal);assertScope();
         const value=await api.plan(project,frozen.metadata.revision_id,request,lifetime.current.signal);assertScope();
+        if(value.plan.revision_id!==frozen.metadata.revision_id||value.plan.revision_hash!==frozen.metadata.content_hash)throw new APIError('PLAN_INPUT_BINDING_INVALID');
         setPlan(value);setReviewChoice(modalChoice(options.modal,options.engine));logPlan(value);
         const submissionKey=crypto.randomUUID();commit({planId:value.plan.plan_id,submissionKey,jobId:null,sequence:0});
         setRunStage('Submitting task');appendLog('Submit','Saved the request key before submitting.');
