@@ -27,9 +27,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthContextValue['user']>(null);
   const [loading, setLoading] = useState(profile === 'cloud');
   const [tenantId, setTenantId] = useState(configuredTenant);
+  const pacingIdentity=useRef<string|null>(null);
   const credential = useRef<string | null>(null);
   const [projectListCache] = useState(() => new ProjectListCache());
-  const [api] = useState(() => new FEAApi(apiOrigin, () => credential.current));
+  const [api] = useState(() => new FEAApi(apiOrigin, () => credential.current,{cloud:profile==='cloud',identity:()=>pacingIdentity.current}));
   const projects = useMemo(() => apiProjects ? new APIProjects(api, tenantId) : new SupabaseProjects(), [api, tenantId]);
   useEffect(() => {
     if (profile !== 'cloud') return;
@@ -39,6 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const update = (next: Session | null) => {
       if (!alive) return;
       projectListCache.setIdentity(next?.user.id ?? null);
+      pacingIdentity.current=next?.user.id??null;
       credential.current = next?.access_token ?? null;
       setSession(next); setUser(next?.user ?? null); setLoading(false);
     };

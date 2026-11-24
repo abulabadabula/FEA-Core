@@ -3,7 +3,7 @@ import type { FrozenPlan, JobResponse, PrescribedDisplacement } from './contract
 import { staticPlanChoice } from './planParameters.ts';
 
 export const MAX_BATCH_CASES = 5;
-export const CLOUD_BATCH_SUBMISSION_INTERVAL = 20_000;
+export const CLOUD_BATCH_SUBMISSION_INTERVAL = 0;
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const hash = /^sha256:[0-9a-f]{64}$/i;
 const jobStates = new Set(['queued', 'running', 'retry_wait', 'cancel_requested', 'succeeded', 'failed', 'cancelled']);

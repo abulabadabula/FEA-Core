@@ -1,6 +1,5 @@
 import type { FEAApi } from '../../../lib/backend/api';
 import type { ResultOverview, ResultManifest } from '../../../lib/backend/contracts';
-import { pause } from '../../../lib/backend/events.ts';
 import { decodeResultData, RESULT_DATA_BYTES, type ResultData } from './resultData.ts';
 
 export const RESULT_SET_LIMITS = { results: 20, bytes: 16 * 1024 * 1024, rows: 100000, decodedBytes: 64 * 1024 * 1024 } as const;
@@ -14,8 +13,6 @@ export class StaticResultPool {
   private listeners = new Set<() => void>();
   private readTail: Promise<unknown> = Promise.resolve();
   private fileTail: Promise<unknown> = Promise.resolve();
-  private nextRead = 0;
-  private nextFile = 0;
   private alive = true;
   private usage = { bytes: 0, rows: 0, decodedBytes: 0 };
   private cases = new Set<string>();
@@ -30,8 +27,7 @@ export class StaticResultPool {
   async read<T>(work: () => Promise<T>, signal: AbortSignal): Promise<T> {
     const run = this.readTail.then(async () => {
       signal.throwIfAborted(); if (!this.alive) throw new Error('RESULT_SET_DISPOSED');
-      if (this.cloud) await pause(Math.max(0, this.nextRead - Date.now()), signal);
-      signal.throwIfAborted(); this.nextRead = Date.now() + (this.cloud ? 3000 : 0);
+      signal.throwIfAborted();
       return work();
     });
     this.readTail = run.catch(() => {}); return run;
@@ -47,8 +43,7 @@ export class StaticResultPool {
       const caseIds = overview.summary.case_ids;
       if (!Array.isArray(caseIds) || new Set([...this.cases, ...caseIds]).size > RESULT_SET_LIMITS.results || manifest.artifacts.length !== 2) throw new Error('RESULT_SET_CAPACITY_EXCEEDED');
       if (!ref || !Number.isSafeInteger(ref.byte_length) || ref.byte_length < 1 || ref.byte_length > RESULT_DATA_BYTES || !Number.isSafeInteger(overview.summary.field_rows) || overview.summary.field_rows < 0 || this.size >= RESULT_SET_LIMITS.results || this.usage.bytes + ref.byte_length > RESULT_SET_LIMITS.bytes || this.usage.rows + overview.summary.field_rows > RESULT_SET_LIMITS.rows) throw new Error('RESULT_SET_CAPACITY_EXCEEDED');
-      if (this.cloud) await pause(Math.max(0, this.nextFile - Date.now()), signal);
-      const blob = await this.read(() => { this.nextFile = Date.now() + (this.cloud ? 11000 : 0); return this.api.downloadArtifact(this.project, ref, signal, RESULT_DATA_BYTES); }, signal);
+      const blob = await this.read(() => { return this.api.downloadArtifact(this.project, ref, signal, RESULT_DATA_BYTES); }, signal);
       const data = await decodeResultData(await blob.arrayBuffer(), overview, manifest, signal);
       signal.throwIfAborted(); if (!this.alive) throw new Error('RESULT_SET_DISPOSED');
       const decodedBytes = new TextEncoder().encode(JSON.stringify(data.rows)).length;

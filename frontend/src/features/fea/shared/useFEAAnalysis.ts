@@ -1,4 +1,3 @@
-import { AnalysisPacing } from '@/lib/backend/analysisPacing';
 import type { AnalysisLogEntry } from './AnalysisLog';
 import { useStaticResultData } from './useStaticResultData';
 import { useStaticCaseResults } from './useStaticCaseResults';
@@ -17,7 +16,7 @@ import { useSpectrum } from './useSpectrum';
 import { useHistory } from './useHistory';
 import { usePDelta } from './usePDelta';
 import { useAxial } from './useAxial';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRoute } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { APIError } from '@/lib/backend/api';
@@ -71,8 +70,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const project = params?.projectId ?? '';
   const key = `fea-analysis/1:${user?.id}:${project}:${dimension}`;
   const analysisScope = `${key}:${profile}:${tenantId}:${apiOrigin}`;
-  const pacing=useMemo(()=>new AnalysisPacing(),[analysisScope,api]);
-  async function pace(write:boolean,signal:AbortSignal){await pacing.wait(profile==='cloud',write,signal);signal.throwIfAborted();if(document.hidden)throw new APIError('BATCH_TAB_HIDDEN');}
+  async function pace(_write:boolean,signal:AbortSignal){signal.throwIfAborted();if(document.hidden)throw new APIError('BATCH_TAB_HIDDEN');}
   const activeIdentity = useRef(key); activeIdentity.current = key;
   const [session, setSession] = useState(() => read(key));
   const [sessionScope, setSessionScope] = useState(analysisScope);

@@ -32,8 +32,8 @@ test('batch selection is bounded, unique and fingerprinted without changing sing
   const h=harness();for(const plan of h.plans)assert.equal(plan.plan.request.case_ids.length,1);
 });
 
-test('jobs are submitted sequentially with durable independent keys and 20 second spacing',async()=>{
-  const h=harness();
+test('confirmed success immediately starts the next case with durable independent keys',async()=>{
+  const h=harness();h.io.interval=0;
   h.io.submit=async(plan,key)=>{
     const entry=h.durable().entries.find(e=>e.planId===plan.plan.plan_id);
     assert.equal(entry.key,key);assert.equal(entry.state,'submitting');assert.equal(entry.attempted,true);
@@ -42,7 +42,7 @@ test('jobs are submitted sequentially with durable independent keys and 20 secon
   };
   const result=await runStaticBatch(h.batch,h.io);
   assert.equal(result.status,'completed');assert.equal(h.sent.length,3);assert.equal(new Set(h.sent.map(s=>s.key)).size,3);
-  assert.deepEqual(h.delays,[20000,20000]);assert.ok(result.entries.every(e=>e.state==='succeeded'));
+  assert.deepEqual(h.delays,[]);assert.ok(result.entries.every(e=>e.state==='succeeded'));
   assert.equal(h.sent[0].plan.plan.revision_id,h.sent[2].plan.plan.revision_id);
 });
 

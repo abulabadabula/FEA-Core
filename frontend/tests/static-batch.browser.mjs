@@ -37,12 +37,10 @@ try{
   await page.waitForFunction(()=>window.__batchSnapshot().batch?.status==='reviewed');
   assert.equal(await page.evaluate(()=>window.__batchServer().submitted.length),0);
   await dialog.getByRole('button',{name:'Start sequential batch (3 jobs)',exact:true}).click();
-  await page.waitForFunction(()=>window.__batchServer().submitted.length===1);
-  await page.clock.fastForward(20001);await page.waitForFunction(()=>window.__batchServer().submitted.length===2);
-  await page.clock.fastForward(20001);await page.waitForFunction(()=>window.__batchSnapshot().batch?.status==='completed');
+  await page.waitForFunction(()=>window.__batchSnapshot().batch?.status==='completed');
   const first=await page.evaluate(()=>window.__batchServer());
   assert.equal(first.submitted.length,3);assert.equal(Object.keys(first.jobs).length,3);
-  for(let i=1;i<3;i++)assert.ok(first.submitted[i].time-first.submitted[i-1].time>=20000);
+  for(let i=1;i<3;i++)assert.ok(first.submitted[i].time-first.submitted[i-1].time<20000);
   await dialog.getByRole('button',{name:'View case result',exact:true}).first().click();
   assert.equal((await page.evaluate(()=>window.__selectedBatchResult)).id,first.jobs[first.submitted[0].key].job_id);
   await page.screenshot({path:path.join(output,'completed-batch.png')});
@@ -81,6 +79,6 @@ try{
   await page.waitForFunction(()=>window.__batchSnapshot().batch===null);
   assert.equal(await page.evaluate(()=>window.__batchServer().submitted.length),5,'identity switch must not submit or expose the old batch');
   assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);
-  await writeFile(path.join(output,'summary.json'),JSON.stringify({passed:true,checks:['bounded case multiselect','review does not submit','serial independent jobs with 20 second spacing','case result selection','cross-tab lock and stale journal fence','lost acknowledgement and reload reuse the same key','no automatic resume','identity isolation','no external requests'],errors,blocked},null,2));
+  await writeFile(path.join(output,'summary.json'),JSON.stringify({passed:true,checks:['bounded case multiselect','review does not submit','serial independent jobs without fixed twenty-second gaps','case result selection','cross-tab lock and stale journal fence','lost acknowledgement and reload reuse the same key','no automatic resume','identity isolation','no external requests'],errors,blocked},null,2));
   console.log('Local batch UI passed: multiselect, serial submissions, result selection, cross-tab lock and idempotent manual recovery; no hosted requests.');
 }finally{await browser?.close();await server.close();}

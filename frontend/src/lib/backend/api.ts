@@ -1,3 +1,4 @@
+import { AnalysisPacing, type RequestOperation } from './analysisPacing.ts';
 import type { PDeltaMemberQuery, PDeltaMemberPage } from './contracts';
 import type { PDeltaDeformation, PDeltaDeformationQuery } from './contracts';
 import type { DirectRequest, DirectReview, DirectSubmission, DirectStatus, DirectMetadata, DirectChannelQuery, DirectChannelPage, DirectPeakQuery, DirectPeak, DirectHingeQuery, DirectHingePage, DirectMotionQuery, DirectMotionPage } from './contracts';
@@ -71,20 +72,36 @@ export interface ResultPageMetrics {
 export class FEAApi {
   private resultCache=new Map<string,{etag:string;value:ResultSlice;bytes:number}>();
   private resultCacheToken:string|null=null;
+  private budget=new AnalysisPacing();
+  private budgetIdentity:string|null=null;
+  private pacing?:{cloud:boolean;identity:()=>string|null};
   private base: URL;
   private getToken: () => string | null;
-  constructor(baseUrl: string, getToken: () => string | null) {
+  constructor(baseUrl: string, getToken: () => string | null, pacing?:{cloud:boolean;identity:()=>string|null}) {
+    this.pacing=pacing;
     this.getToken = getToken;
     this.base = new URL(baseUrl);
     if (!['http:', 'https:'].includes(this.base.protocol) || this.base.username || this.base.password ||
         this.base.search || this.base.hash || this.base.pathname !== '/') throw new APIError('API_BASE_URL_INVALID');
   }
-  async request(path: string, options: RequestInit = {}): Promise<Response> {
+  async request(path: string, options: RequestInit = {}, onStart?:()=>void): Promise<Response> {
     const url = new URL(path, this.base);
     if (url.origin !== this.base.origin || !url.pathname.startsWith('/api/v1/') ||
         [...url.searchParams.keys()].some(name => ['token', 'access_token', 'api_key'].includes(name.toLowerCase()))) throw new APIError('API_PATH_INVALID');
     const headers = new Headers(options.headers);
     const token = this.getToken();
+    const identity=this.pacing?.identity()??null;
+    if(this.pacing?.cloud&&identity&&token){
+      if(identity!==this.budgetIdentity){this.budgetIdentity=identity;this.budget=new AnalysisPacing();}
+      const method=(options.method??'GET').toUpperCase();
+      let operation:RequestOperation=['GET','HEAD','OPTIONS'].includes(method)?'read':'write';
+      if(method==='POST'&&/\/(validation|compilation|analysis-plan-preview|queries|envelope-queries)$/.test(url.pathname))operation='heavy';
+      if(url.pathname.includes('/artifacts/'))operation=operation==='read'?'heavy':'write';
+      await this.budget.wait(operation,options.signal??new AbortController().signal);
+      if(token!==this.getToken()||identity!==this.pacing.identity())throw new APIError('API_IDENTITY_CHANGED');
+      if(operation==='write'&&typeof document!=='undefined'&&document.hidden)throw new APIError('BATCH_TAB_HIDDEN');
+    }
+    options.signal?.throwIfAborted();onStart?.();
     if (token) headers.set('Authorization', `Bearer ${token}`);
     return fetch(url, { ...options, headers, credentials: 'same-origin', cache: 'no-store', redirect: 'error' });
   }
@@ -107,9 +124,9 @@ export class FEAApi {
     const aborted = () => controller.abort(options.signal?.reason);
     if (options.signal?.aborted) aborted();
     options.signal?.addEventListener('abort', aborted, { once: true });
-    const timer = setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), 15000);
+    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), 15000);};
     try {
-      const response = await this.check(await this.request(path, { ...options, signal: controller.signal }));
+      const response = await this.check(await this.request(path, { ...options, signal: controller.signal },start));
       if (response.status === 204) return undefined as T;
       return await readJSON(response) as T;
     } finally { clearTimeout(timer); options.signal?.removeEventListener('abort', aborted); }
@@ -127,9 +144,9 @@ export class FEAApi {
   async runtimeStatus(signal?:AbortSignal):Promise<RuntimeReadiness>{
     const controller=new AbortController(),abort=()=>controller.abort(signal?.reason);
     if(signal?.aborted)abort();signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(()=>controller.abort(new DOMException('Request timed out','TimeoutError')),15000);
+    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(()=>controller.abort(new DOMException('Request timed out','TimeoutError')),15000);};
     try{
-      const response=await this.request('/api/v1/health/ready',{signal:controller.signal});
+      const response=await this.request('/api/v1/health/ready',{signal:controller.signal},start);
       if(![200,503].includes(response.status))await this.check(response);
       const value=await readJSON(response) as RuntimeReadiness;
       controller.signal.throwIfAborted();
@@ -276,11 +293,11 @@ export class FEAApi {
   async downloadSpectrum(project: string, job: string, signal?: AbortSignal): Promise<Blob> {
     const controller = new AbortController(), token = this.getToken(), abort = () => controller.abort(signal?.reason);
     if (signal?.aborted) abort(); signal?.addEventListener('abort', abort, { once: true });
-    const timer = setTimeout(() => controller.abort(new DOMException('Download timed out', 'TimeoutError')), 30000);
+    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(() => controller.abort(new DOMException('Download timed out', 'TimeoutError')), 30000);};
     try {
       const expected = await this.spectrumStatus(project, job, controller.signal);
       if (expected.job.job_id !== job || expected.job.project_id !== project || expected.job.state !== 'succeeded' || !expected.output) throw new APIError('SPECTRUM_RESULT_NOT_READY');
-      const response = await this.check(await this.request(this.root(project) + `/spectrum-jobs/${encodeURIComponent(job)}/exchange`, { signal: controller.signal }));
+      const response = await this.check(await this.request(this.root(project) + `/spectrum-jobs/${encodeURIComponent(job)}/exchange`, { signal: controller.signal },start));
       if (response.status !== 200) throw new APIError('API_PROTOCOL_INVALID');
       const bytes = await readResultBytes(response, controller.signal, SPECTRUM_EXCHANGE_BYTES);
       await checkSpectrumExchange(bytes, expected);
@@ -299,9 +316,9 @@ export class FEAApi {
     if(reference.byte_length>maximum||reference.byte_length<0)throw new APIError('API_RESPONSE_TOO_LARGE');
     const controller=new AbortController(),token=this.getToken(),abort=()=>controller.abort(signal?.reason);
     if(signal?.aborted)abort();signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(()=>controller.abort(new DOMException('Download timed out','TimeoutError')),30000);
+    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(()=>controller.abort(new DOMException('Download timed out','TimeoutError')),30000);};
     try{
-      const response=await this.check(await this.request(this.root(project)+`/artifacts/${encodeURIComponent(reference.artifact_id)}/download`,{signal:controller.signal}));
+      const response=await this.check(await this.request(this.root(project)+`/artifacts/${encodeURIComponent(reference.artifact_id)}/download`,{signal:controller.signal},start));
       if(response.status!==200)throw new APIError('API_PROTOCOL_INVALID');
       const bytes=await readResultBytes(response,controller.signal,maximum);
       const checksum='sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes))).map(v=>v.toString(16).padStart(2,'0')).join('');
@@ -318,12 +335,12 @@ export class FEAApi {
     const key=JSON.stringify([project,id,query]),cached=this.resultCache.get(key);
     const controller=new AbortController(),abort=()=>controller.abort(signal?.reason);
     if(signal?.aborted)abort();signal?.addEventListener('abort',abort,{once:true});
-    const timer=setTimeout(()=>controller.abort(new DOMException('Request timed out','TimeoutError')),15000);
+    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(()=>controller.abort(new DOMException('Request timed out','TimeoutError')),15000);};
     try{
       controller.signal.throwIfAborted();
       const headers=new Headers({'Content-Type':'application/json',Accept:RESULT_BINARY_MEDIA});
       if(cached)headers.set('If-None-Match',cached.etag);
-      const response=await this.request(this.root(project)+`/results/${encodeURIComponent(id)}/queries`,{method:'POST',headers,body:JSON.stringify(query),signal:controller.signal});
+      const response=await this.request(this.root(project)+`/results/${encodeURIComponent(id)}/queries`,{method:'POST',headers,body:JSON.stringify(query),signal:controller.signal},start);
       if(token!==this.getToken()){this.resultCache.clear();throw new APIError('API_IDENTITY_CHANGED');}
       controller.signal.throwIfAborted();
       if(response.status===304){if(!cached||response.headers.get('ETag')!==cached.etag)throw new APIError('API_PROTOCOL_INVALID');observe?.({receivedBytes:0,decodedBytes:cached.bytes,decodeMs:0,elapsedMs:performance.now()-started,cacheValidated:true});return structuredClone(cached.value);}

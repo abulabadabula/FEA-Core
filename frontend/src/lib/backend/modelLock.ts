@@ -1,15 +1,13 @@
 import { APIError } from './api.ts';
 import type { FEAApi } from './api';
-import { pause } from './events.ts';
 
 export interface ModelResultState { active: number; results: string[]; unsupported: boolean }
 export class ModelLockService {
   private api: FEAApi; private project: string; private model: string; private cloud: boolean;
-  private nextRead = 0; private nextWrite = 0;
   constructor(api: FEAApi, project: string, model: string, cloud: boolean) { this.api = api; this.project = project; this.model = model; this.cloud = cloud; }
   private async read<T>(work: () => Promise<T>, signal: AbortSignal) {
-    signal.throwIfAborted(); if (this.cloud) await pause(Math.max(0, this.nextRead - Date.now()), signal);
-    signal.throwIfAborted(); this.nextRead = Date.now() + (this.cloud ? 3000 : 0); return work();
+    signal.throwIfAborted();
+    signal.throwIfAborted(); return work();
   }
   async inspect(signal: AbortSignal, firstResultOnly = false): Promise<ModelResultState> {
     const revisions = new Set<string>(), seen = new Set<string>(); let before: string | undefined;
@@ -50,8 +48,8 @@ export class ModelLockService {
     if (initial.results.length > 50) throw new Error('MODEL_UNLOCK_RESULT_LIMIT');
     progress(0, initial.results.length);
     for (let i = 0; i < initial.results.length; i++) {
-      signal.throwIfAborted(); if (this.cloud) await pause(Math.max(0, this.nextWrite - Date.now()), signal);
-      signal.throwIfAborted(); this.nextWrite = Date.now() + (this.cloud ? 11000 : 0);
+      signal.throwIfAborted();
+      signal.throwIfAborted();
       try { await this.api.deleteAnalysisResult(this.project, initial.results[i], signal); }
       catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }
       progress(i + 1, initial.results.length);

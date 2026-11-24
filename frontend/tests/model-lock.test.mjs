@@ -56,12 +56,12 @@ test('repeated cursors and cancellation do not start deletion', async () => {
   const controller = new AbortController(); controller.abort(); await assert.rejects(h.service.unlock(controller.signal, () => {}));
   assert.equal(h.deleted.size, 0);
 });
-test('cloud deletion is paced at no more than one write every eleven seconds', async context => {
-  const h = harness(); context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1000000 });
+test('cloud deletion adds no delay above the shared API request budget', async context => {
+  const h = harness(); context.mock.timers.enable({ apis: ['Date'], now: 1000000 });
   const service = new ModelLockService(h.api, 'p', 'm', true); let done = false;
   const flight = service.unlock(new AbortController().signal, () => {}).finally(() => { done = true; });
-  for (let i = 0; i < 100 && !done; i++) { context.mock.timers.tick(1000); await new Promise(resolve => setImmediate(resolve)); }
-  await flight; const writes = h.calls.filter(c => c[0] === 'delete'); assert.equal(writes.length, 2); assert.ok(writes[1][2] - writes[0][2] >= 11000);
+  for (let i = 0; i < 100 && !done; i++) { await new Promise(resolve => setImmediate(resolve)); }
+  await flight; const writes = h.calls.filter(c => c[0] === 'delete'); assert.equal(writes.length, 2); assert.equal(writes[1][2],writes[0][2]);
 });
 test('existing result delete API uses authenticated DELETE and accepts its empty 204 response', async () => {
   const original = globalThis.fetch, calls = [];

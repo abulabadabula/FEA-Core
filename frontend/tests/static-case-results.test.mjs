@@ -94,9 +94,9 @@ test('disposing an in-flight result fences its late reply', async () => {
   await began; pool.dispose(); release(); await rejected;
   assert.equal(pool.get(r.overview, r.manifest), null); assert.equal(pool.size, 0);
 });
-test('cloud reads and heavy files are paced independently without real waits', async context => {
+test('collection reads and files add no fixed delay above the shared API budget', async context => {
   const f = await staticCaseData(native, 2), stamps = [], files = [], original = f.api.downloadArtifact;
-  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 1000000 });
+  context.mock.timers.enable({ apis: ['Date'], now: 1000000 });
   f.api.downloadArtifact = async (...args) => { stamps.push(Date.now()); files.push(Date.now()); return original(...args); };
   const pool = new StaticResultPool(f.api, f.project, f.revision.metadata.revision_id, true);
   let done = false;
@@ -104,10 +104,10 @@ test('cloud reads and heavy files are paced independently without real waits', a
   // Native WebCrypto completion runs outside the mock clock. Allow real event-loop
   // turns under concurrent local builds, rather than stopping ticks after 100 turns.
   const deadline=performance.now()+10000;
-  while(!done && performance.now()<deadline) { context.mock.timers.tick(1000); await new Promise(resolve => setImmediate(resolve)); }
+  while(!done && performance.now()<deadline) { await new Promise(resolve => setImmediate(resolve)); }
   if(!done)pool.dispose();
   assert.equal(done,true,'paced downloads must settle within the local test deadline');
   await flight;
-  assert.ok(files[1] - files[0] >= 11000);
-  assert.ok(stamps.every((value, index) => !index || value - stamps[index - 1] >= 3000));
+  assert.equal(files[1],files[0]);
+  assert.ok(stamps.every((value, index) => !index || value === stamps[index - 1]));
 });

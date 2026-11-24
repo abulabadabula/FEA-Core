@@ -50,7 +50,7 @@ export function StaticBatchControls({ analysis: a, ids, engine, prescribed, bloc
     {error && <p role="alert" className="break-words">{explanations[error] ?? analysisErrorFeedback(error)}</p>}
     {batch && <>
       <p role="status">{controller.active ? 'Processing sequentially' : batch.status === 'completed' ? 'Completed' : 'Paused / waiting for manual submission'} · {batch.entries.filter(e => e.state === 'succeeded').length}/{batch.entries.length} succeeded</p>
-      <p className="text-xs text-muted-foreground">All tasks use the same saved revision. Only one task is followed at a time. Cloud submissions are spaced at least 20 seconds apart; quota and resource failures pause the batch.</p>
+      <p className="text-xs text-muted-foreground">All tasks use the same saved revision. Only one task is followed at a time. The next case starts after confirmed success; quota and resource failures pause the batch. Requests wait only when the shared client request window is full.</p>
       <ul className="space-y-2">{batch.entries.map(entry => <li key={entry.key} className="flex flex-wrap items-center gap-2 rounded border p-2">
         <span>{entry.caseId}</span><span className="text-muted-foreground">{entry.state}</span>
         {entry.state === 'succeeded' && entry.jobId && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.selectJob(entry.jobId!, true)}>View case result</Button>}
