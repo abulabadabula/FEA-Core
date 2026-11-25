@@ -2,16 +2,16 @@ import { useState } from 'react';
 import { ChevronDown, ChevronRight, Folder, CircleDot } from 'lucide-react';
 import type { ReactNode, MouseEvent, KeyboardEvent } from 'react';
 
-export function TreeRow({ label, detail, selected, expanded, depth = 0, count, onClick, onDoubleClick, icon }: {
-  label: string; detail?: string; selected?: boolean; expanded?: boolean; depth?: number; count?: number;
+export function TreeRow({ label, accessibleLabel, detail, selected, expanded, depth = 0, count, onClick, onDoubleClick, icon }: {
+  label: string; accessibleLabel?: string; detail?: string; selected?: boolean; expanded?: boolean; depth?: number; count?: number;
   onClick: (event: MouseEvent | KeyboardEvent) => void; onDoubleClick?: (event: MouseEvent) => void; icon?: ReactNode;
 }) {
-  return <div role="treeitem" tabIndex={0} aria-label={label} aria-selected={expanded === undefined ? !!selected : undefined} aria-expanded={expanded} onClick={onClick} onDoubleClick={onDoubleClick}
+  return <div role="treeitem" tabIndex={0} aria-label={accessibleLabel ?? label} aria-selected={expanded === undefined ? !!selected : undefined} aria-expanded={expanded} onClick={onClick} onDoubleClick={onDoubleClick}
     onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); onClick(e); } }}
     className={`flex min-w-0 cursor-pointer items-center gap-1.5 rounded py-1.5 pr-2 text-xs outline-none focus-visible:ring-2 focus-visible:ring-accent ${selected ? 'bg-editor-active text-accent' : 'hover:bg-editor-hover'}`} style={{ paddingLeft: depth * 14 + 6 }}>
     {expanded === undefined ? <span className="w-3 shrink-0"/> : expanded ? <ChevronDown className="h-3 w-3 shrink-0"/> : <ChevronRight className="h-3 w-3 shrink-0"/>}
     {icon ?? (expanded === undefined ? <CircleDot className="h-3.5 w-3.5 shrink-0"/> : <Folder className="h-3.5 w-3.5 shrink-0"/>)}
-    <span className="min-w-0 flex-1 truncate" title={label}>{label}</span>
+    <span className="min-w-0 flex-1 truncate" title={accessibleLabel ?? label}>{label}</span>
     {detail && <span className="max-w-[45%] truncate text-[10px] text-muted-foreground" title={detail}>{detail}</span>}
     {count !== undefined && <span className="text-[10px] text-muted-foreground">{count}</span>}
   </div>;

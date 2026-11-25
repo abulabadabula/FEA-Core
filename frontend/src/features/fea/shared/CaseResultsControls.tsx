@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import type { FEAAnalysis } from './useFEAAnalysis';
 
-export function CaseResultsControls({ analysis: a }: { analysis: FEAAnalysis }) {
+export function CaseResultsControls({ analysis: a, showSelector = true }: { analysis: FEAAnalysis; showSelector?: boolean }) {
   const collection = a.caseResults;
   if (!collection || !a.overview) return null;
   const selected = collection.entries.find(e => e.jobId === a.overview?.job_id && e.caseId === a.viewer.settings.caseId);
@@ -10,9 +10,9 @@ export function CaseResultsControls({ analysis: a }: { analysis: FEAAnalysis }) 
     <h4 className="font-semibold">Case results in memory</h4>
     <p role="status">{collection.status === 'ready' ? `All completed static cases loaded · ${collection.entries.length} cases` : collection.status === 'loading' ? `Loading all completed cases… ${collection.ready}/${collection.total || '…'} result files` : `${collection.entries.length} cases available in memory`}</p>
     {message && <p role="alert" className="break-words text-destructive">{message}</p>}
-    <label className="block">Result load case<select aria-label="Cached result load case" className="mt-1 w-full rounded border bg-background p-1" disabled={a.busy || !collection.entries.length} value={selected ? JSON.stringify([selected.jobId, selected.caseId]) : ''} onChange={event => { const [job, caseId] = JSON.parse(event.target.value); a.selectCaseResult(job, caseId); }}>
+    {showSelector && <label className="block">Result load case<select aria-label="Cached result load case" className="mt-1 w-full rounded border bg-background p-1" disabled={a.busy || !collection.entries.length} value={selected ? JSON.stringify([selected.jobId, selected.caseId]) : ''} onChange={event => { const [job, caseId] = JSON.parse(event.target.value); a.selectCaseResult(job, caseId); }}>
       <option value="" disabled>Choose a loaded case</option>{collection.entries.map(entry => <option key={JSON.stringify([entry.jobId, entry.caseId])} value={JSON.stringify([entry.jobId, entry.caseId])}>{entry.caseId}</option>)}
-    </select></label>
+    </select></label>}
     {collection.status === 'loading' ? <Button size="sm" variant="outline" onClick={collection.cancel}>Pause result loading</Button> : <Button size="sm" variant="outline" disabled={a.busy} onClick={() => void collection.load()}>{collection.status === 'ready' ? 'Check for new completed cases' : 'Load all case results'}</Button>}
     <p>One saved revision only. Switching loaded cases uses memory; tables, plots and exports need no further download.</p>
   </section>;

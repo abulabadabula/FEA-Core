@@ -2,7 +2,7 @@ import type { CanonicalModel, ResultField } from '../../../lib/backend/contracts
 
 export type Point3 = [number, number, number];
 export const AUTO_DEFORMATION_RATIO = 0.12;
-export type ResultMode = 'deformation' | 'diagram' | 'surface';
+export type ResultMode = 'deformation' | 'diagram' | 'surface' | 'samples';
 export interface ViewSettings {
   mode: ResultMode; caseId: string; field: string; component: string;
   entity: string; scale: number; scaleMode?: 'auto' | 'manual'; side: 'top' | 'bottom'; ordinate: 'y' | 'z';
@@ -132,7 +132,7 @@ export function buildResultScene(model: CanonicalModel, rows: readonly ResultFie
   if(markers.some(marker=>[...marker.origin,...marker.position].some(v=>!Number.isFinite(v)||Math.abs(v)>1e30)))
     throw new Error('RESULT_SCALE_INVALID');
   const lines: ResultLine[] = [];
-  if (settings.mode!=='surface') {
+  if (settings.mode==='deformation' || settings.mode==='diagram') {
     const groups = new Map<string,ResultMarker[]>();
     for(const marker of markers){
       if(marker.row.location!=='member_station')continue;

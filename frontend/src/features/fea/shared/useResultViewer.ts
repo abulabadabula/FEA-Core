@@ -9,6 +9,7 @@ const defaults:ViewSettings={mode:'deformation',caseId:'',field:'nodal_translati
 export function viewFields(overview:ResultOverview|null,mode:ViewSettings['mode']):string[]{
   const values=[...new Set(overview?.summary.extrema.map(e=>e.field)??[])];
   const order=['member_force','member_moment','member_displacement','member_rotation','member_axial_stress'];
+  if(mode==='samples')return values.filter(f=>!f.startsWith('member_')&&!f.startsWith('shell_')&&!f.startsWith('plane_')&&f!=='nodal_translation');
   return mode==='deformation'?values.filter(f=>f==='nodal_translation'):values.filter(f=>mode==='diagram'?f.startsWith('member_'):f.startsWith('shell_')||f.startsWith('plane_')).sort((a,b)=>mode==='diagram'?order.indexOf(a)-order.indexOf(b):a.localeCompare(b));
 }
 export function viewComponents(overview:ResultOverview|null,settings:ViewSettings,dimension=3):string[]{
@@ -38,8 +39,8 @@ export function useResultViewer(project:string,identityKey:string,jobId:string|n
     if(Object.keys(patch).some(key=>key!=='scale'&&key!=='scaleMode'&&key!=='ordinate'))hide();
     setSettings(previous=>{
       const next={...previous,...patch};
-      if(patch.mode){next.field=viewFields(overview,next.mode)[0]??'';next.component=viewComponents(overview,next,revision?.canonical_model.dimension)[0]??'';}
-      else if(patch.field)next.component=viewComponents(overview,next,revision?.canonical_model.dimension)[0]??'';
+      if(patch.mode && patch.field===undefined)next.field=viewFields(overview,next.mode)[0]??'';
+      if((patch.mode || patch.field) && patch.component===undefined)next.component=viewComponents(overview,next,revision?.canonical_model.dimension)[0]??'';
       return next;
     });
   };

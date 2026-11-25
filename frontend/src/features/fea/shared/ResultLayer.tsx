@@ -29,10 +29,10 @@ export function ResultCaption({scene,oldResult}:{scene:ResultScene;oldResult:boo
   const deformation=scene.settings.mode==='deformation',unit=displayUnit(scene.unit);
   return <div aria-label="Frozen view legend" className="pointer-events-none absolute bottom-3 left-3 max-w-[90%] rounded border bg-white/95 p-2 text-xs text-slate-800">
     <p className="font-medium">{deformation?'Deflected shape':resultFieldLabel(scene.settings.field)}{oldResult?' · older revision':''} · {scene.settings.caseId}</p>
-    <p>{resultComponentLabel(scene.settings.component)} · actual values in {unit.label}{scene.range&&` · ${displayNumber(scene.range[0],unit.factor)} to ${displayNumber(scene.range[1],unit.factor)}`}</p>
+    <p>{resultComponentLabel(scene.settings.component, scene.settings.field)} · actual values in {unit.label}{scene.range&&` · ${displayNumber(scene.range[0],unit.factor)} to ${displayNumber(scene.range[1],unit.factor)}`}</p>
     {scene.settings.entity&&<p>Source selection: {scene.settings.entity}</p>}
-    <p aria-label="Canvas display scale">{deformation?deformationScaleLabel(scene):scene.settings.mode==='diagram'?`Positive ordinate: local ${scene.settings.ordinate} · ${scene.displayFactor.toPrecision(5)} m/${scene.unit}`:`${scene.settings.field==='shell_surface_stress'?scene.settings.side+' · ':''}raw integration points · no smoothing`}</p>
-    <p>Gray = saved original model · purple = result samples{deformation?' · drawing scale does not change result values':''}</p>
+    <p aria-label="Canvas display scale">{deformation?deformationScaleLabel(scene):scene.settings.mode==='diagram'?`Positive ordinate: local ${scene.settings.ordinate} · ${scene.displayFactor.toPrecision(5)} m/${scene.unit}`:scene.settings.mode==='samples'?'Raw values at saved object locations':`${scene.settings.field==='shell_surface_stress'?scene.settings.side+' · ':''}raw integration points · no smoothing`}</p>
+    <p>Gray = saved original model · colored points = result samples{deformation?' · drawing scale does not change result values':''}</p>
     <p>{deformation&&scene.settings.component==='vector'?'Pale to dark red = increasing displacement magnitude':'Red positive · blue negative'} · gray / hollow = n/a · select a sample for exact values</p>
   </div>;
 }
