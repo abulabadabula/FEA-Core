@@ -71,3 +71,20 @@ test('existing result delete API uses authenticated DELETE and accepts its empty
     assert.equal(calls.length,1);assert.equal(calls[0].options.method,'DELETE');assert.equal(calls[0].options.headers.get('Authorization'),'Bearer local-fixture-only');assert.equal(new URL(calls[0].url).pathname,'/api/v1/projects/project/results/result');
   } finally { globalThis.fetch = original; }
 });
+
+
+test('fresh-session discovery retains scoped jobs and prefers the selected revision result', async () => {
+  const h = harness();
+  const state = await h.service.inspect(new AbortController().signal, true, 'r2');
+  assert.deepEqual(state.jobs.map(j => j.job_id), ['b', 'a']);
+  assert.deepEqual(state.available.map(v => v.job.job_id), ['b']);
+  assert.equal(state.available[0].descriptor.revision_id, 'r2');
+  assert.deepEqual(h.calls.map(c => c[1]), ['b'], 'reuse the lock scan, no second history scan');
+});
+test('deleted results are skipped without dropping the task audit list', async () => {
+  const h = harness(); h.deleted.add('b');
+  const state = await h.service.inspect(new AbortController().signal, true, 'r2');
+  assert.deepEqual(state.jobs.map(j => j.job_id), ['b', 'a']);
+  assert.deepEqual(state.available.map(v => v.job.revision_id), ['r1']);
+  assert.ok(!state.available.some(v => v.job.revision_id === 'r2'));
+});

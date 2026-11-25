@@ -1,7 +1,8 @@
 import { APIError } from './api.ts';
 import type { FEAApi } from './api';
+import type { AnalysisJob, ResultDescriptor } from './contracts';
 
-export interface ModelResultState { active: number; results: string[]; unsupported: boolean }
+export interface ModelResultState { active: number; results: string[]; unsupported: boolean; jobs: AnalysisJob[]; available: { job: AnalysisJob; descriptor: ResultDescriptor }[] }
 export class ModelLockService {
   private api: FEAApi; private project: string; private model: string; private cloud: boolean;
   constructor(api: FEAApi, project: string, model: string, cloud: boolean) { this.api = api; this.project = project; this.model = model; this.cloud = cloud; }
@@ -9,7 +10,7 @@ export class ModelLockService {
     signal.throwIfAborted();
     signal.throwIfAborted(); return work();
   }
-  async inspect(signal: AbortSignal, firstResultOnly = false): Promise<ModelResultState> {
+  async inspect(signal: AbortSignal, firstResultOnly = false, preferredRevision?: string): Promise<ModelResultState> {
     const revisions = new Set<string>(), seen = new Set<string>(); let before: string | undefined;
     for (let page = 0; ; page++) {
       if (page >= 5) throw new Error('MODEL_LOCK_HISTORY_LIMIT');
@@ -28,7 +29,8 @@ export class ModelLockService {
       if (!value.next_cursor) break;
       if (seen.has(value.next_cursor)) throw new Error('API_CURSOR_STALLED'); seen.add(value.next_cursor); cursor = value.next_cursor;
     }
-    const result: ModelResultState = { active: jobs.filter(j => !['succeeded', 'failed', 'cancelled'].includes(j.state)).length, results: [], unsupported: false };
+    jobs.sort((a, b) => Number(b.revision_id === preferredRevision) - Number(a.revision_id === preferredRevision) || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+    const result: ModelResultState = { active: jobs.filter(j => !['succeeded', 'failed', 'cancelled'].includes(j.state)).length, results: [], unsupported: false, jobs, available: [] };
     for (const job of jobs) {
       if (job.state !== 'succeeded') continue;
       if ((job.kind ?? 'analysis') !== 'analysis') { if (!['result_export', 'spectrum_export'].includes(job.kind ?? '')) result.unsupported = true; continue; }
@@ -36,6 +38,7 @@ export class ModelLockService {
         const descriptor = await this.read(() => this.api.resultDescriptor(this.project, job.job_id, signal), signal);
         if (descriptor.job_id !== job.job_id || descriptor.revision_id !== job.revision_id || descriptor.plan_id !== job.plan_id) throw new Error('RESULT_BINDING_INVALID');
         if (!result.results.includes(descriptor.result_id)) result.results.push(descriptor.result_id);
+        result.available.push({ job, descriptor });
         if (firstResultOnly) break;
       } catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }
     }

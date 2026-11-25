@@ -129,18 +129,42 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const scrollBody = useRef<HTMLElement>(null);
   useEffect(() => { scrollBody.current?.scrollTo({ top: 0 }); }, [a.dialog?.view, a.dialog?.step, resultMode]);
   const results = a.dialog?.view === 'results';
+  const tasks = a.dialog?.view === 'tasks';
+  const analysis = !results && !tasks;
   const hasResults = !!(a.overview || a.modalOverview || [a.pdelta?.status, a.axial?.status, a.materialStatic?.status, a.directHistory?.status].some(value => value?.job.state === 'succeeded'));
   const running = !!a.session.jobId && (!a.job || !['succeeded', 'failed', 'cancelled'].includes(a.job.state));
-  const taskDirectory = <details className="rounded border p-3"><summary className="cursor-pointer">Previous tasks</summary>
+  const taskFeedback = a.job && <div role="status" className="space-y-1 rounded border p-2 break-all">
+
+      <h4 className="font-semibold">Task feedback</h4><p>{a.signal?.state ?? a.job.state} · {a.signal?.phase ?? a.job.phase ?? 'Waiting'}</p>
+
+      {running && <p>The request is being processed. You can close this window and return to this task; do not submit it again.</p>}
+      {a.job.state === 'succeeded' && !hasResults && <p>Computation finished. Loading result metadata…</p>}
+      {hasResults && a.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
+      <details><summary>Task details</summary><p>Job {a.job.job_id}</p><p>Revision {a.job.revision_id} · Attempts {a.job.attempt_count}</p></details>
+
+      {a.job.error_code && <p>{analysisErrorFeedback(a.job.error_code)}</p>}
+
+      {a.job.error_code === 'NUMERICAL_INSTABILITY' && <p>No stable stiffness solution. Check restraints, end releases and connectivity in this frozen revision. A successful result was not published.</p>}
+
+      <Button size="sm" variant="outline" disabled={a.busy} onClick={a.reconnect}>Refresh task status</Button>
+      {a.profile === 'cloud' && !['succeeded', 'failed', 'cancelled'].includes(a.job.state) && <Button size="sm" variant="outline" disabled={a.busy} onClick={a.redeliver}>Recover this task (no new submission)</Button>}
+      {!['succeeded', 'failed', 'cancelled'].includes(a.job.state) && <Button size="sm" variant="outline" disabled={a.busy} onClick={a.cancel}>Cancel job</Button>}
+
+    </div>;
+  const taskDirectory = <details open={tasks} className="rounded border p-3"><summary className="cursor-pointer">Previous tasks</summary>
     <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory()}>Restore server jobs</Button><Button size="sm" variant="outline" disabled={a.busy||!a.session.jobId} onClick={a.reconnect}>{a.profile === 'cloud' ? 'Refresh task status' : 'Reconnect events'}</Button></div>
 
+    {!!a.modelLock?.jobs.length && <ul aria-label="Saved model tasks" className="max-h-48 overflow-auto">{a.modelLock.jobs.map(item => <li key={item.job_id}><button type="button" className="mb-1 w-full rounded border p-2 text-left break-all" disabled={a.busy} onClick={() => void a.selectJob(item.job_id, item.state === 'succeeded')}>
+      {item.state} · {item.job_id}<br/>{item.revision_id === a.revision?.metadata.revision_id ? 'Current saved revision' : 'Historical revision'} · {item.revision_id}
+    </button></li>)}</ul>}
+    {tasks && !a.session.jobId && <p>Select a saved task to inspect its status or view its available results. No analysis is submitted.</p>}
     {a.history && <ul aria-label="Server jobs" className="max-h-40 overflow-auto">{a.history.items.filter(item => item.kind !== 'result_export' && item.kind !== 'spectrum_export' && item.kind !== 'modal_history').map(item => <li key={item.job_id}><button className="mb-1 w-full rounded border p-1 text-left break-all" disabled={a.busy} onClick={() => a.selectJob(item.job_id)}>{item.kind === 'response_spectrum' ? 'Spectrum · ' : item.kind === 'p_delta' ? 'EB second-order · ' : item.kind === 'unilateral_axial' ? 'Axial one-way · ' : ''}{item.state} · {item.job_id}</button></li>)}</ul>}
 
     {a.history?.next_cursor && a.history.items.length < 200 && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.loadHistory(true)}>More jobs</Button>}
 
     </details>;
   const resultContent = <>
-    {!hasResults && <div role="status" className="rounded border p-4"><p>{running ? 'Computation is still running. Results will be available after completion.' : 'No completed result is selected. Choose a completed task above, or run an analysis.'}</p><Button className="mt-3" size="sm" variant="outline" onClick={() => a.openAnalysis('submit')}>View task status</Button></div>}
+    {!hasResults && <div role="status" className="rounded border p-4"><p>{a.error ? 'Saved results could not be loaded. Inspect task status and retry.' : running && a.job ? 'Computation is still running. Results will be available after completion.' : a.session.jobId ? 'Loading saved result metadata…' : 'No completed result is selected. Open task status to choose a saved task.'}</p><Button className="mt-3" size="sm" variant="outline" onClick={a.openTasks}>View task status</Button></div>}
     {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis results</summary>
     <PDeltaControls mode="results" analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <DirectHistoryControls mode="results" analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
@@ -180,20 +204,20 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   return <Dialog open={a.open} onOpenChange={a.setOpen}>
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
       <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">
-        <DialogTitle>{results ? 'Analysis results' : 'Run analysis'}</DialogTitle>
-        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : 'Select cases and parameters, then run. Model checks, server saving, plan review and submission happen automatically.'}</DialogDescription>
+        <DialogTitle>{results ? 'Analysis results' : tasks ? 'Analysis tasks' : 'Run analysis'}</DialogTitle>
+        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : tasks ? 'Inspect saved tasks and open completed results without running another analysis.' : 'Select cases and parameters, then run. Model checks, server saving, plan review and submission happen automatically.'}</DialogDescription>
       </DialogHeader>
-      <section ref={scrollBody} aria-label={results ? 'Postprocessing' : 'Analysis workflow'} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 text-sm" aria-busy={a.busy}>
+      <section ref={scrollBody} aria-label={results ? 'Postprocessing' : tasks ? 'Task status' : 'Analysis workflow'} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 text-sm" aria-busy={a.busy}>
 
     {a.error && <p role="alert" className="break-all text-red-700">{a.error}</p>}
     {a.busy && <p role="status" className="rounded border bg-muted/40 p-3">{a.batch?.active ? 'Processing the case batch sequentially; no parallel submissions.' : 'Waiting for the backend response…'}</p>}
-    {!results && <>
+    {analysis && <>
     {!!diagnostics.errors.length && <ul aria-label="Analysis issues" className="space-y-2">{diagnostics.errors.map((issue, i) => <li key={`${issue.code}:${issue.pointer}:${i}`} className="rounded border border-red-300 p-2 break-all"><p>{issue.code}</p><p>{issueMessage(issue)}</p><p>{issue.pointer}</p><p>{issue.entity_ids?.join(', ')}</p>{a.issueTarget(issue) && <Button size="sm" variant="outline" onClick={() => locateIssue(issue)}>Inspect issue</Button>}</li>)}</ul>}
 
     {!!diagnostics.notices.length && <details className="rounded border p-2 text-muted-foreground"><summary className="cursor-pointer">Warnings and information ({diagnostics.notices.length})</summary>{!!diagnostics.unusedSections && <p className="mt-2">{diagnostics.unusedSections} unassigned library sections are retained. These warnings do not block saving or analysis.</p>}<ul aria-label="Analysis warnings" className="mt-2 space-y-2">{diagnostics.notices.map((issue, i) => <li key={`${issue.code}:${issue.pointer}:${i}`} className="break-all"><p>{issue.code}</p><p>{issueMessage(issue)}</p><p>{issue.pointer}</p></li>)}</ul></details>}
 
     </>}
-    {!results && <>
+    {analysis && <>
     <h3 className="font-semibold">Analysis settings</h3>
     {dimension===3&&<label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy||!!pending} onChange={e=>{setKind(e.target.value as 'linear_static'|'modal');setEngine('');}}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile==='cloud'}>Modal / normalized shapes{a.profile==='cloud'?' (local only)':''}</option></select></label>}
     {modal && <ModalRequestFields draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending || a.modelLock?.locked} nodes={modalNodes} patterns={modalPatterns}/>}
@@ -254,33 +278,17 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <AxialControls analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
 
     </details>}
-    {a.job && <div role="status" className="space-y-1 rounded border p-2 break-all">
-
-      <h4 className="font-semibold">Task feedback</h4><p>{a.signal?.state ?? a.job.state} · {a.signal?.phase ?? a.job.phase ?? 'Waiting'}</p>
-
-      {running && <p>The request is being processed. You can close this window and return to this task; do not submit it again.</p>}
-      {a.job.state === 'succeeded' && !hasResults && <p>Computation finished. Loading result metadata…</p>}
-      {hasResults && a.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
-      <details><summary>Task details</summary><p>Job {a.job.job_id}</p><p>Revision {a.job.revision_id} · Attempts {a.job.attempt_count}</p></details>
-
-      {a.job.error_code && <p>{analysisErrorFeedback(a.job.error_code)}</p>}
-
-      {a.job.error_code === 'NUMERICAL_INSTABILITY' && <p>No stable stiffness solution. Check restraints, end releases and connectivity in this frozen revision. A successful result was not published.</p>}
-
-      <Button size="sm" variant="outline" disabled={a.busy} onClick={a.reconnect}>Refresh task status</Button>
-      {a.profile === 'cloud' && !['succeeded', 'failed', 'cancelled'].includes(a.job.state) && <Button size="sm" variant="outline" disabled={a.busy} onClick={a.redeliver}>Recover this task (no new submission)</Button>}
-      {!['succeeded', 'failed', 'cancelled'].includes(a.job.state) && <Button size="sm" variant="outline" disabled={a.busy} onClick={a.cancel}>Cancel job</Button>}
-
-    </div>}
+    {taskFeedback}
 
     {dimension === 3 && modal && a.job?.kind === 'analysis' && <SpectrumWaitingControls parent={a.job} definitions={spectrumDefinitions} blocked={a.busy || a.dirty || a.oldResult || modalChanged || (!!a.plan && a.plan.plan.plan_id !== a.job.plan_id) || (!!a.revision && a.revision.metadata.revision_id !== a.job.revision_id)} selectedId={a.session.waitingSpectrumJobId} onOpen={id => { void a.selectJob(id); }}/>}
 
     </>}
+    {tasks && taskFeedback}
     {taskDirectory}
     {results && resultContent}
       </section>
       <footer className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-t bg-muted/30 px-6 py-3">
-        <span className="text-xs text-muted-foreground">{running ? 'Task in progress · closing does not cancel it' : results ? 'Results belong to the saved revision' : 'Submitting uses the existing free-tier limits'}</span>
+        <span className="text-xs text-muted-foreground">{running ? 'Task in progress · closing does not cancel it' : results ? 'Results belong to the saved revision' : tasks ? 'Viewing saved tasks does not submit an analysis' : 'Submitting uses the existing free-tier limits'}</span>
         <div className="flex gap-2">
           {!results && <Button size="sm" variant="outline" disabled={!!a.modelLock&&!a.modelLock.hasResults} onClick={a.openResults}>View results</Button>}
           {results && <Button size="sm" variant="outline" onClick={() => a.openAnalysis()}>Run analysis</Button>}
