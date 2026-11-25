@@ -33,10 +33,10 @@ try{
   await page.waitForFunction(()=>Object.keys(window.__runServer().jobs).length===2);
   await page.getByRole('button',{name:'Choose result data',exact:true}).waitFor();
   assert.equal(await page.getByRole('button',{name:'Run Analysis',exact:true}).isDisabled(),true);
-  let state=await page.evaluate(()=>window.__runServer());assert.equal(state.saves,1);assert.equal(state.creates,1);assert.equal(state.requests.length,2);assert.equal(new Set(state.requests.map(r=>r.key)).size,2);
+  let state=await page.evaluate(()=>window.__runServer());assert.equal(state.saves,1);assert.equal(state.creates,1);assert.equal(state.preparations,1);assert.equal(state.frozenReads??0,0);assert.equal(state.requests.length,2);assert.equal(new Set(state.requests.map(r=>r.key)).size,2);
   checks.push(`${dimension}D one click saves once, reviews and submits both cases, and locks editing during and after the run`);
   await page.getByLabel('Analysis log',{exact:true}).locator('summary').click();
-  const log=await page.getByLabel('Analysis process entries',{exact:true}).innerText();for(const text of ['Local checks passed','Revision published','read-back verified','Analysis plan accepted','All selected cases completed'])assert.ok(log.includes(text),text);
+  const log=await page.getByLabel('Analysis process entries',{exact:true}).innerText();for(const text of ['Local checks passed','Snapshot committed','input hash verified','Analysis plan accepted','All selected cases completed'])assert.ok(log.includes(text),text);
   await page.screenshot({path:path.join(output,`${dimension}d-analysis-log.png`),fullPage:true});
   checks.push(`${dimension}D logs local checks, server save acknowledgement, verified input, solver limits and terminal task feedback`);
   await page.getByRole('contentinfo').getByRole('button',{name:'Close',exact:true}).click();

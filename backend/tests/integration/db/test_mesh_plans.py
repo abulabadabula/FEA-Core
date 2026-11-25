@@ -4,6 +4,7 @@ import json
 from contextlib import contextmanager
 from uuid import UUID, uuid4
 
+import httpx
 import pytest
 from sqlalchemy import func, select, update
 
@@ -31,6 +32,20 @@ from tests.numerical.meshing.test_generation import source
 from tests.numerical.plane2d.test_production import plan_input
 
 pytestmark = [pytest.mark.postgres, pytest.mark.windows_process]
+
+
+def sdk_transport(client):
+    # Use TestClient's public API: its private stream protocol can belong to a
+    # different httpx compatibility implementation than the SDK's httpx version.
+    def send(request):
+        response = client.request(
+            request.method, str(request.url), headers=request.headers, content=request.content
+        )
+        return httpx.Response(
+            response.status_code, headers=response.headers, content=response.content
+        )
+
+    return httpx.MockTransport(send)
 
 
 def publish(http, pipeline, value=None, settings=None):
@@ -128,7 +143,7 @@ def test_real_sdk_mesh_plan_consumes_original_revision_and_frozen_input(
     with FEAClient(
         "http://127.0.0.1",
         headers[0]["Authorization"].split(" ", 1)[1],
-        transport=client._transport,
+        transport=sdk_transport(client),
     ) as sdk:
         published = sdk.publish_mesh(project, UUID(revision), MeshSettings.model_validate(settings))
         body = dict(
@@ -298,7 +313,7 @@ def test_boundary_mesh_installed_worker_original_member_queries(
     with FEAClient(
         "http://127.0.0.1",
         headers[0]["Authorization"].split(" ", 1)[1],
-        transport=client._transport,
+        transport=sdk_transport(client),
     ) as sdk:
         published = sdk.publish_mesh(project, UUID(revision), settings)
         selected = plan_input(

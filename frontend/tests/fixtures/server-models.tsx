@@ -50,10 +50,11 @@ const api = {
     return value;
   },
   createModel: async () => { calls.creates++; throw new Error('MUST_REUSE_LOADED_MODEL'); },
-  saveRevision: async (project, binding, source, profile) => {
+  saveSnapshot: async (project, binding, source, profile) => {
     calls.saves.push({ project, binding: structuredClone(binding), source, profile });
-    const revision = revisions.get(binding.branch.head_revision_id);
-    return { revision: revision.metadata, branch: binding.branch, etag: binding.etag };
+    const revision=structuredClone(revisions.get(binding.branch.head_revision_id));
+    revision.source_document=source;revision.metadata.source_hash='sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(source))),b=>b.toString(16).padStart(2,'0')).join('');
+    return {binding,revision,reused:true};
   },
   submit: async () => { calls.submitted++; throw new Error('NO_SOLVING_IN_FIXTURE'); },
 };

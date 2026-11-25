@@ -1795,8 +1795,11 @@
       "additionalProperties": false,
       "properties": {
         "isolation": {
-          "const": "windows-job-object/1",
           "default": "windows-job-object/1",
+          "enum": [
+            "windows-job-object/1",
+            "vercel-sandbox-linux/1"
+          ],
           "title": "Isolation",
           "type": "string"
         },

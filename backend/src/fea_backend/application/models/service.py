@@ -1,8 +1,8 @@
 import json
 from datetime import UTC, datetime
 from decimal import Decimal
-from typing import Protocol, cast
-from uuid import UUID
+from typing import Literal, Protocol, cast
+from uuid import NAMESPACE_URL, UUID, uuid5
 
 from pydantic import JsonValue, ValidationError
 
@@ -18,11 +18,13 @@ from fea_backend.domain.publication import (
     ReadinessReport,
     RevisionComparison,
     RevisionDetail,
+    RevisionMetadata,
     RevisionPage,
     SavedDraft,
+    SavedSnapshot,
 )
 from fea_backend.domain.security import AuthenticatedIdentity
-from fea_backend.domain.serialization import canonical_bytes, content_hash
+from fea_backend.domain.serialization import canonical_bytes, content_hash, digest
 from fea_backend.domain.validation import reference_issues
 from fea_backend.errors import BackendError
 from fea_backend.preprocessing.importers.frontend import (
@@ -212,7 +214,7 @@ class ModelService:
             imported = import_document(source, profile)
             model, issues, mapping = imported.canonical_model, imported.issues, imported.mapping
         structural = model is not None and not any(i.severity == "error" for i in issues)
-        deep = "not_available"
+        deep: Literal["not_available", "checked"] = "not_available"
         if structural and model is not None and self.validator is not None:
             # Deep-check pointers use the canonical ordering actually persisted in the revision.
             validation_model = load_canonical(json.loads(canonical_bytes(model))["model"])
@@ -381,6 +383,131 @@ class ModelService:
             )
             uow.commit()
             return result
+
+    def save_snapshot(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        branch_id: UUID,
+        source: bytes,
+        source_profile: str,
+        base_revision_id: UUID | None,
+        *,
+        if_match: str | None,
+    ) -> SavedSnapshot:
+        """Commit the exact editor input once, without an intermediate mutable draft.
+
+        A deterministic, caller-scoped ID permits replay of a lost acknowledgement,
+        but only while that snapshot is still the branch head. No revision is overwritten.
+        """
+        if len(source) > 1_048_576:
+            raise BackendError("INPUT_TOO_LARGE", "Snapshot source exceeds 1 MiB")
+        scope = self._scope(identity, project_id, write=True)
+        revision_id = uuid5(
+            NAMESPACE_URL,
+            json.dumps(
+                [
+                    str(scope.tenant_id),
+                    str(project_id),
+                    str(identity.principal_id),
+                    str(branch_id),
+                    str(base_revision_id),
+                    source_profile,
+                    digest(source),
+                ]
+            ),
+        )
+        with self.work(scope) as uow:
+            branch = uow.branches.get(branch_id)
+            stored_model = uow.models.get(branch.model_id)
+            if branch.head_revision_id is not None:
+                head = uow.revisions.get(scope, branch.head_revision_id)
+                metadata = uow.revisions.describe(branch.head_revision_id)
+                replay = (
+                    branch.head_revision_id == revision_id
+                    and metadata.created_by == identity.principal_id
+                    and metadata.base_revision_id == base_revision_id
+                )
+                if not replay:
+                    require_etag(if_match, "branch", branch_id, branch.version)
+                    if branch.head_revision_id != base_revision_id:
+                        raise BackendError("PRECONDITION_FAILED", "Branch base changed")
+                if head.source_json == source and metadata.source_profile == source_profile:
+                    return SavedSnapshot(
+                        binding=CreatedModel(
+                            model=stored_model,
+                            branch=branch,
+                            etag=etag("branch", branch_id, branch.version),
+                        ),
+                        revision=self._snapshot_detail(
+                            metadata, head.source_json, head.canonical_json
+                        ),
+                        reused=True,
+                    )
+            else:
+                require_etag(if_match, "branch", branch_id, branch.version)
+                if base_revision_id is not None:
+                    raise BackendError("PRECONDITION_FAILED", "Branch base changed")
+        document, model, report, mapping = self._prepare(source, source_profile)
+        if model is None or not report.structurally_valid:
+            raise BackendError(
+                "REVISION_INPUT_INVALID", "Complete structural input required", issues=report.issues
+            )
+        if model.dimension != stored_model.dimension:
+            raise BackendError("DIMENSION_INVALID", "Source and model dimensions differ")
+        scope = self.authorization.revalidate(identity, project_id, "model:write")[1]
+        with self.work(scope) as uow:
+            current = uow.branches.get(branch_id)
+            require_etag(if_match, "branch", branch_id, current.version)
+            if current.head_revision_id != base_revision_id:
+                raise BackendError("PRECONDITION_FAILED", "Branch base changed")
+            snapshot = uow.revisions.add(
+                current.model_id,
+                branch_id,
+                source,
+                model,
+                source_profile=source_profile,
+                revision_id=revision_id,
+                base_revision_id=base_revision_id,
+                publication_metadata={
+                    "mapping": [[a, b] for a, b in mapping],
+                    "validation": report.model_dump(mode="json"),
+                    "provenance": {
+                        "publication_version": "direct-snapshot/1",
+                        "principal_id": str(identity.principal_id),
+                    },
+                },
+            )
+            current = uow.branches.compare_and_set_head(
+                branch_id, current.version, base_revision_id, revision_id
+            )
+            detail = self._snapshot_detail(
+                uow.revisions.describe(revision_id), snapshot.source_json, snapshot.canonical_json
+            )
+            uow.commit()
+            return SavedSnapshot(
+                binding=CreatedModel(
+                    model=stored_model,
+                    branch=current,
+                    etag=etag("branch", branch_id, current.version),
+                ),
+                revision=detail,
+            )
+
+    @staticmethod
+    def _snapshot_detail(
+        metadata: RevisionMetadata, source: bytes, canonical: bytes
+    ) -> RevisionDetail:
+        document = parse_source_document(source)
+        library = document.get("library", {})
+        if not isinstance(library, dict):
+            raise BackendError("PROPERTY_LIBRARY_INVALID", "Property library must be an object")
+        return RevisionDetail(
+            metadata=metadata,
+            source_document=source.decode("utf-8"),
+            canonical_model=load_canonical(json.loads(canonical)["model"]),
+            library_snapshot=library,
+        )
 
     def get_revision(
         self, identity: AuthenticatedIdentity, project_id: UUID, revision_id: UUID

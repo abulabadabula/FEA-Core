@@ -1,5 +1,6 @@
 """M06 HTTP adapter. Services own authorization, normalization and transactions."""
 
+from time import perf_counter
 from typing import Annotated, Literal
 from uuid import UUID
 
@@ -9,7 +10,10 @@ from pydantic import Field
 from fea_backend.api.dependencies.security import current_identity
 from fea_backend.application.models.service import ModelService, etag
 from fea_backend.application.projects.service import ProjectService
-from fea_backend.domain.models import Contract
+from fea_backend.domain.compilation import CompileSettings, PrescribedDisplacement
+from fea_backend.domain.mesh import MeshSettings, PublishedMesh
+from fea_backend.domain.mesh_binding import MeshSelection
+from fea_backend.domain.models import Contract, Issue
 from fea_backend.domain.persistence import Branch, Project, StoredModel
 from fea_backend.domain.publication import (
     CreatedModel,
@@ -19,7 +23,9 @@ from fea_backend.domain.publication import (
     RevisionDetail,
     RevisionPage,
     SavedDraft,
+    SavedSnapshot,
 )
+from fea_backend.domain.queries import FrozenPlan
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
 
@@ -69,6 +75,22 @@ class PublishInput(SourceInput):
 class HeadInput(Contract):
     revision_id: UUID
     base_revision_id: UUID | None
+
+
+class PreparationInput(SourceInput):
+    case_ids: tuple[str, ...] = Field(min_length=1, max_length=5)
+    engine: str = Field(default="", max_length=200)
+    prescribed: tuple[PrescribedDisplacement, ...] = Field(default=(), max_length=6000)
+
+
+class PreparedAnalysis(Contract):
+    snapshot: SavedSnapshot
+    plans: tuple[FrozenPlan, ...] = ()
+    mesh: PublishedMesh | None = None
+    error_code: str | None = None
+    trace_id: str | None = None
+    issues: tuple[Issue, ...] = ()
+    timings_ms: dict[str, float]
 
 
 def models(request: Request) -> ModelService:
@@ -271,6 +293,122 @@ def get_revision(
     project_id: UUID, revision_id: UUID, identity: Identity, service: Models
 ) -> RevisionDetail:
     return service.get_revision(identity, project_id, revision_id)
+
+
+@router.post("/projects/{project_id}/branches/{branch_id}/snapshots")
+def save_snapshot(
+    project_id: UUID,
+    branch_id: UUID,
+    body: SourceInput,
+    identity: Identity,
+    service: Models,
+    response: Response,
+    if_match: Match = None,
+) -> SavedSnapshot:
+    result = service.save_snapshot(
+        identity,
+        project_id,
+        branch_id,
+        body.source(),
+        body.source_profile,
+        body.base_revision_id,
+        if_match=if_match,
+    )
+    response.headers["ETag"] = result.binding.etag
+    response.headers["Cache-Control"] = "private, no-store"
+    return result
+
+
+@router.post("/projects/{project_id}/branches/{branch_id}/analysis-preparation")
+def prepare_analysis(
+    project_id: UUID,
+    branch_id: UUID,
+    body: PreparationInput,
+    request: Request,
+    identity: Identity,
+    service: Models,
+    response: Response,
+    if_match: Match = None,
+) -> PreparedAnalysis:
+    """Prepare input and all selected cases. Never submits or allocates computation."""
+    from fea_backend.api.analysis_plans import plan_service
+    from fea_backend.api.meshing import bounded_settings, meshing
+    from fea_backend.application.analysis_plans.static_request import static_request
+
+    if len(set(body.case_ids)) != len(body.case_ids):
+        raise BackendError("PLAN_REQUEST_INVALID", "Duplicate case selection")
+    planner = plan_service(request)
+    planner.authorization.require(identity, project_id, "analysis:submit")
+    start = perf_counter()
+    snapshot = service.save_snapshot(
+        identity,
+        project_id,
+        branch_id,
+        body.source(),
+        body.source_profile,
+        body.base_revision_id,
+        if_match=if_match,
+    )
+    timings = {"snapshot": (perf_counter() - start) * 1000}
+    mesh = None
+    try:
+        model = snapshot.revision.canonical_model
+        capabilities = tuple(a.capabilities for a in planner.registry.available())
+        inputs = [
+            static_request(model, capabilities, case_id, body.engine, body.prescribed)
+            for case_id in body.case_ids
+        ]
+        if planner.request_policy is not None:
+            planner.request_policy(model, inputs[0])
+        settings = model.metadata.get("mesh_settings")
+        openings = any(e.kind == "surface" and e.openings for e in model.elements)
+        if settings is not None or openings:
+            if settings is None:
+                raise BackendError("MESH_SETTINGS_REQUIRED", "Define mesh settings for openings")
+            start = perf_counter()
+            mesh = meshing(request).publish(
+                identity,
+                project_id,
+                snapshot.revision.metadata.revision_id,
+                bounded_settings(MeshSettings.model_validate(settings), request),
+            )
+            timings["mesh"] = (perf_counter() - start) * 1000
+        start = perf_counter()
+        requests = []
+        for value in inputs:
+            if mesh is not None:
+                value = value.model_copy(
+                    update={
+                        "settings": value.settings.model_copy(
+                            update={
+                                "mesh": MeshSelection(
+                                    artifact_id=mesh.artifact.artifact_id, mesh_hash=mesh.mesh_hash
+                                ),
+                                "compiler": CompileSettings(
+                                    prescribed_displacements=body.prescribed
+                                ),
+                            }
+                        )
+                    }
+                )
+            requests.append(value)
+        plans = planner.create_many(identity, project_id, snapshot.revision, tuple(requests))
+        timings["plans"] = (perf_counter() - start) * 1000
+        result = PreparedAnalysis(snapshot=snapshot, plans=plans, mesh=mesh, timings_ms=timings)
+    except BackendError as exc:
+        # The model save succeeded even if a solver/mesh check failed. Return that
+        # acknowledgement so edits never lose their current branch binding.
+        result = PreparedAnalysis(
+            snapshot=snapshot,
+            mesh=mesh,
+            error_code=exc.code,
+            issues=exc.issues[:32],
+            trace_id=getattr(request.state, "trace_id", None),
+            timings_ms=timings,
+        )
+    response.headers["Cache-Control"] = "private, no-store"
+    response.headers["ETag"] = snapshot.binding.etag
+    return result
 
 
 @router.get("/projects/{project_id}/models/{model_id}/revisions")

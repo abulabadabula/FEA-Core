@@ -13,6 +13,7 @@ import type {
   ResultSlice, RevisionDetail, SavedDraft, ValidationReport, ErrorIssue, SolverCapabilities, PlanPreview,
   ExportRequest, ExportStatus, ArtifactRef,
   RuntimeReadiness, RevisionPage,
+  SavedSnapshot, PreparedAnalysis, PrescribedDisplacement,
   ModalReferenceQuery, ModalContext, ModalContributionPage, ModalContributionQuery, ModalOverview, ModalShapePage, ModalShapeQuery, ModalGeometryOverview,
   ResultDescriptor,
   SpectrumDependencyQuery, SpectrumDependencyReview,
@@ -119,12 +120,12 @@ export class FEAApi {
     } catch { /* Error payloads are never displayed or logged. */ }
     throw new APIError(code, response.status, response.headers.get('X-Request-ID') ?? undefined, issues);
   }
-  async json<T>(path: string, options: RequestInit = {}): Promise<T> {
+  async json<T>(path: string, options: RequestInit = {}, timeoutMs = 15000): Promise<T> {
     const controller = new AbortController();
     const aborted = () => controller.abort(options.signal?.reason);
     if (options.signal?.aborted) aborted();
     options.signal?.addEventListener('abort', aborted, { once: true });
-    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), 15000);};
+    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs);};
     try {
       const response = await this.check(await this.request(path, { ...options, signal: controller.signal },start));
       if (response.status === 204) return undefined as T;
@@ -197,6 +198,16 @@ export class FEAApi {
     onDraft?.({ id: draft.draft.draft_id, etag: draft.etag });
     await beforePublish?.();
     return this.post(path + '/revisions', { ...input, draft_id: draft.draft.draft_id, draft_etag: draft.etag }, { signal, headers: { 'If-Match': binding.etag } });
+  }
+  saveSnapshot(project:string,binding:CreatedModel,source:string,profile:string,signal?:AbortSignal):Promise<SavedSnapshot>{
+    return this.post(this.root(project)+`/branches/${binding.branch.branch_id}/snapshots`,
+      {source_document:source,source_profile:profile,base_revision_id:binding.branch.head_revision_id},
+      {signal,headers:{'If-Match':binding.etag}});
+  }
+  prepareAnalysis(project:string,binding:CreatedModel,source:string,profile:string,ids:string[],engine:string,prescribed:PrescribedDisplacement[],signal?:AbortSignal):Promise<PreparedAnalysis>{
+    return this.json(this.root(project)+`/branches/${binding.branch.branch_id}/analysis-preparation`,
+      {method:'POST',signal,headers:{'If-Match':binding.etag,'Content-Type':'application/json'},
+       body:JSON.stringify({source_document:source,source_profile:profile,base_revision_id:binding.branch.head_revision_id,case_ids:ids,engine,prescribed})},30000);
   }
   revision(project: string, revision: string, signal?: AbortSignal): Promise<RevisionDetail> {
     return this.json(this.root(project) + `/revisions/${revision}`, { signal });

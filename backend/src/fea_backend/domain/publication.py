@@ -75,6 +75,12 @@ class SavedDraft(Contract):
     validation: ReadinessReport
 
 
+class SavedSnapshot(Contract):
+    binding: CreatedModel
+    revision: RevisionDetail
+    reused: bool = False
+
+
 class ProjectPage(Contract):
     items: tuple[Project, ...]
     next_offset: int | None

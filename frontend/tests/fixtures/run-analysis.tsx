@@ -11,6 +11,7 @@ import { emptyModel } from '../../src/features/fea3d/model';
 import { serializeModel2D } from '../../src/features/fea2d/model';
 import { defaultDefinitions2D } from '../../src/features/fea2d/definitions';
 import { APIError } from '../../src/lib/backend/api';
+import { buildStaticPlan } from '../../src/lib/backend/staticPlan';
 import { staticCaseData, caseFixtureId as id } from './static-case-data.mjs';
 import fixtures from '../../../backend/examples/native-completion/R09/native-viewer-fixtures.json';
 import '../../src/index.css';
@@ -26,19 +27,42 @@ const planar={version:1,nodes:[{id:1,x:0,y:0,restraints:{ux:true,uy:true,rz:true
 const spatial={...emptyModel(),patterns:defs.patterns,loadCases:defs.loadCases,nodes:[{id:1,x:0,y:0,z:0,restraints:['UX','UY','UZ','RX','RY','RZ']},{id:2,x:4,y:0,z:0,restraints:[]}],frames:[{id:1,nodes:[1,2],sectionId:store.getState().properties.sections[0].id,rotation:0,releasesI:[],releasesJ:[]}]};
 const source=dimension===2?serializeModel2D(planar):JSON.stringify({format:'Test-PDF 3D Preprocessor',units:{force:'kN',length:'m'},model:spatial,library:store.getState().properties});
 Object.assign(f.revision.metadata,{model_id:id(90),branch_id:id(91)});f.revision.source_document=read().source??source;
-const binding={model:{model_id:id(90),project_id:f.project,dimension,name:'Run fixture'},branch:{branch_id:id(91),model_id:id(90),name:'main',head_revision_id:f.revision.metadata.revision_id,version:1},etag:'"branch:fixture:1"'};
+const binding={model:{model_id:id(90),project_id:f.project,dimension,name:'Run fixture'},branch:{branch_id:id(91),model_id:id(90),name:'main',head_revision_id:null,version:0},etag:'"branch:fixture:0"'};
 const descriptor=f.api.resultDescriptor;
 const baseRevision=structuredClone(f.revision);
+async function snapshotSave(_p,b,text,_profile,signal){
+  if(window.__holdSave)await new Promise(resolve=>{window.__releaseSave=resolve;});
+  signal.throwIfAborted();if(window.__denySave)throw new APIError('AUTH_FORBIDDEN',403);
+  const s=read();s.snapshotRequests??=[];s.snapshotRequests.push({source:text});
+  if(s.concurrentHead)throw new APIError('PRECONDITION_FAILED',412,'local-head-concurrency');
+  let value=s.publication;
+  if(!value||s.source!==text){
+    s.saves++;s.source=text;f.revision=structuredClone(baseRevision);
+    if(versioned)f.revision.metadata.revision_id=id(110+s.saves);
+    f.revision.metadata.provenance={publication_version:'direct-snapshot/1'};f.revision.metadata.source_profile=_profile;
+    f.revision.metadata.source_hash='sha256:'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text))),v=>v.toString(16).padStart(2,'0')).join('');
+    f.revision.source_document=text;
+    binding.branch={...b.branch,head_revision_id:f.revision.metadata.revision_id,version:s.saves};binding.etag=`"branch:${binding.branch.branch_id}:${s.saves}"`;
+    s.revisions??={};s.revisions[f.revision.metadata.revision_id]=structuredClone(f.revision);
+    value={binding:structuredClone(binding),revision:structuredClone(f.revision),reused:false};s.publication=value;
+  }else{value={...value,reused:true};f.revision=structuredClone(value.revision);}
+  for(const r of f.records){r.job.revision_id=f.revision.metadata.revision_id;r.overview.revision_id=f.revision.metadata.revision_id;r.manifest.revision_id=f.revision.metadata.revision_id;r.descriptor.revision_id=f.revision.metadata.revision_id;}
+  write(s);
+  if(window.__staleReadback)return {...value,revision:Object.values(s.revisions)[0]};
+  return structuredClone(value);
+}
 Object.assign(f.api,{
   createModel:async()=>{const s=read();s.creates++;write(s);return binding;},
-  saveRevision:async(_p,b,text,_profile,signal,_draft,onDraft)=>{
-    if(window.__holdSave)await new Promise(resolve=>{window.__releaseSave=resolve;});
-    signal.throwIfAborted();
-    if(window.__denySave)throw new APIError('AUTH_FORBIDDEN',403);
-    const s=read();s.saves++;s.source=text;
-    if(versioned){f.revision=structuredClone(baseRevision);f.revision.metadata.revision_id=id(110+s.saves);binding.branch={...binding.branch,head_revision_id:f.revision.metadata.revision_id,version:s.saves};binding.etag=`branch:${s.saves}`;s.revisions??={};s.revisions[f.revision.metadata.revision_id]={...structuredClone(f.revision),source_document:text};for(const r of f.records){r.job.revision_id=f.revision.metadata.revision_id;r.overview.revision_id=f.revision.metadata.revision_id;r.manifest.revision_id=f.revision.metadata.revision_id;r.descriptor.revision_id=f.revision.metadata.revision_id;}}
-    write(s);f.revision.source_document=text;onDraft?.({id:id(92),etag:'draft:1'});
-    return {revision:f.revision.metadata,branch:binding.branch,etag:binding.etag};
+  saveRevision:async()=>{throw new Error('OLD_DRAFT_PROTOCOL_FORBIDDEN');},
+  saveSnapshot:snapshotSave,
+  prepareAnalysis:async(p,b,text,profile,ids,engine,prescribed,signal)=>{
+    const s=read();s.preparations=(s.preparations??0)+1;write(s);
+    const snapshot=await snapshotSave(p,b,text,profile,signal);
+    try{
+      const caps=await f.api.capabilities(p,signal),plans=[];
+      for(const id of ids)plans.push(await f.api.plan(p,snapshot.revision.metadata.revision_id,buildStaticPlan(snapshot.revision.canonical_model,caps,id,engine,prescribed),signal));
+      return {snapshot,plans,timings_ms:{snapshot:3,plans:4}};
+    }catch(error){if(!(error instanceof APIError))throw error;return {snapshot,plans:[],timings_ms:{snapshot:3},error_code:error.code,issues:error.issues,trace_id:error.traceId};}
   },
   revision:async(_p,revision)=>{const value=versioned?read().revisions?.[revision]:f.revision;if(window.__staleReadback&&versioned){const all=Object.values(read().revisions??{});return all[0];}return structuredClone(value);},
   capabilities:async()=>[{engine:dimension===3?'native-3d':'native-2d',engine_version:'0.1.0',adapter_version:'local-ui',verified_rules:[]}],
@@ -52,7 +76,7 @@ Object.assign(f.api,{
     if(window.__stalePlan&&versioned)value.plan.revision_id=Object.keys(read().revisions)[0];
     const s=read();s.plans[value.plan.plan_id]=value;write(s);return value;
   },
-  frozenPlan:async(_p,plan)=>read().plans[plan],
+  frozenPlan:async(_p,plan)=>{const s=read();s.frozenReads=(s.frozenReads??0)+1;write(s);return s.plans[plan];},
   submit:async(_p,plan,key)=>{
     const s=read();s.requests.push({key,plan:plan.plan.plan_id});const record=f.records.find(r=>r.job.plan_id===plan.plan.plan_id);
     if(!s.jobs[key])s.jobs[key]={...record.job,state:window.__failTask?'failed':'succeeded',error_code:window.__failTask?'NUMERICAL_INSTABILITY':undefined};

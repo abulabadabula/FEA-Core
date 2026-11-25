@@ -81,13 +81,14 @@ export function useStaticBatch(context: Context) {
     if (!revision || revision.source_document !== current.source || batch && revision.metadata.revision_id !== batch.revisionId) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
     if (typeof document !== 'undefined' && document.hidden) throw new APIError('BATCH_TAB_HIDDEN');
   }
-  async function executeBatch(batch: StaticBatch, choice: string, signal: AbortSignal, prepared?: RevisionDetail) {
+  async function executeBatch(batch: StaticBatch, choice: string, signal: AbortSignal, prepared?: RevisionDetail, freshPlans: FrozenPlan[] = []) {
+    const reviewed=new Map(freshPlans.map(value=>[value.plan.plan_id,value]));
     const progress=(id:string,state:string,phase?:string|null,error?:string|null)=>{assertIdentity();latest.current.onProgress?.(id,state,phase,error);};
     return runStaticBatch(batch, {
         project: context.project, signal, interval: context.cloud ? CLOUD_BATCH_SUBMISSION_INTERVAL : 0, now: Date.now,
         assertIdentity, assertCurrentSource: () => { assertCurrentSource(batch, prepared); if (choice !== batch.choice) throw new APIError('BATCH_SELECTION_CHANGED'); },
         save: next => persist(next, batch.id),
-        plan: async (id, s) => {await latest.current.beforeRequest?.(false,s);return context.api.frozenPlan(context.project,id,s);},
+        plan: async (id, s) => {const fresh=reviewed.get(id);if(fresh){reviewed.delete(id);return fresh;}await latest.current.beforeRequest?.(false,s);return context.api.frozenPlan(context.project,id,s);},
         submit: async (plan, key, s) => {await latest.current.beforeRequest?.(true,s);assertIdentity();s.throwIfAborted();const value=await context.api.submit(context.project,plan,key,s);progress(value.job_id,value.state,value.phase,value.error_code);return value;},
         job: async (id, s) => {const value=await context.api.job(context.project,id,s);progress(id,value.state,value.phase,value.error_code);return value;},
         watch: (id, after, s, onJob, onSequence) => watchJob(context.api, context.project, id, { pollOnly: context.cloud, after, signal: s, onEvent: event => progress(id,event.state,event.phase), onStatus: value=>{onJob(value);progress(id,value.state,value.phase,value.error_code);}, onSequence }),
@@ -130,18 +131,18 @@ export function useStaticBatch(context: Context) {
       latest.current.assertAvailable();
       return executeBatch(batch, choice, signal);
     }),
-    execute: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], prepare: (signal: AbortSignal) => Promise<RevisionDetail>) => operate(async (old, signal) => {
+    execute: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], prepare: (signal: AbortSignal) => Promise<RevisionDetail | {revision:RevisionDetail;plans:FrozenPlan[]}>) => operate(async (old, signal) => {
       selectedBatchCases(ids);
       if (!canReplaceBatch(old)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
       latest.current.assertAvailable();
-      const prepared = await prepare(signal);
+      const response = await prepare(signal), prepared='metadata' in response?response:response.revision;
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
-      const plans = await latest.current.reviewPlans(ids, engine, prescribed, signal, prepared);
+      const plans = 'metadata' in response?await latest.current.reviewPlans(ids, engine, prescribed, signal, prepared):response.plans;
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
       if(plans.some(value=>value.plan.revision_id!==prepared.metadata.revision_id||value.plan.revision_hash!==prepared.metadata.content_hash))throw new APIError('PLAN_INPUT_BINDING_INVALID');
       const batch = createStaticBatch(context.scope, staticBatchChoice(ids, engine, prescribed), ids, plans);
       persist(batch, old?.id ?? null);
-      return executeBatch(batch, batch.choice, signal, prepared);
+      return executeBatch(batch, batch.choice, signal, prepared, plans);
     }),
     pause: () => request.current?.abort(),
     clear: () => operate(async batch => {

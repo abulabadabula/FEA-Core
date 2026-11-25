@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { checkSavedSnapshot } from '@/lib/backend/snapshot';
 import type { AnalysisLogEntry } from './AnalysisLog';
 import { useStaticResultData } from './useStaticResultData';
 import { useStaticCaseResults } from './useStaticCaseResults';
@@ -240,32 +241,50 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     return () => controller.abort();
   }, [api, project, session.jobId, dimension, commit, watchEpoch, analysisScope, identityReady]);
 
-  async function saveInput(signal:AbortSignal):Promise<RevisionDetail> {
-    const text=sourceRef.current, scope=analysisScope;
-    const verify=()=>{signal.throwIfAborted();if(logScope.current!==scope)throw new APIError('ANALYSIS_IDENTITY_CHANGED');if(sourceRef.current!==text)throw new APIError('SAVE_CURRENT_EDITS_FIRST');};
-    verify();
-    const saved=latestRevision.current;
-    if(saved && saved.source_document===text && saved.metadata.revision_id===current.current.revisionId && saved.metadata.model_id===current.current.binding?.model.model_id && !current.current.draft) {
-      appendLog('Save', 'Current input is already saved on the server.', `Revision: ${saved.metadata.revision_id}`);
-      return saved;
-    }
-    setRunStage('Saving model'); appendLog('Save','Saving the current model input to the server.');
-    let binding=current.current.binding;
-    if(!binding){await pace(true,signal);verify();binding=await api.createModel(project,dimension,signal);verify();commit({binding});appendLog('Save','Server model created.',`Model: ${binding.model.model_id}`);}
-    await pace(true,signal);verify();
-    const publication=await api.saveRevision(project,binding,text,sourceProfile,signal,current.current.draft,draft=>{verify();commit({draft});appendLog('Save','Server draft acknowledged.',`Draft: ${draft.id}`);},async()=>{await pace(true,signal);verify();});
-    verify();
-    if(publication.revision.model_id!==binding.model.model_id || publication.branch.model_id!==binding.model.model_id || publication.branch.branch_id!==binding.branch.branch_id || publication.branch.head_revision_id!==publication.revision.revision_id)throw new APIError('API_MODEL_BINDING_INVALID');
-    commit({binding:{...binding,branch:publication.branch,etag:publication.etag},draft:null,revisionId:publication.revision.revision_id,planId:null,submissionKey:null});
-    appendLog('Save','Revision published by the server.',`Revision: ${publication.revision.revision_id}\nBranch: ${publication.branch.branch_id}\nVersion: ${publication.branch.version}`);
-    await pace(false,signal);verify();
-    const frozen=await api.revision(project,publication.revision.revision_id,signal);
-    verify();
-    if(frozen.source_document!==text || frozen.metadata.revision_id!==publication.revision.revision_id || frozen.metadata.model_id!==binding.model.model_id || frozen.canonical_model.dimension!==dimension)throw new APIError('API_MODEL_BINDING_INVALID');
+  function verifyInput(text:string,scope:string,signal:AbortSignal) {
+    signal.throwIfAborted();
+    if(logScope.current!==scope)throw new APIError('ANALYSIS_IDENTITY_CHANGED');
     if(sourceRef.current!==text)throw new APIError('SAVE_CURRENT_EDITS_FIRST');
-    latestRevision.current=frozen;setPlan(null);setRevision(frozen);setMeshReview(null);
-    appendLog('Save','Saved model read-back verified.',`Input hash: ${frozen.metadata.content_hash}`);
-    return frozen;
+  }
+  async function inputBinding(signal:AbortSignal,text:string,scope:string) {
+    let binding=current.current.binding;
+    if(!binding){await pace(true,signal);verifyInput(text,scope,signal);binding=await api.createModel(project,dimension,signal);verifyInput(text,scope,signal);commit({binding});appendLog('Save','Server model created.',`Model: ${binding.model.model_id}`);}
+    return binding;
+  }
+  async function acceptSnapshot(value:import('@/lib/backend/contracts').SavedSnapshot,binding:CreatedModel,text:string,scope:string,signal:AbortSignal) {
+    await checkSavedSnapshot(value,binding,project,dimension,text,sourceProfile);verifyInput(text,scope,signal);
+    commit({binding:value.binding,draft:null,revisionId:value.revision.metadata.revision_id,planId:null,submissionKey:null});
+    latestRevision.current=value.revision;setPlan(null);setRevision(value.revision);setMeshReview(null);
+    appendLog('Save',value.reused?'Existing snapshot reused.':'Snapshot committed by the server.',`Revision: ${value.revision.metadata.revision_id}\nBranch: ${value.binding.branch.branch_id}\nVersion: ${value.binding.branch.version}`);
+    appendLog('Save','Saved input hash verified from the acknowledgement.',`Input hash: ${value.revision.metadata.source_hash}\nNo additional read-back request.`);
+  }
+  async function saveInput(signal:AbortSignal):Promise<RevisionDetail> {
+    const text=sourceRef.current,scope=analysisScope;verifyInput(text,scope,signal);
+    const saved=latestRevision.current;
+    if(saved&&saved.source_document===text&&saved.metadata.revision_id===current.current.revisionId&&saved.metadata.model_id===current.current.binding?.model.model_id&&!current.current.draft){
+      appendLog('Save','Current input is already saved on the server.',`Revision: ${saved.metadata.revision_id}`);return saved;
+    }
+    setRunStage('Saving model');appendLog('Save','Saving the current model input in one snapshot request.');
+    const binding=await inputBinding(signal,text,scope);
+    await pace(true,signal);verifyInput(text,scope,signal);
+    const result=await api.saveSnapshot(project,binding,text,sourceProfile,signal);
+    verifyInput(text,scope,signal);await acceptSnapshot(result,binding,text,scope,signal);
+    return result.revision;
+  }
+  async function prepareStaticInput(ids:string[],engine:string,prescribed:PrescribedDisplacement[],signal:AbortSignal) {
+    const text=sourceRef.current,scope=analysisScope;verifyInput(text,scope,signal);
+    const binding=await inputBinding(signal,text,scope);
+    setRunStage('Saving and checking model');appendLog('Prepare','Sending the current model and selected cases together.','The server saves/reuses the snapshot, handles any mesh, and reviews all selected cases. No task is submitted by preparation.');
+    const started=performance.now();await pace(true,signal);verifyInput(text,scope,signal);
+    const result=await api.prepareAnalysis(project,binding,text,sourceProfile,ids,engine,prescribed,signal);
+    verifyInput(text,scope,signal);await acceptSnapshot(result.snapshot,binding,text,scope,signal);
+    appendLog('Timing','Server preparation finished.',`Client elapsed (including any request-window wait): ${(performance.now()-started).toFixed(0)} ms\n${Object.entries(result.timings_ms??{}).map(([stage,ms])=>`${stage}: ${Number(ms).toFixed(0)} ms`).join('\n')}`);
+    if(result.error_code)throw new APIError(result.error_code,422,result.trace_id??undefined,(result.issues??[]).slice(0,32).map(issue=>({...issue,pointer:issue.pointer??''})));
+    const plans=result.plans??[];
+    if(plans.length!==ids.length||plans.some((p,i)=>p.plan.revision_id!==result.snapshot.revision.metadata.revision_id||p.plan.revision_hash!==result.snapshot.revision.metadata.content_hash||p.plan.request.kind!=='linear_static'||p.plan.request.case_ids.length!==1||p.plan.request.case_ids[0]!==ids[i]))throw new APIError('PLAN_INPUT_BINDING_INVALID');
+    if(result.mesh)appendLog('Mesh','Generated mesh validated and frozen.',`${result.mesh.nodes} nodes · ${result.mesh.elements} elements\nHash: ${result.mesh.mesh_hash}`);
+    plans.forEach(logPlan);setPlan(plans[plans.length-1]);
+    return {revision:result.snapshot.revision,plans};
   }
   const save = () => {
     if(operating.current||runRequest.current||batch.active){toast.info('An operation is already in progress.');return;}
@@ -557,7 +576,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
         commit({jobId:submitted.job_id});setJob(submitted);appendLog('Submit','Server acknowledged the task.',`Job: ${submitted.job_id}`);
         setRunStage('Following task progress');
       } else {
-        const result=await batch.execute(options.ids,options.engine,options.prescribed,async signal=>{assertScope();const saved=await saveInput(signal);assertScope();return saved;});
+        const result=await batch.execute(options.ids,options.engine,options.prescribed,async signal=>{assertScope();const prepared=await prepareStaticInput(options.ids,options.engine,options.prescribed,signal);assertScope();return prepared;});
         assertScope();
         if(result?.status==='completed'){
           setRunStage('Completed');appendLog('Complete','All selected cases completed. The model is locked.');

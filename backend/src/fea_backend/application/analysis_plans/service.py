@@ -11,9 +11,12 @@ from fea_backend.application.projects.service import WorkFactory
 from fea_backend.application.security.service import AuthorizationService
 from fea_backend.domain.compilation import CompileSettings
 from fea_backend.domain.contracts import AnalysisPlan, PlanInput, PlanPreview, SolverCapabilities
+from fea_backend.domain.mesh import AnalysisMesh
+from fea_backend.domain.mesh_binding import FrozenMeshBinding
 from fea_backend.domain.migrations import load_canonical
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.planning import ResourceLimits
+from fea_backend.domain.publication import RevisionDetail
 from fea_backend.domain.queries import FrozenPlan
 from fea_backend.domain.results import PostprocessSettings
 from fea_backend.domain.security import AuthenticatedIdentity
@@ -100,20 +103,86 @@ class AnalysisPlanService:
         with self.work(scope) as uow:
             snapshot = uow.revisions.get(scope, revision_id)
         model = load_canonical(json.loads(snapshot.canonical_json)["model"])
+        return self.preview_model(
+            identity, project_id, revision_id, snapshot.content_hash, model, request
+        )
+
+    def create_many(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        revision: RevisionDetail,
+        requests: tuple[PlanInput, ...],
+    ) -> tuple[FrozenPlan, ...]:
+        """Validate every selected case before persisting the bounded set together."""
+        if not 1 <= len(requests) <= 5:
+            raise BackendError("PLAN_REQUEST_INVALID", "Select 1 to 5 independent cases")
+        previews = []
+        planner = Planner(self.registry, cache_compilation=True)
+        mesh_cache: dict[
+            tuple[UUID, str], tuple[AnalysisMesh, CanonicalModel, FrozenMeshBinding]
+        ] = {}
+        for request in requests:
+            if request.settings.postprocessing is None:
+                request = request.model_copy(
+                    update={
+                        "settings": request.settings.model_copy(
+                            update={"postprocessing": PostprocessSettings()}
+                        )
+                    }
+                )
+            preview = self.preview_model(
+                identity,
+                project_id,
+                revision.metadata.revision_id,
+                revision.metadata.content_hash,
+                revision.canonical_model,
+                request,
+                planner=planner,
+                mesh_cache=mesh_cache,
+            )
+            if preview.plan is None:
+                raise BackendError(
+                    preview.code, "No verified plan is available", issues=preview.issues
+                )
+            previews.append(preview.plan)
+        scope = self.authorization.revalidate(identity, project_id, "analysis:submit")[1]
+        self.authorization.revalidate(identity, project_id, "model:read")
+        with self.work(scope) as uow:
+            plans = tuple(uow.plans.persist(plan) for plan in previews)
+            uow.commit()
+            return plans
+
+    def preview_model(
+        self,
+        identity: AuthenticatedIdentity,
+        project_id: UUID,
+        revision_id: UUID,
+        revision_hash: str,
+        model: CanonicalModel,
+        request: PlanInput,
+        *,
+        planner: Planner | None = None,
+        mesh_cache: dict[tuple[UUID, str], tuple[AnalysisMesh, CanonicalModel, FrozenMeshBinding]]
+        | None = None,
+    ) -> PlanPreview:
+        _, scope = self.authorization.require(identity, project_id, "analysis:submit")
+        self.authorization.require(identity, project_id, "model:read")
         if self.request_policy is not None:
             request = self.request_policy(model, request)
         binding = None
         if request.settings.mesh is not None:
             if self.mesh_inputs is None:
                 raise BackendError("MESH_SERVICE_UNAVAILABLE", "Mesh inputs are not configured")
-            mesh, model, binding = self.mesh_inputs.load(
-                identity,
-                project_id,
-                revision_id,
-                snapshot.content_hash,
-                model,
-                request.settings.mesh,
-            )
+            mesh_key = (request.settings.mesh.artifact_id, request.settings.mesh.mesh_hash)
+            loaded = mesh_cache.get(mesh_key) if mesh_cache is not None else None
+            if loaded is None:
+                loaded = self.mesh_inputs.load(
+                    identity, project_id, revision_id, revision_hash, model, request.settings.mesh
+                )
+                if mesh_cache is not None:
+                    mesh_cache[mesh_key] = loaded
+            mesh, model, binding = loaded
             requested_compiler = request.settings.compiler
             if requested_compiler.model_copy(update=dict(prescribed_displacements=())) not in (
                 CompileSettings(),
@@ -135,10 +204,10 @@ class AnalysisPlanService:
             )
         if self.request_policy is not None:
             request = self.request_policy(model, request)
-        return Planner(self.registry).preview(
+        return (planner or Planner(self.registry)).preview(
             model,
             revision_id,
-            snapshot.content_hash,
+            revision_hash,
             request,
             self.limits(scope.tenant_id),
             mesh_binding=binding,

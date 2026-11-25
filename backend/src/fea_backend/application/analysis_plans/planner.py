@@ -8,6 +8,7 @@ from fea_backend.domain.compilation import CompileRequest
 from fea_backend.domain.contracts import (
     AnalysisModel,
     AnalysisPlan,
+    CompilationResult,
     PlanInput,
     PlanPreview,
 )
@@ -114,8 +115,9 @@ def selected_cases(model: AnalysisModel, request: PlanInput) -> tuple[str, ...]:
 
 
 class Planner:
-    def __init__(self, registry: SolverRegistry) -> None:
+    def __init__(self, registry: SolverRegistry, *, cache_compilation: bool = False) -> None:
         self.registry = registry
+        self._compilations: dict[str, CompilationResult] | None = {} if cache_compilation else None
 
     def preview(
         self,
@@ -161,16 +163,23 @@ class Planner:
                 }
             )
         requirements = collect_requirements(model, request.analysis, request.settings)
-        compiled = compile_model(
-            model,
-            CompileRequest(
-                revision_id=revision_id,
-                revision_hash=mesh_binding.analysis_model_hash
-                if mesh_binding is not None
-                else revision_hash,
-                settings=request.settings.compiler,
-            ),
+        compile_request = CompileRequest(
+            revision_id=revision_id,
+            revision_hash=mesh_binding.analysis_model_hash
+            if mesh_binding is not None
+            else revision_hash,
+            settings=request.settings.compiler,
         )
+        cache_key = (
+            digest((model.model_dump_json() + compile_request.model_dump_json()).encode())
+            if self._compilations is not None
+            else ""
+        )
+        compiled = self._compilations.get(cache_key) if self._compilations is not None else None
+        if compiled is None:
+            compiled = compile_model(model, compile_request)
+            if self._compilations is not None and len(self._compilations) < 5:
+                self._compilations[cache_key] = compiled
         decisions = list(self.registry.excluded)
         matches: list[tuple[AvailableAdapter, str]] = []
         adapter_issues: dict[tuple[str, str, str], tuple[Issue, ...]] = {}
