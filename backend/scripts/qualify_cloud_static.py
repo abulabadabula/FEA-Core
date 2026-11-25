@@ -28,6 +28,10 @@ def main() -> None:
         ),
     )
     records = {}
+    specs = (
+        *specs,
+        ("native-modal-3d", "modal.adapter", "NativeModalAdapter", "modal.verification"),
+    )
     for engine, adapter_module, adapter_class, verification in specs:
         adapter = getattr(
             importlib.import_module("fea_backend.solvers.native." + adapter_module), adapter_class
@@ -37,7 +41,7 @@ def main() -> None:
 
         def capture(data: bytes, evidence: dict[str, bytes] = evidence) -> str:
             fingerprint = digest(data)
-            if data.startswith(b"{"):
+            if data.startswith((b"{", b"[")):
                 evidence[fingerprint] = data
             return fingerprint
 
@@ -48,6 +52,7 @@ def main() -> None:
         records[engine] = {"receipt": receipt.model_dump(mode="json"), "evidence_json": report}
         print(engine, receipt.suite_version, "qualified locally")
     primary = records.pop("native-2d")
+    modal = records.pop("native-modal-3d")
     value = {
         "schema": "fea-cloud-verification/1",
         "engine": "native-2d",
@@ -59,6 +64,7 @@ def main() -> None:
         "receipt": primary["receipt"],
         "report": json.loads(primary["evidence_json"]),
         "spatial": records,
+        "modal": modal,
         "source_hashes": source_hashes(),
     }
     encoded = json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n"

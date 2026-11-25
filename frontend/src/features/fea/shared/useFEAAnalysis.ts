@@ -1,3 +1,4 @@
+import { freeModalIssue } from '@/lib/backend/freeModal';
 import { toast } from 'sonner';
 import { checkSavedSnapshot } from '@/lib/backend/snapshot';
 import type { AnalysisLogEntry } from './AnalysisLog';
@@ -361,7 +362,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const hasOpenings = revision.canonical_model.elements.some(e => e.kind === 'surface' && e.openings?.length);
     if ((revision.canonical_model.metadata?.mesh_settings || hasOpenings) && !publishedMesh) throw new APIError('APPROVE_CURRENT_MESH_FIRST');
     const mesh = meshPreview?.mesh;
-    const request = buildModalPlan(mesh?.generation?.generated_model ?? revision.canonical_model, deployed, input, engine);
+    const request = buildModalPlan(mesh?.generation?.generated_model ?? revision.canonical_model, deployed, input, engine, profile === 'cloud');
     if (publishedMesh && mesh) request.settings = { ...request.settings, mesh: { artifact_id: publishedMesh.artifact.artifact_id, mesh_hash: publishedMesh.mesh_hash }, compiler: mesh.compiler_settings };
     const value = await api.plan(project, revision.metadata.revision_id, request, signal);
     commit({ planId: value.plan.plan_id, submissionKey: null }); setPlan(value); setReviewChoice(modalChoice(input, engine));
@@ -552,7 +553,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const token={};runRequest.current=token;
     try {
       modelLock.assertEditable();batch.assertFinished();
-      if(options.modal&&profile==='cloud')throw new APIError('CLOUD_PROFILE_MISMATCH');
+      if(options.modal&&profile==='cloud'&&freeModalIssue(options.modal))throw new APIError('CLOUD_MODAL_LIMIT');
       if(current.current.submissionKey&&!current.current.jobId || current.current.jobId&&(!job||!['succeeded','failed','cancelled'].includes(job.state)))throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
       setRunActive(true);setRunStage('Checking model');setError('');setIssues([]);progressSeen.current.clear();
       appendLog('Run','Run Analysis requested.',options.modal?'Modal analysis':`Selected cases: ${options.ids.join(', ')} · ${options.ids.length} independent submission(s)`);
@@ -568,7 +569,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
         const deployed=await api.capabilities(project,lifetime.current.signal);assertScope();setCapabilities(deployed);
         const {mesh,published}=await prepareRunMesh(frozen,lifetime.current.signal,true);assertScope();
         setRunStage('Reviewing analysis plan');appendLog('Plan','Reviewing modal analysis.');
-        const request=buildModalPlan(mesh?.generation?.generated_model??frozen.canonical_model,deployed,options.modal,options.engine);
+        const request=buildModalPlan(mesh?.generation?.generated_model??frozen.canonical_model,deployed,options.modal,options.engine,profile==='cloud');
         if(published&&mesh)request.settings={...request.settings,mesh:{artifact_id:published.artifact.artifact_id,mesh_hash:published.mesh_hash},compiler:mesh.compiler_settings};
         await pace(true,lifetime.current.signal);assertScope();
         const value=await api.plan(project,frozen.metadata.revision_id,request,lifetime.current.signal);assertScope();

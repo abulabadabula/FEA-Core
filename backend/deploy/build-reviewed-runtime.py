@@ -1,0 +1,78 @@
+"""LOCAL ONLY: rebuild the existing wheel from qualified sources without dependency changes."""
+
+import base64
+import csv
+import hashlib
+import io
+import json
+import os
+import zipfile
+from pathlib import Path
+
+if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
+    raise SystemExit("Runtime qualification/packaging is local only")
+root = Path(__file__).resolve().parents[1]
+runtime = root / "runtime"
+release_path = runtime / "release.json"
+release = json.loads(release_path.read_text(encoding="utf-8"))
+wheel = runtime / release["wheel"]
+old_bytes = wheel.read_bytes()
+assert hashlib.sha256(old_bytes).hexdigest() == release["sha256"]
+backup = root.parent / ".operations/modal-runtime-backup"
+backup.mkdir(exist_ok=True)
+if not (backup / wheel.name).exists():
+    (backup / wheel.name).write_bytes(old_bytes)
+    (backup / "release.json").write_bytes(release_path.read_bytes())
+source = root / "src/fea_backend"
+receipt = json.loads((source / "solvers/native/cloud_receipt.json").read_text(encoding="utf-8"))
+assert receipt["generated_locally"] and receipt["modal"]
+for name, sha in receipt["source_hashes"].items():
+    data = (source / name).read_text(encoding="utf-8").encode()
+    assert "sha256:" + hashlib.sha256(data).hexdigest() == sha, name
+with zipfile.ZipFile(io.BytesIO(old_bytes)) as archive:
+    files = {
+        name: archive.read(name) for name in archive.namelist() if not name.endswith("/RECORD")
+    }
+for path in source.rglob("*"):
+    if path.is_file() and path.suffix in {".py", ".json"} and "__pycache__" not in path.parts:
+        files["fea_backend/" + path.relative_to(source).as_posix()] = path.read_bytes()
+record_name = "fea_backend-0.1.0.dist-info/RECORD"
+record = io.StringIO(newline="")
+writer = csv.writer(record)
+for name, data in sorted(files.items()):
+    sha = base64.urlsafe_b64encode(hashlib.sha256(data).digest()).rstrip(b"=").decode()
+    writer.writerow((name, "sha256=" + sha, len(data)))
+writer.writerow((record_name, "", ""))
+files[record_name] = record.getvalue().encode()
+output = io.BytesIO()
+with zipfile.ZipFile(output, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+    for name, data in sorted(files.items()):
+        info = zipfile.ZipInfo(name, date_time=(2020, 1, 1, 0, 0, 0))
+        info.compress_type = zipfile.ZIP_DEFLATED
+        archive.writestr(info, data)
+data = output.getvalue()
+assert len(data) <= 2097152
+wheel.write_bytes(data)
+previous_sha = release["sha256"]
+release["sha256"] = hashlib.sha256(data).hexdigest()
+release_path.write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
+for name in (
+    "cloud-modal.sql",
+    "cloud-modal-runtime.sql",
+    "cloud-modal-rollback.sql",
+    "cloud-modal-resume.sql",
+):
+    path = root / "deploy" / name
+    sql = path.read_text(encoding="utf-8").replace("MODAL_RUNTIME_SHA256", release["sha256"])
+    if previous_sha != "6a636dd7f2171aff4e52d9853ead5c623fae5654ad1dc5bff90bb6530743cf19":
+        sql = sql.replace(previous_sha, release["sha256"])
+    path.write_text(sql, encoding="utf-8")
+print(
+    json.dumps(
+        {
+            "wheel_bytes": len(data),
+            "sha256": release["sha256"],
+            "snapshot_id": release["snapshot_id"],
+        }
+    )
+)

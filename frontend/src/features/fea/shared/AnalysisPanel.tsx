@@ -1,3 +1,5 @@
+import { ModalResultExplorer } from './ModalResultExplorer';
+import { freeModalIssue } from '@/lib/backend/freeModal';
 import { PostprocessingExplorer } from './PostprocessingExplorer';
 import { AnalysisLog } from './AnalysisLog';
 import { BatchCaseSelection, StaticBatchControls, BatchResultLinks } from './StaticBatchControls';
@@ -79,12 +81,14 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const modal = dimension === 3 && kind === 'modal';
   const cloudSpatialAvailable = a.capabilities.some(item => ['native-3d', 'native-shell-3d', 'native-connected-3d'].includes(item.engine));
 
+  const cloudModalAvailable = a.capabilities.some(item => item.engine === 'native-modal-3d' && item.verified_rules?.some(rule => rule.analysis === 'modal'));
   const parsed = parseModalDraft(draft, modalInput);
 
   let modalError = parsed.error;
 
   if (parsed.input) { try { validateModalInput(parsed.input, new Set(modalNodes), new Set(modalPatterns)); } catch (error) { modalError = (error as Error).message; } }
 
+  if(parsed.input && !modalError && a.profile==='cloud') modalError=freeModalIssue(parsed.input);
   const modalChanged = !!modalError || !modalInput || !parsed.input || modalChoice(parsed.input) !== modalChoice(modalInput);
 
   useEffect(() => { if (modalChanged) a.modalMass.invalidateVerification(); }, [modalChanged, a.modalMass.invalidateVerification]);
@@ -198,6 +202,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       {!resultTargets&&a.resultData.data&&<><div hidden={resultMode!=='table'}><StaticResultTable data={a.resultData.data} onProbe={row=>{setResultMode('visualization');void a.viewer.select(row);}}/></div><div hidden={resultMode!=='export'}><ResultExportPanel overview={a.overview} data={a.resultData.data} active={resultMode==='export'}/></div>{a.viewer.scene&&<Button onClick={()=>a.setOpen(false)}>Show on model canvas</Button>}</>}
     </div>}
     </>;
+  if (a.postprocessing && resultTargets && a.modalOverview) return <ModalResultExplorer key={a.modalOverview.result_id} analysis={a} targets={resultTargets}/>;
   if (a.postprocessing && resultTargets && a.overview) return <PostprocessingExplorer key={a.overview.revision_id} analysis={a} targets={resultTargets}/>;
   if (a.postprocessing && resultTargets) return <>
     {resultTargets.left && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result display controls">{a.error&&<p role="alert">{a.error}</p>}{resultContent}</div>,resultTargets.left)}
@@ -221,8 +226,8 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </>}
     {analysis && <>
     <h3 className="font-semibold">Analysis settings</h3>
-    {dimension===3&&<label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy||!!pending} onChange={e=>{setKind(e.target.value as 'linear_static'|'modal');setEngine('');}}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile==='cloud'}>Modal / normalized shapes{a.profile==='cloud'?' (local only)':''}</option></select></label>}
-    {modal && <ModalRequestFields draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending || a.modelLock?.locked} nodes={modalNodes} patterns={modalPatterns}/>}
+    {dimension===3&&<label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy||!!pending} onChange={e=>{setKind(e.target.value as 'linear_static'|'modal');setEngine('');}}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile==='cloud'&&!cloudModalAvailable}>Modal / normalized shapes{a.profile==='cloud'&&!cloudModalAvailable?' (unavailable)':''}</option></select></label>}
+    {modal && <ModalRequestFields freeCloud={a.profile==='cloud'} draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending || a.modelLock?.locked} nodes={modalNodes} patterns={modalPatterns}/>}
 
     {modal && modalInput && <Button size="sm" variant="outline" disabled={a.busy || !!pending || a.modelLock?.locked} onClick={() => applyModalInput?.(undefined)}>Remove modal request</Button>}
 
@@ -247,7 +252,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       <p>Limits: {a.freeBudget?.limits.account_day ?? 20} submissions per account/day; {a.freeBudget?.limits.global_day ?? 30} across the site/day and {a.freeBudget?.limits.global_month ?? 80}/month (UTC). Admitted jobs count toward these limits. VM and CPU budgets apply separately, including retries.</p>
       <Button size="sm" variant="outline" disabled={a.busy} onClick={a.refreshFreeBudget}>Check remaining free quota</Button>
       {a.freeBudget && <p>{a.freeBudget.accepting && a.freeBudget.profile_valid && a.freeBudget.resource_available ? 'Available' : 'Paused'} · Remaining: account today {a.freeBudget.remaining.account_day}; site today {a.freeBudget.remaining.global_day}; site this month {a.freeBudget.remaining.global_month}.</p>}
-      {dimension === 3 && <p>{cloudSpatialAvailable ? 'Modal, time-history and nonlinear analysis remain local only.' : 'Online 3D, modal and nonlinear analysis remain unavailable. Use the local worker for these models.'}</p>}
+      {dimension === 3 && <p>{cloudModalAvailable ? 'Modal: one explicit 3D case, at most 6 modes and 600 reduced DOFs, 30 seconds / 512 MiB / 1 MiB. Shares static quotas. Sparse modal, spectrum, time-history and nonlinear analysis remain local only.' : cloudSpatialAvailable ? 'Modal is unavailable in the deployed engine list. Time-history and nonlinear analysis remain local only.' : 'Online 3D and modal engines are unavailable.'}</p>}
     </div>}
     </details>
     </details>
@@ -266,7 +271,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </details>}
 </fieldset>
     <div className="space-y-2 rounded border bg-muted/30 p-3">
-      <Button disabled={a.busy||!!pending||a.modelLock?.locked||(!modal&&(!caseId&&!batchMode||batchMode&&!batchIds.length||!!displacements.error))||(modal&&(modalChanged||!modalInput))} onClick={()=>void a.runAnalysis({ids:batchMode?batchIds:[caseId],engine,prescribed:displacements.values,checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
+      <Button disabled={a.busy||!!pending||a.modelLock?.locked||(!modal&&(!caseId&&!batchMode||batchMode&&!batchIds.length||!!displacements.error))||(modal&&(modalChanged||!modalInput||a.profile==='cloud'&&!cloudModalAvailable))} onClick={()=>void a.runAnalysis({ids:batchMode?batchIds:[caseId],engine,prescribed:displacements.values,checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
       <p role="status">{a.runActive ? a.runStage : a.modelLock?.locked ? 'Model locked. View existing results, resume an unfinished run, or unlock to change the model.' : 'Ready. One click checks, saves, reviews and submits the selected analysis.'}</p>
       <p className="text-xs text-muted-foreground">Each selected case uses one existing quota admission. The model is read-only during preparation and stays locked once submission begins. Closing this window does not cancel a task.</p>
     </div>

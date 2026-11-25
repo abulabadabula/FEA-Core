@@ -24,8 +24,10 @@ from fea_backend.errors import BackendError
 from fea_backend.workers.cloud import sandbox_runner
 from fea_backend.workers.cloud.artifact import runtime_wheel
 from fea_backend.workers.cloud.policy import (
+    CLOUD_ENGINES,
     MAX_DOFS,
     STATIC_ENGINES,
+    bounded_modal,
     bounded_model,
     require_cloud_execution,
 )
@@ -64,6 +66,21 @@ def bounded_context(context: SolveContext) -> bytes:
     limits = context.limits
     bounded_model(context.model)
     execution = context.plan.execution
+    modal = context.plan.request.kind == "modal"
+    if modal:
+        frozen = execution.modal if execution else None
+        bounded_modal(context.model, frozen.analysis if frozen else None)
+        if (
+            execution is None
+            or frozen is None
+            or context.plan.solver.engine != "native-modal-3d"
+            or execution.settings.modal != frozen.analysis
+            or execution.settings.postprocessing is not None
+            or execution.settings.solver_options
+            or set(context.plan.request.output_fields) != {"modal_summary", "modal_shape"}
+            or context.plan.request.case_ids != (frozen.analysis.case_id,)
+        ):
+            raise BackendError("CLOUD_PLAN_UNSUPPORTED", "Complete bounded modal mapping required")
     dofs = 300 if context.model.dimension == 2 else MAX_DOFS
     if context.mesh is not None:
         if context.mesh.generation is not None:
@@ -75,9 +92,10 @@ def bounded_context(context: SolveContext) -> bytes:
         ):
             raise BackendError("CLOUD_MODEL_LIMIT", "Frozen mesh exceeds free static limits")
     if (
-        context.plan.solver.engine not in STATIC_ENGINES
+        context.plan.solver.engine not in CLOUD_ENGINES
+        or (not modal and context.plan.solver.engine not in STATIC_ENGINES)
         or (context.model.dimension == 2) != (context.plan.solver.engine == "native-2d")
-        or context.plan.request.kind != "linear_static"
+        or context.plan.request.kind not in ("linear_static", "modal")
         or len(context.plan.request.case_ids) != 1
         or execution is None
         or execution.budgets.max_dofs > dofs

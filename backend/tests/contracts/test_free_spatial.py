@@ -115,7 +115,7 @@ def test_v2_exact_allowlist_and_existing_resource_caps(monkeypatch):
         {"analysis_max_dofs": 6001},
         {"analysis_memory_mib": 513},
         {"analysis_wall_time_seconds": 31},
-        {"solver_allowlist": (*STATIC_ENGINES, "native-modal-3d")},
+        {"solver_allowlist": (*STATIC_ENGINES, "native-sparse-modal-unreviewed")},
         {"cloud_compute_profile": "unchecked"},
     ):
         with pytest.raises(ValueError, match="CONFIG_CLOUD_COST_LOCK"):

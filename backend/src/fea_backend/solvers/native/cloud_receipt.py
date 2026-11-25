@@ -48,7 +48,7 @@ def manifest() -> dict[str, Any]:
             raise ValueError("Qualification evidence differs")
         if set(value.get("spatial", {})) != SPATIAL_ENGINES:
             raise ValueError("Spatial qualification missing")
-        for record in value["spatial"].values():
+        for record in (*value["spatial"].values(), value["modal"]):
             if record["receipt"]["evidence_hash"] != digest(record["evidence_json"].encode()):
                 raise ValueError("Spatial qualification evidence differs")
             json.loads(record["evidence_json"])
@@ -66,6 +66,8 @@ def verify_offline(adapter: SolverAdapter) -> VerificationReceipt:
         value = fixed["receipt"]
     elif caps.engine in SPATIAL_ENGINES:
         value = fixed["spatial"][caps.engine]["receipt"]
+    elif caps.engine == "native-modal-3d":
+        value = fixed["modal"]["receipt"]
     else:
         raise BackendError("CAPABILITY_VERIFICATION_FAILED", "Unqualified cloud engine")
     receipt = VerificationReceipt.model_validate(value)

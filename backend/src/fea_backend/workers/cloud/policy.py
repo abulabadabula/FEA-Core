@@ -10,6 +10,9 @@ if TYPE_CHECKING:
 LEGACY_PROFILE = "native2d-free-v1"
 FREE_PROFILE = "native-static-free-v2"
 STATIC_ENGINES = ("native-2d", "native-3d", "native-shell-3d", "native-connected-3d")
+CLOUD_ENGINES = (*STATIC_ENGINES, "native-modal-3d")
+MAX_MODAL_MODES = 6
+MAX_MODAL_REDUCED_DOFS = 600
 MAX_NODES = 1000
 MAX_ELEMENTS = 2000
 MAX_DOFS = 6000
@@ -29,6 +32,29 @@ def profile_dofs(profile: str) -> int:
     return 300 if profile == LEGACY_PROFILE else MAX_DOFS if profile == FREE_PROFILE else 0
 
 
+def profile_allowlists(profile: str) -> tuple[tuple[str, ...], ...]:
+    # Preserve static-only operation for rollback; modal requires DB admission too.
+    return (
+        (STATIC_ENGINES, CLOUD_ENGINES) if profile == FREE_PROFILE else (profile_engines(profile),)
+    )
+
+
+def bounded_modal(model: "CanonicalModel", modal: "ModalInput | None") -> None:
+    if (
+        model.dimension != 3
+        or modal is None
+        or modal.settings.modes > MAX_MODAL_MODES
+        or modal.settings.max_reduced_dofs > MAX_MODAL_REDUCED_DOFS
+        or modal.settings.method not in (None, "reciprocal_symmetric_dense/1")
+        or modal.settings.verification not in (None, "dense_spectral/1")
+    ):
+        raise BackendError(
+            "CLOUD_MODAL_LIMIT",
+            "Free modal: 3D dense reciprocal and dense verification; "
+            "at most 6 modes and 600 reduced DOFs",
+        )
+
+
 def bounded_model(model: "CanonicalModel") -> None:
     if len(model.nodes) > MAX_NODES or len(model.elements) > MAX_ELEMENTS:
         raise BackendError(
@@ -42,6 +68,26 @@ def bounded_request(model: "CanonicalModel", request: "PlanInput") -> "PlanInput
     from fea_backend.domain.planning import SolverOption
 
     bounded_model(model)
+    if request.analysis.kind == "modal":
+        modal = request.settings.modal
+        bounded_modal(model, modal)
+        if (
+            modal is None
+            or request.analysis.case_ids != (modal.case_id,)
+            or set(request.analysis.output_fields) != {"modal_summary", "modal_shape"}
+            or request.settings.postprocessing is not None
+            or request.settings.solver_options
+        ):
+            raise BackendError(
+                "CLOUD_PLAN_UNSUPPORTED", "One complete explicit modal case required"
+            )
+        return request.model_copy(
+            update={
+                "settings": request.settings.model_copy(
+                    update={"max_dofs": min(request.settings.max_dofs, MAX_DOFS)}
+                )
+            }
+        )
     if request.analysis.kind != "linear_static" or len(request.analysis.case_ids) != 1:
         raise BackendError(
             "CLOUD_PLAN_UNSUPPORTED", "Free cloud accepts one linear-static load case per job"
@@ -86,7 +132,7 @@ def require_cloud_execution(settings: "Settings | None" = None) -> None:
         or getattr(settings, "cloud_analysis_enabled", False) is not True
         or not profile_engines(getattr(settings, "cloud_compute_profile", ""))
         or getattr(settings, "solver_allowlist", ())
-        != profile_engines(getattr(settings, "cloud_compute_profile", ""))
+        not in profile_allowlists(getattr(settings, "cloud_compute_profile", ""))
     ):
         raise BackendError(
             "CLOUD_ANALYSIS_PAUSED", "The reviewed free cloud profile is not enabled"
@@ -95,4 +141,5 @@ def require_cloud_execution(settings: "Settings | None" = None) -> None:
 
 if TYPE_CHECKING:
     from fea_backend.domain.contracts import PlanInput
+    from fea_backend.domain.modal import ModalInput
     from fea_backend.domain.models import CanonicalModel

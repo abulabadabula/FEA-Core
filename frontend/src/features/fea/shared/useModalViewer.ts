@@ -7,6 +7,7 @@ const initialMotion = (): ModalMotion => ({ amplitude: 10, playing: false, phase
 export function useModalViewer(api: FEAApi, project: string, identity: string, jobId: string | null, overview: ModalOverview | null, revision: RevisionDetail | null, panelOpen: boolean) {
   const binding = useMemo(() => modalBinding(identity, project, jobId, overview, revision), [identity, project, jobId, overview, revision]);
   const current = useRef(binding); current.current = binding;
+  const cache = useMemo(() => ({entries:new Map<string, {geometry:ModalGeometry;bytes:number}>(), bytes:0}),[binding,api]);
   const request = useRef<AbortController | null>(null), epoch = useRef(0);
   const [data, setData] = useState<{ binding: string; geometry: ModalGeometry } | null>(null);
   const [probe, setProbe] = useState<{ binding: string; rows: ModalShapeRow[] } | null>(null);
@@ -38,11 +39,19 @@ export function useModalViewer(api: FEAApi, project: string, identity: string, j
     else configure({ playing: false });
     const timeout = setTimeout(() => controller.abort(new DOMException('Modal view timed out', 'TimeoutError')), 20000);
     try {
-      const geometry = await loadModalGeometry((query, signal) => api.modalShapes(project, overview.result_id, query, signal), overview, revision, modeId, controller.signal, signal => api.modalGeometry(project, overview.result_id, signal));
+      const hit=cache.entries.get(modeId);
+      const geometry = hit?.geometry ?? await loadModalGeometry((query, signal) => api.modalShapes(project, overview.result_id, query, signal), overview, revision, modeId, controller.signal, signal => api.modalGeometry(project, overview.result_id, signal));
       if (data?.binding === active && data.geometry.mappingHash && geometry.mappingHash !== data.geometry.mappingHash) throw new Error('MODAL_VIEW_BINDING_INVALID');
       controller.signal.throwIfAborted();
       if (nodeId && !geometry.nodes.some(n => n.id === nodeId)) throw new Error('MODAL_PROBE_UNAVAILABLE');
       if (current.current === active && version === epoch.current) {
+        if(!hit){
+          const bytes=new TextEncoder().encode(JSON.stringify(geometry)).length;
+          if(bytes<=8*1048576){
+            while(cache.entries.size>=6||cache.bytes+bytes>8*1048576){const key=cache.entries.keys().next().value;if(key===undefined)break;cache.bytes-=cache.entries.get(key)!.bytes;cache.entries.delete(key);}
+            cache.entries.set(modeId,{geometry,bytes});cache.bytes+=bytes;
+          }
+        }
         setData({ binding: active, geometry });
         setProbe(nodeId ? { binding: active, rows: geometry.nodes.find(n => n.id === nodeId)!.rows } : null);
         setStatus('ready');

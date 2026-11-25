@@ -82,13 +82,17 @@ class Settings(BaseSettings):
     def check_profile(self) -> Self:
         self._execution_mode = resolve_mode(self.runtime_mode)
         if self.cloud_analysis_enabled:
-            from fea_backend.workers.cloud.policy import profile_dofs, profile_engines
+            from fea_backend.workers.cloud.policy import (
+                profile_allowlists,
+                profile_dofs,
+                profile_engines,
+            )
 
             if (
                 self.execution_mode != "vercel"
                 or self.profile != "cloud"
                 or not profile_engines(self.cloud_compute_profile)
-                or self.solver_allowlist != profile_engines(self.cloud_compute_profile)
+                or self.solver_allowlist not in profile_allowlists(self.cloud_compute_profile)
                 or self.artifact_backend != "supabase"
                 or not self.cloud_snapshot_id
                 or re.fullmatch(r"snap_[A-Za-z0-9]+", self.cloud_snapshot_id) is None

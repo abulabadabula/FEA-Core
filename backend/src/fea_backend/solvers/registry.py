@@ -403,7 +403,15 @@ def production_registry(
         )
     if "native-modal-3d" in allowed_engines:
         from fea_backend.solvers.native.modal.adapter import NativeModalAdapter
-        from fea_backend.solvers.native.modal.verification import verify as verify_modal
+
+        def verify_modal(adapter: SolverAdapter) -> VerificationReceipt:
+            if offline_receipt:
+                from fea_backend.solvers.native.cloud_receipt import verify_offline
+
+                return verify_offline(adapter)
+            from fea_backend.solvers.native.modal.verification import verify
+
+            return verify(adapter)
 
         registrations.append(
             Registration(

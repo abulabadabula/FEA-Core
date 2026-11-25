@@ -22,6 +22,7 @@ const feedback: Record<string, string> = {
   PINNED_RUNTIME_UNAVAILABLE: 'The approved execution package is unavailable or differs from this release. Computation is stopped before VM allocation; ask the owner to review the deployment.',
   OUTPUT_LIMIT: 'The aggregate result exceeds the free cloud 1 MiB budget. Reduce the mesh or requested outputs before reviewing a new plan. No automatic capacity purchase is allowed.',
   CLOUD_RESOURCE_QUOTA_EXHAUSTED: 'The free compute reservation is exhausted. No new VM will be created. Your model is retained.',
+  CLOUD_MODAL_LIMIT: 'Free cloud modal: at most 6 modes, 600 reduced DOFs, dense reciprocal solve and dense spectral verification. Review the modal inputs.',
   CLOUD_PROFILE_MISMATCH: 'Cloud compute approval expired or changed. The owner must review free Usage before re-enabling it.',
   CLOUD_ALLOCATION_DENIED: 'This attempt has already reserved its VM or is no longer current. Refresh the existing task; do not create another submission.',
   CLOUD_BUSY: 'Another cloud analysis is running or finishing cleanup. The queued task will retry automatically.',

@@ -16,15 +16,15 @@ def test_offline_registry_never_calls_benchmarks(monkeypatch):
     monkeypatch.setattr("fea_backend.solvers.native.verification.verification_report", forbidden)
     monkeypatch.setattr("fea_backend.solvers.native.verification.verify", forbidden)
     monkeypatch.setattr("fea_backend.solvers.native.kernel.solve", forbidden)
-    for module in ("frame3d", "shell", "connected3d"):
+    for module in ("frame3d", "shell", "connected3d", "modal"):
         monkeypatch.setattr(f"fea_backend.solvers.native.{module}.verification.verify", forbidden)
     cloud_receipt.manifest.cache_clear()
-    engines = ("native-2d", "native-3d", "native-shell-3d", "native-connected-3d")
-    assert len(production_registry(engines, offline_receipt=True).available()) == 4
+    engines = ("native-2d", "native-3d", "native-shell-3d", "native-connected-3d", "native-modal-3d")
+    assert len(production_registry(engines, offline_receipt=True).available()) == 5
     cloud_receipt.manifest.cache_clear()
 
 
-@pytest.mark.parametrize("tamper", ["source", "dependency", "evidence", "missing", "spatial"])
+@pytest.mark.parametrize("tamper", ["source", "dependency", "evidence", "missing", "spatial", "modal"])
 def test_tampered_or_missing_receipt_fails_closed(monkeypatch, tmp_path, tamper):
     data = json.loads(cloud_receipt.MANIFEST.read_text())
     path = tmp_path / "receipt.json"
@@ -36,6 +36,8 @@ def test_tampered_or_missing_receipt_fails_closed(monkeypatch, tmp_path, tamper)
         data["report"]["tampered"] = True
     elif tamper == "spatial":
         data["spatial"]["native-connected-3d"]["evidence_json"] = '{}'
+    if tamper == "modal":
+        data["modal"]["evidence_json"] = "[]"
     if tamper != "missing":
         path.write_text(json.dumps(data))
     monkeypatch.setattr(cloud_receipt, "MANIFEST", path)
