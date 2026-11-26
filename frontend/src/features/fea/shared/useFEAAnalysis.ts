@@ -122,7 +122,8 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [watchEpoch, setWatchEpoch] = useState(0);
   const { dialog, open, openAnalysis, openTasks, openResults: showResults, postprocessing, exitResults, setOpen } = useAnalysisDialog(!!session.submissionKey);
   const [requestedKind, setRequestedKind] = useState<'modal' | null>(null);
-  const modalViewer = useModalViewer(api, project, key, session.jobId, modalOverview, jobRevision, dialog?.view === 'results');
+  const caseResults = useStaticCaseResults(api, project, analysisScope, identityReady ? jobRevision : null, identityReady ? job : null, identityReady ? overview ?? modalOverview : null, identityReady ? manifest : null, postprocessing && identityReady, profile === 'cloud');
+  const modalViewer = useModalViewer(api, project, analysisScope, session.jobId, modalOverview, jobRevision, dialog?.view === 'results', caseResults.modalPool);
   const modalMass = useModalMass(api, project, key, session.jobId, modalOverview, source, modalViewer.hide);
   const spectrum = useSpectrum(api, project, key, source, modalOverview, revision, session.spectrumJobId ?? null);
   const modalHistory = useHistory(api, project, key, source, modalOverview, revision);
@@ -131,7 +132,6 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const materialStatic = useMaterialStatic(api, project, key, source, plan);
   const directHistory = useDirectHistory(api, project, key, source, plan);
   const clearReadFailure=useCallback(()=>setSlice(null),[]);
-  const caseResults = useStaticCaseResults(api, project, analysisScope, identityReady ? jobRevision : null, identityReady ? job : null, identityReady ? overview : null, identityReady ? manifest : null, postprocessing && identityReady, profile === 'cloud');
   const resultData = useStaticResultData(api, project, analysisScope, identityReady ? overview : null, identityReady ? manifest : null, postprocessing && identityReady, caseResults.pool);
   const viewer=useResultViewer(project,key,session.jobId,overview,jobRevision,clearReadFailure,resultData,dialog?.view === 'results');
   const [caseSelection, setCaseSelection] = useState<{ jobId: string; caseId: string } | null>(null);
@@ -203,7 +203,9 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const resultGeneration = workspaceRestoreEpoch.current;
     const cached = caseResults.cached(id);
     if (cached) {
-      setJob(cached.job); setJobRevision(cached.revision); setOverview(cached.overview); setManifest(cached.manifest); setModalOverview(null); setModalPage(null); setSignal(null);
+      setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
+      setOverview('summary' in cached.overview ? cached.overview : null);
+      setModalOverview('summary' in cached.overview ? null : cached.overview); setModalPage(null); setSignal(null);
       return;
     }
     const controller = new AbortController();
@@ -393,9 +395,11 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     const cached = caseResults.cached(id);
     if (cached) {
-      viewer.hide(); setSlice(null); setModalOverview(null); setModalPage(null);
+      viewer.hide(); setSlice(null); setModalPage(null);
       commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null });
-      setPlan(null); setJob(cached.job); setJobRevision(cached.revision); setOverview(cached.overview); setManifest(cached.manifest);
+      setPlan(null); setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
+      setOverview('summary' in cached.overview ? cached.overview : null);
+      setModalOverview('summary' in cached.overview ? null : cached.overview);
       if (showResults) showResultsDialog(); return;
     }
     viewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
@@ -462,7 +466,11 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     signal.addEventListener('abort', abort, { once: true });
     if (signal.aborted) abort();
     try {
-      const value = await api.modalShapes(project, modalOverview.result_id, { mode_id: modeId, offset, limit: 200 }, controller.signal);
+      const geometry = caseResults.modalPool.get(modalOverview, modeId);
+      const rows = geometry?.nodes.flatMap(node => node.rows).sort((a, b) => a.index - b.index);
+      const value = rows ? { result_id: modalOverview.result_id, mode_id: modeId, provenance: modalOverview.provenance,
+        shape_is_physical_displacement: false as const, rows: rows.slice(offset, offset + 200), next_offset: offset + 200 < rows.length ? offset + 200 : null }
+        : await api.modalShapes(project, modalOverview.result_id, { mode_id: modeId, offset, limit: 200 }, controller.signal);
       if (value.result_id !== modalOverview.result_id || value.mode_id !== modeId || value.shape_is_physical_displacement !== false || value.provenance.plan_hash !== modalOverview.provenance.plan_hash || value.provenance.revision_hash !== modalOverview.provenance.revision_hash) throw new APIError('RESULT_BINDING_INVALID');
       if (!controller.signal.aborted && epoch === resultEpoch.current) setModalPage(value);
     } catch (error) { if (!controller.signal.aborted) throw error; }
@@ -618,6 +626,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (current.current.submissionKey || operating.current || modelLock.unresolved) { openTasks(); return; }
       try { commit({jobId: candidate.job.job_id, sequence: 0}); }
       catch (failure) { report(failure); return; }
+      caseResults.seedJobs(candidate.job.revision_id, modelLock.jobs);
       setError('');
     }
     showResults();
@@ -644,7 +653,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   return { batch, resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis: openBatchAnalysis, openTasks, openResults, postprocessing, exitResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy: busy || batch.active || modelLock.busy || runActive, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     modelLock, runAnalysis, runActive, runStage, analysisLog:logState.scope===analysisScope?logState.entries:[], inputKey:source, caseResults, selectCaseResult: (jobId: string, caseId: string) => {
       const cached = caseResults.cached(jobId);
-      if (!cached || !cached.overview.summary.case_ids.includes(caseId)) { report(new APIError('RESULT_CASE_NOT_CACHED')); return; }
+      if (!cached || !('summary' in cached.overview) || !cached.overview.summary.case_ids.includes(caseId)) { report(new APIError('RESULT_CASE_NOT_CACHED')); return; }
       setCaseSelection({ jobId, caseId }); void selectJob(jobId, true);
     },
     assertServerModelLoadAvailable, restoreServerModel, issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),

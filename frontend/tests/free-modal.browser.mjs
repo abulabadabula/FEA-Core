@@ -165,6 +165,7 @@ try{
  assert.equal(await dialog.getByRole('button',{name:'Run Analysis',exact:true}).isDisabled(),true);
  checks.push(`${dimension}D one click saves once, reviews two static plans and one modal plan on the same revision, persists three distinct keys, and locks editing`);
  await dialog.getByRole('button',{name:'Choose result data',exact:true}).click();
+ await page.getByText('All completed analyses loaded · 3 cases',{exact:true}).waitFor();
  const tree=page.getByRole('tree',{name:'Modal results',exact:true});
  await tree.getByRole('treeitem',{name:'mode:1',exact:true}).click();
  await page.locator('[aria-label="Frozen modal geometry"][data-mode-id="mode:1"]').waitFor({state:dimension===2?'attached':'visible'});
@@ -192,6 +193,36 @@ try{
  await page.getByRole('button',{name:/^modal:local.*Modal$/}).click();
  await page.getByRole('tree',{name:'Modal results',exact:true}).waitFor();
  checks.push(`${dimension}D completed run directory switches between static and modal postprocessing`);
+ // Reopen from the saved server revision with no client session or batch journal.
+ await page.evaluate(()=>{
+   for(const key of Object.keys(localStorage)) {
+     if(key.startsWith('fea-static-batch/1:'))localStorage.removeItem(key);
+     if(key.startsWith('fea-analysis/1:'))localStorage.removeItem(key);
+   }
+ });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByLabel('Server model',{exact:true}).selectOption({index:1});
+ await page.getByRole('checkbox',{name:/Replace this workspace/}).check();
+ await page.getByRole('button',{name:'Load saved revision',exact:true}).click();
+ await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
+ await page.getByText('All completed analyses loaded · 3 cases',{exact:true}).waitFor();
+ await tree.waitFor();
+ const warm=await page.evaluate(()=>window.__resultRequests.slice());
+ assert.equal(warm.filter(name=>name==='jobs').length,0,'reuse the job list from the model lock inspection');
+ assert.equal(warm.filter(name=>name==='downloadArtifact').length,2);
+ assert.equal(warm.filter(name=>name==='modalGeometry').length,1);
+ assert.equal(warm.filter(name=>name==='modalShapes').length,dimension===2?2:3);
+ for(const id of ['case:1','case:2']){
+   await page.getByRole('button',{name:id+' · Static',exact:true}).click();
+   await page.getByRole('tree',{name:'Analysis results',exact:true}).waitFor();
+ }
+ await page.getByRole('button',{name:'modal:local · Modal',exact:true}).click();
+ await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();
+ await tree.getByRole('treeitem',{name:dimension===2?'Joint 2':'Joint j',exact:true}).click();
+ await left.getByLabel('Exact modal probe',{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.__resultRequests),warm);
+ assert.equal(await page.evaluate(()=>window.__runServer().requests.length),3);
+ checks.push(`${dimension}D restores two static cases and modal modes without a batch journal; switching and probing issue zero additional reads`);
  await context.close();
  }
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);

@@ -73,9 +73,10 @@ Object.assign(f.api,{
       return {snapshot,plans,timings_ms:{snapshot:3,plans:4}};
     }catch(error){if(!(error instanceof APIError))throw error;return {snapshot,plans:[],timings_ms:{snapshot:3},error_code:error.code,issues:error.issues,trace_id:error.traceId};}
   },
-  revision:async(_p,revision)=>{const value=versioned?read().revisions?.[revision]:f.revision;if(window.__staleReadback&&versioned){const all=Object.values(read().revisions??{});return all[0];}return structuredClone(value);},
+  revision:async(_p,revision)=>{const value=read().revisions?.[revision]??f.revision;if(window.__staleReadback&&versioned){const all=Object.values(read().revisions??{});return all[0];}return structuredClone(value);},
   capabilities:async()=>[{engine:dimension===3?'native-3d':'native-2d',engine_version:'0.1.0',adapter_version:'local-ui',verified_rules:[]},...(onlineModal?[{engine:'native-modal-3d',engine_version:'0.1.0',adapter_version:'local-ui',verified_rules:[{analysis:'modal',dimension}]}]:[])],
-  models:async()=>({items:[],next_cursor:null}),
+  models:async()=>read().publication?[read().publication.binding.model]:[],
+  branches:async()=>read().publication?[read().publication.binding.branch]:[],
   modelRevisions:async()=>({items:read().saves?[f.revision.metadata]:[],next_cursor:null}),
   modelAnalysisJobs:async()=>({items:Object.values(read().jobs),next_cursor:null}),
   plan:async(_p,revision,request)=>{
@@ -107,6 +108,13 @@ if(onlineModal){
   });
 }
 window.__runServer=read;window.__store=store;
+if (onlineModal) {
+  window.__resultRequests = [];
+  for (const name of ['jobs','job','modelRevisions','modelAnalysisJobs','revision','resultDescriptor','summary','modalSummary','manifest','modalShapes','modalGeometry','downloadArtifact']) {
+    const readResult = f.api[name];
+    f.api[name] = (...args) => { window.__resultRequests.push(name); return readResult(...args); };
+  }
+}
 window.__analysisTestAuth={profile:onlineModal?'cloud':'local',user:{id:'run-owner'},tenantId:'run-tenant',api:f.api};
 const key=`test-pdf:fea${dimension}d:${location.pathname}`;
 if(!localStorage.getItem(key))localStorage.setItem(key,dimension===2?JSON.stringify(planar):JSON.stringify({model:spatial,library:store.getState().properties}));

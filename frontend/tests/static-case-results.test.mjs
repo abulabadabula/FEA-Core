@@ -31,12 +31,43 @@ test('pool coalesces concurrent downloads and retains previous cases until expli
   pool.dispose(); assert.equal(pool.get(r.overview, r.manifest), null);
   await assert.rejects(pool.load(r.overview, r.manifest), /BINDING_INVALID/);
 });
-test('same-revision discovery ignores failed, foreign-revision and modal tasks', async () => {
+test('same-revision discovery ignores failed, foreign-revision and export tasks', async () => {
   const f = await staticCaseData(native, 2), original = f.api.jobs;
-  f.api.jobs = async () => { const page = await original(); return { ...page, items: [...page.items, { ...f.records[0].job, job_id: 'old', revision_id: 'old-revision' }, { ...f.records[0].job, job_id: 'failed', state: 'failed' }, { ...f.records[0].job, job_id: 'modal' }] }; };
-  const descriptor = f.api.resultDescriptor; f.api.resultDescriptor = async (p, id) => id === 'modal' ? { ...f.records[0].descriptor, job_id: id, analysis: 'modal' } : descriptor(p, id);
+  f.api.jobs = async () => { const page = await original(); return { ...page, items: [...page.items, { ...f.records[0].job, job_id: 'old', revision_id: 'old-revision' }, { ...f.records[0].job, job_id: 'failed', state: 'failed' }, { ...f.records[0].job, job_id: 'export', kind:'result_export' }] }; };
   const cache = new StaticCaseResults(f.api, f.project, f.revision, false);
   assert.equal(await cache.loadAll(signal(), () => {}), 2); assert.equal(f.calls.downloads.length, 2);
+});
+test('with a static case open, discover the modal result and preload all its modes using one geometry request', async () => {
+  const f = await staticCaseData(native, 3);
+  const saved = JSON.parse(await readFile(new URL('./fixtures/free-modal-2d-data.json', import.meta.url)));
+  const modal = f.records[2];
+  const provenance = { ...saved.normalization, plan_hash: modal.job.plan_hash, revision_hash: f.revision.metadata.content_hash };
+  modal.descriptor.analysis = 'modal';
+  const overview = { ...modal.descriptor, provenance, quality: 'passed' };
+  let geometryReads = 0, shapeReads = 0;
+  f.api.modalSummary = async () => overview;
+  f.api.modalGeometry = async () => {
+    geometryReads++;
+    return { ...overview, ...provenance, mesh_hash: null, geometry: saved.geometry, geometry_hash: saved.geometry_checksum, shape_is_physical_displacement: false };
+  };
+  f.api.modalShapes = async (_project, result, {mode_id}) => {
+    shapeReads++;
+    return { result_id: result, mode_id, provenance, rows: saved.rows[mode_id], next_offset: null, shape_is_physical_displacement: false };
+  };
+  const cache = new StaticCaseResults(f.api, f.project, f.revision, false);
+  cache.remember({...f.records[0], revision: f.revision}, true);
+  assert.equal(await cache.loadAll(signal(), () => {}), 3);
+  assert.equal(cache.options().filter(r => r.kind === 'linear_static').length, 2);
+  assert.equal(cache.options().find(r => r.kind === 'modal').caseId, provenance.summary.case_id);
+  assert.deepEqual(new Set(f.calls.downloads), new Set(['fields-1', 'fields-2']));
+  for (const mode of provenance.summary.modes) {
+    const value = await cache.modalPool.load(f.api, f.project, f.revision, cache.cached(modal.job.job_id).overview, mode.mode_id, signal());
+    assert.deepEqual(value.nodes.flatMap(node => node.rows).sort((a,b) => a.index-b.index), saved.rows[mode.mode_id]);
+  }
+  assert.equal(geometryReads, 1);
+  assert.equal(shapeReads, provenance.summary.modes.length);
+  cache.dispose();
+  assert.equal(cache.modalPool.get(overview, provenance.summary.modes[0].mode_id), undefined);
 });
 test('duplicate successful reruns use the latest case, without downloading older copies', async () => {
   const f = await staticCaseData(native, 2), old = { ...f.records[0].job, job_id: 'older', created_at: '2000-01-01T00:00:00Z' };
