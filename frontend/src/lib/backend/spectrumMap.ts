@@ -72,7 +72,7 @@ export function buildSpectrumMap(g: ModalViewGeometry, rows: SpectrumPeakRow[], 
   };
   if (new Set(g.elements.map(e => e.analysis_id)).size !== g.elements.length) throw new Error('SPECTRUM_MAP_TOPOLOGY_INVALID');
   for (const e of g.elements) {
-    if (e.node_ids.length !== ({ frame3d: 2, shell3: 3, shell4: 4 }[e.kind]) || new Set(e.node_ids).size !== e.node_ids.length) throw new Error('SPECTRUM_MAP_TOPOLOGY_INVALID');
+    if ((e.kind !== 'frame3d' && e.kind !== 'shell3' && e.kind !== 'shell4') || e.node_ids.length !== ({ frame3d: 2, shell3: 3, shell4: 4 }[e.kind]) || new Set(e.node_ids).size !== e.node_ids.length) throw new Error('SPECTRUM_MAP_TOPOLOGY_INVALID');
     for (let i = 1; i < e.node_ids.length; i++) link(e.node_ids[i - 1], e.node_ids[i]);
     if (e.kind !== 'frame3d') link(e.node_ids[e.node_ids.length - 1], e.node_ids[0]);
   }

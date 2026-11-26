@@ -690,7 +690,21 @@ class ModelValidator:
                 "Mass/dynamic inputs require later verified compiler",
                 stage="capability",
             )
-        if not model.load_cases:
+        explicit_modal = False
+        if model.metadata.get("modal_analysis") is not None:
+            from fea_backend.domain.modal import ModalInput
+
+            try:
+                modal = ModalInput.model_validate(model.metadata["modal_analysis"])
+                explicit_modal = all(
+                    m.node_id in {n.id for n in model.nodes} for m in modal.mass.nodal
+                ) and all(
+                    p.pattern_id in {p.id for p in model.load_patterns}
+                    for p in modal.mass.load_patterns
+                )
+            except (ValueError, TypeError):
+                pass
+        if not model.load_cases and not explicit_modal:
             issue(
                 "ANALYSIS_CASE_REQUIRED",
                 "/load_cases",

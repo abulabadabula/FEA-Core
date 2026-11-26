@@ -123,7 +123,7 @@ class AnalysisPlanService:
             tuple[UUID, str], tuple[AnalysisMesh, CanonicalModel, FrozenMeshBinding]
         ] = {}
         for request in requests:
-            if request.settings.postprocessing is None:
+            if request.analysis.kind == "linear_static" and request.settings.postprocessing is None:
                 request = request.model_copy(
                     update={
                         "settings": request.settings.model_copy(

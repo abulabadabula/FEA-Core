@@ -1,3 +1,4 @@
+import { staticBatchChoice } from '@/lib/backend/staticBatch';
 import { freeModalIssue } from '@/lib/backend/freeModal';
 import { toast } from 'sonner';
 import { checkSavedSnapshot } from '@/lib/backend/snapshot';
@@ -277,17 +278,17 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     verifyInput(text,scope,signal);await acceptSnapshot(result,binding,text,scope,signal);
     return result.revision;
   }
-  async function prepareStaticInput(ids:string[],engine:string,prescribed:PrescribedDisplacement[],signal:AbortSignal) {
+  async function prepareRunInput(ids:string[],engine:string,prescribed:PrescribedDisplacement[],signal:AbortSignal,modal?:ModalInput) {
     const text=sourceRef.current,scope=analysisScope;verifyInput(text,scope,signal);
     const binding=await inputBinding(signal,text,scope);
     setRunStage('Saving and checking model');appendLog('Prepare','Sending the current model and selected cases together.','The server saves/reuses the snapshot, handles any mesh, and reviews all selected cases. No task is submitted by preparation.');
     const started=performance.now();await pace(true,signal);verifyInput(text,scope,signal);
-    const result=await api.prepareAnalysis(project,binding,text,sourceProfile,ids,engine,prescribed,signal);
+    const result=await api.prepareAnalysis(project,binding,text,sourceProfile,ids,engine,prescribed,signal,modal);
     verifyInput(text,scope,signal);await acceptSnapshot(result.snapshot,binding,text,scope,signal);
     appendLog('Timing','Server preparation finished.',`Client elapsed (including any request-window wait): ${(performance.now()-started).toFixed(0)} ms\n${Object.entries(result.timings_ms??{}).map(([stage,ms])=>`${stage}: ${Number(ms).toFixed(0)} ms`).join('\n')}`);
     if(result.error_code)throw new APIError(result.error_code,422,result.trace_id??undefined,(result.issues??[]).slice(0,32).map(issue=>({...issue,pointer:issue.pointer??''})));
-    const plans=result.plans??[];
-    if(plans.length!==ids.length||plans.some((p,i)=>p.plan.revision_id!==result.snapshot.revision.metadata.revision_id||p.plan.revision_hash!==result.snapshot.revision.metadata.content_hash||p.plan.request.kind!=='linear_static'||p.plan.request.case_ids.length!==1||p.plan.request.case_ids[0]!==ids[i]))throw new APIError('PLAN_INPUT_BINDING_INVALID');
+    const plans=result.plans??[],selectedIds=[...ids,...(modal?[modal.case_id]:[])];
+    if(plans.length!==selectedIds.length||plans.some((p,i)=>p.plan.revision_id!==result.snapshot.revision.metadata.revision_id||p.plan.revision_hash!==result.snapshot.revision.metadata.content_hash||p.plan.request.kind!==(i<ids.length?'linear_static':'modal')||p.plan.request.case_ids.length!==1||p.plan.request.case_ids[0]!==selectedIds[i]))throw new APIError('PLAN_INPUT_BINDING_INVALID');
     if(result.mesh)appendLog('Mesh','Generated mesh validated and frozen.',`${result.mesh.nodes} nodes · ${result.mesh.elements} elements\nHash: ${result.mesh.mesh_hash}`);
     plans.forEach(logPlan);setPlan(plans[plans.length-1]);
     return {revision:result.snapshot.revision,plans};
@@ -556,42 +557,26 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if(options.modal&&profile==='cloud'&&freeModalIssue(options.modal))throw new APIError('CLOUD_MODAL_LIMIT');
       if(current.current.submissionKey&&!current.current.jobId || current.current.jobId&&(!job||!['succeeded','failed','cancelled'].includes(job.state)))throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
       setRunActive(true);setRunStage('Checking model');setError('');setIssues([]);progressSeen.current.clear();
-      appendLog('Run','Run Analysis requested.',options.modal?'Modal analysis':`Selected cases: ${options.ids.join(', ')} · ${options.ids.length} independent submission(s)`);
+      appendLog('Run','Run Analysis requested.',`Selected cases: ${[...options.ids,...(options.modal?[options.modal.case_id]:[])].join(', ')} - ${options.ids.length+(options.modal?1:0)} independent submission(s)`);
       for(const issue of options.checks)appendLog('Model check',issue.message,'',issue.severity??'warning');
       if(options.checks.some(issue=>issue.severity==='error'))throw new APIError('MODEL_CHECK_FAILED');
       commit({jobId:null,planId:null,submissionKey:null,sequence:0});setJob(null);setJobRevision(null);setOverview(null);setModalOverview(null);setManifest(null);setPlan(null);clearSlice();
       appendLog('Model check','Local checks passed. Solver support is checked in the plan; stability is evaluated during the solve.');
-      if(!options.modal && (!options.ids.length||options.ids.length>5||new Set(options.ids).size!==options.ids.length))throw new APIError('BATCH_CASE_SELECTION_INVALID');
-      if(options.modal){
-        operating.current=true;setBusy(true);
-        const frozen=await saveInput(lifetime.current.signal);assertScope();
-        await pace(false,lifetime.current.signal);assertScope();
-        const deployed=await api.capabilities(project,lifetime.current.signal);assertScope();setCapabilities(deployed);
-        const {mesh,published}=await prepareRunMesh(frozen,lifetime.current.signal,true);assertScope();
-        setRunStage('Reviewing analysis plan');appendLog('Plan','Reviewing modal analysis.');
-        const request=buildModalPlan(mesh?.generation?.generated_model??frozen.canonical_model,deployed,options.modal,options.engine,profile==='cloud');
-        if(published&&mesh)request.settings={...request.settings,mesh:{artifact_id:published.artifact.artifact_id,mesh_hash:published.mesh_hash},compiler:mesh.compiler_settings};
-        await pace(true,lifetime.current.signal);assertScope();
-        const value=await api.plan(project,frozen.metadata.revision_id,request,lifetime.current.signal);assertScope();
-        if(value.plan.revision_id!==frozen.metadata.revision_id||value.plan.revision_hash!==frozen.metadata.content_hash)throw new APIError('PLAN_INPUT_BINDING_INVALID');
-        setPlan(value);setReviewChoice(modalChoice(options.modal,options.engine));logPlan(value);
-        const submissionKey=crypto.randomUUID();commit({planId:value.plan.plan_id,submissionKey,jobId:null,sequence:0});
-        setRunStage('Submitting task');appendLog('Submit','Saved the request key before submitting.');
-        await pace(true,lifetime.current.signal);assertScope();
-        const submitted=await api.submit(project,value,submissionKey,lifetime.current.signal);assertScope();
-        commit({jobId:submitted.job_id});setJob(submitted);appendLog('Submit','Server acknowledged the task.',`Job: ${submitted.job_id}`);
-        setRunStage('Following task progress');
-      } else {
-        const result=await batch.execute(options.ids,options.engine,options.prescribed,async signal=>{assertScope();const prepared=await prepareStaticInput(options.ids,options.engine,options.prescribed,signal);assertScope();return prepared;});
+      if(options.ids.length+(options.modal?1:0)<1||options.ids.length+(options.modal?1:0)>5||new Set([...options.ids,...(options.modal?[options.modal.case_id]:[])]).size!==options.ids.length+(options.modal?1:0))throw new APIError('BATCH_CASE_SELECTION_INVALID');
+      const ids = [...options.ids, ...(options.modal ? [options.modal.case_id] : [])];
+      const choice = staticBatchChoice(ids, options.engine, options.prescribed, options.modal);
+      const result=await batch.execute(ids,options.engine,options.prescribed,async signal=>{
         assertScope();
-        if(result?.status==='completed'){
-          setRunStage('Completed');appendLog('Complete','All selected cases completed. The model is locked.');
-          const completed=result.entries.filter(e=>e.state==='succeeded'&&e.jobId), last=completed[completed.length-1];
-          if(last?.jobId)await selectJob(last.jobId);
-        } else {setRunStage('Stopped');appendLog('Stopped','Analysis paused. Inspect the log and saved run before continuing.','','warning');}
-      }
+        return prepareRunInput(options.ids,options.engine,options.prescribed,signal,options.modal);
+      },choice);
+      assertScope();
+      if(result?.status==='completed'){
+        setRunStage('Completed');appendLog('Complete','All selected analyses completed. The model is locked.');
+        const completed=result.entries.filter(e=>e.state==='succeeded'&&e.jobId),last=completed[completed.length-1];
+        if(last?.jobId)await selectJob(last.jobId);
+      }else{setRunStage('Stopped');appendLog('Stopped','Analysis paused. Inspect the log and saved run before continuing.','','warning');}
     } catch(failure){if(logScope.current===scope){setRunStage('Stopped');report(failure);}}
-    finally{if(runRequest.current===token)runRequest.current=null;if(logScope.current===scope){setRunActive(false);if(options.modal){operating.current=false;setBusy(false);}}}
+    finally{if(runRequest.current===token)runRequest.current=null;if(logScope.current===scope){setRunActive(false);}}
   }
   useEffect(()=>{
     if(!job)return;

@@ -41,7 +41,7 @@ def profile_allowlists(profile: str) -> tuple[tuple[str, ...], ...]:
 
 def bounded_modal(model: "CanonicalModel", modal: "ModalInput | None") -> None:
     if (
-        model.dimension != 3
+        model.dimension not in (2, 3)
         or modal is None
         or modal.settings.modes > MAX_MODAL_MODES
         or modal.settings.max_reduced_dofs > MAX_MODAL_REDUCED_DOFS
@@ -50,7 +50,7 @@ def bounded_modal(model: "CanonicalModel", modal: "ModalInput | None") -> None:
     ):
         raise BackendError(
             "CLOUD_MODAL_LIMIT",
-            "Free modal: 3D dense reciprocal and dense verification; "
+            "Free modal: 2D/3D dense reciprocal and dense verification; "
             "at most 6 modes and 600 reduced DOFs",
         )
 

@@ -15,6 +15,7 @@ from fea_backend.solvers.native.advanced3d.common import (
     source_hash,
 )
 from fea_backend.solvers.native.advanced3d.mass import assemble_mass
+from fea_backend.solvers.native.modal.matrices import is_planar
 
 
 def freeze_modal_inputs(
@@ -32,7 +33,8 @@ def freeze_modal_inputs(
             "MODAL_INPUT_RESOURCE_LIMIT", "Compiled modal input exceeds kernel limits"
         )
     T = projection(model, analysis.settings.max_reduced_dofs)
-    assert model.spatial_reduction is not None
+    constraints = model.dof_map if is_planar(model) else model.spatial_reduction
+    assert constraints is not None
     mass = assemble_mass(model, analysis.mass)
     frozen = FrozenModalInput(
         solver_diagnostics_version=(
@@ -47,7 +49,7 @@ def freeze_modal_inputs(
         compiled_revision_hash=model.revision_hash,
         compiled_hash=model.compiled_hash,
         compiled_dependency_hash=dependency(model),
-        constraint_hash=contract_hash(model.spatial_reduction),
+        constraint_hash=contract_hash(constraints),
         runtime_source_hash=start_source,
         compiler_version=model.compiler_version,
         mesh=mesh,

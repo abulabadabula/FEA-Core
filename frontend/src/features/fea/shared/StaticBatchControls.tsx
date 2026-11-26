@@ -1,7 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { MAX_BATCH_CASES, staticBatchChoice } from '@/lib/backend/staticBatch';
 import type { FEAAnalysis } from './useFEAAnalysis';
-import type { PrescribedDisplacement } from '@/lib/backend/contracts';
+import type { PrescribedDisplacement, ModalInput } from '@/lib/backend/contracts';
 import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
 import { CaseResultsControls } from './CaseResultsControls';
 
@@ -20,28 +20,28 @@ const explanations: Record<string, string> = {
   BATCH_SELECTION_CHANGED: 'The selection or parameters changed. Review a new batch before submitting remaining cases.',
   JOB_WATCH_PAUSED: 'Status watching reached its time limit. Resume manually to check the existing task; this does not create a new submission.',
 };
-export function BatchCaseSelection({ cases, selected, onChange, disabled }: {
-  cases: { id: string; kind?: string }[]; selected: string[]; onChange: (ids: string[]) => void; disabled: boolean;
+export function BatchCaseSelection({ cases, selected, onChange, disabled, maximum = MAX_BATCH_CASES }: {
+  cases: { id: string; kind?: string }[]; selected: string[]; onChange: (ids: string[]) => void; disabled: boolean; maximum?: number;
 }) {
   return <fieldset disabled={disabled} className="space-y-2 rounded border p-3" aria-label="Batch load cases">
     <legend>Static cases and linear combinations</legend>
-    <p className="text-xs text-muted-foreground">Select up to {MAX_BATCH_CASES}. Each case gets an independent plan, job and result, and counts once toward the existing submission quota.</p>
+    <p className="text-xs text-muted-foreground">Select up to {maximum}. Each case gets an independent plan, job and result, and counts once toward the existing submission quota.</p>
     {cases.filter(c => !c.kind || c.kind === 'linear_static' || c.kind === 'linear_add').map(c => <label key={c.id} className="flex items-center gap-2">
-      <input type="checkbox" aria-label={`Batch case ${c.id}`} checked={selected.includes(c.id)} disabled={!selected.includes(c.id) && selected.length >= MAX_BATCH_CASES}
+      <input type="checkbox" aria-label={`Batch case ${c.id}`} checked={selected.includes(c.id)} disabled={!selected.includes(c.id) && selected.length >= maximum}
         onChange={event => onChange(cases.filter(value => value.id === c.id ? event.target.checked : selected.includes(value.id)).map(value => value.id))}/>
       {c.id} · {c.kind ?? 'linear_static'}
     </label>)}
     <p>{selected.length} selected · {selected.length} separate submissions if admitted.</p>
   </fieldset>;
 }
-export function StaticBatchControls({ analysis: a, ids, engine, prescribed, blocked }: {
-  analysis: FEAAnalysis; ids: string[]; engine: string; prescribed: PrescribedDisplacement[]; blocked: boolean;
+export function StaticBatchControls({ analysis: a, ids, engine, prescribed, blocked, modal }: {
+  analysis: FEAAnalysis; ids: string[]; engine: string; prescribed: PrescribedDisplacement[]; blocked: boolean; modal?: ModalInput;
 }) {
   const controller = a.batch;
   if (!controller) return null;
   const batch = controller.batch;
   const error = controller.error || batch?.error;
-  const choice = staticBatchChoice(ids, engine, prescribed);
+  const choice = staticBatchChoice(ids, engine, prescribed, modal);
   const changed = !!batch && choice !== batch.choice;
   const unresolved = !!batch?.entries.some(e => e.attempted && e.state !== 'rejected' && !['succeeded', 'failed', 'cancelled'].includes(e.state));
   const stopped = !!batch?.entries.some(e => e.state === 'failed' || e.state === 'cancelled');
@@ -52,7 +52,7 @@ export function StaticBatchControls({ analysis: a, ids, engine, prescribed, bloc
       <p role="status">{controller.active ? 'Processing sequentially' : batch.status === 'completed' ? 'Completed' : 'Paused / waiting for manual submission'} · {batch.entries.filter(e => e.state === 'succeeded').length}/{batch.entries.length} succeeded</p>
       <p className="text-xs text-muted-foreground">All tasks use the same saved revision. Only one task is followed at a time. The next case starts after confirmed success; quota and resource failures pause the batch. Requests wait only when the shared client request window is full.</p>
       <ul className="space-y-2">{batch.entries.map(entry => <li key={entry.key} className="flex flex-wrap items-center gap-2 rounded border p-2">
-        <span>{entry.caseId}</span><span className="text-muted-foreground">{entry.state}</span>
+        <span>{entry.caseId} � {entry.kind??'linear_static'}</span><span className="text-muted-foreground">{entry.state}</span>
         {entry.state === 'succeeded' && entry.jobId && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.selectJob(entry.jobId!, true)}>View case result</Button>}
       </li>)}</ul>
       {changed && <p className="text-amber-800">Selection changed. A fresh review is required for new submissions. An uncertain existing task can still be resolved using its original request.</p>}

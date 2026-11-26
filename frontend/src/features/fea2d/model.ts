@@ -1,3 +1,5 @@
+import { validateModalInput } from '../../lib/backend/modalPlan.ts';
+import type { ModalInput } from '../../lib/backend/contracts';
 import { validateMeshDefinition } from '../fea/shared/meshDefinition.ts';
 import type { MeshSettings, RectangularOpening } from '../../lib/backend/contracts';
 import { validateDefinitions2D, defaultDefinitions2D, type Definitions2D, type Load2D } from './definitions.ts';
@@ -7,7 +9,7 @@ export type Node2D = { id: number; x: number; y: number; restraints: Restraints 
 import type { PropertySource } from './assignProperties';
 export type Frame2D = { id: number; nodes: [number, number]; materialSource?: PropertySource; sectionSource?: PropertySource; E: number; A: number; I: number; massDensity?: number; releasesI?: 'RZ'[]; releasesJ?: 'RZ'[] };
 export type Area2D = { id: number; nodes: number[]; materialSource?: PropertySource; sectionSource?: PropertySource; E: number; nu: number; thickness: number; behavior: 'plane-stress' | 'plane-strain'; massDensity?: number; openings?: RectangularOpening[] };
-export type Model2D = { version: 1; nodes: Node2D[]; frames: Frame2D[]; areas: Area2D[]; definitions?: Definitions2D; loads?: Load2D[]; meshSettings?: MeshSettings; gravity?: Gravity };
+export type Model2D = { modalAnalysis?: ModalInput; version: 1; nodes: Node2D[]; frames: Frame2D[]; areas: Area2D[]; definitions?: Definitions2D; loads?: Load2D[]; meshSettings?: MeshSettings; gravity?: Gravity };
 export type Selection2D = { type: 'node' | 'frame' | 'area'; id: number };
 export const freeRestraints = (): Restraints => ({ ux: false, uy: false, rz: false });
 export const emptyModel2D = (): Model2D => ({ version: 1, nodes: [], frames: [], areas: [] });
@@ -106,6 +108,7 @@ export function parseModel2D(value: string): Model2D {
   }
   for (const element of [...model.frames, ...model.areas]) if (element.massDensity !== undefined && (!Number.isFinite(element.massDensity) || element.massDensity <= 0)) throw new Error('Mass density must be positive kg/m³ when specified.');
   if (model.definitions) validateDefinitions2D(model.definitions);
+  if (model.modalAnalysis) validateModalInput(model.modalAnalysis, new Set(model.nodes.map(n=>`node:${n.id}`)), new Set((model.definitions??defaultDefinitions2D()).patterns.map(p=>`pattern:${p.id}`)));
   if (model.loads !== undefined) {
     const definitions = model.definitions ?? defaultDefinitions2D();
     if (!Array.isArray(model.loads) || new Set(model.loads.map(l => l.id)).size !== model.loads.length || new Set(model.loads.map(l => `${l.target}@${l.patternId}`)).size !== model.loads.length) throw new Error('Invalid or duplicate load assignments.');

@@ -29,7 +29,7 @@ from fea_backend.solvers.native.advanced3d.mass_factor import assemble_mass_fact
 from fea_backend.solvers.native.advanced3d.sparse_admission import admitted_pairs
 from fea_backend.solvers.native.advanced3d.sparse_mass_range import factor_accessible_mass
 from fea_backend.solvers.native.elements import Array
-from fea_backend.solvers.native.shell.kernel import assemble
+from fea_backend.solvers.native.modal.matrices import stiffness
 
 
 @dataclass(frozen=True)
@@ -46,7 +46,7 @@ def solve_modal(
     check_cancel(cancelled)
     diagnostics = None
     T = projection(model, settings.max_reduced_dofs)
-    K, _, _, _, _ = assemble(model, None, False)
+    K = stiffness(model)
     sparse = settings.method == "reciprocal_sparse_coordinate/1"
     if sparse:
         physical = assemble_mass_factor(model, mass, cancelled=cancelled)

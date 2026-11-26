@@ -26,7 +26,7 @@ class ModalGeometryElement(Contract):
     analysis_id: Identifier
     input_id: Identifier
     source_id: Identifier
-    kind: Literal["frame3d", "shell3", "shell4"]
+    kind: Literal["frame2d", "truss2d", "plane3", "plane4", "frame3d", "shell3", "shell4"]
     node_ids: Annotated[tuple[Identifier, ...], Field(min_length=2, max_length=4)]
 
 
@@ -50,7 +50,16 @@ class ModalViewGeometry(Contract):
             or sum(len(n.dofs) for n in self.nodes) > 6000
             or any(len(set(n.dofs)) != len(n.dofs) for n in self.nodes)
             or any(
-                len(e.node_ids) != {"frame3d": 2, "shell3": 3, "shell4": 4}[e.kind]
+                len(e.node_ids)
+                != {
+                    "frame2d": 2,
+                    "truss2d": 2,
+                    "plane3": 3,
+                    "plane4": 4,
+                    "frame3d": 2,
+                    "shell3": 3,
+                    "shell4": 4,
+                }[e.kind]
                 or len(set(e.node_ids)) != len(e.node_ids)
                 or any(i not in nodes for i in e.node_ids)
                 for e in self.elements

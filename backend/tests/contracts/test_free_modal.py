@@ -24,12 +24,29 @@ from tests.contracts.test_cloud_runtime import free_compute_settings
 from tests.contracts.test_modal_pipeline import modal_request
 
 
-def modal_context():
-    model = CanonicalModel.model_validate(benchmark_model())
+def modal_context(dimension=3):
+    from fea_backend.domain.compilation import CompileSettings
+    from fea_backend.solvers.native.verification import benchmark_model as planar_model
+
+    model = CanonicalModel.model_validate(planar_model() if dimension == 2 else benchmark_model())
     request = modal_request()
     request = request.model_copy(
         update={"analysis": request.analysis.model_copy(update={"wall_time_seconds": 30})}
     )
+    if dimension == 2:
+        modal = request.settings.modal
+        request = request.model_copy(
+            update={
+                "settings": request.settings.model_copy(
+                    update={
+                        "compiler": CompileSettings(),
+                        "modal": modal.model_copy(
+                            update={"settings": modal.settings.model_copy(update={"modes": 2})}
+                        ),
+                    }
+                )
+            }
+        )
     request = bounded_request(model, request)
     preview = Planner(production_registry(CLOUD_ENGINES, offline_receipt=True)).preview(
         model,
@@ -94,8 +111,11 @@ def test_static_plan_cannot_impersonate_modal_and_vice_versa():
         bounded_context(context.model_copy(update={"plan": changed}))
 
 
-def test_exact_reviewed_modal_wheel_solves_locally_without_install_or_benchmarks(tmp_path):
-    context = modal_context()
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_exact_reviewed_modal_wheel_solves_locally_without_install_or_benchmarks(
+    tmp_path, dimension
+):
+    context = modal_context(dimension)
     wheel, sha = runtime_wheel("snap_nVYeomt7fjUZ1mLNr1f7bxskS6W7")
     archive = tmp_path / "runtime.whl"
     archive.write_bytes(wheel)

@@ -64,24 +64,24 @@ const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
 export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modelCheckItems = [], inputCases, inputSupports, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null;onSelect?:()=>void}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; modelCheckItems?:{message:string;severity?:'error'|'warning'}[]; inputCases?:{id:string;kind:string}[]; inputSupports?:import('@/lib/backend/contracts').CanonicalModel['supports']; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
 
-  const [caseChoice, setCaseChoice] = useState<{ revision: string; id: string } | null>(null);
+
 
   const [engine, setEngine] = useState('');
   const [batchSelection, setBatchSelection] = useState<{ revision: string; ids: string[]; enabled: boolean } | null>(null);
 
-  const [kind, setKind] = useState<'linear_static' | 'modal'>(dimension === 3 && modalInput ? 'modal' : 'linear_static');
+  const [modal, setModal] = useState(!!modalInput);
+  const [staticEnabled,setStaticEnabled]=useState(true);
+  const kind=modal&&!staticEnabled?'modal':'linear_static';
 
   const [draft, setDraft] = useState(() => modalDraft(modalInput));
 
   useEffect(() => { setDraft(modalDraft(modalInput)); }, [modalInput]);
 
-  useEffect(() => { if (a.plan?.plan.request.kind === 'modal') setKind('modal'); }, [a.plan]);
 
-  useEffect(() => { if (a.requestedKind === 'modal') { setKind('modal'); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
-  const modal = dimension === 3 && kind === 'modal';
+  useEffect(() => { if (a.requestedKind === 'modal') { setModal(true); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
   const cloudSpatialAvailable = a.capabilities.some(item => ['native-3d', 'native-shell-3d', 'native-connected-3d'].includes(item.engine));
 
-  const cloudModalAvailable = a.capabilities.some(item => item.engine === 'native-modal-3d' && item.verified_rules?.some(rule => rule.analysis === 'modal'));
+  const cloudModalAvailable = a.capabilities.some(item => item.engine === 'native-modal-3d' && item.verified_rules?.some(rule => rule.analysis === 'modal' && rule.dimension === dimension));
   const parsed = parseModalDraft(draft, modalInput);
 
   let modalError = parsed.error;
@@ -104,19 +104,25 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   const requested = a.plan?.plan.revision_id === revisionId ? a.plan.plan.request.case_ids : [];
 
-  const caseId = caseChoice?.revision === selectionKey && cases.some(c => c.id === caseChoice.id)
-
-    ? caseChoice.id : (defaultStaticCase(a.revision?.canonical_model, requested) && cases.some(c=>c.id===defaultStaticCase(a.revision?.canonical_model,requested)) ? defaultStaticCase(a.revision?.canonical_model,requested) : cases.find(c=>c.kind==='linear_static'||c.kind==='linear_add')?.id ?? '');
-
-  const batchMode = !modal && !!a.batch && (batchSelection?.revision === selectionKey ? batchSelection.enabled : !!a.batch.batch && !a.plan);
-  const batchIds = (batchSelection?.revision === selectionKey ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
+  const caseId=defaultStaticCase(a.revision?.canonical_model,requested)||cases.find(c=>c.kind==='linear_static'||c.kind==='linear_add')?.id||'';
+  const batchMode=staticEnabled;
+  const batchIds = (batchSelection ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
   const setBatchCases = (ids: string[], enabled = batchMode) => setBatchSelection({ revision: selectionKey, ids, enabled });
+  const restoredBatch=useRef('');
+  useEffect(()=>{
+    const saved=a.batch?.batch;
+    if(!saved||saved.id===restoredBatch.current||saved.revisionId!==revisionId)return;
+    restoredBatch.current=saved.id;
+    const statics=saved.entries.filter(e=>e.kind!=='modal').map(e=>e.caseId);
+    setStaticEnabled(statics.length>0);setModal(saved.entries.some(e=>e.kind==='modal'));
+    setBatchSelection({revision:selectionKey,ids:statics,enabled:statics.length>0});
+  },[a.batch?.batch?.id,revisionId]);
   const supportModel = inputSupports ? {supports:inputSupports} : a.revision?.canonical_model ?? null;
   const displacements = parseDisplacements(prescribed, supportModel);
 
   useEffect(() => {
 
-    if (a.plan) setPrescribed((a.plan.plan.execution?.settings.compiler?.prescribed_displacements ?? []).map(d => ({ ...d, value: String(d.value) })));
+    if (a.plan?.plan.request.kind==='linear_static') setPrescribed((a.plan.plan.execution?.settings.compiler?.prescribed_displacements ?? []).map(d => ({ ...d, value: String(d.value) })));
 
   }, [a.plan]);
 
@@ -226,18 +232,22 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </>}
     {analysis && <>
     <h3 className="font-semibold">Analysis settings</h3>
-    {dimension===3&&<label className="block">Analysis type<select aria-label="Analysis type" className="w-full rounded border bg-background p-1" value={kind} disabled={a.busy||!!pending} onChange={e=>{setKind(e.target.value as 'linear_static'|'modal');setEngine('');}}><option value="linear_static">Linear static</option><option value="modal" disabled={a.profile==='cloud'&&!cloudModalAvailable}>Modal / normalized shapes{a.profile==='cloud'&&!cloudModalAvailable?' (unavailable)':''}</option></select></label>}
+    <fieldset disabled={a.busy||!!pending||a.modelLock?.locked} aria-label="Analyses to run" className="space-y-2 rounded border p-3">
+      <legend>Analyses to run</legend>
+      <label className="flex items-center gap-2"><input type="checkbox" aria-label="Run static analysis" checked={staticEnabled} onChange={e=>{setStaticEnabled(e.target.checked);setEngine('');}}/>Static analysis</label>
+      <label className="flex items-center gap-2"><input type="checkbox" aria-label="Run modal analysis" checked={modal} disabled={a.profile==='cloud'&&!cloudModalAvailable||!modal&&staticEnabled&&batchIds.length>=5} onChange={e=>{setModal(e.target.checked);setEngine('');}}/>Modal analysis</label>
+      {a.profile==='cloud'&&!cloudModalAvailable&&<p role="status">The deployed engine list does not advertise {dimension}D modal analysis.</p>}
+      <p>Select static cases, modal analysis, or both. Up to 5 independent tasks run sequentially from the same saved model; each task uses one quota admission.</p>
+    </fieldset>
     {modal && <ModalRequestFields freeCloud={a.profile==='cloud'} draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending || a.modelLock?.locked} nodes={modalNodes} patterns={modalPatterns}/>}
 
     {modal && modalInput && <Button size="sm" variant="outline" disabled={a.busy || !!pending || a.modelLock?.locked} onClick={() => applyModalInput?.(undefined)}>Remove modal request</Button>}
 
-    {!modal&&!cases.some(c=>c.kind==='linear_static'||c.kind==='linear_add')&&<div role="status" className="rounded border p-3"><p>No static case is defined. Define a case in the model before running analysis.</p>{openLoadCases&&<Button size="sm" variant="outline" disabled={a.busy||a.modelLock?.locked} onClick={openLoadCases}>Define a static load case</Button>}</div>}
-    {!modal&&a.batch&&<label className="flex items-center gap-2"><input type="checkbox" aria-label="Submit cases sequentially" checked={batchMode} disabled={a.busy||!!pending} onChange={event=>setBatchCases(batchIds,event.target.checked)}/>Select multiple cases for separate sequential jobs</label>}
-    {batchMode&&<BatchCaseSelection cases={cases} selected={batchIds} onChange={setBatchCases} disabled={a.busy||!!pending}/>}
-    {!modal&&!batchMode&&<label className="block">Static case or linear combination<select aria-label="Analysis load case" disabled={a.busy||!!pending} className="mt-1 w-full rounded border bg-background p-1" value={caseId} onChange={event=>setCaseChoice({revision:selectionKey,id:event.target.value})}>{!cases.length&&<option value="">No static cases</option>}{cases.map(item=><option key={item.id} value={item.id} disabled={item.kind!=='linear_static'&&item.kind!=='linear_add'}>{item.id} · {item.kind}</option>)}</select></label>}
+    {staticEnabled&&!cases.some(c=>c.kind==='linear_static'||c.kind==='linear_add')&&<div role="status"><p>No static case is defined.</p>{openLoadCases&&<Button onClick={openLoadCases}>Define a static load case</Button>}</div>}
+    {staticEnabled&&<BatchCaseSelection cases={cases} selected={batchIds} onChange={setBatchCases} disabled={a.busy||!!pending||!!a.modelLock?.locked} maximum={modal?4:5}/>}
     <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Engine and prescribed movements</summary>
       <label className="block">Native engine<select aria-label="Analysis native engine" disabled={a.busy||!!pending} className="mt-1 w-full rounded border bg-background p-1" value={engine} onChange={event=>setEngine(event.target.value)}><option value="">Automatic verified native selection</option>{a.capabilities.filter(c=>c.engine.startsWith('native-')&&c.verified_rules?.some(r=>r.analysis===kind)).map(c=><option key={engineKey(c)} value={engineKey(c)}>{engineKey(c)}</option>)}</select></label>
-      {!modal&&<PrescribedDisplacements model={supportModel} rows={prescribed} onChange={setPrescribed} disabled={a.busy||!!pending}/>}
+      {staticEnabled&&<PrescribedDisplacements model={supportModel} rows={prescribed} onChange={setPrescribed} disabled={a.busy||!!pending||!!a.modelLock?.locked}/>}
       {displacements.error&&<p role="alert">{displacements.error}</p>}
     </details>
 <details className="rounded border p-3"><summary className="cursor-pointer">Model checks and free-tier limits</summary>
@@ -252,7 +262,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       <p>Limits: {a.freeBudget?.limits.account_day ?? 20} submissions per account/day; {a.freeBudget?.limits.global_day ?? 30} across the site/day and {a.freeBudget?.limits.global_month ?? 80}/month (UTC). Admitted jobs count toward these limits. VM and CPU budgets apply separately, including retries.</p>
       <Button size="sm" variant="outline" disabled={a.busy} onClick={a.refreshFreeBudget}>Check remaining free quota</Button>
       {a.freeBudget && <p>{a.freeBudget.accepting && a.freeBudget.profile_valid && a.freeBudget.resource_available ? 'Available' : 'Paused'} · Remaining: account today {a.freeBudget.remaining.account_day}; site today {a.freeBudget.remaining.global_day}; site this month {a.freeBudget.remaining.global_month}.</p>}
-      {dimension === 3 && <p>{cloudModalAvailable ? 'Modal: one explicit 3D case, at most 6 modes and 600 reduced DOFs, 30 seconds / 512 MiB / 1 MiB. Shares static quotas. Sparse modal, spectrum, time-history and nonlinear analysis remain local only.' : cloudSpatialAvailable ? 'Modal is unavailable in the deployed engine list. Time-history and nonlinear analysis remain local only.' : 'Online 3D and modal engines are unavailable.'}</p>}
+      <p>{cloudModalAvailable ? 'Modal: one explicit 2D/3D case, at most 6 modes and 600 reduced DOFs, 30 seconds / 512 MiB / 1 MiB. Shares static quotas. Sparse modal, spectrum, time-history and nonlinear analysis remain local only.' : cloudSpatialAvailable ? 'Modal is unavailable in the deployed engine list. Time-history and nonlinear analysis remain local only.' : 'Online modal engines are unavailable.'}</p>
     </div>}
     </details>
     </details>
@@ -271,12 +281,12 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </details>}
 </fieldset>
     <div className="space-y-2 rounded border bg-muted/30 p-3">
-      <Button disabled={a.busy||!!pending||a.modelLock?.locked||(!modal&&(!caseId&&!batchMode||batchMode&&!batchIds.length||!!displacements.error))||(modal&&(modalChanged||!modalInput||a.profile==='cloud'&&!cloudModalAvailable))} onClick={()=>void a.runAnalysis({ids:batchMode?batchIds:[caseId],engine,prescribed:displacements.values,checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
+      <Button disabled={a.busy||!!pending||a.modelLock?.locked||(!staticEnabled&&!modal)||(staticEnabled&&(!batchIds.length||!!displacements.error))||((staticEnabled?batchIds.length:0)+(modal?1:0)>5)||(modal&&(modalChanged||!modalInput||a.profile==='cloud'&&!cloudModalAvailable))} onClick={()=>void a.runAnalysis({ids:staticEnabled?batchIds:[],engine,prescribed:staticEnabled?displacements.values:[],checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
       <p role="status">{a.runActive ? a.runStage : a.modelLock?.locked ? 'Model locked. View existing results, resume an unfinished run, or unlock to change the model.' : 'Ready. One click checks, saves, reviews and submits the selected analysis.'}</p>
       <p className="text-xs text-muted-foreground">Each selected case uses one existing quota admission. The model is read-only during preparation and stays locked once submission begins. Closing this window does not cancel a task.</p>
     </div>
     <AnalysisLog entries={a.analysisLog??[]}/>
-    {!modal&&a.batch&&(a.batch.batch||a.batch.error)&&<StaticBatchControls analysis={a} ids={batchIds.length?batchIds:[caseId]} engine={engine} prescribed={displacements.values} blocked={a.dirty||checksBlocked||!!displacements.error}/>}
+    {a.batch&&(a.batch.batch||a.batch.error)&&<StaticBatchControls analysis={a} ids={[...(staticEnabled?batchIds:[]),...(modal&&modalInput?[modalInput.case_id]:[])]} engine={engine} prescribed={staticEnabled?displacements.values:[]} modal={modal?modalInput:undefined} blocked={a.dirty||checksBlocked||staticEnabled&&!!displacements.error||modal&&modalChanged}/>}
     {pending&&a.plan&&<Button variant="outline" disabled={a.busy} onClick={()=>{const input=modalInput??a.plan?.plan.execution?.modal?.analysis;return a.plan?.plan.request.kind==='modal'&&input?a.submitModal(input,engine):a.submit(caseId,engine,displacements.values);}}>Resolve saved submission</Button>}
     {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis tasks</summary>
     <PDeltaControls analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>

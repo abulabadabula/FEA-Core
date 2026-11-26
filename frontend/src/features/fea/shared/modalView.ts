@@ -82,8 +82,8 @@ export async function loadModalGeometry(read: ModalPageReader, overview: ModalOv
 /** Only published nodal translations; no FE recovery or inferred missing DOFs in JS. */
 export function modalGeometry(model: CanonicalModel, rows: ModalShapeRow[], resultId: string, revisionId: string, modeId: string, frequency: number, mapping?: ModalViewGeometry, mappingHash: string | null = null): ModalGeometry {
   const nodeSpecs = mapping ? mapping.nodes.map(n => ({id: n.node_id, coordinates: n.coordinates})) : model.nodes;
-  const elementSpecs = mapping ? mapping.elements.map(e => ({...e, kind: e.kind === 'frame3d' ? 'frame3d' : 'surface'})) : model.elements;
-  if (model.dimension !== 3 || nodeSpecs.length > 1000 || elementSpecs.length > 2000 || rows.length > MODAL_VIEW_ROWS) throw new Error('MODAL_VIEW_TOO_LARGE');
+  const elementSpecs = mapping ? mapping.elements.map(e => ({...e, kind: ['frame2d','truss2d','frame3d'].includes(e.kind) ? e.kind : 'surface'})) : model.elements;
+  if (![2,3].includes(model.dimension) || nodeSpecs.length > 1000 || elementSpecs.length > 2000 || rows.length > MODAL_VIEW_ROWS) throw new Error('MODAL_VIEW_TOO_LARGE');
   if (!mapping && model.elements.some(e => e.kind === 'surface' && e.openings?.length)) throw new Error('MODAL_VIEW_MESH_UNAVAILABLE');
   const byNode = new Map<string, ModalShapeRow[]>();
   for (const row of rows) { const list = byNode.get(row.node_id) ?? []; list.push(row); byNode.set(row.node_id, list); }
@@ -94,7 +94,7 @@ export function modalGeometry(model: CanonicalModel, rows: ModalShapeRow[], resu
   const nodes = [...byNode].map(([id, values]): ModalNode => {
     const origin = ids.get(id)!.coordinates as Point3;
     if (origin.length !== 3 || origin.some(v => !Number.isFinite(v) || Math.abs(v) > 1e12)) throw new Error('MODAL_VIEW_DISPLAY_RANGE_INVALID');
-    const translation = ['UX', 'UY', 'UZ'].map(dof => values.find(r => r.dof === dof)?.amplitude);
+    const translation = ['UX', 'UY', 'UZ'].map(dof => model.dimension===2&&dof==='UZ'?0:values.find(r => r.dof === dof)?.amplitude);
     if (translation.some(v => v === undefined || !Number.isFinite(v))) throw new Error('MODAL_VIEW_TRANSLATIONS_UNAVAILABLE');
     const meta = metadata.get(id);
     return { id, origin: [...origin], translation: translation as Point3, rows: values, analysisId: meta?.analysis_id, sourceId: meta?.source_id, generatedForMember: meta?.generated_for_member, rigidReferenceNodeId: meta?.rigid_reference_node_id };
@@ -102,7 +102,7 @@ export function modalGeometry(model: CanonicalModel, rows: ModalShapeRow[], resu
   const index = new Map(nodes.map((n, i) => [n.id, i])), edges: [number, number][] = [];
   if (Math.abs(Math.max(...nodes.flatMap(n => n.translation.map(Math.abs))) - 1) > 1e-10) throw new Error('MODAL_VIEW_NORMALIZATION_INVALID');
   for (const element of elementSpecs) {
-    if (element.kind !== 'frame3d' && element.kind !== 'surface') throw new Error('MODAL_VIEW_GEOMETRY_INVALID');
+    if (!['frame2d','truss2d','frame3d','surface'].includes(element.kind??'')) throw new Error('MODAL_VIEW_GEOMETRY_INVALID');
     const indices = element.node_ids.map(id => index.get(id));
     if (indices.some(i => i === undefined)) throw new Error('MODAL_VIEW_GEOMETRY_INVALID');
     for (let i = 1; i < indices.length; i++) edges.push([indices[i - 1]!, indices[i]!]);

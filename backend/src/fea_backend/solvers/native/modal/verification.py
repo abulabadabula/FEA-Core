@@ -20,9 +20,10 @@ from fea_backend.solvers.native.frame3d.verification import benchmark_model, com
 
 
 def verify(adapter: SolverAdapter) -> VerificationReceipt:
+    from fea_backend.solvers.native.modal.planar_verification import verify_planar
     from fea_backend.solvers.registry import capabilities_hash
 
-    observations: list[dict[str, Any]] = []
+    observations: list[dict[str, Any]] = verify_planar(adapter)
     for name, doc, mass, count in (
         (
             "tip",

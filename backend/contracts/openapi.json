@@ -34822,6 +34822,10 @@
           "kind": {
             "type": "string",
             "enum": [
+              "frame2d",
+              "truss2d",
+              "plane3",
+              "plane4",
               "frame3d",
               "shell3",
               "shell4"
@@ -38384,8 +38388,18 @@
             },
             "type": "array",
             "maxItems": 5,
-            "minItems": 1,
+            "minItems": 0,
             "title": "Case Ids"
+          },
+          "modal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModalInput"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "engine": {
             "type": "string",

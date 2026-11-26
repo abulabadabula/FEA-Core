@@ -204,10 +204,10 @@ export class FEAApi {
       {source_document:source,source_profile:profile,base_revision_id:binding.branch.head_revision_id},
       {signal,headers:{'If-Match':binding.etag}});
   }
-  prepareAnalysis(project:string,binding:CreatedModel,source:string,profile:string,ids:string[],engine:string,prescribed:PrescribedDisplacement[],signal?:AbortSignal):Promise<PreparedAnalysis>{
+  prepareAnalysis(project:string,binding:CreatedModel,source:string,profile:string,ids:string[],engine:string,prescribed:PrescribedDisplacement[],signal?:AbortSignal,modal?:import('./contracts').ModalInput):Promise<PreparedAnalysis>{
     return this.json(this.root(project)+`/branches/${binding.branch.branch_id}/analysis-preparation`,
       {method:'POST',signal,headers:{'If-Match':binding.etag,'Content-Type':'application/json'},
-       body:JSON.stringify({source_document:source,source_profile:profile,base_revision_id:binding.branch.head_revision_id,case_ids:ids,engine,prescribed})},30000);
+       body:JSON.stringify({source_document:source,source_profile:profile,base_revision_id:binding.branch.head_revision_id,case_ids:ids,engine,prescribed,...(modal?{modal}:{})})},30000);
   }
   revision(project: string, revision: string, signal?: AbortSignal): Promise<RevisionDetail> {
     return this.json(this.root(project) + `/revisions/${revision}`, { signal });

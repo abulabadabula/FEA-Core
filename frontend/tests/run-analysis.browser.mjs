@@ -19,7 +19,7 @@ try{
   async function open(){await page.getByRole('button',{name:'Check model',exact:true}).click();await page.getByRole('heading',{name:'Run analysis',exact:true}).waitFor();}
   await page.goto(url,{waitUntil:'domcontentloaded',timeout:60000});await open();
   for(const name of ['Save revision','Review analysis plan','Submit reviewed plan'])assert.equal(await page.getByRole('button',{name,exact:true}).count(),0);
-  await page.getByLabel('Submit cases sequentially',{exact:true}).check();await page.getByLabel('Batch case case:2',{exact:true}).check();
+  await page.getByLabel('Batch case case:2',{exact:true}).check();
   await page.getByText('Engine and prescribed movements',{exact:true}).click();
   await page.getByRole('button',{name:'Add prescribed displacement',exact:true}).click();
   await page.getByLabel('Prescribed value 1',{exact:true}).fill('0.001');
@@ -36,7 +36,7 @@ try{
   let state=await page.evaluate(()=>window.__runServer());assert.equal(state.saves,1);assert.equal(state.creates,1);assert.equal(state.preparations,1);assert.equal(state.frozenReads??0,0);assert.equal(state.requests.length,2);assert.equal(new Set(state.requests.map(r=>r.key)).size,2);
   checks.push(`${dimension}D one click saves once, reviews and submits both cases, and locks editing during and after the run`);
   await page.getByLabel('Analysis log',{exact:true}).locator('summary').click();
-  const log=await page.getByLabel('Analysis process entries',{exact:true}).innerText();for(const text of ['Local checks passed','Snapshot committed','input hash verified','Analysis plan accepted','All selected cases completed'])assert.ok(log.includes(text),text);
+  const log=await page.getByLabel('Analysis process entries',{exact:true}).innerText();for(const text of ['Local checks passed','Snapshot committed','input hash verified','Analysis plan accepted','All selected analyses completed'])assert.ok(log.includes(text),text);
   await page.screenshot({path:path.join(output,`${dimension}d-analysis-log.png`),fullPage:true});
   checks.push(`${dimension}D logs local checks, server save acknowledgement, verified input, solver limits and terminal task feedback`);
   await page.getByRole('contentinfo').getByRole('button',{name:'Close',exact:true}).click();
@@ -56,7 +56,7 @@ try{
   await page.getByRole('button',{name:'Resume saved batch',exact:true}).click();await page.getByText(/Completed · 1\/1 succeeded/).waitFor();state=await page.evaluate(()=>window.__runServer());assert.equal(Object.keys(state.jobs).length,1);assert.equal(state.requests.length,2);assert.equal(state.requests[0].key,state.requests[1].key);
   checks.push(`${dimension}D lost acknowledgement locks the model, reload does not submit, and manual resume reuses the same request key`);
   await page.evaluate(()=>localStorage.clear());await page.reload({waitUntil:'domcontentloaded',timeout:60000});await open();
-  await page.getByLabel('Submit cases sequentially',{exact:true}).check();await page.getByLabel('Batch case case:2',{exact:true}).check();
+  await page.getByLabel('Batch case case:2',{exact:true}).check();
   await page.evaluate(()=>{window.__failTask=true;});await page.getByRole('button',{name:'Run Analysis',exact:true}).click();
   await page.getByRole('alert').filter({hasText:'A task failed or was cancelled'}).waitFor();
   assert.equal(await page.evaluate(()=>window.__runServer().requests.length),1);

@@ -1,3 +1,4 @@
+import { RunResultLinks } from './RunResultLinks';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TreeRow } from '@/components/structure/StructureTree';
@@ -38,7 +39,7 @@ export function ModalResultExplorer({analysis:a,targets}:{analysis:FEAAnalysis;t
     <Button size="sm" variant="outline" onClick={a.openTasks}>View task status</Button>
   </aside>;
   const right=<aside aria-label="Result directory" className="space-y-3 p-3 text-xs"><h3 className="text-sm font-semibold">Modal result explorer</h3>
-    <div role="tree" aria-label="Modal results">
+    <RunResultLinks analysis={a}/><div role="tree" aria-label="Modal results">
       <TreeRow label="Overview" selected={!selected} onClick={()=>{setSelected('');v.hide();targets.onSelect?.();}}/>
       <TreeRow label="Load case" expanded={true} onClick={()=>{setSelected('');v.hide();targets.onSelect?.();}}/>
       <div role="group"><TreeRow depth={1} label={summary.case_id} selected={true} onClick={()=>{setSelected('');v.hide();targets.onSelect?.();}}/></div>

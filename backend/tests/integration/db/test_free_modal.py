@@ -37,6 +37,7 @@ def release_sql(name):
         .read_text()
         .replace("snap_nVYeomt7fjUZ1mLNr1f7bxskS6W7", "snap_local")
         .replace(NEW_SHA, RUNTIME)
+        .replace("2c1595cacebe19abdfa1826de68556570b935a8e164a8a68e95c923ec4e48a6e", RUNTIME)
         .replace("6a636dd7f2171aff4e52d9853ead5c623fae5654ad1dc5bff90bb6530743cf19", RUNTIME)
     )
 
@@ -64,6 +65,39 @@ def valid(connection, payload):
     return connection.scalar(
         text("SELECT fea.free_static_plan_valid(CAST(:p AS jsonb))"), {"p": json.dumps(payload)}
     )
+
+
+def test_planar_release_and_rollback_keep_quotas_and_expiries(modal_cloud, admin_engine):
+    baseline = "2c1595cacebe19abdfa1826de68556570b935a8e164a8a68e95c923ec4e48a6e"
+    future = "b" * 64
+
+    def planar_sql(suffix):
+        return (
+            (DEPLOY / ("cloud-planar-modal" + suffix))
+            .read_text()
+            .replace("snap_nVYeomt7fjUZ1mLNr1f7bxskS6W7", "snap_local")
+            .replace(NEW_SHA, future)
+            .replace(baseline, RUNTIME)
+        )
+
+    with admin_engine.begin() as c:
+        columns = "daily_limit,monthly_limit,account_daily_limit,free_approved_at,free_approval_expires_at,snapshot_expires_at"
+        before = c.execute(text("SELECT " + columns + " FROM fea.cloud_control")).one()
+        c.execute(text("UPDATE fea.cloud_control SET accepting=false"))
+        for _ in range(2):
+            for suffix in (".sql", "-runtime.sql"):
+                c.exec_driver_sql(planar_sql(suffix), execution_options={"no_parameters": True})
+        assert c.scalar(text("SELECT approved_runtime_sha256 FROM fea.cloud_control")) == future
+        assert valid(c, modal_context(2).plan.model_dump(mode="json"))
+        assert valid(c, modal_context(3).plan.model_dump(mode="json"))
+        assert valid(c, static_context().plan.model_dump(mode="json"))
+        for _ in range(2):
+            c.exec_driver_sql(
+                planar_sql("-rollback.sql"), execution_options={"no_parameters": True}
+            )
+        assert c.scalar(text("SELECT approved_runtime_sha256 FROM fea.cloud_control")) == RUNTIME
+        assert not c.scalar(text("SELECT accepting FROM fea.cloud_control"))
+        assert c.execute(text("SELECT " + columns + " FROM fea.cloud_control")).one() == before
 
 
 def test_database_modal_bounds_and_static_compatibility(modal_cloud, admin_engine):

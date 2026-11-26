@@ -10,11 +10,12 @@ from scipy.sparse import coo_matrix
 from fea_backend.domain.advanced3d import MassContribution, MassDefinition
 from fea_backend.domain.compilation import CompiledElement
 from fea_backend.domain.contracts import AnalysisModel
-from fea_backend.domain.models import Frame3DSection, SurfaceSection
+from fea_backend.domain.models import Frame2DSection, Frame3DSection, SurfaceSection, Truss2DSection
 from fea_backend.errors import BackendError
 from fea_backend.preprocessing.shell_geometry import surface_geometry
 from fea_backend.solvers.native.advanced3d.common import dependency
 from fea_backend.solvers.native.elements import Array
+from fea_backend.solvers.native.modal.matrices import is_planar
 from fea_backend.solvers.native.shell.isoparametric import quadrature, shape
 
 
@@ -116,7 +117,10 @@ def _assemble_mass(
 
     def surface(e: CompiledElement, density: float, source: str, origin: Any) -> None:
         points = tuple(model.nodes[i].coordinates for i in e.node_indices)
-        _, _, xy = surface_geometry(points, e.formulation, model.settings.shell_policy)
+        if is_planar(model):
+            xy = tuple(p[:2] for p in points)
+        else:
+            _, _, xy = surface_geometry(points, e.formulation, model.settings.shell_policy)
         local = np.asarray(xy)
         masses = np.zeros(len(points))
         for x, y, w in quadrature(len(points)):
@@ -136,7 +140,7 @@ def _assemble_mass(
                 raise BackendError(
                     "MASS_DENSITY_REQUIRED", "Explicit density required", e.source_id
                 )
-            if isinstance(section, Frame3DSection):
+            if isinstance(section, (Frame2DSection, Truss2DSection, Frame3DSection)):
                 line(e, material.mass_density * section.A, e.source_id, "density")
             elif isinstance(section, SurfaceSection):
                 surface(e, material.mass_density * section.thickness, e.source_id, "density")
@@ -202,6 +206,12 @@ def _assemble_mass(
                 line(e, density, load.source_id, "load")
             elif load.kind == "surface_traction":
                 surface(e, density, load.source_id, "load")
+            elif load.kind == "body_force" and is_planar(model):
+                if not isinstance(e.section, SurfaceSection):
+                    raise BackendError(
+                        "MASS_ELEMENT_UNSUPPORTED", "Body mass requires a plane area"
+                    )
+                surface(e, density * e.section.thickness, load.source_id, "load")
             else:
                 raise BackendError("MASS_LOAD_UNSUPPORTED", "Unverified mass load type")
     M = coo_matrix((data, (rows, cols)), shape=(len(entries), len(entries))).tocsr()

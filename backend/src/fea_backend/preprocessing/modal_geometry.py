@@ -40,7 +40,15 @@ def build_modal_geometry(
     parents = {e.analysis_id: e for e in mesh.elements} if mesh else {}
     elements = []
     for element in model.elements:
-        if element.kind not in {"frame3d", "shell3", "shell4"}:
+        if element.kind not in {
+            "frame2d",
+            "truss2d",
+            "plane3",
+            "plane4",
+            "frame3d",
+            "shell3",
+            "shell4",
+        }:
             raise BackendError("MODAL_GEOMETRY_INVALID", "Unsupported compiled modal element")
         parent = parents.get(element.analysis_id)
         if mesh and (parent is None or parent.input_id != element.source_id):

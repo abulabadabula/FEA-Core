@@ -119,6 +119,84 @@ def native_registry():
     return production_registry(("native-2d",))
 
 
+@pytest.fixture(scope="module")
+def mixed_registry():
+    return production_registry(("native-2d", "native-modal-3d"))
+
+
+@pytest.mark.parametrize("mode", ["mixed", "modal-only", "too-many-modes", "wrong-saved-input"])
+def test_one_prepare_saves_static_and_modal_together_without_solving(
+    pipeline, admin_engine, mixed_registry, monkeypatch, mode
+):
+    from fea_backend.solvers.native.modal.adapter import NativeModalAdapter
+    from fea_backend.solvers.native.verification import benchmark_model
+    from tests.contracts.test_planar_modal import request as modal_input
+
+    models, _, identities, scopes, _ = pipeline
+    identity, project = identities[0], scopes[0].project_id
+    binding = models.create(identity, project, "Mixed analysis", 2)
+    from fea_backend.domain.models import CanonicalModel
+
+    document = CanonicalModel.model_validate(benchmark_model()).model_dump(mode="json")
+    document["load_cases"].append({**document["load_cases"][0], "id": "case:2"})
+    modal = modal_input().settings.modal.model_dump(mode="json")
+    modal["mass"] = {"nodal": [{"node_id": "node:j", "mass_kg": 1000}]}
+    from fea_backend.domain.modal import ModalInput
+
+    if mode == "too-many-modes":
+        modal["settings"]["modes"] = 7
+    modal = ModalInput.model_validate(modal).model_dump(mode="json")
+    document["metadata"] = {"modal_analysis": copy.deepcopy(modal)}
+    ids = ["case:1", "case:2"]
+    if mode == "modal-only":
+        ids = []
+        document["load_cases"] = []
+    if mode == "wrong-saved-input":
+        modal["settings"]["modes"] = 1
+    planner = AnalysisPlanService(
+        models.authorization,
+        models.work,
+        mixed_registry,
+        lambda _: ResourceLimits(wall_time_seconds=30, memory_mib=512, max_dofs=6000),
+        request_policy=bounded_request,
+    )
+    app = create_app(Settings(), model_service=models, analysis_plan_service=planner)
+    app.dependency_overrides[current_identity] = lambda: identity
+
+    def forbidden(*args, **kwargs):
+        raise AssertionError("Preparation must not solve, submit or create a VM")
+
+    for adapter in (NativeAdapter, NativeModalAdapter):
+        monkeypatch.setattr(adapter, "prepare", forbidden)
+        monkeypatch.setattr(adapter, "solve", forbidden)
+    with TestClient(app, base_url="http://127.0.0.1") as http:
+        response = http.post(
+            f"/api/v1/projects/{project}/branches/{binding.branch.branch_id}/analysis-preparation",
+            headers={"If-Match": binding.etag},
+            json={
+                "source_document": json.dumps(document),
+                "source_profile": "canonical-si/1",
+                "base_revision_id": None,
+                "case_ids": ids,
+                "modal": modal,
+            },
+        )
+    assert response.status_code == 200, response.text
+    value = response.json()
+    failed = mode in ("too-many-modes", "wrong-saved-input")
+    assert bool(value["error_code"]) == failed, value
+    assert count(admin_engine, RevisionRow, binding.model.model_id) == 1
+    assert count(admin_engine, DraftRow, binding.model.model_id) == 0
+    assert count(admin_engine, JobRow, binding.model.model_id) == 0
+    assert count(admin_engine, PlanRow, binding.model.model_id) == (0 if failed else len(ids) + 1)
+    if not failed:
+        assert [p["plan"]["request"]["kind"] for p in value["plans"]] == ["linear_static"] * len(
+            ids
+        ) + ["modal"]
+        assert len({p["plan"]["revision_id"] for p in value["plans"]}) == 1
+        assert value["plans"][-1]["plan"]["execution"]["settings"].get("postprocessing") is None
+
+
 @pytest.mark.parametrize("bad_case", [False, True])
 def test_one_prepare_request_saves_and_checks_all_cases_without_creating_jobs(
     pipeline,

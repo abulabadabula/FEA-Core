@@ -1,5 +1,6 @@
 """LOCAL ONLY: rebuild the existing wheel from qualified sources without dependency changes."""
 
+import argparse
 import base64
 import csv
 import hashlib
@@ -11,6 +12,11 @@ from pathlib import Path
 
 if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
     raise SystemExit("Runtime qualification/packaging is local only")
+parser = argparse.ArgumentParser()
+parser.add_argument(
+    "--deployment-prefix", choices=("cloud-modal", "cloud-planar-modal"), default="cloud-modal"
+)
+args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 runtime = root / "runtime"
 release_path = runtime / "release.json"
@@ -23,6 +29,11 @@ backup.mkdir(exist_ok=True)
 if not (backup / wheel.name).exists():
     (backup / wheel.name).write_bytes(old_bytes)
     (backup / "release.json").write_bytes(release_path.read_bytes())
+previous_backup = root.parent / ".operations/runtime-backups" / release["sha256"]
+previous_backup.mkdir(parents=True, exist_ok=True)
+if not (previous_backup / wheel.name).exists():
+    (previous_backup / wheel.name).write_bytes(old_bytes)
+    (previous_backup / "release.json").write_bytes(release_path.read_bytes())
 source = root / "src/fea_backend"
 receipt = json.loads((source / "solvers/native/cloud_receipt.json").read_text(encoding="utf-8"))
 assert receipt["generated_locally"] and receipt["modal"]
@@ -56,15 +67,16 @@ wheel.write_bytes(data)
 previous_sha = release["sha256"]
 release["sha256"] = hashlib.sha256(data).hexdigest()
 release_path.write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
-for name in (
-    "cloud-modal.sql",
-    "cloud-modal-runtime.sql",
-    "cloud-modal-rollback.sql",
-    "cloud-modal-resume.sql",
-):
+for suffix in (".sql", "-runtime.sql", "-rollback.sql", "-resume.sql"):
+    name = args.deployment_prefix + suffix
     path = root / "deploy" / name
     sql = path.read_text(encoding="utf-8").replace("MODAL_RUNTIME_SHA256", release["sha256"])
-    if previous_sha != "6a636dd7f2171aff4e52d9853ead5c623fae5654ad1dc5bff90bb6530743cf19":
+    baseline = (
+        "2c1595cacebe19abdfa1826de68556570b935a8e164a8a68e95c923ec4e48a6e"
+        if args.deployment_prefix == "cloud-planar-modal"
+        else "6a636dd7f2171aff4e52d9853ead5c623fae5654ad1dc5bff90bb6530743cf19"
+    )
+    if previous_sha != baseline:
         sql = sql.replace(previous_sha, release["sha256"])
     path.write_text(sql, encoding="utf-8")
 print(

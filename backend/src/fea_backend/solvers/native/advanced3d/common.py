@@ -14,6 +14,7 @@ from fea_backend.domain.models import Contract
 from fea_backend.domain.serialization import digest
 from fea_backend.errors import BackendError
 from fea_backend.solvers.native.elements import Array
+from fea_backend.solvers.native.modal.matrices import is_planar
 from fea_backend.solvers.native.spatial_constraints import matrices
 
 VERSION = "native-advanced3d/1"
@@ -47,6 +48,32 @@ def dependency(model: AnalysisModel, *settings: Contract | str) -> str:
 
 
 def projection(model: AnalysisModel, budget: int) -> Any:
+    if is_planar(model):
+        from scipy.sparse import csr_matrix
+
+        if any(
+            v is not None
+            for v in (
+                model.equal_reduction,
+                model.body_reduction,
+                model.diaphragm_reduction,
+                model.spatial_reduction,
+            )
+        ):
+            raise BackendError(
+                "MODAL_PLANAR_CONSTRAINT_UNSUPPORTED", "Planar modal MPC is not qualified"
+            )
+        if any(e.prescribed_value not in (None, 0) for e in model.dof_map.entries):
+            raise BackendError("ADVANCED_PRESCRIBED_UNSUPPORTED", "Homogeneous supports required")
+        free = model.dof_map.free_indices
+        if not 0 < len(free) <= budget:
+            raise BackendError(
+                "ADVANCED_RESOURCE_LIMIT", "Reduced DOF budget exceeded or no free DOFs"
+            )
+        return csr_matrix(
+            (np.ones(len(free)), (free, range(len(free)))),
+            shape=(len(model.dof_map.entries), len(free)),
+        )
     if model.spatial_reduction is None:
         raise BackendError("ADVANCED_CONSTRAINT_POLICY", "Explicit spatial_rigid_3d required")
     if any(model.spatial_reduction.offsets):

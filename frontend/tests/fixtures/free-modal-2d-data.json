@@ -1,0 +1,428 @@
+{
+  "normalization": {
+    "version": "native-modal-quality/1",
+    "revision_hash": "sha256:c76c567358bf89071053295c432178a49a1efa99fafbbced7240979487acbde4",
+    "plan_hash": "sha256:8888888888888888888888888888888888888888888888888888888888888888",
+    "compiled_hash": "sha256:7fabab321d609fd4c045e7a3453c85ac490df886687b7f2b0c1ad2e267c3ea74",
+    "implementation_hash": "sha256:0eb6b584b929edbc54290aa941944a41e4ac3f9ddfe6628a9984b99db8c73d3f",
+    "raw_checksum": "sha256:4a2f48478400bc4c49d9d30899624563a76b4b1bc94fe5cfa29c105addce43b6",
+    "mesh": null,
+    "summary": {
+      "analysis": "modal",
+      "case_id": "modal:local",
+      "mass_definition": {
+        "model": "lumped_translation_with_rigid_line_inertia/1",
+        "element_self_mass": false,
+        "nodal": [
+          {
+            "node_id": "node:2",
+            "mass_kg": 1000.0
+          }
+        ],
+        "load_patterns": [],
+        "projection": null,
+        "gravity_m_s2": null
+      },
+      "settings": {
+        "modes": 2,
+        "max_reduced_dofs": 600,
+        "residual_tolerance": 1e-08,
+        "orthogonality_tolerance": 1e-08
+      },
+      "modes": [
+        {
+          "mode_id": "mode:1",
+          "index": 1,
+          "frequency_hz": 1.4064628670061659,
+          "period_s": 0.711003485025258,
+          "eigenvalue_rad2_s2": 78.09374999999999,
+          "modal_mass_kg": 1000.0,
+          "participation_xyz": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "effective_mass_xyz_kg": [
+            0.0,
+            1000.0,
+            0.0
+          ],
+          "residual_relative": 1.8633905054331302e-16
+        },
+        {
+          "mode_id": "mode:2",
+          "index": 2,
+          "frequency_hz": 112.53953951963827,
+          "period_s": 0.008885765876316731,
+          "eigenvalue_rad2_s2": 500000.0,
+          "modal_mass_kg": 1000.0,
+          "participation_xyz": [
+            1.0,
+            0.0,
+            0.0
+          ],
+          "effective_mass_xyz_kg": [
+            1000.0,
+            0.0,
+            0.0
+          ],
+          "residual_relative": 0.0
+        }
+      ],
+      "direction_mass": [
+        {
+          "direction": "UX",
+          "represented_mass_kg": 1000.0,
+          "accessible_mass_kg": 1000.0000000000001,
+          "captured_mass_kg": 1000.0,
+          "accessible_ratio": 0.9999999999999999
+        },
+        {
+          "direction": "UY",
+          "represented_mass_kg": 1000.0,
+          "accessible_mass_kg": 1000.0000000000003,
+          "captured_mass_kg": 1000.0,
+          "accessible_ratio": 0.9999999999999997
+        },
+        {
+          "direction": "UZ",
+          "represented_mass_kg": 0.0,
+          "accessible_mass_kg": 0.0,
+          "captured_mass_kg": 0.0,
+          "accessible_ratio": null
+        }
+      ],
+      "physical_dofs": 6,
+      "reduced_dofs": 3,
+      "resolved_finite_modes": 2,
+      "normalization": "max_translation_one; translation=1,rotation=1/m",
+      "shape_is_physical_displacement": false
+    },
+    "quality": {
+      "schema_version": "fea-modal-quality/1",
+      "quality_version": "native-modal-quality/1",
+      "status": "passed",
+      "input_hash": "sha256:93558a07d2a5984112166d0cc9865ddd2ab11ad68b58ade3ddec1d21a5f693f9",
+      "raw_hash": "sha256:4a2f48478400bc4c49d9d30899624563a76b4b1bc94fe5cfa29c105addce43b6",
+      "runtime_source_hash": "sha256:0eb6b584b929edbc54290aa941944a41e4ac3f9ddfe6628a9984b99db8c73d3f",
+      "metrics": [
+        {
+          "name": "constraint_shape",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "normalization",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "eigen_residual",
+          "error": 1.8633905054331302e-16,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "reported_residual",
+          "error": 0.0,
+          "limit": 1e-12,
+          "mode_index": 1
+        },
+        {
+          "name": "frequency",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "period",
+          "error": 1.1102230246251565e-16,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "lowest_eigenvalue",
+          "error": 5.551115123125783e-16,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "modal_mass",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "participation",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "effective_mass",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 1
+        },
+        {
+          "name": "constraint_shape",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "normalization",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "eigen_residual",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "reported_residual",
+          "error": 0.0,
+          "limit": 1e-12,
+          "mode_index": 2
+        },
+        {
+          "name": "frequency",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "period",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "lowest_eigenvalue",
+          "error": 2.4424906541753444e-14,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "modal_mass",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "participation",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "effective_mass",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": 2
+        },
+        {
+          "name": "mass_orthogonality",
+          "error": 1.1102230246251565e-16,
+          "limit": 1e-08,
+          "mode_index": null
+        },
+        {
+          "name": "stiffness_orthogonality",
+          "error": 1.1102230246251565e-16,
+          "limit": 1e-08,
+          "mode_index": null
+        },
+        {
+          "name": "reported_orthogonality",
+          "error": 0.0,
+          "limit": 1e-12,
+          "mode_index": null
+        },
+        {
+          "name": "represented_mass",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": null
+        },
+        {
+          "name": "accessible_mass",
+          "error": 3.4106051316484795e-16,
+          "limit": 1e-08,
+          "mode_index": null
+        },
+        {
+          "name": "captured_mass",
+          "error": 0.0,
+          "limit": 1e-08,
+          "mode_index": null
+        },
+        {
+          "name": "UX_mass_ratio",
+          "error": 1.1102230246251565e-16,
+          "limit": 1e-08,
+          "mode_index": null
+        },
+        {
+          "name": "UY_mass_ratio",
+          "error": 3.3306690738754696e-16,
+          "limit": 1e-08,
+          "mode_index": null
+        }
+      ],
+      "shape_is_physical_displacement": false
+    }
+  },
+  "geometry": {
+    "schema_version": "fea-modal-geometry/1",
+    "coordinate_system": "global",
+    "length_unit": "m",
+    "compiled_hash": "sha256:7fabab321d609fd4c045e7a3453c85ac490df886687b7f2b0c1ad2e267c3ea74",
+    "mesh_hash": null,
+    "nodes": [
+      {
+        "node_id": "node:1",
+        "analysis_id": "an:node:0",
+        "source_id": "node:1",
+        "coordinates": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      },
+      {
+        "node_id": "node:2",
+        "analysis_id": "an:node:1",
+        "source_id": "node:2",
+        "coordinates": [
+          4.0,
+          0.0,
+          0.0
+        ],
+        "dofs": [
+          "UX",
+          "UY",
+          "RZ"
+        ],
+        "generated_for_member": null,
+        "rigid_reference_node_id": null
+      }
+    ],
+    "elements": [
+      {
+        "analysis_id": "an:element:0",
+        "input_id": "member:1",
+        "source_id": "member:1",
+        "kind": "frame2d",
+        "node_ids": [
+          "node:1",
+          "node:2"
+        ]
+      }
+    ],
+    "rigid_links": []
+  },
+  "geometry_checksum": "sha256:ec804026565707de7619482ceb5c6cc761076edf63ef67877b17af8e66928820",
+  "rows": {
+    "mode:1": [
+      {
+        "index": 0,
+        "node_id": "node:1",
+        "dof": "UX",
+        "unit": "1",
+        "amplitude": 0.0
+      },
+      {
+        "index": 1,
+        "node_id": "node:1",
+        "dof": "UY",
+        "unit": "1",
+        "amplitude": 0.0
+      },
+      {
+        "index": 2,
+        "node_id": "node:1",
+        "dof": "RZ",
+        "unit": "1/m",
+        "amplitude": 0.0
+      },
+      {
+        "index": 3,
+        "node_id": "node:2",
+        "dof": "UX",
+        "unit": "1",
+        "amplitude": 0.0
+      },
+      {
+        "index": 4,
+        "node_id": "node:2",
+        "dof": "UY",
+        "unit": "1",
+        "amplitude": 1.0
+      },
+      {
+        "index": 5,
+        "node_id": "node:2",
+        "dof": "RZ",
+        "unit": "1/m",
+        "amplitude": 0.375
+      }
+    ],
+    "mode:2": [
+      {
+        "index": 0,
+        "node_id": "node:1",
+        "dof": "UX",
+        "unit": "1",
+        "amplitude": 0.0
+      },
+      {
+        "index": 1,
+        "node_id": "node:1",
+        "dof": "UY",
+        "unit": "1",
+        "amplitude": 0.0
+      },
+      {
+        "index": 2,
+        "node_id": "node:1",
+        "dof": "RZ",
+        "unit": "1/m",
+        "amplitude": 0.0
+      },
+      {
+        "index": 3,
+        "node_id": "node:2",
+        "dof": "UX",
+        "unit": "1",
+        "amplitude": 1.0
+      },
+      {
+        "index": 4,
+        "node_id": "node:2",
+        "dof": "UY",
+        "unit": "1",
+        "amplitude": 0.0
+      },
+      {
+        "index": 5,
+        "node_id": "node:2",
+        "dof": "RZ",
+        "unit": "1/m",
+        "amplitude": 0.0
+      }
+    ]
+  }
+}

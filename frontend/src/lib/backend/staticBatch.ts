@@ -1,5 +1,5 @@
 import { APIError } from './api.ts';
-import type { FrozenPlan, JobResponse, PrescribedDisplacement } from './contracts';
+import type { FrozenPlan, JobResponse, PrescribedDisplacement, ModalInput } from './contracts';
 import { staticPlanChoice } from './planParameters.ts';
 
 export const MAX_BATCH_CASES = 5;
@@ -11,6 +11,7 @@ const terminal = new Set(['succeeded', 'failed', 'cancelled']);
 const safeFirstRejections = new Set(['PLAN_EXPIRED', 'PLAN_LIMITS_CHANGED', 'QUEUE_BUDGET_EXCEEDED', 'CLOUD_QUOTA_EXHAUSTED', 'CLOUD_RESOURCE_QUOTA_EXHAUSTED', 'CLOUD_ANALYSIS_PAUSED', 'CLOUD_PROFILE_MISMATCH', 'FREE_TIER_QUOTA_EXHAUSTED']);
 export type BatchEntryState = JobResponse['state'] | 'reviewed' | 'submitting' | 'uncertain' | 'rejected';
 export interface BatchEntry {
+  kind?: 'linear_static' | 'modal';
   caseId: string; planId: string; planHash: string; expiresAt: string;
   key: string; attempted: boolean; jobId: string | null; state: BatchEntryState; sequence: number;
 }
@@ -19,13 +20,14 @@ export interface StaticBatch {
   choice: string; status: 'reviewed' | 'running' | 'paused' | 'completed'; error: string;
   lastSubmissionAt: number; entries: BatchEntry[];
 }
-export const staticBatchChoice = (ids: string[], engine: string, prescribed: PrescribedDisplacement[] = []) => JSON.stringify([ids, staticPlanChoice('', engine, prescribed)]);
+// Modal parameters belong to the immutable source/revision and plan hash, not the recovery journal.
+export const staticBatchChoice = (ids: string[], engine: string, prescribed: PrescribedDisplacement[] = [], modal?: ModalInput) => JSON.stringify(modal ? [ids, staticPlanChoice('', engine, prescribed), ['modal', modal.case_id]] : [ids, staticPlanChoice('', engine, prescribed)]);
 export function selectedBatchCases(ids: string[]): string[] {
   if (ids.length < 1 || ids.length > MAX_BATCH_CASES || new Set(ids).size !== ids.length || ids.some(id => !id || id.length > 128)) throw new APIError('BATCH_CASE_SELECTION_INVALID');
   return [...ids];
 }
-export function validateBatchPlan(plan: FrozenPlan, batch: Pick<StaticBatch, 'revisionId' | 'revisionHash'>, entry: Pick<BatchEntry, 'caseId' | 'planId' | 'planHash' | 'expiresAt'>): void {
-  if (plan.plan.plan_id !== entry.planId || plan.plan.plan_hash !== entry.planHash || plan.plan.revision_id !== batch.revisionId || plan.plan.revision_hash !== batch.revisionHash || !Number.isFinite(Date.parse(plan.expires_at)) || Date.parse(plan.expires_at) !== Date.parse(entry.expiresAt) || plan.plan.request.kind !== 'linear_static' || plan.plan.request.case_ids.length !== 1 || plan.plan.request.case_ids[0] !== entry.caseId) throw new APIError('BATCH_PLAN_BINDING_INVALID');
+export function validateBatchPlan(plan: FrozenPlan, batch: Pick<StaticBatch, 'revisionId' | 'revisionHash'>, entry: Pick<BatchEntry, 'caseId' | 'planId' | 'planHash' | 'expiresAt' | 'kind'>): void {
+  if (plan.plan.plan_id !== entry.planId || plan.plan.plan_hash !== entry.planHash || plan.plan.revision_id !== batch.revisionId || plan.plan.revision_hash !== batch.revisionHash || !Number.isFinite(Date.parse(plan.expires_at)) || Date.parse(plan.expires_at) !== Date.parse(entry.expiresAt) || plan.plan.request.kind !== (entry.kind ?? 'linear_static') || plan.plan.request.case_ids.length !== 1 || plan.plan.request.case_ids[0] !== entry.caseId) throw new APIError('BATCH_PLAN_BINDING_INVALID');
 }
 export function createStaticBatch(scope: string, choice: string, ids: string[], plans: FrozenPlan[]): StaticBatch {
   selectedBatchCases(ids);
@@ -33,7 +35,7 @@ export function createStaticBatch(scope: string, choice: string, ids: string[], 
   const batch: StaticBatch = { version: 1, id: crypto.randomUUID(), scope, choice,
     revisionId: plans[0].plan.revision_id, revisionHash: plans[0].plan.revision_hash,
     status: 'reviewed', error: '', lastSubmissionAt: 0,
-    entries: plans.map((plan, i) => ({ caseId: ids[i], planId: plan.plan.plan_id, planHash: plan.plan.plan_hash,
+    entries: plans.map((plan, i) => ({ kind: plan.plan.request.kind === 'modal' ? 'modal' : 'linear_static', caseId: ids[i], planId: plan.plan.plan_id, planHash: plan.plan.plan_hash,
       expiresAt: plan.expires_at, key: crypto.randomUUID(), attempted: false, jobId: null, state: 'reviewed', sequence: 0 })),
   };
   batch.entries.forEach((entry, i) => validateBatchPlan(plans[i], batch, entry));
@@ -48,7 +50,7 @@ export function parseStaticBatch(text: string | null, scope: string): StaticBatc
   if (!b || b.version !== 1 || b.scope !== scope || !uuid.test(b.id) || !uuid.test(b.revisionId) || !hash.test(b.revisionHash) ||
       typeof b.choice !== 'string' || b.choice.length > 16384 || !['reviewed', 'running', 'paused', 'completed'].includes(b.status) || typeof b.error !== 'string' || b.error.length > 256 || !Number.isFinite(b.lastSubmissionAt) || b.lastSubmissionAt < 0 || !Array.isArray(b.entries) || b.entries.length < 1 || b.entries.length > MAX_BATCH_CASES || b.entries.some(e => !e || typeof e !== 'object') ||
       new Set(b.entries.map(e => e.caseId)).size !== b.entries.length || new Set(b.entries.map(e => e.key)).size !== b.entries.length || new Set(b.entries.map(e => e.planId)).size !== b.entries.length ||
-      b.entries.some(e => !e || typeof e.caseId !== 'string' || !e.caseId || e.caseId.length > 128 || !uuid.test(e.planId) || !hash.test(e.planHash) || !Number.isFinite(Date.parse(e.expiresAt)) || !uuid.test(e.key) || typeof e.attempted !== 'boolean' || !Number.isSafeInteger(e.sequence) || e.sequence < 0 || e.jobId !== null && !uuid.test(e.jobId) || ![...jobStates, 'reviewed', 'submitting', 'uncertain', 'rejected'].includes(e.state) ||
+      b.entries.some(e => !e || e.kind !== undefined && !['linear_static', 'modal'].includes(e.kind) || typeof e.caseId !== 'string' || !e.caseId || e.caseId.length > 128 || !uuid.test(e.planId) || !hash.test(e.planHash) || !Number.isFinite(Date.parse(e.expiresAt)) || !uuid.test(e.key) || typeof e.attempted !== 'boolean' || !Number.isSafeInteger(e.sequence) || e.sequence < 0 || e.jobId !== null && !uuid.test(e.jobId) || ![...jobStates, 'reviewed', 'submitting', 'uncertain', 'rejected'].includes(e.state) ||
         e.jobId !== null && (!e.attempted || !jobStates.has(e.state)) || e.jobId === null && jobStates.has(e.state) || !e.attempted && e.state !== 'reviewed' || e.attempted && e.state === 'reviewed')) throw new APIError('BATCH_RECOVERY_INVALID');
   return b;
 }

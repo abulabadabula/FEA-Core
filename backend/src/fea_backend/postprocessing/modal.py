@@ -33,7 +33,6 @@ from fea_backend.solvers.native.advanced3d.common import (
 )
 from fea_backend.solvers.native.advanced3d.mass import assemble_mass
 from fea_backend.solvers.native.elements import Array
-from fea_backend.solvers.native.shell.kernel import assemble
 
 
 def verify_modal_result(
@@ -94,7 +93,9 @@ def _verify(
     ):
         raise BackendError("MODAL_QUALITY_DIMENSIONS", "Wrong modal rows, indices or directions")
     T = projection(model, frozen.analysis.settings.max_reduced_dofs)
-    K, _, _, _, _ = assemble(model, None, False)
+    from fea_backend.solvers.native.modal.matrices import stiffness
+
+    K = stiffness(model)
     M = assemble_mass(model, frozen.analysis.mass).matrix
     Kr, Mr = (T.T @ K @ T).tocsc(), (T.T @ M @ T).tocsc()
     influence = np.array(
@@ -149,8 +150,12 @@ def _verify(
         )
 
     shapes = np.asarray([m.shape for m in modes]).T
-    assert model.spatial_reduction is not None
-    reduced = shapes[list(model.spatial_reduction.representatives)]
+    representatives = (
+        model.spatial_reduction.representatives
+        if model.spatial_reduction
+        else model.dof_map.free_indices
+    )
+    reduced = shapes[list(representatives)]
     translations = [e.index for e in model.dof_map.entries if e.dof.startswith("U")]
     modal_masses = np.zeros(count)
     effective = np.zeros((count, 3))

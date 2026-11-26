@@ -49,16 +49,15 @@ export function modalChoice(input: ModalInput, engine = ''): string {
 export function buildModalPlan(model: CanonicalModel, capabilities: SolverCapabilities[], input: ModalInput, engine = '', freeCloud = false): PlanInput {
   validateModalInput(input, new Set(model.nodes.map(n => n.id)), new Set((model.load_patterns ?? []).map(p => p.id)));
   if (freeCloud && freeModalIssue(input)) throw new Error('CLOUD_MODAL_LIMIT');
-  if (model.dimension !== 3) throw new Error('MODAL_REQUIRES_SPATIAL_MODEL');
   if ([...(model.load_cases ?? []), ...(model.load_combinations ?? [])].some(c => c.id === input.case_id)) throw new Error('MODAL_CASE_ID_CONFLICT');
-  const native = capabilities.filter(c => c.engine.startsWith('native-') && c.verified_rules?.some(r => r.analysis === 'modal'));
+  const native = capabilities.filter(c => c.engine.startsWith('native-') && c.verified_rules?.some(r => r.analysis === 'modal' && (r.dimension === model.dimension || model.dimension===3&&r.dimension==null)));
   const selected = native.find(c => engineKey(c) === engine);
   if (engine && !selected) throw new Error('SELECTED_NATIVE_ENGINE_UNAVAILABLE');
   if (!native.length) throw new Error('NO_DEPLOYED_MODAL_ENGINE');
   return {
     analysis: { kind: 'modal', case_ids: [input.case_id], output_fields: ['modal_summary', 'modal_shape'], wall_time_seconds: freeCloud ? 30 : 120, memory_mib: 512 },
     solver: selected ? { mode: 'explicit', engine: selected.engine, engine_version: selected.engine_version, adapter_version: selected.adapter_version } : { mode: 'auto', allowed_engines: native.map(c => c.engine) },
-    settings: { modal: structuredClone(input), compiler: { constraint_policy: 'spatial_rigid_3d', shell_policy: model.elements.some(e => e.kind === 'surface') ? 'planar_surface_cartesian' : 'reject' } },
+    settings: { modal: structuredClone(input), compiler: { constraint_policy: model.dimension === 3 ? 'spatial_rigid_3d' : 'reject', shell_policy: model.dimension === 3 && model.elements.some(e => e.kind === 'surface') ? 'planar_surface_cartesian' : 'reject' } },
   };
 }
 

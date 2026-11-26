@@ -131,7 +131,7 @@ export function useStaticBatch(context: Context) {
       latest.current.assertAvailable();
       return executeBatch(batch, choice, signal);
     }),
-    execute: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], prepare: (signal: AbortSignal) => Promise<RevisionDetail | {revision:RevisionDetail;plans:FrozenPlan[]}>) => operate(async (old, signal) => {
+    execute: (ids: string[], engine: string, prescribed: PrescribedDisplacement[], prepare: (signal: AbortSignal) => Promise<RevisionDetail | {revision:RevisionDetail;plans:FrozenPlan[]}>, choice = staticBatchChoice(ids, engine, prescribed)) => operate(async (old, signal) => {
       selectedBatchCases(ids);
       if (!canReplaceBatch(old)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
       latest.current.assertAvailable();
@@ -140,7 +140,7 @@ export function useStaticBatch(context: Context) {
       const plans = 'metadata' in response?await latest.current.reviewPlans(ids, engine, prescribed, signal, prepared):response.plans;
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
       if(plans.some(value=>value.plan.revision_id!==prepared.metadata.revision_id||value.plan.revision_hash!==prepared.metadata.content_hash))throw new APIError('PLAN_INPUT_BINDING_INVALID');
-      const batch = createStaticBatch(context.scope, staticBatchChoice(ids, engine, prescribed), ids, plans);
+      const batch = createStaticBatch(context.scope, choice, ids, plans);
       persist(batch, old?.id ?? null);
       return executeBatch(batch, batch.choice, signal, prepared, plans);
     }),

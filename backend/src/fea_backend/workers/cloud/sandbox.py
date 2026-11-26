@@ -81,7 +81,7 @@ def bounded_context(context: SolveContext) -> bytes:
             or context.plan.request.case_ids != (frozen.analysis.case_id,)
         ):
             raise BackendError("CLOUD_PLAN_UNSUPPORTED", "Complete bounded modal mapping required")
-    dofs = 300 if context.model.dimension == 2 else MAX_DOFS
+    dofs = 300 if context.model.dimension == 2 and not modal else MAX_DOFS
     if context.mesh is not None:
         if context.mesh.generation is not None:
             bounded_model(context.mesh.generation.generated_model)
@@ -94,12 +94,15 @@ def bounded_context(context: SolveContext) -> bytes:
     if (
         context.plan.solver.engine not in CLOUD_ENGINES
         or (not modal and context.plan.solver.engine not in STATIC_ENGINES)
-        or (context.model.dimension == 2) != (context.plan.solver.engine == "native-2d")
+        or (
+            not modal
+            and (context.model.dimension == 2) != (context.plan.solver.engine == "native-2d")
+        )
         or context.plan.request.kind not in ("linear_static", "modal")
         or len(context.plan.request.case_ids) != 1
         or execution is None
         or execution.budgets.max_dofs > dofs
-        or (context.model.dimension == 2 and len(context.model.nodes) * 3 > 300)
+        or (not modal and context.model.dimension == 2 and len(context.model.nodes) * 3 > 300)
         or limits.wall_seconds > 30
         or limits.cpu_seconds > 30
         or limits.memory_mib > 512

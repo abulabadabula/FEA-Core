@@ -13,6 +13,7 @@ from fea_backend.application.projects.service import ProjectService
 from fea_backend.domain.compilation import CompileSettings, PrescribedDisplacement
 from fea_backend.domain.mesh import MeshSettings, PublishedMesh
 from fea_backend.domain.mesh_binding import MeshSelection
+from fea_backend.domain.modal import ModalInput
 from fea_backend.domain.models import Contract, Issue
 from fea_backend.domain.persistence import Branch, Project, StoredModel
 from fea_backend.domain.publication import (
@@ -78,7 +79,8 @@ class HeadInput(Contract):
 
 
 class PreparationInput(SourceInput):
-    case_ids: tuple[str, ...] = Field(min_length=1, max_length=5)
+    case_ids: tuple[str, ...] = Field(min_length=0, max_length=5)
+    modal: ModalInput | None = None
     engine: str = Field(default="", max_length=200)
     prescribed: tuple[PrescribedDisplacement, ...] = Field(default=(), max_length=6000)
 
@@ -333,10 +335,12 @@ def prepare_analysis(
     """Prepare input and all selected cases. Never submits or allocates computation."""
     from fea_backend.api.analysis_plans import plan_service
     from fea_backend.api.meshing import bounded_settings, meshing
+    from fea_backend.application.analysis_plans.modal_request import modal_request
     from fea_backend.application.analysis_plans.static_request import static_request
 
-    if len(set(body.case_ids)) != len(body.case_ids):
-        raise BackendError("PLAN_REQUEST_INVALID", "Duplicate case selection")
+    selected_ids = (*body.case_ids, *((body.modal.case_id,) if body.modal else ()))
+    if not 1 <= len(selected_ids) <= 5 or len(set(selected_ids)) != len(selected_ids):
+        raise BackendError("PLAN_REQUEST_INVALID", "Select 1-5 distinct static/modal tasks")
     planner = plan_service(request)
     planner.authorization.require(identity, project_id, "analysis:submit")
     start = perf_counter()
@@ -358,8 +362,17 @@ def prepare_analysis(
             static_request(model, capabilities, case_id, body.engine, body.prescribed)
             for case_id in body.case_ids
         ]
+        if body.modal is not None:
+            if model.metadata.get("modal_analysis") != body.modal.model_dump(mode="json"):
+                raise BackendError(
+                    "PLAN_INPUT_BINDING_INVALID", "Modal settings differ from saved input"
+                )
+            inputs.append(
+                modal_request(model, capabilities, body.modal, "" if body.case_ids else body.engine)
+            )
         if planner.request_policy is not None:
-            planner.request_policy(model, inputs[0])
+            for value in inputs:
+                planner.request_policy(model, value)
         settings = model.metadata.get("mesh_settings")
         openings = any(e.kind == "surface" and e.openings for e in model.elements)
         if settings is not None or openings:
@@ -384,9 +397,9 @@ def prepare_analysis(
                                 "mesh": MeshSelection(
                                     artifact_id=mesh.artifact.artifact_id, mesh_hash=mesh.mesh_hash
                                 ),
-                                "compiler": CompileSettings(
-                                    prescribed_displacements=body.prescribed
-                                ),
+                                "compiler": value.settings.compiler
+                                if value.analysis.kind == "modal"
+                                else CompileSettings(prescribed_displacements=body.prescribed),
                             }
                         )
                     }

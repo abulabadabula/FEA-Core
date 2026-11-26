@@ -20,6 +20,7 @@ from fea_backend.postprocessing.modal_inputs import contract_hash, freeze_modal_
 from fea_backend.solvers.base import PreparedAnalysis
 from fea_backend.solvers.native.advanced3d.modal import solve_modal
 from fea_backend.solvers.native.connected3d.adapter import NativeConnected3DAdapter
+from fea_backend.solvers.native.modal.matrices import is_planar
 
 
 class NativeModalAdapter:
@@ -58,6 +59,30 @@ class NativeModalAdapter:
                 outputs=("modal_summary", "modal_shape"),
             )
         )
+        planar = rule.model_copy(
+            update=dict(
+                rule_id="native-dense-modal-planar/1",
+                dimension=2,
+                formulation="lumped-planar-reciprocal-dense/1",
+                shell_policies=("reject",),
+                constraint_policies=("reject",),
+                elements=(
+                    "frame2d:euler_bernoulli",
+                    "truss2d:linear_axial",
+                    "surface:plane-stress",
+                    "surface:plane-strain",
+                ),
+                materials=("isotropic_elastic",),
+                constraints=("global_fixed", "prescribed_displacement"),
+                loads=(
+                    "nodal:global",
+                    "uniform_frame:local",
+                    "uniform_frame:global",
+                    "body_force:global",
+                    "self_weight",
+                ),
+            )
+        )
         return SolverCapabilities(
             engine="native-modal-3d",
             engine_version=version("fea-backend"),
@@ -65,7 +90,7 @@ class NativeModalAdapter:
             result_stage="modal",
             recovery_version="native-modal-quality/1",
             raw_schema_version="fea-modal-raw/1",
-            verified_rules=(rule,),
+            verified_rules=(rule, planar),
         )
 
     def validate(
@@ -79,6 +104,21 @@ class NativeModalAdapter:
                     stage="capability",
                 ),
             )
+        if is_planar(model):
+            from fea_backend.solvers.native.advanced3d.common import projection
+            from fea_backend.solvers.native.modal.matrices import stiffness
+
+            try:
+                if any(e.releases_i or e.releases_j for e in model.elements):
+                    raise BackendError(
+                        "MODAL_PLANAR_RELEASE_UNSUPPORTED",
+                        "Planar modal end releases are not qualified",
+                    )
+                projection(model, 1200)
+                stiffness(model)
+            except BackendError as error:
+                return (Issue(code=error.code, message=error.message, stage="capability"),)
+            return ()
         return NativeConnected3DAdapter().validate(model, ())
 
     def prepare(self, model: AnalysisModel, plan: AnalysisPlan) -> PreparedAnalysis:

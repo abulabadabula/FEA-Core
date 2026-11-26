@@ -1,3 +1,4 @@
+import { RunResultLinks } from './RunResultLinks';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode, KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -75,7 +76,7 @@ export function PostprocessingExplorer({ analysis: a, targets }: { analysis: FEA
   </aside>;
   const right = <aside aria-label="Result directory" className="space-y-3 p-3 text-xs">
     <h3 className="text-sm font-semibold">Result explorer</h3>
-    <CaseResultsControls analysis={a} showSelector={false}/>
+    <RunResultLinks analysis={a}/><CaseResultsControls analysis={a} showSelector={false}/>
     <input aria-label="Search result tree" placeholder="Search result or object…" className="w-full rounded border bg-background p-2" value={query} onChange={e => setQuery(e.target.value)}/>
     <div role="tree" aria-label="Analysis results" onKeyDown={treeKeys}>
       <TreeRow label="Overview" selected={page === 'overview'} onClick={() => { setPage('overview'); setSelection(DEFAULT_SELECTION); targets.onSelect?.(); }}/>

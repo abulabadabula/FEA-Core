@@ -246,7 +246,7 @@ def _convert(
                 r.issue("UNIT_PROFILE_MISMATCH", "/units", "Workspace profile requires kN and m")
     root = r.object(
         raw,
-        "version nodes frames areas definitions loads gravity meshSettings"
+        "version nodes frames areas definitions loads gravity meshSettings modalAnalysis"
         if planar
         else ("format units " if assigned_library else "")
         + "model library version nodes frames shells shellSections constraints groups "
@@ -258,7 +258,7 @@ def _convert(
     prefix = "" if planar or "model" not in root else "/model"
     value = r.object(
         value,
-        "version nodes frames areas definitions loads gravity meshSettings"
+        "version nodes frames areas definitions loads gravity meshSettings modalAnalysis"
         if planar
         else "version nodes frames shells shellSections constraints groups patterns loads "
         "combinations massSources functions loadCases gravity building meshSettings modalAnalysis "

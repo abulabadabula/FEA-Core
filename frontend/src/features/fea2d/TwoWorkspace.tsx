@@ -1,3 +1,4 @@
+import { ModalLayer2D } from '@/features/fea/shared/ModalLayer2D';
 import { pDeltaCaseIds } from '@/lib/backend/pdeltaProject';
 import { InspectionNavigation, useInspectionNavigation } from '@/features/fea/shared/InspectionNavigation';
 import { WorkspaceViews, viewCommands, useNarrowWorkspace } from '@/features/fea/shared/WorkspaceViews';
@@ -129,9 +130,9 @@ function TwoProject({storageKey}:{storageKey:string}) {
   },[model,storageKey,readError]);
   useEffect(()=>{
     const svg=svgRef.current;if(!svg)return;
-    const observer=new ResizeObserver(()=>{if(post&&analysis.viewer.scene){fit();return;}const rect=svg.getBoundingClientRect();if(rect.width&&rect.height)setView(v=>({...v,height:v.width*rect.height/rect.width}));});
+    const observer=new ResizeObserver(()=>{if(post&&(analysis.viewer.scene||analysis.modalViewer.geometry)){fit();return;}const rect=svg.getBoundingClientRect();if(rect.width&&rect.height)setView(v=>({...v,height:v.width*rect.height/rect.width}));});
     observer.observe(svg);return()=>observer.disconnect();
-  },[post,analysis.viewer.scene]);
+  },[post,analysis.viewer.scene,analysis.modalViewer.geometry]);
   function commit(next:Model2D) {
     if (lockedRef.current) { setMessage('Model locked. Unlock before editing.'); return; }
     // Apply the same validation used by import before committing edits.
@@ -173,12 +174,14 @@ function TwoProject({storageKey}:{storageKey:string}) {
   function undo(){if(lockedRef.current || !history.length)return;setEditing(null);setFuture(f=>[model,...f]);setModel(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
   function redo(){if(lockedRef.current || !future.length)return;setEditing(null);setHistory(h=>[...h,model]);setModel(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
   function fit(widthOnly=false){
-    const points=(post?analysis.viewer.scene:null)?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y));
+    const modal=post?analysis.modalViewer.geometry:null;
+    const padding=modal?modal.span*analysis.modalViewer.settings.amplitude/100:0;
+    const points=modal?modal.nodes.flatMap(n=>[-1,1].map(sign=>modelToCanvas(n.origin[0]+sign*padding,n.origin[1]+sign*padding))):(post?analysis.viewer.scene:null)?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y));
     if(!points.length){setView({x:0,y:0,width:1000,height:650});return;}
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
     const box=svgRef.current?.getBoundingClientRect();
     const ratio=box&&box.height>0?box.width/box.height:1000/650;
-    if((post?analysis.viewer.scene:null)){const fitted=fitResultBounds2D(points,ratio);if(fitted)setView(fitted);return;}
+    if(modal||(post?analysis.viewer.scene:null)){const fitted=fitResultBounds2D(points,ratio);if(fitted)setView(fitted);return;}
     const width=Math.max(200,Math.max(...xs)-Math.min(...xs)+160);
     const height=Math.max(160,Math.max(...ys)-Math.min(...ys)+160);
     const fittedWidth=widthOnly?width:Math.max(width,height*ratio);
@@ -187,6 +190,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const visibleResult=post?analysis.viewer.scene:null;
   const resultKey=visibleResult?JSON.stringify([analysis.overview?.result_id,visibleResult.settings.mode,visibleResult.settings.caseId,visibleResult.settings.field,visibleResult.settings.component,visibleResult.settings.entity,visibleResult.settings.side,visibleResult.settings.scale,visibleResult.settings.scaleMode,visibleResult.settings.ordinate,visibleResult.displayFactor]):'';
   useEffect(()=>{if(resultKey)fit();},[resultKey]);
+  const modalFitKey=post&&analysis.modalViewer.geometry?JSON.stringify([analysis.modalViewer.geometry.resultId,analysis.modalViewer.geometry.modeId,analysis.modalViewer.settings.amplitude]):'';
+  useEffect(()=>{if(modalFitKey)fit();},[modalFitKey]);
   function zoom(factor:number){setView(v=>({x:v.x+v.width*(1-factor)/2,y:v.y+v.height*(1-factor)/2,width:v.width*factor,height:v.height*factor}));}
   const point=(id:number)=>{const n=model.nodes.find(n=>n.id===id)!;return modelToCanvas(n.x,n.y);};
   const drawingActive=(tool==='frame'||tool==='area')&&!originMode;
@@ -232,6 +237,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const commands:FEACommands={
     'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
     'file.save': { run: () => { void navigate(analysis.save); }, disabled: analysis.busy || locked },
+    'define.modal': {run:()=>{analysis.openModalInputs();}},
     'analysis.open':{run:()=>{switchTool('select');analysis.openAnalysis();}},
     'analysis.results':{run:analysis.openResults},
     ...Object.fromEntries((['move','multiple','split','combine'] as const).map(operation=>[`edit.${operation}`,{disabled:!canEdit||((operation==='split'||operation==='combine')&&!frameOnly)||(operation==='combine'&&selectedKeys.length<2),run:()=>{switchTool('select');setEditing(operation);}}])),
@@ -269,7 +275,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
     <AnalysisPanel inputSupports={model.nodes.map(n=>({node_id:`node:${n.id}`,fixed_dofs:(['ux','uy','rz'] as const).filter(dof=>n.restraints[dof]).map(dof=>({ux:'UX',uy:'UY',rz:'RZ'} as const)[dof])}))} inputCases={[...pDeltaCaseIds(definitions)].map(id=>({id,kind:id.startsWith('combination:')?'linear_add':'linear_static'}))} modelCheckItems={checkItems.map(message=>({message,severity:/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message)?'error' as const:'warning' as const}))} modelCheckErrors={checkItems.some(message=>/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message))} selfWeightPatterns={definitions.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom,onSelect:()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}} modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
       const node = message.match(/Node (\d+)/)?.[1];
       return { message, severity: /^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message) ? 'error' as const : undefined, inspect: node ? () => { analysis.setOpen(false); setTool('select'); setPanelMode('properties'); selectFromTree([`node:${node}`], false); } : undefined };
-    })}/>} analysis={analysis} dimension={2} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
+    })}/>} analysis={analysis} dimension={2} modalInput={model.modalAnalysis} applyModalInput={value=>commit({...model,modalAnalysis:value})} modalNodes={model.nodes.map(n=>`node:${n.id}`)} modalPatterns={definitions.patterns.map(p=>`pattern:${p.id}`)} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
     <div data-editor-workspace="true" className="relative flex flex-1 min-h-0 min-w-0 overflow-hidden bg-editor-workspace">
       <ResizablePanel keepMounted isOpen={leftPanelOpen} defaultWidth={280} minWidth={240} maxWidth={400} side="left" storageKey="test-pdf:left-panel-width" onCollapse={()=>{if(leftPanelOpen)dispatch(toggleLeftPanel());}} onExpand={()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}>
         <div ref={setResultLeft} hidden={!post} className="h-full overflow-y-auto"/>
@@ -290,8 +296,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
           onClick={e=>{if(post||draggedRef.current)return;if(drawingActive){const node=candidateAt(e.clientX,e.clientY);choosePoint(0,0,node?.id);return;}const p=screenPoint(e.clientX,e.clientY);if(!p)return;const raw=canvasToModel(p.x,p.y),target=tool==='node'&&snapEnabled&&!originMode?snapToGrid(raw.x,raw.y):raw;choosePoint(target.x,target.y);}}>
           <defs><marker id="fea2d-load-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M 0 0 L 6 3 L 0 6 z" fill="#dc2626"/></marker><pattern id="fea2d-grid" width={GRID_STEP*CANVAS_SCALE} height={GRID_STEP*CANVAS_SCALE} x={CANVAS_ORIGIN.x} y={CANVAS_ORIGIN.y} patternUnits="userSpaceOnUse"><path d={`M ${GRID_STEP*CANVAS_SCALE} 0 L 0 0 0 ${GRID_STEP*CANVAS_SCALE}`} fill="none" stroke="#cbd5e1" strokeWidth="0.5" /></pattern></defs>
           <rect x={view.x} y={view.y} width={view.width} height={view.height} fill="white"/>{showGrid&&<rect x={view.x} y={view.y} width={view.width} height={view.height} fill="url(#fea2d-grid)"/>}
-          {!(post?analysis.viewer.scene:null)&&<><path d={`M ${view.x} 600 H ${view.x+view.width} M 40 ${view.y} V ${view.y+view.height}`} stroke="#94a3b8" strokeWidth="1"/><text x="50" y="620" fontSize="12" fill="#64748b">O · X → · Y ↑</text></>}
-          <g visibility={(post?analysis.viewer.scene:null)?'hidden':'visible'}>
+          {!(post&&(analysis.viewer.scene||analysis.modalViewer.geometry))&&<><path d={`M ${view.x} 600 H ${view.x+view.width} M 40 ${view.y} V ${view.y+view.height}`} stroke="#94a3b8" strokeWidth="1"/><text x="50" y="620" fontSize="12" fill="#64748b">O · X → · Y ↑</text></>}
+          <g visibility={(post&&(analysis.viewer.scene||analysis.modalViewer.geometry))?'hidden':'visible'}>
           {model.areas.map(a=>{const points=a.nodes.map(id=>{const n=model.nodes.find(n=>n.id===id)!;return [n.x,n.y,0];});const outline=sourceAreaPath(points,a.openings,p=>modelToCanvas(p[0],p[1]));return <g key={`a${a.id}`} onClick={e=>{if(!post&&tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`area:${a.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><path d={outline.path} fillRule="evenodd" data-testid="area-element" data-area-id={a.id} fill={outline.valid?surfaceStyle(selected('area',a.id)).fill:'none'} fillOpacity={surfaceStyle(selected('area',a.id)).opacity} stroke={surfaceStyle(selected('area',a.id)).edge} strokeWidth="2"/><text x={a.nodes.reduce((s,id)=>s+point(id).x,0)/a.nodes.length} y={a.nodes.reduce((s,id)=>s+point(id).y,0)/a.nodes.length} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">A{a.id}</text></g>;})}
           {model.frames.map(f=>{const a=point(f.nodes[0]),b=point(f.nodes[1]);return <g key={`f${f.id}`} onClick={e=>{if(!post&&tool==='select'&&!originMode&&!draggedRef.current){e.stopPropagation();selectFromTree([`frame:${f.id}`],e.ctrlKey||e.metaKey||e.shiftKey);}}}><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="transparent" strokeWidth="14"/><line x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={frameStyle(selected('frame',f.id)).color} strokeWidth={frameStyle(selected('frame',f.id)).width} pointerEvents="none"/><text x={(a.x+b.x)/2+5} y={(a.y+b.y)/2-6} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">F{f.id}</text></g>;})}
           {showAssignments&&(model.loads??[]).filter(load=>String(load.patternId)===displayPattern).map(load=>{
@@ -306,10 +312,12 @@ function TwoProject({storageKey}:{storageKey:string}) {
             <circle cx={p.x} cy={p.y} r="11" fill="transparent"/><circle cx={p.x} cy={p.y} r="4.5" fill={selected('node',n.id)||pending.includes(n.id)?'#f97316':'#0f172a'} pointerEvents="none"/><text x={p.x+8} y={p.y-8} fontSize="12" className={showLabels?'':'hidden'} pointerEvents="none">N{n.id}</text>
           </g>;})}
           </g>
+          {post&&analysis.modalViewer.geometry&&<ModalLayer2D viewer={analysis.modalViewer} project={modelToCanvas}/>}
           {(post?analysis.viewer.scene:null)&&<ResultLayer pixelsPerUnit={(svgRef.current?.clientWidth||view.width)/view.width} scene={analysis.viewer.scene!} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{void analysis.viewer.select(row);}}/>}
           {gridPreview&&<g data-testid="grid-snap-preview" data-model-x={gridTarget!.x} data-model-y={gridTarget!.y} pointerEvents="none" transform={`translate(${gridPreview.x} ${gridPreview.y})`}><circle r="7" fill="#dbeafe" stroke="#2563eb" vectorEffect="non-scaling-stroke"/><path d="M -11 0 H 11 M 0 -11 V 11" stroke="#2563eb" vectorEffect="non-scaling-stroke"/></g>}
           {drawingActive&&<DrawingFeedback points={pending.filter(id=>model.nodes.some(n=>n.id===id)).map(point)} pointer={previewPointer} candidate={candidate} area={tool==='area'} pixelScale={Math.abs(svgRef.current?.getScreenCTM()?.a??1)}/> }
         </svg>
+        {post&&analysis.modalViewer.geometry&&<p className="absolute bottom-3 left-3 rounded bg-white/90 p-2 text-xs">Normalized modal shape � {analysis.modalViewer.geometry.modeId} � {analysis.modalViewer.geometry.frequency.toPrecision(8)} Hz � display amplitude {analysis.modalViewer.settings.amplitude}%</p>}
         {(post?analysis.viewer.scene:null)&&<ResultCaption scene={analysis.viewer.scene!} oldResult={analysis.oldResult}/>}
       </div>
       <ResizablePanel keepMounted isOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)} defaultWidth={280} minWidth={240} maxWidth={400} side="right" storageKey="test-pdf:right-panel-width" onCollapse={()=>{if(rightPanelOpen)dispatch(toggleRightPanel());}} onExpand={()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());}}>
