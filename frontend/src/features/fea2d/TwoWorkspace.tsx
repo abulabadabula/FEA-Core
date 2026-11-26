@@ -1,3 +1,4 @@
+import { ModalDefinitionDialog, type ModalDefinitionKind } from '@/features/fea/shared/ModalDefinitionDialog';
 import { ModalLayer2D } from '@/features/fea/shared/ModalLayer2D';
 import { pDeltaCaseIds } from '@/lib/backend/pdeltaProject';
 import { InspectionNavigation, useInspectionNavigation } from '@/features/fea/shared/InspectionNavigation';
@@ -72,6 +73,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const analysis=useFEAAnalysis(2,analysisSource,'frontend-fea2d-v1');
   const locked = analysis.modelLock.locked;
   const lockedRef = useRef(locked); lockedRef.current = locked;
+  const [modalDefinition,setModalDefinition]=useState<ModalDefinitionKind|null>(null);
+  const openModalDefinition=(kind:ModalDefinitionKind)=>{analysis.setOpen(false);setModalDefinition(kind);};
   const [serverOpen, setServerOpen] = useState(() => analysis.profile === 'cloud' && window.location.pathname.startsWith('/editor/'));
   const [resultLeft,setResultLeft]=useState<HTMLDivElement|null>(null);
   const [resultRight,setResultRight]=useState<HTMLDivElement|null>(null);
@@ -237,7 +240,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const commands:FEACommands={
     'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
     'file.save': { run: () => { void navigate(analysis.save); }, disabled: analysis.busy || locked },
-    'define.modal': {run:()=>{analysis.openModalInputs();}},
+    'define.modal': {run:()=>{switchTool('select');openModalDefinition('modes');}},
     'analysis.open':{run:()=>{switchTool('select');analysis.openAnalysis();}},
     'analysis.results':{run:analysis.openResults},
     ...Object.fromEntries((['move','multiple','split','combine'] as const).map(operation=>[`edit.${operation}`,{disabled:!canEdit||((operation==='split'||operation==='combine')&&!frameOnly)||(operation==='combine'&&selectedKeys.length<2),run:()=>{switchTool('select');setEditing(operation);}}])),
@@ -252,7 +255,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
     'view.left':{run:()=>dispatch(toggleLeftPanel()),checked:leftPanelOpen},'view.right':{run:()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());else if(!narrow)dispatch(toggleRightPanel());},checked:rightPanelOpen&&(!narrow||!leftPanelOpen)},
     'draw.node':{run:()=>switchTool('node')},'draw.frame':{run:()=>switchTool('frame')},'draw.area':{run:()=>switchTool('area')},
     'define.areas':{run:()=>setDefinitionDialog('areaSections')},'define.patterns':{run:()=>setDefinitionDialog('patterns')},
-    'define.cases':{run:()=>setAnalysisCategory('loadCases')},'define.mass':{run:()=>setAnalysisCategory('massSources')},'define.spectrum':{run:()=>setAnalysisCategory('spectrum')},'define.history':{run:()=>setAnalysisCategory('history')},'define.combinations':{run:()=>setCombinationsOpen(true)},
+    'define.cases':{run:()=>setAnalysisCategory('loadCases')},'define.mass':{run:()=>{switchTool('select');openModalDefinition('mass');}},'define.spectrum':{run:()=>setAnalysisCategory('spectrum')},'define.history':{run:()=>setAnalysisCategory('history')},'define.combinations':{run:()=>setCombinationsOpen(true)},
     ...Object.fromEntries((['restraints','frames','areas','jointLoads','frameLoads','areaLoads'] as const).map(kind=>[`assign.${kind}`,{run:()=>openAssignment(kind),disabled:!selections.length||!selections.every(item=>item.type===(kind==='restraints'||kind==='jointLoads'?'node':kind==='frames'||kind==='frameLoads'?'frame':'area'))}])),
     'tools.check':{run:()=>{switchTool('select');analysis.openAnalysis('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
   };
@@ -275,7 +278,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
     <AnalysisPanel inputSupports={model.nodes.map(n=>({node_id:`node:${n.id}`,fixed_dofs:(['ux','uy','rz'] as const).filter(dof=>n.restraints[dof]).map(dof=>({ux:'UX',uy:'UY',rz:'RZ'} as const)[dof])}))} inputCases={[...pDeltaCaseIds(definitions)].map(id=>({id,kind:id.startsWith('combination:')?'linear_add':'linear_static'}))} modelCheckItems={checkItems.map(message=>({message,severity:/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message)?'error' as const:'warning' as const}))} modelCheckErrors={checkItems.some(message=>/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message))} selfWeightPatterns={definitions.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom,onSelect:()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}} modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
       const node = message.match(/Node (\d+)/)?.[1];
       return { message, severity: /^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message) ? 'error' as const : undefined, inspect: node ? () => { analysis.setOpen(false); setTool('select'); setPanelMode('properties'); selectFromTree([`node:${node}`], false); } : undefined };
-    })}/>} analysis={analysis} dimension={2} modalInput={model.modalAnalysis} applyModalInput={value=>commit({...model,modalAnalysis:value})} modalNodes={model.nodes.map(n=>`node:${n.id}`)} modalPatterns={definitions.patterns.map(p=>`pattern:${p.id}`)} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
+    })}/>} analysis={analysis} dimension={2} modalInput={model.modalAnalysis} modalNodes={model.nodes.map(n=>`node:${n.id}`)} modalPatterns={definitions.patterns.map(p=>`pattern:${p.id}`)} openLoadCases={()=>{analysis.setOpen(false);setAnalysisCategory('loadCases');}} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([id],false);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){analysis.setOpen(false);setTool('select');setPending([]);selectFromTree([key],false);}}}/>
     <div data-editor-workspace="true" className="relative flex flex-1 min-h-0 min-w-0 overflow-hidden bg-editor-workspace">
       <ResizablePanel keepMounted isOpen={leftPanelOpen} defaultWidth={280} minWidth={240} maxWidth={400} side="left" storageKey="test-pdf:left-panel-width" onCollapse={()=>{if(leftPanelOpen)dispatch(toggleLeftPanel());}} onExpand={()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}>
         <div ref={setResultLeft} hidden={!post} className="h-full overflow-y-auto"/>
@@ -317,7 +320,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
           {gridPreview&&<g data-testid="grid-snap-preview" data-model-x={gridTarget!.x} data-model-y={gridTarget!.y} pointerEvents="none" transform={`translate(${gridPreview.x} ${gridPreview.y})`}><circle r="7" fill="#dbeafe" stroke="#2563eb" vectorEffect="non-scaling-stroke"/><path d="M -11 0 H 11 M 0 -11 V 11" stroke="#2563eb" vectorEffect="non-scaling-stroke"/></g>}
           {drawingActive&&<DrawingFeedback points={pending.filter(id=>model.nodes.some(n=>n.id===id)).map(point)} pointer={previewPointer} candidate={candidate} area={tool==='area'} pixelScale={Math.abs(svgRef.current?.getScreenCTM()?.a??1)}/> }
         </svg>
-        {post&&analysis.modalViewer.geometry&&<p className="absolute bottom-3 left-3 rounded bg-white/90 p-2 text-xs">Normalized modal shape · {analysis.modalViewer.geometry.modeId} · {analysis.modalViewer.geometry.frequency.toPrecision(8)} Hz · display amplitude {analysis.modalViewer.settings.amplitude}%</p>}
+        {post&&analysis.modalViewer.geometry&&<p className="absolute bottom-3 left-3 rounded bg-white/90 p-2 text-xs">Normalized modal shape Â· {analysis.modalViewer.geometry.modeId} Â· {analysis.modalViewer.geometry.frequency.toPrecision(8)} Hz Â· display amplitude {analysis.modalViewer.settings.amplitude}%</p>}
         {(post?analysis.viewer.scene:null)&&<ResultCaption scene={analysis.viewer.scene!} oldResult={analysis.oldResult}/>}
       </div>
       <ResizablePanel keepMounted isOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)} defaultWidth={280} minWidth={240} maxWidth={400} side="right" storageKey="test-pdf:right-panel-width" onCollapse={()=>{if(rightPanelOpen)dispatch(toggleRightPanel());}} onExpand={()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());}}>
@@ -328,6 +331,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
         /></div>
       </ResizablePanel>
     </div>
+    {modalDefinition&&<ModalDefinitionDialog key={modalDefinition} kind={modalDefinition} value={model.modalAnalysis} nodes={model.nodes.map(n=>`node:${n.id}`)} patterns={definitions.patterns.map(p=>({id:`pattern:${p.id}`,name:p.name}))} dimension={2} freeCloud={analysis.profile==='cloud'} disabled={analysis.busy||locked||post} staticCases={[...pDeltaCaseIds(definitions)]} onApply={value=>commit({...model,modalAnalysis:value})} onClose={()=>setModalDefinition(null)} onMass={()=>setModalDefinition('mass')}/>}
     {definitionDialog&&<TwoDefinitionDialog key={definitionDialog} category={definitionDialog} model={model} onCommit={commit} onClose={()=>setDefinitionDialog(null)}/>}
     {analysisCategory&&<AnalysisDefinitionDialog planar key={analysisCategory} category={analysisCategory} model={analysisModel} onClose={()=>setAnalysisCategory(null)} onCommit={value=>commit({...model,definitions:{...definitions,patterns:value.patterns,massSources:value.massSources,functions:value.functions,loadCases:value.loadCases}})}/>}
     {combinationsOpen&&<LoadCombinationsDialog combinations={definitions.combinations} cases={definitions.loadCases} onClose={()=>setCombinationsOpen(false)} onCommit={combinations=>commit({...model,definitions:{...definitions,combinations}})}/>}

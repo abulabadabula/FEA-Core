@@ -17,7 +17,7 @@ import { SpectrumWaitingControls } from './SpectrumWaitingControls';
 import { PDeltaControls } from './PDeltaControls';
 import { AxialControls } from './AxialControls';
 import { ProjectSpectrumDefinitions, ProjectHistoryDefinitions, ProjectUnilateralDefinition } from './ProjectSpectrumDefinitions';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 
 import type { ReactNode } from 'react';
@@ -46,9 +46,9 @@ import { RuntimeStatus } from './RuntimeStatus';
 
 import { analysisIssueMessage, groupAnalysisIssues } from '@/lib/backend/analysisIssues';
 
-import { modalChoice, modalDraft, parseModalDraft, validateModalInput } from '@/lib/backend/modalPlan';
+import { validateModalInput } from '@/lib/backend/modalPlan';
 
-import { ModalRequestFields } from './ModalRequestFields';
+
 
 import { ModalResultTable } from './ModalResultTable';
 
@@ -62,7 +62,7 @@ function resultDownloadMessage(code: string) {
 const EMPTY_SPECTRA: SpectrumSettings[] = [];
 const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
-export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modelCheckItems = [], inputCases, inputSupports, modalInput, applyModalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null;onSelect?:()=>void}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; modelCheckItems?:{message:string;severity?:'error'|'warning'}[]; inputCases?:{id:string;kind:string}[]; inputSupports?:import('@/lib/backend/contracts').CanonicalModel['supports']; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; applyModalInput?: (value: ModalInput | undefined) => void; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
+export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modelCheckItems = [], inputCases, inputSupports, modalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null;onSelect?:()=>void}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; modelCheckItems?:{message:string;severity?:'error'|'warning'}[]; inputCases?:{id:string;kind:string}[]; inputSupports?:import('@/lib/backend/contracts').CanonicalModel['supports']; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
 
 
 
@@ -73,23 +73,17 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const [staticEnabled,setStaticEnabled]=useState(true);
   const kind=modal&&!staticEnabled?'modal':'linear_static';
 
-  const [draft, setDraft] = useState(() => modalDraft(modalInput));
 
-  useEffect(() => { setDraft(modalDraft(modalInput)); }, [modalInput]);
 
 
   useEffect(() => { if (a.requestedKind === 'modal') { setModal(true); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
   const cloudSpatialAvailable = a.capabilities.some(item => ['native-3d', 'native-shell-3d', 'native-connected-3d'].includes(item.engine));
 
   const cloudModalAvailable = a.capabilities.some(item => item.engine === 'native-modal-3d' && item.verified_rules?.some(rule => rule.analysis === 'modal' && rule.dimension === dimension));
-  const parsed = parseModalDraft(draft, modalInput);
-
-  let modalError = parsed.error;
-
-  if (parsed.input) { try { validateModalInput(parsed.input, new Set(modalNodes), new Set(modalPatterns)); } catch (error) { modalError = (error as Error).message; } }
-
-  if(parsed.input && !modalError && a.profile==='cloud') modalError=freeModalIssue(parsed.input);
-  const modalChanged = !!modalError || !modalInput || !parsed.input || modalChoice(parsed.input) !== modalChoice(modalInput);
+  let modalError='';
+  if(modalInput){try{validateModalInput(modalInput,new Set(modalNodes),new Set(modalPatterns));}catch(error){modalError=(error as Error).message;}}
+  if(modalInput&&!modalError&&a.profile==='cloud')modalError=freeModalIssue(modalInput);
+  const modalChanged=!!modalError||!modalInput;
 
   useEffect(() => { if (modalChanged) a.modalMass.invalidateVerification(); }, [modalChanged, a.modalMass.invalidateVerification]);
   const [prescribed, setPrescribed] = useState<DisplacementDraft[]>([]);
@@ -128,6 +122,20 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
 
   const pending = a.session.submissionKey && !a.session.jobId;
+  const readinessId = useId();
+  const modalSetupMessage = !modalInput
+    ? 'Define the model mass source in Define > Mass Sources, then configure Define > Modal Modes.'
+    : modalError;
+  const runBlocker = a.busy ? 'An analysis operation is in progress.'
+    : pending ? 'Resolve the saved submission before starting another analysis.'
+    : a.modelLock?.locked ? 'Model locked. View existing results, resume an unfinished run, or unlock to change the model.'
+    : !staticEnabled && !modal ? 'Select at least one analysis to run.'
+    : (staticEnabled ? batchIds.length : 0) + (modal ? 1 : 0) > 5 ? 'Select at most 5 static and modal tasks in total.'
+    : staticEnabled && !batchIds.length ? 'Select at least one static case, or turn off Static analysis.'
+    : staticEnabled && displacements.error ? displacements.error
+    : modal && a.profile === 'cloud' && !cloudModalAvailable ? `The deployed engine list does not advertise ${dimension}D modal analysis.`
+    : modal && modalSetupMessage ? modalSetupMessage
+    : '';
 
   const expired = !!a.plan && Date.parse(a.plan.expires_at) <= Date.now();
 
@@ -239,9 +247,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       {a.profile==='cloud'&&!cloudModalAvailable&&<p role="status">The deployed engine list does not advertise {dimension}D modal analysis.</p>}
       <p>Select static cases, modal analysis, or both. Up to 5 independent tasks run sequentially from the same saved model; each task uses one quota admission.</p>
     </fieldset>
-    {modal && <ModalRequestFields freeCloud={a.profile==='cloud'} draft={draft} onChange={setDraft} onApply={() => { if (parsed.input && !modalError) applyModalInput?.(parsed.input); }} changed={modalChanged} error={modalError} disabled={a.busy || !!pending || a.modelLock?.locked} nodes={modalNodes} patterns={modalPatterns}/>}
-
-    {modal && modalInput && <Button size="sm" variant="outline" disabled={a.busy || !!pending || a.modelLock?.locked} onClick={() => applyModalInput?.(undefined)}>Remove modal request</Button>}
+    {modal&&modalInput&&<p className="text-xs text-muted-foreground">Modal case: {modalInput.case_id} · Eigen · {modalInput.settings.modes} modes. Settings: Define &gt; Mass Sources / Modal Modes.</p>}
 
     {staticEnabled&&!cases.some(c=>c.kind==='linear_static'||c.kind==='linear_add')&&<div role="status"><p>No static case is defined.</p>{openLoadCases&&<Button onClick={openLoadCases}>Define a static load case</Button>}</div>}
     {staticEnabled&&<BatchCaseSelection cases={cases} selected={batchIds} onChange={setBatchCases} disabled={a.busy||!!pending||!!a.modelLock?.locked} maximum={modal?4:5}/>}
@@ -281,8 +287,9 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </details>}
 </fieldset>
     <div className="space-y-2 rounded border bg-muted/30 p-3">
-      <Button disabled={a.busy||!!pending||a.modelLock?.locked||(!staticEnabled&&!modal)||(staticEnabled&&(!batchIds.length||!!displacements.error))||((staticEnabled?batchIds.length:0)+(modal?1:0)>5)||(modal&&(modalChanged||!modalInput||a.profile==='cloud'&&!cloudModalAvailable))} onClick={()=>void a.runAnalysis({ids:staticEnabled?batchIds:[],engine,prescribed:staticEnabled?displacements.values:[],checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
-      <p role="status">{a.runActive ? a.runStage : a.modelLock?.locked ? 'Model locked. View existing results, resume an unfinished run, or unlock to change the model.' : 'Ready. One click checks, saves, reviews and submits the selected analysis.'}</p>
+      <Button aria-describedby={readinessId} disabled={!!runBlocker} onClick={()=>void a.runAnalysis({ids:staticEnabled?batchIds:[],engine,prescribed:staticEnabled?displacements.values:[],checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
+      <p id={readinessId} role="status" aria-label="Analysis readiness">{a.runActive ? a.runStage : runBlocker || 'Ready. One click checks, saves, reviews and submits the selected analysis.'}</p>
+
       <p className="text-xs text-muted-foreground">Each selected case uses one existing quota admission. The model is read-only during preparation and stays locked once submission begins. Closing this window does not cancel a task.</p>
     </div>
     <AnalysisLog entries={a.analysisLog??[]}/>

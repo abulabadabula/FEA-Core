@@ -47,7 +47,7 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
       { label: 'Load Cases', action: 'define.cases' },
       { label: 'Load Combinations', action: 'define.combinations' },
       { label: 'Mass Sources', action: 'define.mass' },
-      { label: 'Modal mass and modes', action: 'define.modal' },
+      { label: 'Modal Modes', action: 'define.modal' },
       { label: 'Functions', children: [
         { label: 'Response Spectrum Functions', action: 'define.spectrum' },
         { label: 'Time History Functions', action: 'define.history' },

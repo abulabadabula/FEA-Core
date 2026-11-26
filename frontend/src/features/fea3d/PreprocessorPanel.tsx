@@ -1,3 +1,4 @@
+import type { ModalDefinitionKind } from '@/features/fea/shared/ModalDefinitionDialog';
 import { normalizeModel } from './model';
 import { useEffect, useState } from 'react';
 import { useModelReadOnly } from '@/features/fea/shared/ModelEditScope';
@@ -20,7 +21,8 @@ export function DofPicker({ label, value, onChange, local = false }: { label: st
 }
 export type Workflow = 'Draw' | 'Define' | 'Assign';
 export type DrawTool = 'select' | 'node' | 'frame' | 'shell';
-export function PreprocessorPanel({ model, selection, workflow, tool, onTool, onCommit, onSelect, command, drawEvent, consumeDrawEvent, onAreaCreated }: {
+export function PreprocessorPanel({ model, selection, workflow, tool, onTool, onCommit, onSelect, command, drawEvent, consumeDrawEvent, onAreaCreated, onModalDefinition }: {
+  onModalDefinition?: (kind:ModalDefinitionKind)=>void;
   onAreaCreated?: () => void;
   consumeDrawEvent?: (serial:number)=>boolean;
   command?: { id: string; serial: number }; drawEvent?: { kind: 'finish' | 'cancel'; serial: number };
@@ -196,7 +198,7 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
     {workflow==='Define'&&<>
       <div className="grid gap-2"><Button variant="outline" onClick={()=>setMaterialDialog(true)}>Materials...</Button><Button variant="outline" onClick={()=>setSectionDialog(true)}>Frame Sections...</Button></div>
       <div className="grid gap-2">{['shell','constraint','pattern','group'].map(key=><Button key={key} variant="outline" onClick={()=>{setDefinition(key);setEditingId('');setName('');setMessage('');setDefinitionOpen(true);}}>{definitionTitles[key]}...</Button>)}</div>
-      <div className="grid gap-2 border-t pt-4">{([{key:'loadCases',label:'Load Cases'},{key:'massSources',label:'Mass Sources'},{key:'spectrum',label:'Response Spectrum Functions'},{key:'history',label:'Time History Functions'}] as const).map(item=><Button className="h-auto whitespace-normal py-2" key={item.key} variant="outline" onClick={()=>setAnalysisCategory(item.key)}>{item.label}...</Button>)}</div>
+      <div className="grid gap-2 border-t pt-4">{([{key:'loadCases',label:'Load Cases'},{key:'massSources',label:'Mass Sources'},{key:'spectrum',label:'Response Spectrum Functions'},{key:'history',label:'Time History Functions'}] as const).map(item=><Button className="h-auto whitespace-normal py-2" key={item.key} variant="outline" onClick={()=>item.key==='massSources'&&onModalDefinition?onModalDefinition('mass'):setAnalysisCategory(item.key)}>{item.label}...</Button>)}</div>
     </>}
     <Dialog open={definitionOpen} onOpenChange={setDefinitionOpen}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogTitle>{definitionTitles[definition]}</DialogTitle><DialogDescription>Create or edit a named definition, then assign it to model objects.</DialogDescription>
       <Field label="Definition"><select aria-label="Definition" className={inputStyle} value={editingId} onChange={e=>editDefinition(e.target.value)}><option value="">New definition</option>{(definition==='shell'?model.shellSections:definition==='constraint'?model.constraints:definition==='pattern'?model.patterns:model.groups).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
