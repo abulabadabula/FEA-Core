@@ -13,6 +13,7 @@ from fea_backend.errors import BackendError
 from fea_backend.infrastructure.identity.admin import write_private_file
 
 API_GRANTS = (
+    "SELECT,INSERT,UPDATE ON fea.analysis_runs",
     "SELECT,INSERT ON fea.model_proposals,fea.proposal_applications",
     "SELECT,INSERT ON fea.result_tombstones",
     "USAGE ON SCHEMA fea",
@@ -26,6 +27,7 @@ API_GRANTS = (
     "EXECUTE ON FUNCTION fea.authenticate_token(text),fea.resolve_identity(text,text)",
 )
 WORKER_GRANTS = (
+    "SELECT,UPDATE ON fea.analysis_runs",
     "SELECT ON fea.result_tombstones",
     "USAGE ON SCHEMA fea",
     "SELECT ON fea.projects,fea.models,fea.memberships,fea.project_memberships,fea.alembic_version",
@@ -137,7 +139,7 @@ def write_runtime_config(
                 "tenant_id": str(tenant_id),
                 "api_role": api_name,
                 "worker_role": worker_name,
-                "schema": "0027_material_static_diagnostics",
+                "schema": "0028_analysis_runs",
                 "backup_scope": [
                     "PostgreSQL logical dump by separate operator",
                     "data/artifacts",

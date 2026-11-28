@@ -230,6 +230,18 @@ export class FEAApi {
   jobs(project: string, cursor?: string, signal?: AbortSignal): Promise<JobPage> {
     return this.json(this.root(project) + '/analysis-jobs?limit=25' + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''), { signal });
   }
+  startRun(project: string, request: import('./contracts').RunRequest, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
+    return this.post(this.root(project) + '/analysis-runs', request, { signal });
+  }
+  runStatus(project: string, run: string, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
+    return this.json(this.root(project) + '/analysis-runs/' + run, { signal });
+  }
+  resumeRun(project: string, run: string, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
+    return this.post(this.root(project) + '/analysis-runs/' + run + '/resume', {}, { signal });
+  }
+  pauseRun(project: string, run: string, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
+    return this.post(this.root(project) + '/analysis-runs/' + run + '/pause', {}, { signal });
+  }
   job(project: string, id: string, signal?: AbortSignal): Promise<JobResponse> { return this.json(this.root(project) + `/analysis-jobs/${encodeURIComponent(id)}`, { signal }); }
   cancel(project: string, id: string, signal?: AbortSignal): Promise<JobResponse> { return this.post(this.root(project) + `/analysis-jobs/${encodeURIComponent(id)}/cancel`, {}, { signal }); }
   summary(project: string, job: string, signal?: AbortSignal): Promise<ResultOverview> { return this.json(this.root(project) + `/analysis-jobs/${job}/result`, { signal }); }

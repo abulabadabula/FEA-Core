@@ -57,6 +57,9 @@ def main():
                 for name, item in value.get("properties", {}).items()
             ]
             additional = value.get("additionalProperties", False)
+            patterns = list(value.get("patternProperties", {}).values())
+            if patterns:
+                fields.append("[key: string]: " + " | ".join(emit(item) for item in patterns) + ";")
             if additional is not False:
                 fields.append(
                     "[key: string]: "

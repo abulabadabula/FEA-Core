@@ -4,6 +4,7 @@ import hashlib
 import json
 import os
 import sys
+from time import perf_counter
 from pathlib import Path
 from typing import IO
 
@@ -48,7 +49,16 @@ def phase(directory: Path, value: str) -> None:
         stream.write((progress.model_dump_json() + "\n").encode())
 
 
-def solve(context: SolveContext, directory: Path) -> None:
+def solve(context: SolveContext, directory: Path, timings: dict[str, float] | None = None) -> None:
+    timings = timings if timings is not None else {}
+    previous = perf_counter()
+
+    def stamp(stage: str) -> None:
+        nonlocal previous
+        now = perf_counter()
+        timings[stage] = (now - previous) * 1000
+        previous = now
+
     # Imports occur only inside the already constrained process. No vendor object
     # crosses this boundary, and engine/version/receipt are checked again here.
     from fea_backend.application.analysis_plans.planner import plan_hash, require_frozen_adapter
@@ -57,6 +67,7 @@ def solve(context: SolveContext, directory: Path) -> None:
     from fea_backend.domain.serialization import content_hash
     from fea_backend.preprocessing.compiler import compile_model
     from fea_backend.solvers.registry import production_registry
+    stamp("imports")
 
     plan = context.plan
     phase(directory, "validating")
@@ -85,14 +96,18 @@ def solve(context: SolveContext, directory: Path) -> None:
     )
     if compiled.model is None:
         raise BackendError("COMPILATION_FAILED", "Frozen model cannot be compiled")
+    stamp("validation_compile")
     registry = production_registry(
         (plan.solver.engine,), offline_receipt=os.environ.get("FEA_OFFLINE_VERIFICATION") == "1"
     )
     adapter = require_frozen_adapter(plan, compiled.model, registry).adapter
+    stamp("engine_setup")
     phase(directory, "assembling")
     prepared = adapter.prepare(compiled.model, plan)
+    stamp("assembly")
     phase(directory, "solving")
     raw = adapter.solve(prepared, context.attempt_id)
+    stamp("solve")
     phase(directory, "postprocessing")
     writer = OutputWriter(context.limits.output_bytes)
     raw_hash = writer.json(directory / "raw.json", raw.model_dump(mode="json"))
@@ -111,6 +126,7 @@ def solve(context: SolveContext, directory: Path) -> None:
         model=compiled.model,
         plan=plan,
     )
+    stamp("postprocessing")
     from fea_backend.domain.contracts import ModalBundle
 
     if isinstance(bundle, ModalBundle):
@@ -118,6 +134,7 @@ def solve(context: SolveContext, directory: Path) -> None:
 
         assert plan.execution is not None and plan.execution.modal is not None
         write_modal(bundle, compiled.model, writer, directory, raw_hash, plan.execution.modal)
+        stamp("result_encoding")
         return
     if bundle.normalization is None or raw_hash != bundle.manifest.raw_checksum:
         raise BackendError("RESULT_INTEGRITY_INVALID", "Raw provenance differs")
@@ -150,12 +167,15 @@ def solve(context: SolveContext, directory: Path) -> None:
         fields_checksum=field_hash,
     )
     writer.json(directory / "header.json", header.model_dump(mode="json"))
+    stamp("result_encoding")
     if bundle.quality == "failed":
         raise BackendError("RESULT_QUALITY_FAILED", "Numerical quality gate failed")
 
 
 def main() -> int:
     directory = Path.cwd()
+    started = perf_counter()
+    timings: dict[str, float] = {}
     try:
         if len(sys.argv) != 2:
             raise BackendError("SOLVE_CONTEXT_INVALID", "Exactly one context file required")
@@ -165,7 +185,8 @@ def main() -> int:
             raise BackendError("SOLVE_CONTEXT_INVALID", "Solve context exceeds size limit")
         context = SolveContext.model_validate_json(data)
         phase(directory, "loading")
-        solve(context, directory)
+        timings["input_decode"] = (perf_counter() - started) * 1000
+        solve(context, directory, timings)
         outcome = ChildOutcome(status="completed")
     except MemoryError:
         outcome = ChildOutcome(status="failed", error_code="OUT_OF_MEMORY")
@@ -176,6 +197,8 @@ def main() -> int:
     except Exception:
         # No traceback/raw input/secrets written to stdout or outcome.
         outcome = ChildOutcome(status="failed", error_code="CHILD_INTERNAL_ERROR")
+    timings["child_total"] = (perf_counter() - started) * 1000
+    outcome = outcome.model_copy(update={"timings_ms": timings})
     (directory / "outcome.json").write_text(outcome.model_dump_json(), encoding="utf-8")
     return 0
 

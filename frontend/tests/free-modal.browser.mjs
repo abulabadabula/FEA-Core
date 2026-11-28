@@ -170,6 +170,10 @@ try{
  await tree.getByRole('treeitem',{name:'mode:1',exact:true}).click();
  await page.locator('[aria-label="Frozen modal geometry"][data-mode-id="mode:1"]').waitFor({state:dimension===2?'attached':'visible'});
  const left=page.getByRole('complementary',{name:'Modal result details',exact:true});
+ await left.getByText('Analysis timings',{exact:true}).click();
+ await left.getByRole('table',{name:'Case timing comparison',exact:true}).waitFor();
+ await left.getByText('Numerical solve',{exact:true}).waitFor();
+ assert.ok(await left.getByText('1.3 ms',{exact:true}).count()>0);
  await left.getByText('Modal shape · mode:1',{exact:true}).waitFor();
  await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();
  await page.locator('[aria-label="Frozen modal geometry"][data-mode-id="mode:2"]').waitFor({state:dimension===2?'attached':'visible'});
@@ -215,6 +219,9 @@ try{
  for(const id of ['case:1','case:2']){
    await page.getByRole('button',{name:id+' · Static',exact:true}).click();
    await page.getByRole('tree',{name:'Analysis results',exact:true}).waitFor();
+   const timings=page.getByLabel('Analysis timings',{exact:true});
+   if(!await timings.evaluate(element=>element.open))await timings.locator('summary').click();
+   await timings.getByText('Numerical solve',{exact:true}).waitFor();
  }
  await page.getByRole('button',{name:'modal:local · Modal',exact:true}).click();
  await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();

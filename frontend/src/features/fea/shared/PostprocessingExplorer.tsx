@@ -1,4 +1,5 @@
 import { RunResultLinks } from './RunResultLinks';
+import { AnalysisTimings } from './AnalysisTimings';
 import { useEffect, useMemo, useState } from 'react';
 import type { ReactNode, KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
@@ -67,6 +68,7 @@ export function PostprocessingExplorer({ analysis: a, targets }: { analysis: FEA
       <p>Choose a category, object or component in the result tree. Values appear here and the model canvas updates with the same selection.</p>
       {model && <dl className="grid grid-cols-2 gap-2 rounded border p-2">{[['Dimension', `${model.dimension}D`], ['Nodes', model.nodes.length], ['Members', model.elements.filter(e => e.kind !== 'surface').length], ['Areas / shells', model.elements.filter(e => e.kind === 'surface').length], ['Supports', (model.supports?.length ?? 0)], ['Loaded cases', a.caseResults.entries.length]].map(([label, value]) => <div key={label}><dt className="text-muted-foreground">{label}</dt><dd className="font-semibold">{value}</dd></div>)}</dl>}
       <p>Result quality: {a.overview?.quality}</p>
+      <AnalysisTimings analysis={a}/>
       <details><summary>Saved result source</summary><p className="break-all">Revision {a.overview?.revision_id}</p><p className="break-all">Task {a.overview?.job_id}</p><p>{a.manifest?.engine} {a.manifest?.engine_version}</p></details>
       {v.probe && <ResultDetails rows={[v.probe]} component={chosen?.component ?? ''} probe={v.probe} onProbe={row => void v.select(row)}/>}
     </>}

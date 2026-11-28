@@ -94,7 +94,23 @@ class Worker:
         lease = self.queue.claim(self.worker_id, self.jobs.check_execution)
         if lease is None:
             return None
-        return self.run_claimed(lease)
+        authorization = self.queue.execution_authorization(lease.token)
+        result = self.run_claimed(lease)
+        if result is not None and not isinstance(result, AnalysisJob):
+            from fea_backend.application.jobs.runs import RunService
+
+            try:
+                scope = self.jobs.authorization.revalidate(
+                    authorization.identity, lease.job.project_id, "analysis:submit"
+                )[1]
+                with self.jobs.work(scope) as work:
+                    run = work.runs.for_job(lease.job.job_id)
+                if run is not None:
+                    RunService(self.jobs).advance(authorization.identity, lease.job.project_id, run)
+            except BackendError:
+                # The completed result remains available; explicit run resume retries admission.
+                pass
+        return result
 
     def run_claimed(self, lease: JobLease) -> AnalysisJob | AnyPublishedResult | None:
         """Execute an already fenced lease; cloud consumers never call the polling tick."""
@@ -179,6 +195,8 @@ class Worker:
             self.metrics.emit()
 
     def run(self, lease: JobLease) -> AnyPublishedResult | AnalysisJob:
+        task_started = perf_counter()
+        queue_wait_ms = max(0, (datetime.now(UTC) - lease.job.created_at).total_seconds() * 1000)
         if lease.job.kind == "direct_history":
             if self.direct_runner is None:
                 raise BackendError("DIRECT_HISTORY_RUNNER_UNAVAILABLE", "Direct history runner is not configured")
@@ -303,6 +321,7 @@ class Worker:
                     monitor.progress(event)
                     log_event(LOGGER, "worker_phase", phase=event.phase)
 
+                input_load_ms = (perf_counter() - task_started) * 1000
                 header, measurements = (self.numerical_executor or execute)(
                     context,
                     private / "solve",
@@ -313,6 +332,7 @@ class Worker:
                 monitor.progress(ProgressEvent(phase="publishing"))
                 set_phase("publishing")
                 log_event(LOGGER, "worker_phase", phase="publishing")
+                upload_started = perf_counter()
                 descriptors = []
                 files: tuple[
                     tuple[str, Literal["result_field", "diagnostic"], ArtifactFormat, str], ...
@@ -368,6 +388,13 @@ class Worker:
                 # staging, the final transaction decides success vs cancellation.
                 if monitor.error is not None:
                     raise monitor.error
+                measurements = measurements.model_copy(update={"timings_ms": {
+                    **measurements.timings_ms,
+                    "queue_wait": queue_wait_ms,
+                    "input_load": input_load_ms,
+                    "artifact_upload_verify": (perf_counter() - upload_started) * 1000,
+                    "worker_before_commit": (perf_counter() - task_started) * 1000,
+                }})
                 return self.publisher.publish(
                     lease.token,
                     require_execution,

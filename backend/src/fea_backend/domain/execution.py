@@ -19,6 +19,7 @@ from fea_backend.domain.modal_geometry import ModalViewGeometry
 from fea_backend.domain.models import CanonicalModel, Contract, Issue, Positive
 from fea_backend.domain.result_layouts import FieldIndexRef, FieldsEncoding
 from fea_backend.domain.results import NormalizationMetadata
+from fea_backend.domain.timing import StageTimings
 
 
 class ProcessLimits(Contract):
@@ -87,6 +88,7 @@ class ResultHeader(Contract):
 
 
 class ChildOutcome(Contract):
+    timings_ms: StageTimings = Field(default_factory=dict, exclude_if=lambda value: not value)
     status: Literal["completed", "failed"]
     error_code: ErrorCode | None = None
 
@@ -167,6 +169,7 @@ class ModalResultHeader(Contract):
 
 
 class ProcessMeasurements(Contract):
+    timings_ms: StageTimings = Field(default_factory=dict, exclude_if=lambda value: not value)
     isolation: Literal["windows-job-object/1", "vercel-sandbox-linux/1"] = "windows-job-object/1"
     pid: Annotated[int, Field(strict=True, ge=1)]
     exit_code: int

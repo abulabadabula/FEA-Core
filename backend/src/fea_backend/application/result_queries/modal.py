@@ -85,6 +85,7 @@ class ModalQueries:
     ) -> ModalOverview:
         value = self.get(identity, project, result)
         overview = ModalOverview(
+            timings_ms=value.measurements.timings_ms,
             result_id=result,
             job_id=value.job_id,
             revision_id=value.revision_id,

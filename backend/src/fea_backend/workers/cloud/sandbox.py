@@ -7,6 +7,7 @@ import subprocess
 from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
+from time import perf_counter
 from typing import TYPE_CHECKING, Annotated
 from uuid import UUID
 
@@ -175,6 +176,7 @@ class SandboxExecutor:
         self.snapshot_id = snapshot_id
         self.settings, self.reserve = settings, reserve
         self.cleanup_confirmed = True
+        self.timings: dict[str, float] = {}
 
     def __call__(
         self,
@@ -184,6 +186,7 @@ class SandboxExecutor:
         progress: Callable[[ProgressEvent], None] = lambda _: None,
     ) -> tuple[AnyResultHeader, ProcessMeasurements]:
         require_cloud_execution(self.settings)
+        self.timings = {}
         data = bounded_context(context)
         if cancel():
             raise BackendError("CANCELLED", "Attempt cancelled before Sandbox creation")
@@ -193,7 +196,12 @@ class SandboxExecutor:
         measurements = asyncio.run(self._run(context, data, output, cancel, progress))
         if cancel():
             raise BackendError("CANCELLED", "Attempt cancelled before result validation")
-        return validate_output(context, output), measurements
+        started = perf_counter()
+        header = validate_output(context, output)
+        self.timings["output_validation"] = (perf_counter() - started) * 1000
+        return header, measurements.model_copy(update={
+            "timings_ms": {**measurements.timings_ms, **self.timings}
+        })
 
     async def _run(
         self,
@@ -233,6 +241,7 @@ class SandboxExecutor:
                     with anyio.fail_after(90):
                         # An interrupted create may have succeeded remotely.
                         self.cleanup_confirmed = False
+                        started = perf_counter()
                         box = await sandbox.create_sandbox(
                             name="fea-core-attempt-" + context.attempt_id.hex,
                             source=SnapshotSource(snapshot_id=self.snapshot_id),
@@ -245,8 +254,10 @@ class SandboxExecutor:
                         )
                         # Pin the runtime session; never auto-resume a stopped VM mid-attempt.
                         runtime = await box.session()
+                        self.timings["sandbox_start"] = (perf_counter() - started) * 1000
                         if cancel():
                             raise BackendError("CANCELLED", "Attempt cancelled during VM startup")
+                        started = perf_counter()
                         await runtime.fs.mkdir(ROOT)
                         async with runtime.fs.batch(cwd=ROOT) as batch:
                             batch.write_bytes("context.json", data, mode=0o600)
@@ -254,6 +265,8 @@ class SandboxExecutor:
                             batch.write_bytes(
                                 "runner.py", Path(sandbox_runner.__file__).read_bytes(), mode=0o600
                             )
+                        self.timings["input_upload"] = (perf_counter() - started) * 1000
+                        started = perf_counter()
                         command = await runtime.create_command(
                             sandbox_runner.PYTHON,
                             ["-I", ROOT + "/runner.py", wheel_sha256],
@@ -277,12 +290,18 @@ class SandboxExecutor:
                             await asyncio.gather(waiter, return_exceptions=True)
                         if returncode != 0:
                             raise BackendError("PROCESS_CRASH", "Sandbox supervisor failed")
-                        return await download(runtime, context, output)
+                        self.timings["sandbox_command"] = (perf_counter() - started) * 1000
+                        started = perf_counter()
+                        measured = await download(runtime, context, output)
+                        self.timings["output_download"] = (perf_counter() - started) * 1000
+                        return measured
                 finally:
                     if box is not None:
                         # Destroy the attempt, retaining the reusable source snapshot.
                         with anyio.CancelScope(shield=True), anyio.fail_after(20):
+                            started = perf_counter()
                             await box.destroy(delete_orphan_snapshots=False)
+                            self.timings["sandbox_cleanup"] = (perf_counter() - started) * 1000
                             self.cleanup_confirmed = True
         except BackendError:
             raise

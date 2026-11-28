@@ -172,4 +172,9 @@ def execute(
     )
     if measurements.error_code is not None:
         raise BackendError(measurements.error_code, "Numerical process stopped before publication")
+    outcome = ChildOutcome.model_validate_json(read_small(output / "outcome.json", 8192))
+    measurements = measurements.model_copy(update={"timings_ms": {
+        **outcome.timings_ms, "process_total": measurements.elapsed_ms,
+        "process_bootstrap": max(0, measurements.elapsed_ms - outcome.timings_ms.get("child_total", 0)),
+    }})
     return validate_output(context, output), measurements

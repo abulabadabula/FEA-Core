@@ -50,7 +50,7 @@ export function StaticBatchControls({ analysis: a, ids, engine, prescribed, bloc
     {error && <p role="alert" className="break-words">{explanations[error] ?? analysisErrorFeedback(error)}</p>}
     {batch && <>
       <p role="status">{controller.active ? 'Processing sequentially' : batch.status === 'completed' ? 'Completed' : 'Paused / waiting for manual submission'} · {batch.entries.filter(e => e.state === 'succeeded').length}/{batch.entries.length} succeeded</p>
-      <p className="text-xs text-muted-foreground">All tasks use the same saved revision. Only one task is followed at a time. The next case starts after confirmed success; quota and resource failures pause the batch. Requests wait only when the shared client request window is full.</p>
+      <p className="text-xs text-muted-foreground">{batch.serverManaged ? 'The server starts the next task after success and resource release. Closing this page pauses observation; the submitted run continues. Quota failures pause remaining tasks.' : 'All tasks use the same saved revision. The next case starts after success. Quota failures pause remaining tasks.'}</p>
       <ul className="space-y-2">{batch.entries.map(entry => <li key={entry.key} className="flex flex-wrap items-center gap-2 rounded border p-2">
         <span>{entry.caseId} � {entry.kind??'linear_static'}</span><span className="text-muted-foreground">{entry.state}</span>
         {entry.state === 'succeeded' && entry.jobId && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.selectJob(entry.jobId!, true)}>View case result</Button>}
@@ -58,11 +58,12 @@ export function StaticBatchControls({ analysis: a, ids, engine, prescribed, bloc
       {changed && <p className="text-amber-800">Selection changed. A fresh review is required for new submissions. An uncertain existing task can still be resolved using its original request.</p>}
       <details className="text-xs text-muted-foreground"><summary>Saved revision and plans</summary><p className="break-all">{batch.revisionId}</p>{batch.entries.map(e => <p key={e.key} className="break-all">{e.caseId} · {e.planId} · valid until {new Date(e.expiresAt).toLocaleTimeString()}</p>)}</details>
       <div className="flex flex-wrap gap-2">
-        {controller.active ? <Button size="sm" variant="outline" onClick={controller.pause}>Pause batch</Button> : batch.status !== 'completed' && <Button size="sm" disabled={a.busy || stopped || ((!unresolved) && (blocked || changed || !!controller.error))}
+        {controller.active ? <Button size="sm" variant="outline" onClick={controller.pause}>{batch.serverManaged ? 'Stop following run' : 'Pause batch'}</Button> : batch.status !== 'completed' && <Button size="sm" disabled={a.busy || stopped || ((!unresolved && !batch.serverManaged) && (blocked || changed || !!controller.error))}
           onClick={() => controller.start(choice)}>{unresolved && (blocked || changed) ? 'Resolve current task only' : batch.entries.some(e => e.attempted) ? 'Resume saved batch' : `Start sequential batch (${batch.entries.length} ${batch.entries.length === 1 ? 'job' : 'jobs'})`}</Button>}
         <Button size="sm" variant="outline" disabled={a.busy || !controller.replaceable} onClick={controller.clear}>Clear batch list</Button>
+        {batch.serverPending && !controller.active && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => void controller.stopRemaining()}>Pause remaining tasks on server</Button>}
       </div>
-      <p className="text-xs text-muted-foreground">Pausing or closing this window does not cancel a server task. Reloading never auto-submits remaining cases. Clearing this list does not delete server jobs or results.</p>
+      <p className="text-xs text-muted-foreground">{batch.serverManaged ? 'Closing this window stops observation. The server run continues. Pausing remaining tasks leaves the current task running. Use Resume saved batch to continue or recover the same request.' : 'Pausing this window leaves the current server task running. Reloading never auto-submits remaining cases.'} Clearing this list preserves server jobs and results.</p>
     </>}
   </section>;
 }

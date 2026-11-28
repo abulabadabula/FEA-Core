@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { acceptRunStatus, followServerRun } from '@/lib/backend/analysisRun';
 import { APIError, type FEAApi } from '@/lib/backend/api';
 import { pause, watchJob } from '@/lib/backend/events';
 import type { FrozenPlan, PrescribedDisplacement, RevisionDetail } from '@/lib/backend/contracts';
@@ -84,6 +85,15 @@ export function useStaticBatch(context: Context) {
   async function executeBatch(batch: StaticBatch, choice: string, signal: AbortSignal, prepared?: RevisionDetail, freshPlans: FrozenPlan[] = []) {
     const reviewed=new Map(freshPlans.map(value=>[value.plan.plan_id,value]));
     const progress=(id:string,state:string,phase?:string|null,error?:string|null)=>{assertIdentity();latest.current.onProgress?.(id,state,phase,error);};
+    if (context.cloud && (batch.serverManaged || !batch.entries.some(entry => entry.attempted))) {
+      if (!batch.serverManaged) {
+        assertCurrentSource(batch, prepared);
+        if (choice !== batch.choice) throw new APIError('BATCH_SELECTION_CHANGED');
+      }
+      await latest.current.beforeRequest?.(true, signal);
+      return followServerRun(context.api, context.project, batch, signal,
+        next => persist(next, batch.id), progress, assertIdentity);
+    }
     return runStaticBatch(batch, {
         project: context.project, signal, interval: context.cloud ? CLOUD_BATCH_SUBMISSION_INTERVAL : 0, now: Date.now,
         assertIdentity, assertCurrentSource: () => { assertCurrentSource(batch, prepared); if (choice !== batch.choice) throw new APIError('BATCH_SELECTION_CHANGED'); },
@@ -103,6 +113,11 @@ export function useStaticBatch(context: Context) {
   }
   return {
     ...visible, replaceable: canReplaceBatch(visible.batch), assertFinished,
+    stopRemaining: () => operate(async (batch, signal) => {
+      if (!batch?.serverManaged) return;
+      const value = await context.api.pauseRun(context.project, batch.id, signal);
+      persist(acceptRunStatus(batch, value, context.project), batch.id);
+    }),
     clearFinished: async () => {
       assertFinished();
       if (!visible.batch) return;
@@ -135,12 +150,15 @@ export function useStaticBatch(context: Context) {
       selectedBatchCases(ids);
       if (!canReplaceBatch(old)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
       latest.current.assertAvailable();
+      const startedAt = Date.now(), preparing = performance.now();
       const response = await prepare(signal), prepared='metadata' in response?response:response.revision;
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
       const plans = 'metadata' in response?await latest.current.reviewPlans(ids, engine, prescribed, signal, prepared):response.plans;
       signal.throwIfAborted(); assertCurrentSource(undefined, prepared);
       if(plans.some(value=>value.plan.revision_id!==prepared.metadata.revision_id||value.plan.revision_hash!==prepared.metadata.content_hash))throw new APIError('PLAN_INPUT_BINDING_INVALID');
       const batch = createStaticBatch(context.scope, choice, ids, plans);
+      batch.startedAt = startedAt;
+      batch.preparationMs = performance.now() - preparing;
       persist(batch, old?.id ?? null);
       return executeBatch(batch, batch.choice, signal, prepared, plans);
     }),

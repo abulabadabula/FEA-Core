@@ -20,6 +20,7 @@ from fea_backend.domain.results import PostprocessSettings
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.domain.serialization import digest
 from fea_backend.errors import BackendError
+from fea_backend.application.ports.repositories import UnitOfWork
 
 
 class JobService:
@@ -39,6 +40,8 @@ class JobService:
         project_id: UUID,
         request: SubmitJobRequest,
         idempotency_key: str,
+        *,
+        run_entry: tuple[UUID, int] | None = None,
     ) -> AnalysisJob:
         scope = self.authorization.revalidate(identity, project_id, "analysis:submit")[1]
         self.authorization.revalidate(identity, project_id, "model:read")
@@ -58,6 +61,9 @@ class JobService:
         with self.work(scope) as uow:
             existing = uow.jobs.idempotent(key_hash, request_hash)
             if existing is not None:
+                if run_entry is not None:
+                    uow.runs.attach(*run_entry, existing.job_id)
+                    uow.commit()
                 return existing  # a committed retry survives plan expiry, after current auth
             frozen = uow.plans.record(request.plan_id)
         plan = frozen.plan
@@ -83,6 +89,8 @@ class JobService:
             raise BackendError("PLAN_LIMITS_CHANGED", "Review a fresh plan under current limits")
         scope = self.authorization.revalidate(identity, project_id, "analysis:submit")[1]
         with self.work(scope) as uow:
+            if run_entry is not None:
+                self.require_run_entry(uow, run_entry, request)
             job = uow.jobs.submit(
                 plan,
                 identity,
@@ -92,8 +100,24 @@ class JobService:
                 self.policy,
                 require_unexpired_plan=True,
             )
+            if run_entry is not None:
+                uow.runs.attach(*run_entry, job.job_id)
             uow.commit()
             return job
+
+    @staticmethod
+    def require_run_entry(uow: UnitOfWork, entry: tuple[UUID, int], request: SubmitJobRequest) -> None:
+        run, index = entry
+        value = uow.runs.get(run, lock=True)
+        if value["paused"]:
+            raise BackendError("RUN_PAUSED", "Run is paused")
+        wanted = value["request"]["entries"][index]
+        if wanted["plan_id"] != str(request.plan_id) or wanted["expected_plan_hash"] != request.expected_plan_hash:
+            raise BackendError("RUN_BINDING_INVALID", "Run plan differs")
+        if index > len(value["job_ids"]) or any(
+            uow.jobs.get(UUID(job)).state != "succeeded" for job in value["job_ids"][:index]
+        ):
+            raise BackendError("RUN_ORDER_INVALID", "Previous tasks must succeed first")
 
     def list(
         self,

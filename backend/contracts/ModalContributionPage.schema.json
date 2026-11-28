@@ -279,6 +279,18 @@
       "additionalProperties": false,
       "description": "Fresh authorized frozen reference; downstream consumers must reauthorize its IDs.",
       "properties": {
+        "timings_ms": {
+          "maxProperties": 32,
+          "patternProperties": {
+            "^[a-z][a-z0-9_]{0,47}$": {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "number"
+            }
+          },
+          "title": "Timings Ms",
+          "type": "object"
+        },
         "result_id": {
           "format": "uuid",
           "title": "Result Id",

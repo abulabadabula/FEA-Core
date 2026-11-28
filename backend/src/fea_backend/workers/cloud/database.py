@@ -1,5 +1,6 @@
 """Explicit cloud transactions; ordinary Windows repositories never call these."""
 
+import json
 from typing import Any, Self
 from uuid import UUID
 
@@ -67,6 +68,28 @@ class CloudUnitOfWork(PostgresUnitOfWork):
 
 
 class CloudQueue(PostgresWorkerQueue):
+    def completed_run(self, job_id: UUID) -> tuple[UUID, Any, UUID] | None:
+        from fea_backend.domain.security import AuthenticatedIdentity
+
+        with self.transaction() as session:
+            row = session.execute(text("""
+                SELECT r.id,j.identity,j.project_id FROM fea.analysis_runs r
+                JOIN fea.analysis_jobs j ON j.id=:job
+                WHERE r.job_ids @> CAST(:ids AS jsonb) AND j.state='succeeded'
+                  AND r.created_by=j.created_by AND r.tenant_id=j.tenant_id
+                  AND r.project_id=j.project_id AND NOT r.paused
+                  AND NOT EXISTS(SELECT 1 FROM fea.cloud_observations
+                    WHERE singleton AND sandbox_hold_until>clock_timestamp())
+                LIMIT 1
+            """), {"job": job_id, "ids": json.dumps([str(job_id)])}).first()
+            return (row[0], AuthenticatedIdentity.model_validate(row[1]), row[2]) if row else None
+
+    def pause_run(self, run: UUID, code: str) -> None:
+        with self.transaction() as session:
+            session.execute(text(
+                "UPDATE fea.analysis_runs SET paused=true,error_code=:code WHERE id=:id"
+            ), {"id": run, "code": code})
+
     def reserve_runtime_sandbox(self, attempt_id: UUID, snapshot_id: str) -> None:
         from fea_backend.workers.cloud.artifact import runtime_wheel
 

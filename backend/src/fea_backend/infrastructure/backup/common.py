@@ -22,7 +22,7 @@ from fea_backend.infrastructure.artifacts.local import LocalArtifactStore
 from fea_backend.infrastructure.identity.admin import restrict_private_path
 
 LOCK = 4218917036
-HEAD = "0027_material_static_diagnostics"
+HEAD = "0028_analysis_runs"
 
 
 def local_url(value: str) -> URL:

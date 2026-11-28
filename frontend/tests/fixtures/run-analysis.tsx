@@ -99,8 +99,41 @@ Object.assign(f.api,{
 });
 if(onlineModal){
   const record=f.records[2];window.__modalReads={shapes:0,geometry:0};
-  const overview=()=>({...record.descriptor,revision_id:f.revision.metadata.revision_id,analysis:'modal',quality:'passed',provenance:modalData.normalization});
+  const timings={sandbox_start:50, input_upload:2, process_bootstrap:20, assembly:0.5, solve:1.25, postprocessing:2, artifact_upload_verify:5};
+  f.records.forEach(r=>{r.overview.timings_ms=timings;r.job.finished_at=new Date(Date.parse(r.job.created_at)+100).toISOString();});
+  const overview=()=>({...record.descriptor,revision_id:f.revision.metadata.revision_id,analysis:'modal',quality:'passed',provenance:modalData.normalization,timings_ms:timings});
+  const runValue=request=>{
+    const state=read(), run=state.runs?.[request.run_id];
+    if(!run)throw new APIError('RESOURCE_NOT_FOUND',404);
+    return {request:run.request,jobs:[...run.jobs,...Array(run.request.entries.length-run.jobs.length).fill(null)],
+      state:run.jobs.length===run.request.entries.length&&run.jobs.every(j=>j.state==='succeeded')?'completed':run.paused?'paused':'running',error_code:null};
+  };
+  const advanceRun=async request=>{
+    let state=read(),run=state.runs[request.run_id];
+    for(const [index,entry]of run.request.entries.entries()){
+      if(run.jobs[index]){if(run.jobs[index].state!=='succeeded')break;continue;}
+      const plan=state.plans[entry.plan_id];
+      const job=await f.api.submit(f.project,plan,entry.idempotency_key);
+      state=read();run=state.runs[request.run_id];run.jobs.push(job);write(state);
+      if(job.state!=='succeeded')break;
+    }
+    return runValue(request);
+  };
   Object.assign(f.api,{
+    startRun:async(_p,request)=>{
+      const state=read();state.runs??={};
+      if(!state.runs[request.run_id])state.runs[request.run_id]={request,jobs:[],paused:false};
+      write(state);return advanceRun(request);
+    },
+    runStatus:async(_p,id)=>runValue({run_id:id}),
+    resumeRun:async(_p,id)=>{
+      const state=read(),run=state.runs?.[id];
+      if(!run)throw new APIError('RESOURCE_NOT_FOUND',404);
+      run.paused=false;write(state);return advanceRun(run.request);
+    },
+    pauseRun:async(_p,id)=>{
+      const state=read();state.runs[id].paused=true;write(state);return runValue({run_id:id});
+    },
     resultDescriptor:async(p,job)=>job===record.job.job_id?({...record.descriptor,revision_id:f.revision.metadata.revision_id,analysis:'modal'}):descriptor(p,job),
     modalSummary:async()=>overview(),
     modalShapes:async(_p,_r,q)=>{window.__modalReads.shapes++;const rows=modalData.rows[q.mode_id];return {...overview(),mode_id:q.mode_id,shape_is_physical_displacement:false,rows:rows.slice(q.offset,q.offset+q.limit),next_offset:null};},
@@ -110,7 +143,7 @@ if(onlineModal){
 window.__runServer=read;window.__store=store;
 if (onlineModal) {
   window.__resultRequests = [];
-  for (const name of ['jobs','job','modelRevisions','modelAnalysisJobs','revision','resultDescriptor','summary','modalSummary','manifest','modalShapes','modalGeometry','downloadArtifact']) {
+  for (const name of ['jobs','job','modelRevisions','modelAnalysisJobs','revision','resultDescriptor','summary','modalSummary','manifest','modalShapes','modalGeometry','downloadArtifact','startRun','runStatus','resumeRun','pauseRun']) {
     const readResult = f.api[name];
     f.api[name] = (...args) => { window.__resultRequests.push(name); return readResult(...args); };
   }

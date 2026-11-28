@@ -58,6 +58,7 @@ def queue_engine(admin_url, admin_engine):
             "GRANT SELECT ON fea.result_tombstones TO {}",
             "GRANT SELECT,UPDATE ON fea.artifacts TO {}",
             "GRANT SELECT,INSERT,UPDATE,DELETE ON fea.runtime_services TO {}",
+            "GRANT SELECT,UPDATE ON fea.analysis_runs TO {}",
         ):
             conn.execute(sql.SQL(statement).format(sql.Identifier(name)))
     engine = make_engine(
@@ -114,6 +115,7 @@ def app_url(admin_url, admin_engine):
             "GRANT SELECT, INSERT, UPDATE, DELETE ON fea.projects, fea.models, "
             "fea.model_branches, fea.model_drafts TO {}",
             "GRANT SELECT, INSERT ON fea.model_revisions TO {}",
+            "GRANT SELECT, INSERT, UPDATE ON fea.analysis_runs TO {}",
             "GRANT SELECT, INSERT, UPDATE ON fea.artifacts TO {}",
             "GRANT SELECT ON fea.result_sets TO {}",
             "GRANT SELECT,INSERT ON fea.result_tombstones TO {}",

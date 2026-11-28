@@ -1,0 +1,113 @@
+"""Persist intentions once; only the next task receives ordinary quota admission."""
+
+from datetime import UTC, datetime
+from uuid import UUID
+
+from fea_backend.application.jobs.service import JobService
+from fea_backend.domain.analysis_runs import RunRequest, RunStatus
+from fea_backend.domain.jobs import AnalysisJob
+from fea_backend.domain.queries import SubmitJobRequest
+from fea_backend.domain.security import AuthenticatedIdentity
+from fea_backend.errors import BackendError
+
+
+class RunService:
+    def __init__(self, jobs: JobService):
+        self.jobs = jobs
+
+    def register(self, identity: AuthenticatedIdentity, project: UUID, request: RunRequest) -> None:
+        scope = self.jobs.authorization.revalidate(identity, project, "analysis:submit")[1]
+        self.jobs.authorization.revalidate(identity, project, "model:read")
+        with self.jobs.work(scope) as work:
+            try:
+                existing = work.runs.get(request.run_id)
+            except BackendError as exc:
+                if exc.code != "RESOURCE_NOT_FOUND":
+                    raise
+            else:
+                if existing["request"] != request.model_dump(mode="json"):
+                    raise BackendError("IDEMPOTENCY_CONFLICT", "Run request differs")
+                return
+            cases: set[str] = set()
+            for entry in request.entries:
+                frozen = work.plans.record(entry.plan_id)
+                plan = frozen.plan
+                if (
+                    plan.revision_id != request.revision_id
+                    or plan.plan_hash != entry.expected_plan_hash
+                    or plan.request.kind not in {"linear_static", "modal"}
+                    or len(plan.request.case_ids) != 1
+                    or plan.request.case_ids[0] in cases
+                    or frozen.expires_at <= datetime.now(UTC)
+                ):
+                    raise BackendError(
+                        "RUN_BINDING_INVALID",
+                        "Run requires current single-case plans on one revision",
+                    )
+                cases.add(plan.request.case_ids[0])
+            work.runs.create(request)
+            work.commit()
+
+    def status(self, identity: AuthenticatedIdentity, project: UUID, run: UUID) -> RunStatus:
+        scope = self.jobs.authorization.revalidate(identity, project, "results:read")[1]
+        with self.jobs.work(scope) as work:
+            value = work.runs.get(run)
+            request = RunRequest.model_validate(value["request"])
+            jobs = tuple(work.jobs.get(UUID(job)) for job in value["job_ids"])
+        failed = any(j.state in {"failed", "cancelled"} for j in jobs)
+        completed = len(jobs) == len(request.entries) and all(j.state == "succeeded" for j in jobs)
+        return RunStatus(
+            request=request,
+            jobs=(*jobs, *((None,) * (len(request.entries) - len(jobs)))),
+            state="completed"
+            if completed
+            else "paused"
+            if value["paused"] or failed
+            else "running",
+            error_code=value["error_code"]
+            or (
+                next(
+                    (
+                        j.error_code or "BATCH_TASK_STOPPED"
+                        for j in jobs
+                        if j.state in {"failed", "cancelled"}
+                    ),
+                    None,
+                )
+            ),
+        )
+
+    def pause(
+        self, identity: AuthenticatedIdentity, project: UUID, run: UUID, code: str | None
+    ) -> None:
+        scope = self.jobs.authorization.revalidate(identity, project, "analysis:submit")[1]
+        with self.jobs.work(scope) as work:
+            work.runs.pause(run, code)
+            work.commit()
+
+    def advance(
+        self, identity: AuthenticatedIdentity, project: UUID, run: UUID
+    ) -> AnalysisJob | None:
+        value = self.status(identity, project, run)
+        if value.state != "running":
+            return None
+        for index, job in enumerate(value.jobs):
+            if job is not None:
+                if job.state != "succeeded":
+                    return job
+                continue
+            entry = value.request.entries[index]
+            try:
+                return self.jobs.submit_plan(
+                    identity,
+                    project,
+                    SubmitJobRequest(
+                        plan_id=entry.plan_id, expected_plan_hash=entry.expected_plan_hash
+                    ),
+                    str(entry.idempotency_key),
+                    run_entry=(run, index),
+                )
+            except BackendError as exc:
+                self.pause(identity, project, run, exc.code)
+                raise
+        return None

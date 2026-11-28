@@ -239,6 +239,9 @@ def create_app(
     app.include_router(mesh_router)
     app.include_router(analysis_plan_router)
     app.include_router(job_router)
+    from fea_backend.api.analysis_runs import router as run_router
+
+    app.include_router(run_router)
     if config.execution_mode == "vercel":
         from fea_backend.api.cloud import router as cloud_router
 

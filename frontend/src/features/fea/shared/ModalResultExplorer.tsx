@@ -1,4 +1,5 @@
 import { RunResultLinks } from './RunResultLinks';
+import { AnalysisTimings } from './AnalysisTimings';
 import { CaseResultsControls } from './CaseResultsControls';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -20,6 +21,7 @@ export function ModalResultExplorer({analysis:a,targets}:{analysis:FEAAnalysis;t
   const left=<aside aria-label="Modal result details" className="space-y-3 p-3 text-xs">
     <h3 className="text-sm font-semibold">{mode?`Modal shape · ${mode.mode_id}`:'Modal overview'}</h3>
     <p>{summary.case_id} · {overview.quality}</p>
+    <AnalysisTimings analysis={a}/>
     <p className="rounded border p-2">Normalized shapes are not physical displacements. Translations have unit 1 and rotations 1/m. Display amplitude does not change result values.</p>
     {a.oldResult&&<p role="status">Historical result: the canvas uses its frozen model.</p>}
     {a.error&&<p role="alert">{a.error}</p>}{v.error&&<p role="alert">{v.error}</p>}

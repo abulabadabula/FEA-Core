@@ -22,6 +22,7 @@ from fea_backend.infrastructure.db.repositories import (
     PostgresRevisionRepository,
 )
 from fea_backend.infrastructure.db.results import PostgresResultRepository
+from fea_backend.infrastructure.db.analysis_runs import PostgresRunRepository
 
 
 class PostgresUnitOfWork:
@@ -97,6 +98,10 @@ class PostgresUnitOfWork:
         if self._session is None or self._finished:
             raise BackendError("TRANSACTION_CLOSED", "Unit of work is not active")
         return self._session
+
+    @property
+    def runs(self) -> PostgresRunRepository:
+        return PostgresRunRepository(self._active(), self.scope)
 
     @property
     def projects(self) -> PostgresProjectRepository:

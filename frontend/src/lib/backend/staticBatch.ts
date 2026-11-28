@@ -1,5 +1,5 @@
 import { APIError } from './api.ts';
-import type { FrozenPlan, JobResponse, PrescribedDisplacement, ModalInput } from './contracts';
+import type { AnalysisJob, FrozenPlan, JobResponse, PrescribedDisplacement, ModalInput } from './contracts';
 import { staticPlanChoice } from './planParameters.ts';
 
 export const MAX_BATCH_CASES = 5;
@@ -11,11 +11,16 @@ const terminal = new Set(['succeeded', 'failed', 'cancelled']);
 const safeFirstRejections = new Set(['PLAN_EXPIRED', 'PLAN_LIMITS_CHANGED', 'QUEUE_BUDGET_EXCEEDED', 'CLOUD_QUOTA_EXHAUSTED', 'CLOUD_RESOURCE_QUOTA_EXHAUSTED', 'CLOUD_ANALYSIS_PAUSED', 'CLOUD_PROFILE_MISMATCH', 'FREE_TIER_QUOTA_EXHAUSTED']);
 export type BatchEntryState = JobResponse['state'] | 'reviewed' | 'submitting' | 'uncertain' | 'rejected';
 export interface BatchEntry {
+  observedElapsedMs?: number;
   kind?: 'linear_static' | 'modal';
   caseId: string; planId: string; planHash: string; expiresAt: string;
   key: string; attempted: boolean; jobId: string | null; state: BatchEntryState; sequence: number;
 }
 export interface StaticBatch {
+  serverManaged?: boolean;
+  serverPending?: boolean;
+  startedAt?: number;
+  preparationMs?: number;
   version: 1; id: string; scope: string; revisionId: string; revisionHash: string;
   choice: string; status: 'reviewed' | 'running' | 'paused' | 'completed'; error: string;
   lastSubmissionAt: number; entries: BatchEntry[];
@@ -47,6 +52,11 @@ export function parseStaticBatch(text: string | null, scope: string): StaticBatc
   if (text.length > 32768) throw new APIError('BATCH_RECOVERY_INVALID');
   let b: StaticBatch;
   try { b = JSON.parse(text); } catch { throw new APIError('BATCH_RECOVERY_INVALID'); }
+  if (b && (b.serverManaged !== undefined && typeof b.serverManaged !== 'boolean' ||
+      b.serverPending !== undefined && typeof b.serverPending !== 'boolean' ||
+      b.serverPending && !b.serverManaged ||
+      b.startedAt !== undefined && (!Number.isFinite(b.startedAt) || b.startedAt < 0)))
+    throw new APIError('BATCH_RECOVERY_INVALID');
   if (!b || b.version !== 1 || b.scope !== scope || !uuid.test(b.id) || !uuid.test(b.revisionId) || !hash.test(b.revisionHash) ||
       typeof b.choice !== 'string' || b.choice.length > 16384 || !['reviewed', 'running', 'paused', 'completed'].includes(b.status) || typeof b.error !== 'string' || b.error.length > 256 || !Number.isFinite(b.lastSubmissionAt) || b.lastSubmissionAt < 0 || !Array.isArray(b.entries) || b.entries.length < 1 || b.entries.length > MAX_BATCH_CASES || b.entries.some(e => !e || typeof e !== 'object') ||
       new Set(b.entries.map(e => e.caseId)).size !== b.entries.length || new Set(b.entries.map(e => e.key)).size !== b.entries.length || new Set(b.entries.map(e => e.planId)).size !== b.entries.length ||
@@ -55,9 +65,9 @@ export function parseStaticBatch(text: string | null, scope: string): StaticBatc
   return b;
 }
 export function canReplaceBatch(batch: StaticBatch | null): boolean {
-  return !batch || batch.entries.every(e => !e.attempted || e.state === 'rejected' || e.jobId !== null && terminal.has(e.state));
+  return !batch || !batch.serverPending && batch.entries.every(e => !e.attempted || e.state === 'rejected' || e.jobId !== null && terminal.has(e.state));
 }
-export function validateBatchJob(job: JobResponse, batch: StaticBatch, entry: BatchEntry, project: string): void {
+export function validateBatchJob(job: AnalysisJob, batch: StaticBatch, entry: BatchEntry, project: string): void {
   if (!uuid.test(job.job_id) || job.project_id !== project || job.revision_id !== batch.revisionId || job.plan_id !== entry.planId || job.plan_hash !== entry.planHash || entry.jobId !== null && entry.jobId !== job.job_id || job.kind !== undefined && job.kind !== 'analysis' || !jobStates.has(job.state)) throw new APIError('BATCH_JOB_BINDING_INVALID');
 }
 export interface BatchIO {

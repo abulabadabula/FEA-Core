@@ -1,0 +1,71 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createStaticBatch, canReplaceBatch } from '../src/lib/backend/staticBatch.ts';
+import { acceptRunStatus, followServerRun, runRequest } from '../src/lib/backend/analysisRun.ts';
+import { APIError } from '../src/lib/backend/api.ts';
+
+function fixture() {
+  const revision = crypto.randomUUID(), hash = 'sha256:' + '1'.repeat(64);
+  const plans = ['case:1', 'case:2', 'modal:1'].map((id, i) => ({
+    expires_at: new Date(Date.now()+600000).toISOString(),
+    plan: { plan_id: crypto.randomUUID(), plan_hash: hash, revision_id: revision,
+      revision_hash: hash, request:{kind: i===2?'modal':'linear_static', case_ids:[id]} },
+  }));
+  const batch = createStaticBatch('scope', 'choice', ['case:1','case:2','modal:1'], plans);
+  const jobs = batch.entries.map(entry => ({ job_id: crypto.randomUUID(), project_id:'project',
+    revision_id:revision, plan_id:entry.planId, plan_hash:hash, state:'succeeded', event_sequence:3 }));
+  const value = {request:runRequest(batch), jobs, state:'completed', error_code:null};
+  return {batch, jobs, value};
+}
+
+test('one start POST follows server-managed tasks with read-only polls and journals keys first', async () => {
+  const {batch, jobs, value} = fixture(), saved = [], calls = [];
+  const api = {
+    startRun:async (_project, request) => {
+      calls.push('start'); assert.equal(saved[0].serverPending,true);
+      assert.deepEqual(request,runRequest(batch));
+      return {...value, jobs:[{...jobs[0],state:'queued'},null,null],state:'running'};
+    },
+    runStatus:async()=>{calls.push('read');return value;},
+  };
+  const done=await followServerRun(api,'project',batch,new AbortController().signal,
+    next=>saved.push(structuredClone(next)),()=>{},()=>{},async ms=>assert.equal(ms,5000));
+  assert.deepEqual(calls,['start','read']);
+  assert.equal(done.status,'completed');assert.equal(done.serverPending,false);
+  assert.ok(done.entries.every(entry=>entry.observedElapsedMs>=0));
+  assert.equal(canReplaceBatch(done),true);
+});
+
+test('uncertain start remains locked and manual resume reuses the original run and keys', async () => {
+  const {batch, value}=fixture();
+  const unknown=await followServerRun({startRun:async()=>{throw new TypeError('lost reply');}},
+    'project',batch,new AbortController().signal,()=>{},()=>{},()=>{});
+  assert.equal(unknown.serverPending,true);assert.equal(canReplaceBatch(unknown),false);
+  let submitted=false;
+  const done=await followServerRun({resumeRun:async (_p,id)=>{
+    assert.equal(id,batch.id);return value;
+  },startRun:async()=>{submitted=true;}},'project',unknown,new AbortController().signal,()=>{},()=>{},()=>{});
+  assert.equal(submitted,false);assert.equal(done.status,'completed');
+});
+
+test('resume can recover a request that never reached the server using identical intent', async () => {
+  const {batch,value}=fixture();let started=0;
+  const done=await followServerRun({
+    resumeRun:async()=>{throw new APIError('RESOURCE_NOT_FOUND',404);},
+    startRun:async(_p,request)=>{started++;assert.deepEqual(request,value.request);return value;},
+  },'project',{...batch,serverManaged:true,serverPending:true},new AbortController().signal,()=>{},()=>{},()=>{});
+  assert.equal(started,1);assert.equal(done.status,'completed');
+});
+
+test('foreign revisions, changed keys, reversed task completion and premature completion are rejected',()=>{
+  const {batch,value}=fixture();
+  for(const mutate of [
+    v=>{v.request.revision_id=crypto.randomUUID();},
+    v=>{v.request.entries[1].idempotency_key=crypto.randomUUID();},
+    v=>{v.jobs[0]=null;},
+    v=>{v.jobs[0].state='queued';},
+  ]){
+    const changed=structuredClone(value);mutate(changed);
+    assert.throws(()=>acceptRunStatus(batch,changed,'project'),/BINDING_INVALID/);
+  }
+});

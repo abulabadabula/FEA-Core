@@ -592,7 +592,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   },[job?.job_id,job?.state,job?.phase,signal?.state,signal?.phase,appendLog]);
   const boundModel = identityReady ? session.binding?.model.model_id ?? '' : '';
   const sameModel = !!boundModel && (revision?.metadata.model_id === boundModel || jobRevision?.metadata.model_id === boundModel);
-  const started = identityReady && sameModel && (!!session.submissionKey || !!session.jobId || !!batch.batch?.entries.some(e => e.attempted && e.state !== 'rejected'));
+  const started = identityReady && sameModel && (!!session.submissionKey || !!session.jobId || !!batch.batch?.serverPending || !!batch.batch?.entries.some(e => e.attempted && e.state !== 'rejected'));
   const unresolved = busy || batch.active || !batch.replaceable || !!(session.submissionKey && !session.jobId) || !!(session.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state)));
   const modelLock = useModelLock({ api, project, model: boundModel, scope: analysisScope, cloud: profile === 'cloud', revision: session.revisionId ?? undefined, started, unresolved, preparing: runActive,
     resultAvailable: identityReady && !!(overview || modalOverview),

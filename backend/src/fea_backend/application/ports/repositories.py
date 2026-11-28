@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from types import TracebackType
-from typing import Protocol, Self
+from typing import Any, Protocol, Self
 from uuid import UUID
 
 from pydantic import JsonValue
@@ -16,6 +16,7 @@ from fea_backend.domain.contracts import (
     ProjectScope,
 )
 from fea_backend.domain.execution import AnyPublishedResult
+from fea_backend.domain.analysis_runs import RunRequest
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.persistence import Branch, Draft, Project, StoredModel
 from fea_backend.domain.proposals import ModelProposal
@@ -92,6 +93,8 @@ class RevisionRepository(Protocol):
 
 class UnitOfWork(Protocol):
     @property
+    def runs(self) -> "RunRepository": ...
+    @property
     def proposals(self) -> ProposalRepository: ...
 
     @property
@@ -128,6 +131,14 @@ class PlanRepository(Protocol):
     def get(self, scope: ProjectScope, plan_id: UUID) -> AnalysisPlan: ...
     def persist(self, plan: AnalysisPlan) -> FrozenPlan: ...
     def record(self, plan_id: UUID) -> FrozenPlan: ...
+
+
+class RunRepository(Protocol):
+    def for_job(self, job: UUID) -> UUID | None: ...
+    def get(self, run: UUID, *, lock: bool = False) -> dict[str, Any]: ...
+    def create(self, request: "RunRequest") -> None: ...
+    def attach(self, run: UUID, index: int, job: UUID) -> None: ...
+    def pause(self, run: UUID, code: str | None) -> None: ...
 
 
 class ResultRepository(Protocol):

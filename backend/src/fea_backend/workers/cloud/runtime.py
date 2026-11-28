@@ -20,7 +20,7 @@ from fea_backend.infrastructure.db.results import PostgresResultPublisher
 from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 from fea_backend.infrastructure.identity.store import PostgresIdentityStore
 from fea_backend.solvers.registry import production_registry
-from fea_backend.workers.cloud.database import CloudQueue
+from fea_backend.workers.cloud.database import CloudQueue, CloudUnitOfWork
 from fea_backend.workers.cloud.policy import bounded_request, require_cloud_execution
 from fea_backend.workers.cloud.sandbox import SandboxExecutor
 from fea_backend.workers.runner.worker import Worker
@@ -45,7 +45,7 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         auth = AuthorizationService(PostgresIdentityStore(app))
 
         def work(scope: ProjectScope) -> PostgresUnitOfWork:
-            return PostgresUnitOfWork(app, scope)
+            return CloudUnitOfWork(app, scope)
 
         plans = AnalysisPlanService(
             auth,
@@ -91,8 +91,31 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         app.dispose()
 
 
+def continue_run(worker: Worker, queue: CloudQueue, settings: Settings, job_id: UUID) -> bool:
+    from fea_backend.application.jobs.runs import RunService
+    from fea_backend.workers.cloud.dispatch import notify
+
+    finished = queue.completed_run(job_id)
+    if finished is None:
+        return False
+    run, identity, project = finished
+    service = RunService(worker.jobs)
+    try:
+        job = service.advance(identity, project, run)
+        if job is not None and job.state in {"queued", "retry_wait"}:
+            notify(worker.jobs, identity, job, settings)
+    except BackendError as exc:
+        # Admission errors are persisted by RunService. Explicit resume reuses the same key.
+        # Authorization expiry also leaves the existing tasks and quotas intact.
+        queue.pause_run(run, exc.code)
+    return True
+
+
 def consume(settings: Settings, job_id: UUID, generation: int) -> None:
     with parent_worker(settings) as (worker, queue):
+        # A duplicate completion notification can recover a crash between publication and handoff.
+        if continue_run(worker, queue, settings, job_id):
+            return
         queue.reap(limit=1, job_ids=(job_id,))
         try:
             if not queue.admit_consumer(job_id, generation, settings.cloud_snapshot_id or ""):
@@ -120,3 +143,4 @@ def consume(settings: Settings, job_id: UUID, generation: int) -> None:
             executor = worker.numerical_executor
             if isinstance(executor, SandboxExecutor) and executor.cleanup_confirmed:
                 queue.release_sandbox(lease)
+        continue_run(worker, queue, settings, job_id)

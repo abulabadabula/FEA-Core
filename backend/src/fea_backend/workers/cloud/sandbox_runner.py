@@ -223,7 +223,9 @@ def main() -> None:
     if len(sys.argv) != 2:
         raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
     runtime = ROOT / "runtime"
+    started = time.monotonic()
     unpack_runtime(ROOT / "runtime.whl", sys.argv[1], runtime)
+    unpack_ms = (time.monotonic() - started) * 1000
     with (ROOT / "context.json").open("rb") as stream:
         data = stream.read(1048577)
     if len(data) > 1048576:
@@ -253,6 +255,12 @@ def main() -> None:
         limits,
         ROOT,
     )
+    outcome = ROOT / "output/outcome.json"
+    timings = json.loads(outcome.read_text()).get("timings_ms", {}) if outcome.is_file() else {}
+    timings["runtime_unpack"] = unpack_ms
+    timings["process_total"] = receipt["measurements"]["elapsed_ms"]
+    timings["process_bootstrap"] = max(0, timings["process_total"] - timings.get("child_total", 0))
+    receipt["measurements"]["timings_ms"] = timings
     (ROOT / "receipt.json").write_text(json.dumps(receipt, allow_nan=False))
 
 

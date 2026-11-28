@@ -13,6 +13,7 @@ from pathlib import Path
 if os.environ.get("VERCEL") or os.environ.get("VERCEL_ENV"):
     raise SystemExit("Runtime qualification/packaging is local only")
 parser = argparse.ArgumentParser()
+parser.add_argument("--package-only", action="store_true", help="Build locally without changing SQL release guards")
 parser.add_argument(
     "--deployment-prefix", choices=("cloud-modal", "cloud-planar-modal"), default="cloud-modal"
 )
@@ -47,6 +48,9 @@ with zipfile.ZipFile(io.BytesIO(old_bytes)) as archive:
 for path in source.rglob("*"):
     if path.is_file() and path.suffix in {".py", ".json"} and "__pycache__" not in path.parts:
         files["fea_backend/" + path.relative_to(source).as_posix()] = path.read_bytes()
+for path in (root / "migrations").rglob("*.py"):
+    files["fea_backend/_migrations/" + path.relative_to(root / "migrations").as_posix()] = path.read_bytes()
+files["fea_backend/_migrations/alembic.ini"] = (root / "alembic.ini").read_bytes()
 record_name = "fea_backend-0.1.0.dist-info/RECORD"
 record = io.StringIO(newline="")
 writer = csv.writer(record)
@@ -67,7 +71,7 @@ wheel.write_bytes(data)
 previous_sha = release["sha256"]
 release["sha256"] = hashlib.sha256(data).hexdigest()
 release_path.write_text(json.dumps(release, indent=2) + "\n", encoding="utf-8")
-for suffix in (".sql", "-runtime.sql", "-rollback.sql", "-resume.sql"):
+for suffix in (() if args.package_only else (".sql", "-runtime.sql", "-rollback.sql", "-resume.sql")):
     name = args.deployment_prefix + suffix
     path = root / "deploy" / name
     sql = path.read_text(encoding="utf-8").replace("MODAL_RUNTIME_SHA256", release["sha256"])

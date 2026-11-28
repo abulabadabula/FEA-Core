@@ -1,5 +1,7 @@
 # Frontend GUI conventions
 
+- The owner authorized server-managed serial runs and stage timing on 2026-11-28. New cloud batches submit one immutable run intention with at most five existing task keys. The backend admits each successor only after success and Sandbox resource release. Closing the page stops observation while the authorized run continues. Resume of a paused run and pause of remaining tasks are explicit actions. Keep uncertain runs locked and retain legacy client batch recovery. Show persisted stage timings in static/modal postprocessing using the existing result metadata cache. See docs/SERIAL-RUN-TIMINGS.zh-CN.md.
+
 Preserve the shared editor layout and styling across PDF, 2D FEA and 3D FEA.
 
 - The left panel displays and edits selected-entity properties and contains modeling input/workflow controls.
