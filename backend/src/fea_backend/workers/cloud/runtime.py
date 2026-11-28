@@ -21,6 +21,7 @@ from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 from fea_backend.infrastructure.identity.store import PostgresIdentityStore
 from fea_backend.solvers.registry import production_registry
 from fea_backend.workers.cloud.database import CloudQueue, CloudUnitOfWork
+from fea_backend.workers.cloud.messages import QueueDelivery
 from fea_backend.workers.cloud.policy import bounded_request, require_cloud_execution
 from fea_backend.workers.cloud.sandbox import SandboxExecutor
 from fea_backend.workers.runner.worker import Worker
@@ -111,7 +112,9 @@ def continue_run(worker: Worker, queue: CloudQueue, settings: Settings, job_id: 
     return True
 
 
-def consume(settings: Settings, job_id: UUID, generation: int) -> None:
+def consume(
+    settings: Settings, job_id: UUID, generation: int, delivery: QueueDelivery | None = None
+) -> None:
     with parent_worker(settings) as (worker, queue):
         # A duplicate completion notification can recover a crash between publication and handoff.
         if continue_run(worker, queue, settings, job_id):
@@ -138,7 +141,7 @@ def consume(settings: Settings, job_id: UUID, generation: int) -> None:
                 raise BackendError("CLOUD_BUSY", "Job is not available yet")
             return
         try:
-            worker.run_claimed(lease)
+            worker.run_claimed(lease, queue_timing=delivery.claimed() if delivery else None)
         finally:
             executor = worker.numerical_executor
             if isinstance(executor, SandboxExecutor) and executor.cleanup_confirmed:

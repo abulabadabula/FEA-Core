@@ -25,6 +25,7 @@ from fea_backend.domain.execution import (
 )
 from fea_backend.domain.jobs import AnalysisJob, ExecutionAuthorization, JobLease
 from fea_backend.domain.models import CanonicalModel
+from fea_backend.domain.timing import QueueTiming
 from fea_backend.errors import BackendError, DirectAttemptError, PDeltaAttemptError, AxialAttemptError, MaterialStaticAttemptError
 from fea_backend.telemetry import LOGGER, Metrics, log_context, log_event, set_phase
 from fea_backend.workers.monitor.lease import LeaseMonitor
@@ -112,7 +113,9 @@ class Worker:
                 pass
         return result
 
-    def run_claimed(self, lease: JobLease) -> AnalysisJob | AnyPublishedResult | None:
+    def run_claimed(
+        self, lease: JobLease, *, queue_timing: QueueTiming | None = None
+    ) -> AnalysisJob | AnyPublishedResult | None:
         """Execute an already fenced lease; cloud consumers never call the polling tick."""
         with log_context(
             trace_id=uuid4().hex,
@@ -121,9 +124,11 @@ class Worker:
             engine=lease.plan.solver.engine,
             phase="loading",
         ):
-            return self._attempt(lease)
+            return self._attempt(lease, queue_timing)
 
-    def _attempt(self, lease: JobLease) -> AnalysisJob | AnyPublishedResult | None:
+    def _attempt(
+        self, lease: JobLease, queue_timing: QueueTiming | None = None
+    ) -> AnalysisJob | AnyPublishedResult | None:
         started, outcome = perf_counter(), "failed"
         log_event(
             LOGGER,
@@ -134,7 +139,7 @@ class Worker:
             ),
         )
         try:
-            result = self.run(lease)
+            result = self.run(lease, queue_timing=queue_timing) if queue_timing else self.run(lease)
             outcome = "success"
             if isinstance(result, AnalysisJob):
                 log_event(
@@ -194,7 +199,9 @@ class Worker:
             )
             self.metrics.emit()
 
-    def run(self, lease: JobLease) -> AnyPublishedResult | AnalysisJob:
+    def run(
+        self, lease: JobLease, *, queue_timing: QueueTiming | None = None
+    ) -> AnyPublishedResult | AnalysisJob:
         task_started = perf_counter()
         queue_wait_ms = max(0, (datetime.now(UTC) - lease.job.created_at).total_seconds() * 1000)
         if lease.job.kind == "direct_history":
@@ -388,13 +395,16 @@ class Worker:
                 # staging, the final transaction decides success vs cancellation.
                 if monitor.error is not None:
                     raise monitor.error
-                measurements = measurements.model_copy(update={"timings_ms": {
-                    **measurements.timings_ms,
-                    "queue_wait": queue_wait_ms,
-                    "input_load": input_load_ms,
-                    "artifact_upload_verify": (perf_counter() - upload_started) * 1000,
-                    "worker_before_commit": (perf_counter() - task_started) * 1000,
-                }})
+                measurements = measurements.model_copy(update={
+                    "queue_timing": queue_timing,
+                    "timings_ms": {
+                        **measurements.timings_ms,
+                        "queue_wait": queue_wait_ms,
+                        "input_load": input_load_ms,
+                        "artifact_upload_verify": (perf_counter() - upload_started) * 1000,
+                        "worker_before_commit": (perf_counter() - task_started) * 1000,
+                    },
+                })
                 return self.publisher.publish(
                     lease.token,
                     require_execution,

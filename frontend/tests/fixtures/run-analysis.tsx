@@ -100,8 +100,13 @@ Object.assign(f.api,{
 if(onlineModal){
   const record=f.records[2];window.__modalReads={shapes:0,geometry:0};
   const timings={sandbox_start:50, input_upload:2, process_bootstrap:20, assembly:0.5, solve:1.25, postprocessing:2, artifact_upload_verify:5};
-  f.records.forEach(r=>{r.overview.timings_ms=timings;r.job.finished_at=new Date(Date.parse(r.job.created_at)+100).toISOString();});
-  const overview=()=>({...record.descriptor,revision_id:f.revision.metadata.revision_id,analysis:'modal',quality:'passed',provenance:modalData.normalization,timings_ms:timings});
+  const timingData={
+    timings_ms:timings,
+    queue_timing:{created_to_received_ms:1250,received_to_claim_ms:250,delivery_count:2},
+    output_transfers:[{name:'fields.bin',bytes_read:256,elapsed_ms:12}],
+  };
+  f.records.forEach(r=>{Object.assign(r.overview,timingData);r.job.finished_at=new Date(Date.parse(r.job.created_at)+100).toISOString();});
+  const overview=()=>({...record.descriptor,revision_id:f.revision.metadata.revision_id,analysis:'modal',quality:'passed',provenance:modalData.normalization,...timingData});
   const runValue=request=>{
     const state=read(), run=state.runs?.[request.run_id];
     if(!run)throw new APIError('RESOURCE_NOT_FOUND',404);

@@ -1,5 +1,6 @@
 import asyncio
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
@@ -9,6 +10,7 @@ pytest.importorskip("vercel.queue")
 
 from fea_backend.errors import BackendError
 from fea_backend.workers.cloud.messages import Notification
+from vercel.queue import Message, MessageID, MessageMetadata, SanitizedName
 from queues import native
 
 
@@ -24,7 +26,9 @@ def test_embedded_sdk_typed_push_and_publish_deduplication(monkeypatch):
     calls = []
     notification = Notification(job_id=uuid4(), generation=1)
     monkeypatch.setattr(
-        native, "consume", lambda settings, job_id, gen: calls.append((job_id, gen))
+        native, "consume", lambda settings, job_id, gen, delivery: calls.append(
+            (job_id, gen, delivery.claimed())
+        ),
     )
 
     async def exercise():
@@ -40,7 +44,24 @@ def test_embedded_sdk_typed_push_and_publish_deduplication(monkeypatch):
             await anyio.sleep(0.1)
 
     asyncio.run(exercise())
-    assert calls == [(notification.job_id, 1)]
+    [(job_id, generation, timing)] = calls
+    assert (job_id, generation) == (notification.job_id, 1)
+    assert timing.delivery_count == 1
+    assert timing.created_to_received_ms is not None
+    assert timing.received_to_claim_ms >= 0
+
+
+def delivery():
+    return Message(
+        payload=Notification(job_id=uuid4(), generation=1),
+        metadata=MessageMetadata(
+            message_id=MessageID("local-message"),
+            topic="fea-core-native-free-v1",
+            consumer_group=SanitizedName("fea-core-native-free-worker-v1"),
+            created_at=datetime.now(UTC),
+            delivery_count=2,
+        ),
+    )
 
 
 def test_retry_does_not_expose_provider_exception_text(monkeypatch):
@@ -51,7 +72,7 @@ def test_retry_does_not_expose_provider_exception_text(monkeypatch):
 
     monkeypatch.setattr(native, "consume", unavailable)
     with pytest.raises(RetryAfter) as caught:
-        asyncio.run(native.solve(Notification(job_id=uuid4(), generation=1)))
+        asyncio.run(native.solve(delivery()))
     assert "DO_NOT_LOG" not in str(caught.value)
     assert "DB_UNAVAILABLE" in str(caught.value)
 
@@ -64,5 +85,5 @@ def test_unknown_failure_is_sanitized(monkeypatch):
 
     monkeypatch.setattr(native, "consume", unavailable)
     with pytest.raises(RetryAfter) as caught:
-        asyncio.run(native.solve(Notification(job_id=uuid4(), generation=1)))
+        asyncio.run(native.solve(delivery()))
     assert "DO_NOT_LOG" not in str(caught.value)

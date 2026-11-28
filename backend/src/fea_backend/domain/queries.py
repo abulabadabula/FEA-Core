@@ -10,7 +10,7 @@ from fea_backend.domain.contracts import AnalysisPlan, PlanInput, ResultField
 from fea_backend.domain.jobs import AnalysisJob, JobOptions
 from fea_backend.domain.models import Contract, Identifier, Vector
 from fea_backend.domain.results import EnvelopeComponent, QualityReport, ResultSummary
-from fea_backend.domain.timing import StageTimings
+from fea_backend.domain.timing import OutputTransfers, QueueTiming, StageTimings
 
 PLAN_VALIDITY_SECONDS = 900
 
@@ -49,6 +49,8 @@ class ResultProvenance(Contract):
 
 class ResultOverview(Contract):
     timings_ms: StageTimings = Field(default_factory=dict, exclude_if=lambda value: not value)
+    queue_timing: QueueTiming | None = Field(default=None, exclude_if=lambda value: value is None)
+    output_transfers: OutputTransfers = Field(default=(), exclude_if=lambda value: not value)
     result_id: UUID
     job_id: UUID
     revision_id: UUID

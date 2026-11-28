@@ -35251,6 +35251,25 @@
             "maxProperties": 32,
             "title": "Timings Ms"
           },
+          "queue_timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueueTiming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output_transfers": {
+            "items": {
+              "$ref": "#/components/schemas/OutputTransfer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Output Transfers",
+            "default": []
+          },
           "result_id": {
             "type": "string",
             "format": "uuid",
@@ -36050,6 +36069,25 @@
             "type": "object",
             "maxProperties": 32,
             "title": "Timings Ms"
+          },
+          "queue_timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueueTiming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output_transfers": {
+            "items": {
+              "$ref": "#/components/schemas/OutputTransfer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Output Transfers",
+            "default": []
           },
           "result_id": {
             "type": "string",
@@ -37588,6 +37626,43 @@
         ],
         "title": "NormalPressureLoad",
         "description": "Signed Pa, positive compressive along minus the ordered surface normal."
+      },
+      "OutputTransfer": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "enum": [
+              "receipt.json",
+              "outcome.json",
+              "header.json",
+              "raw.json",
+              "fields.bin",
+              "fields.jsonl",
+              "progress.jsonl"
+            ],
+            "title": "Name"
+          },
+          "bytes_read": {
+            "type": "integer",
+            "maximum": 1048576.0,
+            "minimum": 0.0,
+            "title": "Bytes Read"
+          },
+          "elapsed_ms": {
+            "type": "number",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Elapsed Ms"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "bytes_read",
+          "elapsed_ms"
+        ],
+        "title": "OutputTransfer"
       },
       "PDeltaArtifactIndex": {
         "properties": {
@@ -39307,6 +39382,25 @@
             "maxProperties": 32,
             "title": "Timings Ms"
           },
+          "queue_timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueueTiming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output_transfers": {
+            "items": {
+              "$ref": "#/components/schemas/OutputTransfer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Output Transfers",
+            "default": []
+          },
           "isolation": {
             "type": "string",
             "enum": [
@@ -39892,6 +39986,50 @@
           "equilibrium_origin"
         ],
         "title": "QualityReport"
+      },
+      "QueueTiming": {
+        "properties": {
+          "created_to_received_ms": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 86400000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Created To Received Ms"
+          },
+          "received_to_claim_ms": {
+            "type": "number",
+            "maximum": 86400000.0,
+            "minimum": 0.0,
+            "title": "Received To Claim Ms"
+          },
+          "delivery_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 100.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Count"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "created_to_received_ms",
+          "received_to_claim_ms",
+          "delivery_count"
+        ],
+        "title": "QueueTiming"
       },
       "ReadinessReport": {
         "properties": {
@@ -41152,6 +41290,25 @@
             "type": "object",
             "maxProperties": 32,
             "title": "Timings Ms"
+          },
+          "queue_timing": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QueueTiming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output_transfers": {
+            "items": {
+              "$ref": "#/components/schemas/OutputTransfer"
+            },
+            "type": "array",
+            "maxItems": 7,
+            "title": "Output Transfers",
+            "default": []
           },
           "result_id": {
             "type": "string",

@@ -80,6 +80,12 @@ def test_verified_download(context, remote, tmp_path):
     measured = asyncio.run(download(remote, context, tmp_path))
     assert measured.isolation == "vercel-sandbox-linux/1"
     assert (tmp_path / "raw.json").read_bytes() == b"verified-output"
+    assert [(row.name, row.bytes_read) for row in measured.output_transfers] == [
+        ("receipt.json", len(json.dumps(remote.fs.receipt).encode())),
+        ("raw.json", len(b"verified-output")),
+    ]
+    assert all(row.elapsed_ms >= 0 for row in measured.output_transfers)
+    assert measured.timings_ms["output_listing"] >= 0
 
 
 @pytest.mark.parametrize("data", [b"tampered-output", b"short", b"verified-output-extra"])

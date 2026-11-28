@@ -21,6 +21,7 @@ from fea_backend.domain.execution import (
     SolveContext,
 )
 from fea_backend.domain.models import Contract
+from fea_backend.domain.timing import OutputTransfer
 from fea_backend.errors import BackendError
 from fea_backend.workers.cloud import sandbox_runner
 from fea_backend.workers.cloud.artifact import runtime_wheel
@@ -129,10 +130,14 @@ async def read_bounded(session: "SandboxRuntimeSession", name: str, maximum: int
 async def download(
     session: "SandboxRuntimeSession", context: SolveContext, directory: Path
 ) -> ProcessMeasurements:
+    started = perf_counter()
+    receipt_data = await read_bounded(session, ROOT + "/receipt.json", 8192)
+    transfers = [OutputTransfer(
+        name="receipt.json", bytes_read=len(receipt_data),
+        elapsed_ms=(perf_counter() - started) * 1000,
+    )]
     try:
-        receipt = Receipt.model_validate_json(
-            await read_bounded(session, ROOT + "/receipt.json", 8192)
-        )
+        receipt = Receipt.model_validate_json(receipt_data)
     except ValidationError:
         raise BackendError("OUTPUT_INVALID", "Invalid Sandbox receipt") from None
     measured, limits = receipt.measurements, context.limits
@@ -148,7 +153,9 @@ async def download(
         raise BackendError("OUTPUT_INVALID", "Sandbox measurements exceed frozen limits")
     # The supervisor checked lstat, link count and aggregate bytes after killing writers.
     # The SDK listing independently rejects directories, symlinks and extra entries.
+    started = perf_counter()
     entries = await session.fs.listdir(ROOT + "/output")
+    listing_ms = (perf_counter() - started) * 1000
     if (
         any(item.kind != "file" for item in entries)
         or {Path(item.path).name for item in entries} != {item.name for item in receipt.files}
@@ -156,11 +163,19 @@ async def download(
     ):
         raise BackendError("OUTPUT_INVALID", "Sandbox output listing differs from receipt")
     for item in receipt.files:
+        started = perf_counter()
         data = await read_bounded(session, ROOT + "/output/" + item.name, item.size)
+        elapsed_ms = (perf_counter() - started) * 1000
         if len(data) != item.size or hashlib.sha256(data).hexdigest() != item.sha256:
             raise BackendError("RESULT_INTEGRITY_INVALID", "Sandbox transfer checksum differs")
         (directory / item.name).write_bytes(data)
-    return measured
+        transfers.append(OutputTransfer.model_validate({
+            "name": item.name, "bytes_read": len(data), "elapsed_ms": elapsed_ms,
+        }))
+    return measured.model_copy(update={
+        "output_transfers": tuple(transfers),
+        "timings_ms": {**measured.timings_ms, "output_listing": listing_ms},
+    })
 
 
 class SandboxExecutor:

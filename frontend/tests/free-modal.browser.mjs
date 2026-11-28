@@ -173,6 +173,9 @@ try{
  await left.getByText('Analysis timings',{exact:true}).click();
  await left.getByRole('table',{name:'Case timing comparison',exact:true}).waitFor();
  await left.getByText('Numerical solve',{exact:true}).waitFor();
+ assert.equal(await left.getByRole('columnheader',{name:'Queue to claim',exact:true}).count(),1);
+ await left.getByText('Message created to subscriber received',{exact:true}).waitFor();
+ await left.getByRole('table',{name:'Sandbox output downloads'}).getByRole('row',{name:'fields.bin 256 12.0 ms'}).waitFor();
  assert.ok(await left.getByText('1.3 ms',{exact:true}).count()>0);
  await left.getByText('Modal shape · mode:1',{exact:true}).waitFor();
  await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();
@@ -222,6 +225,7 @@ try{
    const timings=page.getByLabel('Analysis timings',{exact:true});
    if(!await timings.evaluate(element=>element.open))await timings.locator('summary').click();
    await timings.getByText('Numerical solve',{exact:true}).waitFor();
+   await timings.getByRole('table',{name:'Sandbox output downloads'}).getByText('fields.bin',{exact:true}).waitFor();
  }
  await page.getByRole('button',{name:'modal:local · Modal',exact:true}).click();
  await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();

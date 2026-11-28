@@ -1,13 +1,16 @@
 """The platform builds this declared subscriber into a private push function."""
 
+from datetime import UTC, datetime
+from time import perf_counter
+
 import anyio
 from pydantic import ValidationError
-from vercel.queue import RetryAfter, Topic, subscribe
+from vercel.queue import Message, RetryAfter, Topic, subscribe
 
 from fea_backend.config import Settings
 from fea_backend.errors import BackendError
 from fea_backend.telemetry import configure_logging
-from fea_backend.workers.cloud.messages import TOPIC, Notification
+from fea_backend.workers.cloud.messages import TOPIC, Notification, QueueDelivery
 from fea_backend.workers.cloud.runtime import consume
 
 notifications = Topic[Notification](TOPIC)
@@ -20,11 +23,19 @@ notifications = Topic[Notification](TOPIC)
     max_concurrency=1,
     max_attempts=4,
 )
-async def solve(notification: Notification) -> None:
+async def solve(message: Message[Notification]) -> None:
+    received_tick = perf_counter()
+    delivery = QueueDelivery(
+        created_at=message.metadata.created_at,
+        received_at=datetime.now(UTC),
+        received_tick=received_tick,
+        delivery_count=message.metadata.delivery_count,
+    )
+    notification = message.payload
     configure_logging()
     try:
         await anyio.to_thread.run_sync(
-            consume, Settings(), notification.job_id, notification.generation
+            consume, Settings(), notification.job_id, notification.generation, delivery
         )
     except BackendError as exc:
         # Permanent policy/quota/stale errors are acknowledged, never retried forever.

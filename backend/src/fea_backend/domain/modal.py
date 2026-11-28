@@ -19,7 +19,7 @@ from fea_backend.domain.compilation import Hash
 from fea_backend.domain.mesh_binding import FrozenMeshBinding
 from fea_backend.domain.modal_geometry import ModalViewGeometry
 from fea_backend.domain.models import Contract, Dof, Identifier, Scalar
-from fea_backend.domain.timing import StageTimings
+from fea_backend.domain.timing import OutputTransfers, QueueTiming, StageTimings
 
 
 class ModalCoveragePolicy(Contract):
@@ -319,6 +319,8 @@ class ModalShapePage(Contract):
 
 class ModalOverview(Contract):
     timings_ms: StageTimings = Field(default_factory=dict, exclude_if=lambda value: not value)
+    queue_timing: QueueTiming | None = Field(default=None, exclude_if=lambda value: value is None)
+    output_transfers: OutputTransfers = Field(default=(), exclude_if=lambda value: not value)
     result_id: UUID
     job_id: UUID
     revision_id: UUID

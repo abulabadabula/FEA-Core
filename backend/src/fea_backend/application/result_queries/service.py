@@ -67,6 +67,8 @@ class ResultQueries:
         result = self.results.get(identity, project_id, result_id)
         value = ResultOverview(
             timings_ms=result.measurements.timings_ms,
+            queue_timing=result.measurements.queue_timing,
+            output_transfers=result.measurements.output_transfers,
             result_id=result.result_id,
             job_id=result.job_id,
             revision_id=result.revision_id,

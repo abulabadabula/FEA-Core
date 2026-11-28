@@ -31,6 +31,43 @@
       "title": "ArtifactRef",
       "type": "object"
     },
+    "OutputTransfer": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "enum": [
+            "receipt.json",
+            "outcome.json",
+            "header.json",
+            "raw.json",
+            "fields.bin",
+            "fields.jsonl",
+            "progress.jsonl"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "bytes_read": {
+          "maximum": 1048576,
+          "minimum": 0,
+          "title": "Bytes Read",
+          "type": "integer"
+        },
+        "elapsed_ms": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Elapsed Ms",
+          "type": "number"
+        }
+      },
+      "required": [
+        "name",
+        "bytes_read",
+        "elapsed_ms"
+      ],
+      "title": "OutputTransfer",
+      "type": "object"
+    },
     "ProcessMeasurements": {
       "additionalProperties": false,
       "properties": {
@@ -45,6 +82,26 @@
           },
           "title": "Timings Ms",
           "type": "object"
+        },
+        "queue_timing": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QueueTiming"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "output_transfers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/OutputTransfer"
+          },
+          "maxItems": 7,
+          "title": "Output Transfers",
+          "type": "array"
         },
         "isolation": {
           "default": "windows-job-object/1",
@@ -113,6 +170,50 @@
         "error_code"
       ],
       "title": "ProcessMeasurements",
+      "type": "object"
+    },
+    "QueueTiming": {
+      "additionalProperties": false,
+      "properties": {
+        "created_to_received_ms": {
+          "anyOf": [
+            {
+              "maximum": 86400000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Created To Received Ms"
+        },
+        "received_to_claim_ms": {
+          "maximum": 86400000,
+          "minimum": 0,
+          "title": "Received To Claim Ms",
+          "type": "number"
+        },
+        "delivery_count": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Delivery Count"
+        }
+      },
+      "required": [
+        "created_to_received_ms",
+        "received_to_claim_ms",
+        "delivery_count"
+      ],
+      "title": "QueueTiming",
       "type": "object"
     },
     "SpectrumCSVReceipt": {

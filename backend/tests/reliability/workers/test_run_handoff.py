@@ -36,7 +36,7 @@ def test_cloud_continuation_waits_for_confirmed_cleanup(monkeypatch, cleaned):
     worker = SimpleNamespace(
         jobs=SimpleNamespace(check_execution=lambda *args: None),
         numerical_executor=executor, worker_id=uuid4(),
-        run_claimed=lambda lease: events.append("run"),
+        run_claimed=lambda lease, **_: events.append("run"),
     )
 
     @contextmanager
