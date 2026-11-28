@@ -243,9 +243,11 @@ def create_app(
 
     app.include_router(run_router)
     if config.execution_mode == "vercel":
+        from fea_backend.api.cloud import login_router
         from fea_backend.api.cloud import router as cloud_router
 
         app.include_router(cloud_router)
+        app.include_router(login_router)
     app.include_router(event_router)
     app.include_router(result_router)
     app.include_router(modal_router)

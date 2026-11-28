@@ -17,9 +17,12 @@ export function useModelLock(context: Context) {
   const current = useRef(manager); current.current = manager;
   const [state, setState] = useState({ manager, ...noTasks(), locked: false, hasResults: false, checking: !!context.model, busy: false, error: '', done: 0, total: 0 });
   const visible = state.manager === manager ? state : { ...state, manager, ...noTasks(), locked: false, hasResults: false, checking: !!context.model, busy: false, error: '' };
-  const persist = useCallback((locked: boolean) => {
-    if (locked) localStorage.setItem(storageKey, JSON.stringify({ version: 1, locked: true }));
-    else localStorage.removeItem(storageKey);
+  const persist = useCallback((locked: boolean, manual = false) => {
+    if (locked) {
+      const previous = localStorage.getItem(storageKey);
+      if (!manual && previous && JSON.parse(previous)?.manual === true) return;
+      localStorage.setItem(storageKey, JSON.stringify({ version: 1, locked: true, manual }));
+    } else localStorage.removeItem(storageKey);
   }, [storageKey]);
   useEffect(() => {
     manager.mounted = true;
@@ -64,7 +67,7 @@ export function useModelLock(context: Context) {
     window.addEventListener('storage', changed); return () => window.removeEventListener('storage', changed);
   }, [manager, storageKey]);
   const lock = () => {
-    try { persist(true); setState(value => ({ ...value, manager, locked: true })); }
+    try { persist(true, true); setState(value => ({ ...value, manager, locked: true })); }
     catch { setState(value => ({ ...value, manager, locked: true, error: 'LOCAL_MODEL_LOCK_STORAGE_UNAVAILABLE' })); }
   };
   const unlock = async () => {

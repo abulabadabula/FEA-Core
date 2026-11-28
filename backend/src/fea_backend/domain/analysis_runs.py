@@ -9,6 +9,16 @@ from fea_backend.domain.compilation import Hash
 from fea_backend.domain.jobs import AnalysisJob
 from fea_backend.domain.models import Contract
 
+LOGIN_CLEANUP_PENDING = "RUN_LOGIN_CLEANUP_PENDING"
+LOGIN_CLEANED = "RUN_LOGIN_CLEANED"
+
+
+class CleanedAnalysisRun(Contract):
+    run_id: UUID
+    project_id: UUID
+    model_id: UUID
+    job_ids: tuple[UUID, ...]
+
 
 class RunEntry(Contract):
     plan_id: UUID

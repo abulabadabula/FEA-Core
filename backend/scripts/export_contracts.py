@@ -5,6 +5,7 @@ from pathlib import Path
 
 from fea_backend.api.error_mapping import ErrorIssue, ErrorResponse
 from fea_backend.api.jobs import EventPage, JobLinks, JobResponse
+from fea_backend.domain.analysis_runs import CleanedAnalysisRun
 from fea_backend.domain.advanced3d import (
     AdvancedDocument,
     AdvancedRequest,
@@ -630,6 +631,7 @@ def main() -> None:
         CompileSettings,
         CompileRequest,
         ValidationReport,
+        CleanedAnalysisRun,
         PrescribedDisplacement,
         DofMap,
         DofEntry,

@@ -143,6 +143,9 @@ export class FEAApi {
     if (typeof value.principal_id !== 'string' || !Number.isFinite(Date.parse(value.expires_at))) throw new APIError('API_PROTOCOL_INVALID');
     return value;
   }
+  cleanupLoginRuns(signal: AbortSignal): Promise<import('./contracts').CleanedAnalysisRun[]> {
+    return this.post('/api/v1/auth/analysis-cleanup', {}, { signal });
+  }
   root(project: string): string { return `/api/v1/projects/${encodeURIComponent(project)}`; }
   async runtimeStatus(signal?:AbortSignal):Promise<RuntimeReadiness>{
     const controller=new AbortController(),abort=()=>controller.abort(signal?.reason);

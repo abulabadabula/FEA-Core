@@ -4,7 +4,13 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from fea_backend.application.jobs.service import JobService
-from fea_backend.domain.analysis_runs import RunRequest, RunStatus
+from fea_backend.domain.analysis_runs import (
+    LOGIN_CLEANED,
+    LOGIN_CLEANUP_PENDING,
+    CleanedAnalysisRun,
+    RunRequest,
+    RunStatus,
+)
 from fea_backend.domain.jobs import AnalysisJob
 from fea_backend.domain.queries import SubmitJobRequest
 from fea_backend.domain.security import AuthenticatedIdentity
@@ -82,8 +88,32 @@ class RunService:
     ) -> None:
         scope = self.jobs.authorization.revalidate(identity, project, "analysis:submit")[1]
         with self.jobs.work(scope) as work:
+            state = work.runs.get(run, lock=True)
+            if state["error_code"] in {LOGIN_CLEANUP_PENDING, LOGIN_CLEANED}:
+                if code is None:
+                    raise BackendError(LOGIN_CLEANED, "This run was stopped at sign-in")
+                return
             work.runs.pause(run, code)
             work.commit()
+
+    def clear_stopped_run(
+        self, identity: AuthenticatedIdentity, project: UUID, run: UUID
+    ) -> CleanedAnalysisRun | None:
+        scope = self.jobs.authorization.revalidate(identity, project, "project:manage")[1]
+        with self.jobs.work(scope) as work:
+            value = work.runs.get(run, lock=True)
+            if not value["paused"] or value["error_code"] not in {
+                LOGIN_CLEANUP_PENDING, LOGIN_CLEANED
+            }:
+                return None
+            ids = tuple(UUID(job) for job in value["job_ids"])
+            model = work.revisions.describe(UUID(value["request"]["revision_id"])).model_id
+            if value["error_code"] == LOGIN_CLEANUP_PENDING:
+                for descriptor in work.results.descriptors_for_jobs(ids):
+                    work.results.tombstone(descriptor.result_id)
+                work.runs.pause(run, LOGIN_CLEANED)
+                work.commit()
+            return CleanedAnalysisRun(run_id=run, project_id=project, model_id=model, job_ids=ids)
 
     def advance(
         self, identity: AuthenticatedIdentity, project: UUID, run: UUID

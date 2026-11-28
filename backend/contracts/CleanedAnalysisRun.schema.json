@@ -1,0 +1,36 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "run_id": {
+      "format": "uuid",
+      "title": "Run Id",
+      "type": "string"
+    },
+    "project_id": {
+      "format": "uuid",
+      "title": "Project Id",
+      "type": "string"
+    },
+    "model_id": {
+      "format": "uuid",
+      "title": "Model Id",
+      "type": "string"
+    },
+    "job_ids": {
+      "items": {
+        "format": "uuid",
+        "type": "string"
+      },
+      "title": "Job Ids",
+      "type": "array"
+    }
+  },
+  "required": [
+    "run_id",
+    "project_id",
+    "model_id",
+    "job_ids"
+  ],
+  "title": "CleanedAnalysisRun",
+  "type": "object"
+}

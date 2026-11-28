@@ -1,6 +1,7 @@
 """Explicit cloud transactions; ordinary Windows repositories never call these."""
 
 import json
+from datetime import timedelta
 from typing import Any, Self
 from uuid import UUID
 
@@ -8,11 +9,13 @@ from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from fea_backend.application.jobs.ports import ExecutionCheck
+from fea_backend.domain.analysis_runs import LOGIN_CLEANED, LOGIN_CLEANUP_PENDING
 from fea_backend.domain.jobs import AnalysisJob, JobLease
 from fea_backend.errors import BackendError
-from fea_backend.infrastructure.db.job_mappings import JobRow
+from fea_backend.infrastructure.db.job_mappings import AttemptRow, JobRow
 from fea_backend.infrastructure.db.jobs import (
     PostgresJobRepository,
+    event,
     lock_budgets,
     server_now,
     terminal,
@@ -68,6 +71,76 @@ class CloudUnitOfWork(PostgresUnitOfWork):
 
 
 class CloudQueue(PostgresWorkerQueue):
+    def login_cleanup_candidates(self, principal: UUID) -> tuple[tuple[UUID, UUID], ...]:
+        with self.transaction() as session:
+            rows = session.execute(text("""
+                SELECT r.project_id,r.id FROM fea.analysis_runs r
+                LEFT JOIN fea.analysis_jobs j ON j.id=(r.job_ids->>-1)::uuid
+                LEFT JOIN fea.job_attempts a ON a.id=j.active_attempt_id
+                WHERE r.created_by=:owner AND r.error_code IS DISTINCT FROM :cleaned
+                  AND (r.error_code=:pending OR j.state='failed'
+                    OR (r.error_code='PLAN_EXPIRED'
+                      AND jsonb_array_length(r.job_ids)<jsonb_array_length(r.request->'entries'))
+                    OR (j.state IN ('running','cancel_requested')
+                      AND a.lease_expires_at<=clock_timestamp())
+                    OR (j.state IN ('queued','retry_wait')
+                      AND j.available_at<=clock_timestamp()-interval '15 minutes'))
+                ORDER BY r.created_at DESC,r.id LIMIT 5
+            """), {"owner": principal, "pending": LOGIN_CLEANUP_PENDING, "cleaned": LOGIN_CLEANED})
+            return tuple((row.project_id, row.id) for row in rows)
+
+    def stop_login_run(self, principal: UUID, project: UUID, run: UUID) -> bool:
+        with self.transaction() as session:
+            entry = session.execute(text("""
+                SELECT tenant_id,job_ids,error_code,
+                  jsonb_array_length(request->'entries') AS plan_count FROM fea.analysis_runs
+                WHERE id=:run AND project_id=:project AND created_by=:owner FOR UPDATE
+            """), {"run": run, "project": project, "owner": principal}).first()
+            if not entry or entry.error_code == LOGIN_CLEANED:
+                return False
+            pending = entry.error_code == LOGIN_CLEANUP_PENDING or (
+                entry.error_code == "PLAN_EXPIRED" and len(entry.job_ids) < entry.plan_count
+            )
+            if entry.job_ids:
+                budgets = lock_budgets(session, entry.tenant_id, project)
+                job = session.scalar(select(JobRow).where(
+                    JobRow.id == UUID(entry.job_ids[-1]), JobRow.project_id == project,
+                    JobRow.tenant_id == entry.tenant_id, JobRow.created_by == principal,
+                ).with_for_update(key_share=True))
+                if job is None:
+                    return False
+                now = server_now(session)
+                if job.state in {"running", "cancel_requested"}:
+                    attempt = session.scalar(select(AttemptRow).where(
+                        AttemptRow.id == job.active_attempt_id,
+                        AttemptRow.job_id == job.id, AttemptRow.fencing_token == job.fencing_token,
+                    ).with_for_update(key_share=True))
+                    if (
+                        attempt is None
+                        or attempt.state != "running"
+                        or attempt.lease_expires_at > now
+                    ):
+                        return False
+                    if job.state == "running":
+                        job.state = "cancel_requested"
+                        event(session, job, "CANCEL_REQUESTED", now, attempt.id)
+                        session.flush()
+                    self._settle(
+                        session, job, attempt, budgets, now, LOGIN_CLEANUP_PENDING, expired=True
+                    )
+                elif job.state in {"queued", "retry_wait"}:
+                    if job.available_at > now - timedelta(minutes=15):
+                        return False
+                    terminal(session, job, budgets, "cancelled", LOGIN_CLEANUP_PENDING, now)
+                elif job.state != "failed" and not pending:
+                    return False
+            elif not pending:
+                return False
+            session.execute(text(
+                "UPDATE fea.analysis_runs SET paused=true,error_code=:code WHERE id=:run"
+            ), {"run": run, "code": LOGIN_CLEANUP_PENDING})
+            return True
+
     def completed_run(self, job_id: UUID) -> tuple[UUID, Any, UUID] | None:
         from fea_backend.domain.security import AuthenticatedIdentity
 
@@ -87,8 +160,11 @@ class CloudQueue(PostgresWorkerQueue):
     def pause_run(self, run: UUID, code: str) -> None:
         with self.transaction() as session:
             session.execute(text(
-                "UPDATE fea.analysis_runs SET paused=true,error_code=:code WHERE id=:id"
-            ), {"id": run, "code": code})
+                "UPDATE fea.analysis_runs SET paused=true,error_code=:code WHERE id=:id "
+                "AND error_code IS DISTINCT FROM :pending AND error_code IS DISTINCT FROM :cleaned"
+            ), {
+                "id": run, "code": code, "pending": LOGIN_CLEANUP_PENDING, "cleaned": LOGIN_CLEANED,
+            })
 
     def reserve_runtime_sandbox(self, attempt_id: UUID, snapshot_id: str) -> None:
         from fea_backend.workers.cloud.artifact import runtime_wheel

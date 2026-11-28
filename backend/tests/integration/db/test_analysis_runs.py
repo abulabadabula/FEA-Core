@@ -1,18 +1,20 @@
 """Real loopback PostgreSQL: serial admission, idempotency, isolation and saved timings."""
 
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 from uuid import uuid4
 
 import pytest
-from sqlalchemy import select, text
+from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError
 
 from fea_backend.application.jobs.runs import RunService
 from fea_backend.application.jobs.results import ResultService
 from fea_backend.application.result_queries.service import ResultQueries
-from fea_backend.domain.analysis_runs import RunEntry, RunRequest
+from fea_backend.domain.analysis_runs import LOGIN_CLEANED, RunEntry, RunRequest
 from fea_backend.errors import BackendError
-from fea_backend.infrastructure.db.mappings import JobRow
+from fea_backend.infrastructure.db.mappings import AttemptRow, JobRow
+from fea_backend.workers.cloud.database import CloudQueue
 from tests.integration.db.test_jobs import jobs as jobs
 from tests.integration.db.test_jobs import registry as registry
 from tests.integration.db.test_preprocessing import pipeline as pipeline
@@ -176,3 +178,40 @@ def test_http_reads_never_start_next_and_manual_resume_reuses_run(
         assert resumed["jobs"][1]["state"] == "queued"
         worker.tick()
         assert client.get(f"{root}/{request.run_id}").json()["state"] == "completed"
+
+
+def test_login_cleanup_cancels_only_expired_run_and_hides_its_results(
+    jobs, pipeline, cantilever, worker, admin_engine, queue_engine,
+):
+    runs, identity, project, request = register(jobs, pipeline, cantilever)
+    runs.advance(identity, project, request.run_id)
+    first_result = worker.tick()
+    assert first_result is not None
+    queue = CloudQueue(queue_engine)
+    lease = queue.claim(worker.worker_id, jobs[0].check_execution)
+    assert lease is not None
+    second_job = lease.token.job_id
+    assert queue.login_cleanup_candidates(identity.principal_id) == ()
+    assert not queue.stop_login_run(identity.principal_id, project, request.run_id)
+
+    with admin_engine.begin() as connection:
+        connection.execute(
+            update(AttemptRow).where(AttemptRow.id == lease.token.attempt_id)
+            .values(lease_expires_at=func.clock_timestamp() - timedelta(seconds=1))
+        )
+    assert queue.login_cleanup_candidates(identity.principal_id) == ((project, request.run_id),)
+    assert not queue.stop_login_run(uuid4(), project, request.run_id)
+    assert queue.stop_login_run(identity.principal_id, project, request.run_id)
+    assert [j.state for j in runs.status(identity, project, request.run_id).jobs] == [
+        "succeeded", "cancelled"
+    ]
+    cleaned = runs.clear_stopped_run(identity, project, request.run_id)
+    assert cleaned is not None and cleaned.job_ids == (first_result.job_id, second_job)
+    with jobs[0].work(pipeline[3][0]) as work:
+        assert work.results.descriptors_for_jobs(cleaned.job_ids) == ()
+        assert work.revisions.describe(request.revision_id).model_id == cleaned.model_id
+    assert runs.status(identity, project, request.run_id).error_code == LOGIN_CLEANED
+    assert queue.login_cleanup_candidates(identity.principal_id) == ()
+    assert runs.clear_stopped_run(identity, project, request.run_id) == cleaned
+    with pytest.raises(BackendError, match="This run was stopped at sign-in"):
+        runs.pause(identity, project, request.run_id, None)
