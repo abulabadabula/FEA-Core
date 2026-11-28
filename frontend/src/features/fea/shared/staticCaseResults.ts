@@ -1,7 +1,6 @@
 import type { FEAApi } from '../../../lib/backend/api';
-import { APIError } from '../../../lib/backend/api.ts';
-import type { AnalysisJob, JobResponse, ModalOverview, ResultOverview, ResultManifest, RevisionDetail } from '../../../lib/backend/contracts';
-import { loadAnalysisResult } from '../../../lib/backend/analysisResult.ts';
+import type { AnalysisJob, JobResponse, ModalOverview, ResultOverview, ResultDescriptor, ResultManifest, RevisionDetail } from '../../../lib/backend/contracts';
+import { indexResultDescriptors, loadAnalysisResult } from '../../../lib/backend/analysisResult.ts';
 import { StaticResultPool, RESULT_SET_LIMITS } from './staticResultPool.ts';
 import { ModalResultPool } from './modalResultPool.ts';
 
@@ -69,15 +68,17 @@ export class StaticCaseResults {
     // Keep the result the owner explicitly opened; fill other cases with their latest success.
     const current = this.records.get(this.currentJob);
     const candidates = (current ? [current.job] : []).concat(jobs.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at)) as JobResponse[], [...this.records.values()].map(r => r.job));
+    const uncached = jobs.filter(job => !this.records.has(job.job_id));
+    const available = uncached.length ? indexResultDescriptors(uncached, await this.pool.read(
+      () => this.api.resultDescriptors(this.project, uncached.map(job => job.job_id), signal), signal
+    )) : new Map<string, ResultDescriptor>();
     const visited = new Set<string>();
     for (const job of candidates) {
       signal.throwIfAborted(); if (visited.has(job.job_id)) continue; visited.add(job.job_id);
       let record = this.records.get(job.job_id);
       if (!record) {
-        let descriptor;
-        try { descriptor = await this.pool.read(() => this.api.resultDescriptor(this.project, job.job_id, signal), signal); }
-        catch (failure) { if (failure instanceof APIError && failure.status === 404) continue; throw failure; }
-        if (descriptor.job_id !== job.job_id || descriptor.revision_id !== job.revision_id || descriptor.plan_id !== job.plan_id) throw new Error('RESULT_BINDING_INVALID');
+        const descriptor = available.get(job.job_id);
+        if (!descriptor) continue;
         const loaded = await loadAnalysisResult(this.api, this.project, job, this.revision, signal, descriptor);
         record = { job, revision: this.revision, overview: loaded.overview, manifest: loaded.manifest };
       }

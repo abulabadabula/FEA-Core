@@ -29,6 +29,7 @@ export async function staticCaseData(native, count = 3) {
     capabilities: async () => [], root: p => `/api/v1/projects/${p}`,
     json: async path => { if (!path.includes('/event-history')) throw new Error('UNEXPECTED_FIXTURE_API_CALL'); calls.reads++; return { items: [], has_more: false }; },
     resultDescriptor: async (_p, id) => { calls.reads++; return byJob(id).descriptor; },
+    resultDescriptors: async (_p, ids) => { calls.reads++; return ids.flatMap(id => byJob(id)?.descriptor ?? []); },
     summary: async (_p, id) => { calls.reads++; return byJob(id).overview; },
     manifest: async (_p, id) => { calls.reads++; return records.find(r => r.manifest.result_id === id).manifest; },
     modalSummary: async () => { throw new Error('NOT_A_MODAL_FIXTURE'); },

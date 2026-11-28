@@ -72,8 +72,11 @@ test('with a static case open, discover the modal result and preload all its mod
 test('duplicate successful reruns use the latest case, without downloading older copies', async () => {
   const f = await staticCaseData(native, 2), old = { ...f.records[0].job, job_id: 'older', created_at: '2000-01-01T00:00:00Z' };
   f.api.jobs = async () => ({ items: [old, ...f.records.map(r => r.job)], next_cursor: null });
-  const descriptor = f.api.resultDescriptor, summary = f.api.summary;
-  f.api.resultDescriptor = async (p, id) => id === 'older' ? { ...f.records[0].descriptor, job_id: id } : descriptor(p, id);
+  const descriptors = f.api.resultDescriptors, summary = f.api.summary;
+  f.api.resultDescriptors = async (p, ids) => [
+    ...(ids.includes('older') ? [{ ...f.records[0].descriptor, job_id: 'older' }] : []),
+    ...await descriptors(p, ids),
+  ];
   f.api.summary = async (p, id) => id === 'older' ? { ...f.records[0].overview, job_id: id } : summary(p, id);
   const cache = new StaticCaseResults(f.api, f.project, f.revision, false);
   await cache.loadAll(signal(), () => {}); assert.equal(f.calls.downloads.length, 2);

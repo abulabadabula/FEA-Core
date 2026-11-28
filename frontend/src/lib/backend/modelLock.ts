@@ -1,4 +1,5 @@
-import { APIError } from './api.ts';
+import { APIError, MAX_RESULT_DESCRIPTOR_JOBS } from './api.ts';
+import { indexResultDescriptors } from './analysisResult.ts';
 import type { FEAApi } from './api';
 import type { AnalysisJob, ResultDescriptor } from './contracts';
 
@@ -7,7 +8,6 @@ export class ModelLockService {
   private api: FEAApi; private project: string; private model: string; private cloud: boolean;
   constructor(api: FEAApi, project: string, model: string, cloud: boolean) { this.api = api; this.project = project; this.model = model; this.cloud = cloud; }
   private async read<T>(work: () => Promise<T>, signal: AbortSignal) {
-    signal.throwIfAborted();
     signal.throwIfAborted(); return work();
   }
   async inspect(signal: AbortSignal, firstResultOnly = false, preferredRevision?: string): Promise<ModelResultState> {
@@ -31,16 +31,21 @@ export class ModelLockService {
     }
     jobs.sort((a, b) => Number(b.revision_id === preferredRevision) - Number(a.revision_id === preferredRevision) || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
     const result: ModelResultState = { active: jobs.filter(j => !['succeeded', 'failed', 'cancelled'].includes(j.state)).length, results: [], unsupported: false, jobs, available: [] };
-    for (const job of jobs) {
-      if (job.state !== 'succeeded') continue;
-      if ((job.kind ?? 'analysis') !== 'analysis') { if (!['result_export', 'spectrum_export'].includes(job.kind ?? '')) result.unsupported = true; continue; }
-      try {
-        const descriptor = await this.read(() => this.api.resultDescriptor(this.project, job.job_id, signal), signal);
-        if (descriptor.job_id !== job.job_id || descriptor.revision_id !== job.revision_id || descriptor.plan_id !== job.plan_id) throw new Error('RESULT_BINDING_INVALID');
+    const succeeded = jobs.filter(job => job.state === 'succeeded');
+    result.unsupported = succeeded.some(job => !['analysis', 'result_export', 'spectrum_export'].includes(job.kind ?? 'analysis'));
+    const candidates = succeeded.filter(job => (job.kind ?? 'analysis') === 'analysis');
+    for (let offset = 0; offset < candidates.length; offset += MAX_RESULT_DESCRIPTOR_JOBS) {
+      const group = candidates.slice(offset, offset + MAX_RESULT_DESCRIPTOR_JOBS);
+      const descriptors = await this.read(() => this.api.resultDescriptors(this.project, group.map(job => job.job_id), signal), signal);
+      signal.throwIfAborted();
+      const available = indexResultDescriptors(group, descriptors);
+      for (const job of group) {
+        const descriptor = available.get(job.job_id);
+        if (!descriptor) continue;
         if (!result.results.includes(descriptor.result_id)) result.results.push(descriptor.result_id);
         result.available.push({ job, descriptor });
-        if (firstResultOnly) break;
-      } catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }
+        if (firstResultOnly) return result;
+      }
     }
     return result;
   }
@@ -51,7 +56,6 @@ export class ModelLockService {
     if (initial.results.length > 50) throw new Error('MODEL_UNLOCK_RESULT_LIMIT');
     progress(0, initial.results.length);
     for (let i = 0; i < initial.results.length; i++) {
-      signal.throwIfAborted();
       signal.throwIfAborted();
       try { await this.api.deleteAnalysisResult(this.project, initial.results[i], signal); }
       catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }

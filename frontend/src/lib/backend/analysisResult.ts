@@ -1,6 +1,21 @@
 import type { FEAApi } from './api';
 import { APIError } from './api.ts';
-import type { JobResponse, RevisionDetail, ResultOverview, ModalOverview, ResultManifest, ResultDescriptor } from './contracts';
+import type { AnalysisJob, JobResponse, RevisionDetail, ResultOverview, ModalOverview, ResultManifest, ResultDescriptor } from './contracts';
+
+export function indexResultDescriptors(jobs: readonly AnalysisJob[], descriptors: ResultDescriptor[]): Map<string, ResultDescriptor> {
+  const requested = new Map(jobs.map(job => [job.job_id, job]));
+  const available = new Map<string, ResultDescriptor>();
+  if (!Array.isArray(descriptors) || descriptors.length > requested.size) throw new APIError('RESULT_BINDING_INVALID');
+  for (const descriptor of descriptors) {
+    const job = descriptor && requested.get(descriptor.job_id);
+    if (!job || available.has(job.job_id) || descriptor.plan_id !== job.plan_id || descriptor.revision_id !== job.revision_id ||
+        !descriptor.result_id || !descriptor.attempt_id || !['modal', 'linear_static'].includes(descriptor.analysis)) {
+      throw new APIError('RESULT_BINDING_INVALID');
+    }
+    available.set(job.job_id, descriptor);
+  }
+  return available;
+}
 
 export type LoadedAnalysisResult = { kind: 'modal'; overview: ModalOverview; manifest: ResultManifest } | { kind: 'linear_static'; overview: ResultOverview; manifest: ResultManifest };
 export async function loadAnalysisResult(api: Pick<FEAApi, 'resultDescriptor' | 'modalSummary' | 'summary' | 'manifest'>, project: string, job: JobResponse, revision: RevisionDetail, signal: AbortSignal, knownDescriptor?: ResultDescriptor): Promise<LoadedAnalysisResult> {

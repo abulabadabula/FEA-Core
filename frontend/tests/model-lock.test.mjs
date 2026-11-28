@@ -8,7 +8,13 @@ function harness() {
   const api = {
     modelRevisions: async () => ({ items: [{ model_id: 'm', revision_id: 'r1' }, { model_id: 'm', revision_id: 'r2' }], next_cursor: null }),
     modelAnalysisJobs: async () => ({ items: jobs, next_cursor: null }),
-    resultDescriptor: async (_p, id) => { calls.push(['read', id, Date.now()]); if (deleted.has(id)) throw new APIError('RESOURCE_NOT_FOUND', 404); const job = jobs.find(j => j.job_id === id); return { job_id: id, revision_id: job.revision_id, plan_id: job.plan_id, result_id: id }; },
+    resultDescriptors: async (_p, ids) => {
+      calls.push(['read', ids, Date.now()]);
+      return jobs.filter(job => ids.includes(job.job_id) && !deleted.has(job.job_id)).map(job => ({
+        job_id: job.job_id, revision_id: job.revision_id, plan_id: job.plan_id, result_id: job.job_id,
+        attempt_id: 'attempt-' + job.job_id, analysis: 'linear_static',
+      }));
+    },
     deleteAnalysisResult: async (_p, id) => { calls.push(['delete', id, Date.now()]); deleted.add(id); },
   };
   return { api, jobs, deleted, calls, service: new ModelLockService(api, 'p', 'm', false) };
@@ -16,7 +22,7 @@ function harness() {
 test('server inspection scopes every result to the selected model revisions', async () => {
   const h = harness(), state = await h.service.inspect(new AbortController().signal);
   assert.deepEqual(state.results, ['a', 'b']); assert.equal(state.active, 0);
-  assert.ok(h.calls.every(c => c[1] !== 'other-model'));
+  assert.deepEqual(h.calls.map(c => c[1]), [['a', 'b']]);
 });
 test('unlock removes all selected model results, verifies deletion and leaves other models untouched', async () => {
   const h = harness(), progress = [];
@@ -45,7 +51,7 @@ test('new task during deletion prevents an unlocked success result', async () =>
   await assert.rejects(h.service.unlock(new AbortController().signal, () => {}), /MODEL_UNLOCK_NOT_CONFIRMED/);
 });
 test('authorization failures and cross-model metadata fail closed', async () => {
-  const h = harness(); h.api.resultDescriptor = async () => { throw new APIError('AUTH_INVALID', 401); };
+  const h = harness(); h.api.resultDescriptors = async () => { throw new APIError('AUTH_INVALID', 401); };
   await assert.rejects(h.service.unlock(new AbortController().signal, () => {}), /AUTH_INVALID/); assert.equal(h.deleted.size, 0);
   h.api.modelRevisions = async () => ({ items: [{ model_id: 'other', revision_id: 'r1' }], next_cursor: null });
   await assert.rejects(h.service.inspect(new AbortController().signal), /BINDING_INVALID/);
@@ -79,7 +85,7 @@ test('fresh-session discovery retains scoped jobs and prefers the selected revis
   assert.deepEqual(state.jobs.map(j => j.job_id), ['b', 'a']);
   assert.deepEqual(state.available.map(v => v.job.job_id), ['b']);
   assert.equal(state.available[0].descriptor.revision_id, 'r2');
-  assert.deepEqual(h.calls.map(c => c[1]), ['b'], 'reuse the lock scan, no second history scan');
+  assert.deepEqual(h.calls.map(c => c[1]), [['b', 'a']], 'one descriptor batch, ordered by preferred revision');
 });
 test('deleted results are skipped without dropping the task audit list', async () => {
   const h = harness(); h.deleted.add('b');
@@ -87,4 +93,13 @@ test('deleted results are skipped without dropping the task audit list', async (
   assert.deepEqual(state.jobs.map(j => j.job_id), ['b', 'a']);
   assert.deepEqual(state.available.map(v => v.job.revision_id), ['r1']);
   assert.ok(!state.available.some(v => v.job.revision_id === 'r2'));
+});
+
+test('unlock reads available results in one batch before and one after deletion', async () => {
+  const h = harness();
+  h.deleted.add('b');
+  await h.service.unlock(new AbortController().signal, () => {});
+  assert.deepEqual(h.calls.map(([operation, ids]) => [operation, ids]), [
+    ['read', ['a', 'b']], ['delete', 'a'], ['read', ['a', 'b']],
+  ]);
 });

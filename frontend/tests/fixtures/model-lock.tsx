@@ -28,6 +28,7 @@ Object.assign(f.api, {
   modelRevisions: async () => ({items:[f.revision.metadata],next_cursor:null}),
   modelAnalysisJobs: async () => ({items:f.records.map(r=>({...r.job,state:window.__activeTask?'running':r.job.state})),next_cursor:null}),
   resultDescriptor: async (p,id) => { const value=await descriptor(p,id); if(read().deleted.includes(value.result_id))throw new APIError('RESOURCE_NOT_FOUND',404);return value; },
+  resultDescriptors: async (_p, ids) => f.records.filter(r => ids.includes(r.job.job_id) && !read().deleted.includes(r.manifest.result_id)).map(r => r.descriptor),
   deleteAnalysisResult: async (_p,id) => {
     f.calls.writes++; if(window.__denyDelete)throw new APIError('AUTH_FORBIDDEN',403);
     if(!f.records.some(r=>r.manifest.result_id===id))throw new Error('WRONG_MODEL_RESULT');

@@ -55,8 +55,26 @@ def test_result_tombstone_hides_summary_manifest_and_download_but_keeps_history(
 ):
     client, headers, _, _ = http
     prefix, _, result = completed
+    descriptor_query = {"job_id": [str(result.job_id), str(uuid4())]}
+    expected = {
+        "result_id": str(result.result_id),
+        "job_id": str(result.job_id),
+        "revision_id": str(result.revision_id),
+        "plan_id": str(result.plan_id),
+        "attempt_id": str(result.attempt_id),
+        "analysis": "linear_static",
+    }
+    descriptor_path = "/analysis-result-descriptors"
+    before = client.get(prefix + descriptor_path, params=descriptor_query, headers=headers[0])
+    assert before.status_code == 200
+    assert before.json() == [expected]
     for index in (1, 2):
         other = f"/api/v1/projects/{pipeline[3][index].project_id}"
+        foreign = client.get(
+            other + descriptor_path, params=descriptor_query, headers=headers[index]
+        )
+        assert foreign.status_code == 200
+        assert foreign.json() == []
         assert (
             client.delete(
                 other + f"/results/{result.result_id}", headers=headers[index]
@@ -67,7 +85,11 @@ def test_result_tombstone_hides_summary_manifest_and_download_but_keeps_history(
         client.delete(prefix + f"/results/{result.result_id}", headers=headers[0]).status_code
         == 204
     )
+    after = client.get(prefix + descriptor_path, params=descriptor_query, headers=headers[0])
+    assert after.status_code == 200
+    assert after.json() == []
     for path in (
+        f"/analysis-jobs/{result.job_id}/result-descriptor",
         f"/results/{result.result_id}/summary",
         f"/results/{result.result_id}/manifest",
         f"/results/{result.result_id}/chunks",

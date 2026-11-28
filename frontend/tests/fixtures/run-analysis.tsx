@@ -95,10 +95,12 @@ Object.assign(f.api,{
   },
   job:async(_p,job)=>Object.values(read().jobs).find(j=>j.job_id===job),
   resultDescriptor:async(p,job)=>{const value=await descriptor(p,job);if(read().deleted.includes(value.result_id))throw new APIError('RESOURCE_NOT_FOUND',404);return value;},
+  resultDescriptors:async(_p,ids)=>f.records.filter(r=>ids.includes(r.job.job_id)&&!read().deleted.includes(r.manifest.result_id)).map(r=>r.descriptor),
   deleteAnalysisResult:async(_p,result)=>{const s=read();s.deleted.push(result);write(s);},
 });
 if(onlineModal){
   const record=f.records[2];window.__modalReads={shapes:0,geometry:0};
+  const staticDescriptors=f.api.resultDescriptors;
   const timings={sandbox_start:50, input_upload:2, process_bootstrap:20, assembly:0.5, solve:1.25, postprocessing:2, artifact_upload_verify:5};
   const timingData={
     timings_ms:timings,
@@ -140,6 +142,7 @@ if(onlineModal){
       const state=read();state.runs[id].paused=true;write(state);return runValue({run_id:id});
     },
     resultDescriptor:async(p,job)=>job===record.job.job_id?({...record.descriptor,revision_id:f.revision.metadata.revision_id,analysis:'modal'}):descriptor(p,job),
+    resultDescriptors:async(p,ids)=>(await staticDescriptors(p,ids)).map(value=>value.job_id===record.job.job_id?{...value,revision_id:f.revision.metadata.revision_id,analysis:'modal'}:value),
     modalSummary:async()=>overview(),
     modalShapes:async(_p,_r,q)=>{window.__modalReads.shapes++;const rows=modalData.rows[q.mode_id];return {...overview(),mode_id:q.mode_id,shape_is_physical_displacement:false,rows:rows.slice(q.offset,q.offset+q.limit),next_offset:null};},
     modalGeometry:async()=>{window.__modalReads.geometry++;return {...overview(),...modalData.normalization,geometry:modalData.geometry,geometry_hash:modalData.geometry_checksum,mesh_hash:null,shape_is_physical_displacement:false};},
@@ -148,7 +151,7 @@ if(onlineModal){
 window.__runServer=read;window.__store=store;
 if (onlineModal) {
   window.__resultRequests = [];
-  for (const name of ['jobs','job','modelRevisions','modelAnalysisJobs','revision','resultDescriptor','summary','modalSummary','manifest','modalShapes','modalGeometry','downloadArtifact','startRun','runStatus','resumeRun','pauseRun']) {
+  for (const name of ['jobs','job','modelRevisions','modelAnalysisJobs','revision','resultDescriptor','resultDescriptors','summary','modalSummary','manifest','modalShapes','modalGeometry','downloadArtifact','startRun','runStatus','resumeRun','pauseRun']) {
     const readResult = f.api[name];
     f.api[name] = (...args) => { window.__resultRequests.push(name); return readResult(...args); };
   }

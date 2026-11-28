@@ -3,6 +3,7 @@ from uuid import UUID
 from fea_backend.application.projects.service import WorkFactory
 from fea_backend.application.security.service import AuthorizationService
 from fea_backend.domain.execution import AnyPublishedResult, PublishedResult
+from fea_backend.domain.queries import ResultDescriptor
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
 
@@ -36,6 +37,13 @@ class ResultService:
         scope = self.authorization.revalidate(identity, project_id, "results:read")[1]
         with self.work(scope) as uow:
             return uow.results.for_job(job_id)
+
+    def descriptors_for_jobs(
+        self, identity: AuthenticatedIdentity, project_id: UUID, job_ids: tuple[UUID, ...]
+    ) -> tuple[ResultDescriptor, ...]:
+        scope = self.authorization.revalidate(identity, project_id, "results:read")[1]
+        with self.work(scope) as uow:
+            return uow.results.descriptors_for_jobs(job_ids)
 
     def get(
         self, identity: AuthenticatedIdentity, project_id: UUID, result_id: UUID

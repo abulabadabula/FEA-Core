@@ -1,7 +1,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header, Request, Response
+from fastapi import APIRouter, Depends, Header, Query, Request, Response
 from fastapi import Path as APIPath
 
 from fea_backend.api.jobs import Identity
@@ -121,6 +121,18 @@ def result_descriptor(
         attempt_id=value.attempt_id,
         analysis="modal" if isinstance(value, PublishedModalResult) else "linear_static",
     )
+
+
+@router.get("/analysis-result-descriptors")
+def result_descriptors(
+    project_id: UUID,
+    identity: Identity,
+    service: Results,
+    response: Response,
+    job_ids: Annotated[tuple[UUID, ...], Query(alias="job_id", min_length=1, max_length=100)],
+) -> tuple[ResultDescriptor, ...]:
+    response.headers["Cache-Control"] = "private, no-store"
+    return service.descriptors_for_jobs(identity, project_id, job_ids)
 
 
 @router.get("/results/{result_id}/summary")

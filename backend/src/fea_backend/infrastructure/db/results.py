@@ -17,6 +17,7 @@ from fea_backend.domain.execution import (
     parse_published_result,
 )
 from fea_backend.domain.jobs import LeaseToken
+from fea_backend.domain.queries import ResultDescriptor
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.db.artifacts import artifact_record
 from fea_backend.infrastructure.db.jobs import charge, event, ledger, server_now
@@ -70,6 +71,35 @@ class PostgresResultRepository(ScopedRepository):
         if row is None:
             raise self.not_found()
         return parse_published_result(row.payload)
+
+    def descriptors_for_jobs(self, job_ids: tuple[UUID, ...]) -> tuple[ResultDescriptor, ...]:
+        rows = self.session.execute(
+            select(
+                ResultSetRow.id,
+                ResultSetRow.job_id,
+                ResultSetRow.revision_id,
+                ResultSetRow.plan_id,
+                ResultSetRow.attempt_id,
+                ResultSetRow.payload["schema_version"].astext.label("schema_version"),
+            ).where(
+                ResultSetRow.tenant_id == self.scope.tenant_id,
+                ResultSetRow.project_id == self.scope.project_id,
+                ResultSetRow.job_id.in_(job_ids),
+            )
+        )
+        return tuple(
+            ResultDescriptor(
+                result_id=row.id,
+                job_id=row.job_id,
+                revision_id=row.revision_id,
+                plan_id=row.plan_id,
+                attempt_id=row.attempt_id,
+                analysis=(
+                    "modal" if row.schema_version == "fea-modal-result-set/1" else "linear_static"
+                ),
+            )
+            for row in rows
+        )
 
 
 class PostgresResultPublisher:

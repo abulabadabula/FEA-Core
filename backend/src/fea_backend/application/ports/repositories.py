@@ -21,7 +21,7 @@ from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.persistence import Branch, Draft, Project, StoredModel
 from fea_backend.domain.proposals import ModelProposal
 from fea_backend.domain.publication import Publication, RevisionMetadata, RevisionPage
-from fea_backend.domain.queries import FrozenPlan
+from fea_backend.domain.queries import FrozenPlan, ResultDescriptor
 
 
 class ProjectRepository(Protocol):
@@ -143,6 +143,7 @@ class RunRepository(Protocol):
 
 class ResultRepository(Protocol):
     def for_job(self, job_id: UUID) -> AnyPublishedResult: ...
+    def descriptors_for_jobs(self, job_ids: tuple[UUID, ...]) -> tuple[ResultDescriptor, ...]: ...
     def get(self, result_id: UUID) -> AnyPublishedResult: ...
     def tombstone(self, result_id: UUID) -> None: ...
 

@@ -70,6 +70,8 @@ export interface ResultPageMetrics {
   receivedBytes: number; decodedBytes: number; decodeMs: number; elapsedMs: number; cacheValidated: boolean;
 }
 
+export const MAX_RESULT_DESCRIPTOR_JOBS = 100;
+
 export class FEAApi {
   private resultCache=new Map<string,{etag:string;value:ResultSlice;bytes:number}>();
   private resultCacheToken:string|null=null;
@@ -246,6 +248,12 @@ export class FEAApi {
   cancel(project: string, id: string, signal?: AbortSignal): Promise<JobResponse> { return this.post(this.root(project) + `/analysis-jobs/${encodeURIComponent(id)}/cancel`, {}, { signal }); }
   summary(project: string, job: string, signal?: AbortSignal): Promise<ResultOverview> { return this.json(this.root(project) + `/analysis-jobs/${job}/result`, { signal }); }
   resultDescriptor(project: string, job: string, signal?: AbortSignal): Promise<ResultDescriptor> { return this.json(this.root(project) + `/analysis-jobs/${encodeURIComponent(job)}/result-descriptor`, { signal }); }
+  resultDescriptors(project: string, jobs: readonly string[], signal?: AbortSignal): Promise<ResultDescriptor[]> {
+    if (!jobs.length || jobs.length > MAX_RESULT_DESCRIPTOR_JOBS) throw new APIError('RESULT_DESCRIPTOR_BATCH_INVALID');
+    const query = new URLSearchParams();
+    for (const job of jobs) query.append('job_id', job);
+    return this.json(this.root(project) + '/analysis-result-descriptors?' + query, { signal });
+  }
   modalResult(project: string, job: string, signal?: AbortSignal): Promise<ModalOverview> { return this.json(this.root(project) + `/analysis-jobs/${encodeURIComponent(job)}/modal-result`, { signal }); }
   submitWaitingSpectrum(project: string, parent: string, body: SpectrumWaitingSubmission, key: string, signal?: AbortSignal): Promise<SpectrumWaitingStatus> {
     return this.post(this.root(project) + `/analysis-jobs/${encodeURIComponent(parent)}/spectrum-dependencies`, body, {signal, headers: {'Idempotency-Key': key}});
