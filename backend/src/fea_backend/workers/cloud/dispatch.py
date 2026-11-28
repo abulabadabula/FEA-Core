@@ -38,6 +38,7 @@ def deliver(
     settings: Settings,
     *,
     recover: bool = False,
+    require_send: bool = False,
 ) -> AnalysisJob:
     require_cloud_execution(settings)
     scope = service.authorization.revalidate(identity, job.project_id, "analysis:submit")[1]
@@ -70,6 +71,10 @@ def deliver(
                 )
             )
         except Exception:
+            if require_send:
+                raise BackendError(
+                    "CLOUD_DISPATCH_PENDING", "The queue has not confirmed the run continuation"
+                ) from None
             log_event(
                 LOGGER, "job_submitted", job_id=str(job.job_id), error_code="CLOUD_DISPATCH_PENDING"
             )

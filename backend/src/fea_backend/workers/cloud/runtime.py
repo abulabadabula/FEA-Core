@@ -1,9 +1,10 @@
-"""One notification owns one short-lived parent worker; never a polling loop."""
+"""One notification wakes a bounded parent worker for an authorized serial run."""
 
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from time import perf_counter
 from uuid import UUID
 
 from fea_backend.application.analysis_plans.service import AnalysisPlanService
@@ -12,7 +13,9 @@ from fea_backend.application.jobs.service import JobService
 from fea_backend.application.security.service import AuthorizationService
 from fea_backend.config import Settings
 from fea_backend.domain.contracts import ProjectScope
+from fea_backend.domain.jobs import AnalysisJob
 from fea_backend.domain.planning import ResourceLimits
+from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.artifacts.factory import artifact_store
 from fea_backend.infrastructure.db.engine import make_engine
@@ -25,6 +28,10 @@ from fea_backend.workers.cloud.messages import QueueDelivery
 from fea_backend.workers.cloud.policy import bounded_request, require_cloud_execution
 from fea_backend.workers.cloud.sandbox import SandboxExecutor
 from fea_backend.workers.runner.worker import Worker
+
+# Within the existing 120-second subscriber limit, reserve 30 seconds for the
+# task lease, 20 for Sandbox cleanup and 15 for startup, dispatch and ACK.
+INLINE_START_WINDOW_SECONDS = 55
 
 
 @contextmanager
@@ -92,58 +99,102 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
         app.dispose()
 
 
-def continue_run(worker: Worker, queue: CloudQueue, settings: Settings, job_id: UUID) -> bool:
+def next_run_task(
+    worker: Worker, queue: CloudQueue, run: UUID, identity: AuthenticatedIdentity, project: UUID
+) -> AnalysisJob | None:
     from fea_backend.application.jobs.runs import RunService
-    from fea_backend.workers.cloud.dispatch import notify
 
-    finished = queue.completed_run(job_id)
-    if finished is None:
-        return False
-    run, identity, project = finished
     service = RunService(worker.jobs)
     try:
-        job = service.advance(identity, project, run)
-        if job is not None and job.state in {"queued", "retry_wait"}:
-            notify(worker.jobs, identity, job, settings)
+        return service.advance(identity, project, run)
     except BackendError as exc:
         # Admission errors are persisted by RunService. Explicit resume reuses the same key.
         # Authorization expiry also leaves the existing tasks and quotas intact.
         queue.pause_run(run, exc.code)
-    return True
+        return None
+
+
+def execute_task(
+    worker: Worker,
+    queue: CloudQueue,
+    settings: Settings,
+    job_id: UUID,
+    generation: int,
+    *,
+    delivery: QueueDelivery | None = None,
+    released_at: float | None = None,
+) -> float | None:
+    queue.reap(limit=1, job_ids=(job_id,))
+    try:
+        if not queue.admit_consumer(job_id, generation, settings.cloud_snapshot_id or ""):
+            return None
+    except BackendError as exc:
+        if exc.code == "CLOUD_RESOURCE_QUOTA_EXHAUSTED":
+            queue.fail_waiting(job_id, exc.code)
+            return None
+        raise
+    try:
+        lease = queue.claim_notified(
+            worker.worker_id, worker.jobs.check_execution, job_id, generation
+        )
+    except BackendError as exc:
+        if exc.code == "CLOUD_NOTIFICATION_STALE":
+            return None
+        raise
+    if lease is None:
+        if queue.retry_needed(job_id, generation):
+            raise BackendError("CLOUD_BUSY", "Job is not available yet")
+        return None
+    handoff_ms = (perf_counter() - released_at) * 1000 if released_at is not None else None
+    executor = worker.numerical_executor
+    if isinstance(executor, SandboxExecutor):
+        # Reusing the parent must never reuse the prior attempt's cleanup confirmation.
+        executor.cleanup_confirmed = True
+    try:
+        worker.run_claimed(
+            lease,
+            queue_timing=delivery.claimed() if delivery else None,
+            handoff_ms=handoff_ms,
+        )
+    finally:
+        cleaned = isinstance(executor, SandboxExecutor) and executor.cleanup_confirmed
+        if cleaned:
+            queue.release_sandbox(lease)
+    return perf_counter() if cleaned else None
 
 
 def consume(
     settings: Settings, job_id: UUID, generation: int, delivery: QueueDelivery | None = None
 ) -> None:
+    from fea_backend.workers.cloud.dispatch import deliver
+
+    began = delivery.received_tick if delivery else perf_counter()
     with parent_worker(settings) as (worker, queue):
-        # A duplicate completion notification can recover a crash between publication and handoff.
-        if continue_run(worker, queue, settings, job_id):
-            return
-        queue.reap(limit=1, job_ids=(job_id,))
-        try:
-            if not queue.admit_consumer(job_id, generation, settings.cloud_snapshot_id or ""):
+        if delivery and delivery.delivery_count > 1:
+            queue.recover_run_tail(job_id)
+        finished = queue.completed_run(job_id)
+        released_at = None
+        if finished is None:
+            released_at = execute_task(worker, queue, settings, job_id, generation, delivery=delivery)
+            if released_at is None:
                 return
-        except BackendError as exc:
-            if exc.code == "CLOUD_RESOURCE_QUOTA_EXHAUSTED":
-                queue.fail_waiting(job_id, exc.code)
+            finished = queue.completed_run(job_id)
+
+        # The original lease stays open during the run. A redelivery reads the durable tail.
+        for _ in range(4):
+            if finished is None:
                 return
-            raise
-        try:
-            lease = queue.claim_notified(
-                worker.worker_id, worker.jobs.check_execution, job_id, generation
+            run, identity, project = finished
+            job = next_run_task(worker, queue, run, identity, project)
+            if job is None or job.state not in {"queued", "retry_wait"}:
+                return
+            if job.state == "retry_wait" or perf_counter() - began >= INLINE_START_WINDOW_SECONDS:
+                # On an uncertain send, let the anchor retry instead of acknowledging it.
+                deliver(worker.jobs, identity, job, settings, require_send=True)
+                return
+            released_at = execute_task(
+                worker, queue, settings, job.job_id, 1, released_at=released_at
             )
-        except BackendError as exc:
-            if exc.code == "CLOUD_NOTIFICATION_STALE":
+            if released_at is None:
                 return
-            raise
-        if lease is None:
-            if queue.retry_needed(job_id, generation):
-                raise BackendError("CLOUD_BUSY", "Job is not available yet")
-            return
-        try:
-            worker.run_claimed(lease, queue_timing=delivery.claimed() if delivery else None)
-        finally:
-            executor = worker.numerical_executor
-            if isinstance(executor, SandboxExecutor) and executor.cleanup_confirmed:
-                queue.release_sandbox(lease)
-        continue_run(worker, queue, settings, job_id)
+            finished = queue.completed_run(job.job_id)

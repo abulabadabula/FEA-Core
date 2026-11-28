@@ -3,6 +3,7 @@ import type { FEAAnalysis } from './useFEAAnalysis';
 
 const labels: Record<string, string> = {
   queue_wait: 'Admission to worker start', input_load: 'Read frozen input',
+  run_handoff: 'Previous Sandbox release to database claim',
   sandbox_start: 'Restore Sandbox and open session', input_upload: 'Upload input and runtime',
   runtime_unpack: 'Verify and unpack runtime', process_bootstrap: 'Process startup and bootstrap',
   input_decode: 'Decode input', imports: 'Load compiler and solver modules',
@@ -34,7 +35,7 @@ export function AnalysisTimings({ analysis: a }: { analysis: FEAAnalysis }) {
   return <details className="space-y-2 rounded border p-2" aria-label="Analysis timings">
     <summary className="cursor-pointer font-semibold">Analysis timings</summary>
     <div className="overflow-x-auto"><table className="w-full text-left" aria-label="Case timing comparison">
-      <thead><tr><th>Case</th><th>Task elapsed</th><th>Queue to claim</th><th>Solve</th><th>Observed since preparation</th></tr></thead>
+      <thead><tr><th>Case</th><th>Task elapsed</th><th>Queue to claim</th><th>Serial handoff</th><th>Solve</th><th>Observed since preparation</th></tr></thead>
       <tbody>{a.caseResults.analyses.map(entry => {
         const record = a.caseResults.cached(entry.jobId);
         if (!record) return null;
@@ -43,6 +44,7 @@ export function AnalysisTimings({ analysis: a }: { analysis: FEAAnalysis }) {
         return <tr key={entry.jobId + entry.caseId} className="border-t">
           <td>{entry.caseId}</td><td>{timingNumber(Number.isFinite(start) && Number.isFinite(finish) ? finish - start : undefined)}</td>
           <td>{timingNumber(queueToClaim(record.overview.queue_timing))}</td>
+          <td>{timingNumber(record.overview.timings_ms?.run_handoff)}</td>
           <td>{timingNumber(record.overview.timings_ms?.solve)}</td><td>{timingNumber(observed)}</td>
         </tr>;
       })}</tbody>
@@ -50,6 +52,7 @@ export function AnalysisTimings({ analysis: a }: { analysis: FEAAnalysis }) {
     {a.batch.batch?.revisionId === selected.revision_id && a.batch.batch.preparationMs !== undefined &&
       <p>Preparation request and plan validation: {timingNumber(a.batch.batch.preparationMs)}</p>}
     <p>Task elapsed includes queueing and publication. Observed time starts before input preparation and includes earlier cases and polling waits.</p>
+    <p>Serial handoff measures the time from releasing the previous task's Sandbox to claiming this task in the same worker.</p>
     {queue && <>
       <p className="font-medium">Queue delivery for selected task</p>
       <dl className="grid grid-cols-[1fr_auto] gap-x-2 gap-y-1">

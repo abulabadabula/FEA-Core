@@ -157,6 +157,33 @@ class CloudQueue(PostgresWorkerQueue):
             """), {"job": job_id, "ids": json.dumps([str(job_id)])}).first()
             return (row[0], AuthenticatedIdentity.model_validate(row[1]), row[2]) if row else None
 
+    def recover_run_tail(self, anchor: UUID) -> None:
+        """A redelivered anchor may have already handed off to a later task."""
+        with self.transaction() as session:
+            tail = session.execute(text("""
+                SELECT j.id,j.state,j.available_at>clock_timestamp() AS waiting,
+                  EXISTS(SELECT 1 FROM fea.cloud_observations o
+                    WHERE o.singleton AND o.sandbox_hold_until>clock_timestamp()) AS held
+                FROM fea.analysis_runs r
+                JOIN fea.analysis_jobs a ON a.id=:anchor AND a.state='succeeded'
+                JOIN fea.analysis_jobs j ON j.id=(r.job_ids->>-1)::uuid AND j.id<>a.id
+                WHERE r.job_ids @> CAST(:ids AS jsonb) AND NOT r.paused
+                  AND (a.project_id,a.tenant_id,a.created_by) =
+                    (r.project_id,r.tenant_id,r.created_by)
+                  AND (j.project_id,j.tenant_id,j.created_by) =
+                    (r.project_id,r.tenant_id,r.created_by)
+            """), {"anchor": anchor, "ids": json.dumps([str(anchor)])}).first()
+        if tail is None or tail.state in {"failed", "cancelled"}:
+            return
+        if tail.held:
+            raise BackendError("CLOUD_HANDOFF_HELD", "Sandbox cleanup or expiry is pending")
+        if tail.state in {"running", "cancel_requested"}:
+            self.reap(limit=1, job_ids=(tail.id,))
+            # Reread after the normal retry window, which also covers a reaped attempt's backoff.
+            raise BackendError("CLOUD_BUSY", "Run tail is being recovered")
+        if tail.state == "retry_wait" and tail.waiting:
+            raise BackendError("CLOUD_BUSY", "Run tail is waiting for its retry window")
+
     def pause_run(self, run: UUID, code: str) -> None:
         with self.transaction() as session:
             session.execute(text(

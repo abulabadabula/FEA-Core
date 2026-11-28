@@ -15,6 +15,7 @@ from fea_backend.domain.analysis_runs import LOGIN_CLEANED, RunEntry, RunRequest
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.db.mappings import AttemptRow, JobRow
 from fea_backend.workers.cloud.database import CloudQueue
+from tests.integration.db.test_cloud_outbox import cloud_schema as cloud_schema
 from tests.integration.db.test_jobs import jobs as jobs
 from tests.integration.db.test_jobs import registry as registry
 from tests.integration.db.test_preprocessing import pipeline as pipeline
@@ -70,7 +71,9 @@ def test_serial_worker_handoff_needs_no_browser_and_preserves_stage_times(
     status = runs.status(identity, project, request.run_id)
     assert [j.state for j in status.jobs] == ["succeeded", "queued"]
     assert runs.advance(identity, project, request.run_id).job_id == status.jobs[1].job_id
-    second_result = worker.tick()
+    second_lease = worker.queue.claim(worker.worker_id, jobs[0].check_execution)
+    assert second_lease is not None
+    second_result = worker.run_claimed(second_lease, handoff_ms=175)
     assert runs.status(identity, project, request.run_id).state == "completed"
     assert runs.advance(identity, project, request.run_id) is None
     queries = ResultQueries(ResultService(jobs[0].authorization, jobs[0].work), worker.artifacts)
@@ -85,6 +88,9 @@ def test_serial_worker_handoff_needs_no_browser_and_preserves_stage_times(
         } <= overview.timings_ms.keys()
         assert all(ms >= 0 for ms in overview.timings_ms.values())
         assert overview.timings_ms["process_total"] >= overview.timings_ms["solve"]
+        if result is second_result:
+            assert overview.timings_ms["run_handoff"] == 175
+            assert overview.queue_timing is None
     with pytest.raises(BackendError):
         runs.status(pipeline[2][2], project, request.run_id)
 
@@ -215,3 +221,41 @@ def test_login_cleanup_cancels_only_expired_run_and_hides_its_results(
     assert runs.clear_stopped_run(identity, project, request.run_id) == cleaned
     with pytest.raises(BackendError, match="This run was stopped at sign-in"):
         runs.pause(identity, project, request.run_id, None)
+
+
+def test_redelivered_anchor_checks_the_existing_tail_before_advancing(
+    jobs, pipeline, cantilever, worker, admin_engine, queue_engine, cloud_schema,
+):
+    runs, identity, project, request = register(jobs, pipeline, cantilever)
+    first = runs.advance(identity, project, request.run_id)
+    worker.tick()
+    queue = CloudQueue(queue_engine)
+    queue.recover_run_tail(first.job_id)  # A committed queued successor is eligible for inline claim.
+    lease = queue.claim(worker.worker_id, jobs[0].check_execution)
+    assert lease is not None
+    queue.recover_run_tail(uuid4())
+    with pytest.raises(BackendError, match="Run tail is being recovered"):
+        queue.recover_run_tail(first.job_id)
+    with admin_engine.begin() as connection:
+        connection.execute(
+            update(AttemptRow).where(AttemptRow.id == lease.token.attempt_id)
+            .values(lease_expires_at=func.clock_timestamp() - timedelta(seconds=1))
+        )
+        connection.execute(text("""
+            UPDATE fea.cloud_observations SET sandbox_attempt=:attempt,
+                sandbox_hold_until=clock_timestamp()+interval '180 seconds'
+        """), {"attempt": lease.token.attempt_id})
+    with pytest.raises(BackendError) as kept:
+        queue.recover_run_tail(first.job_id)
+    assert kept.value.code == "CLOUD_HANDOFF_HELD"
+    assert runs.status(identity, project, request.run_id).jobs[1].state == "running"
+    with admin_engine.begin() as connection:
+        connection.execute(text("""
+            UPDATE fea.cloud_observations SET sandbox_hold_until=clock_timestamp()-interval '1 second'
+        """))
+    with pytest.raises(BackendError, match="Run tail is being recovered"):
+        queue.recover_run_tail(first.job_id)
+    state = runs.status(identity, project, request.run_id)
+    assert state.jobs[0].state == "succeeded"
+    assert state.jobs[1].job_id == lease.job.job_id
+    assert state.jobs[1].state in {"retry_wait", "failed"}

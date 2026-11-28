@@ -114,7 +114,8 @@ class Worker:
         return result
 
     def run_claimed(
-        self, lease: JobLease, *, queue_timing: QueueTiming | None = None
+        self, lease: JobLease, *, queue_timing: QueueTiming | None = None,
+        handoff_ms: float | None = None,
     ) -> AnalysisJob | AnyPublishedResult | None:
         """Execute an already fenced lease; cloud consumers never call the polling tick."""
         with log_context(
@@ -124,10 +125,11 @@ class Worker:
             engine=lease.plan.solver.engine,
             phase="loading",
         ):
-            return self._attempt(lease, queue_timing)
+            return self._attempt(lease, queue_timing, handoff_ms)
 
     def _attempt(
-        self, lease: JobLease, queue_timing: QueueTiming | None = None
+        self, lease: JobLease, queue_timing: QueueTiming | None = None,
+        handoff_ms: float | None = None,
     ) -> AnalysisJob | AnyPublishedResult | None:
         started, outcome = perf_counter(), "failed"
         log_event(
@@ -139,7 +141,10 @@ class Worker:
             ),
         )
         try:
-            result = self.run(lease, queue_timing=queue_timing) if queue_timing else self.run(lease)
+            if handoff_ms is not None:
+                result = self.run(lease, queue_timing=queue_timing, handoff_ms=handoff_ms)
+            else:
+                result = self.run(lease, queue_timing=queue_timing) if queue_timing else self.run(lease)
             outcome = "success"
             if isinstance(result, AnalysisJob):
                 log_event(
@@ -200,7 +205,8 @@ class Worker:
             self.metrics.emit()
 
     def run(
-        self, lease: JobLease, *, queue_timing: QueueTiming | None = None
+        self, lease: JobLease, *, queue_timing: QueueTiming | None = None,
+        handoff_ms: float | None = None,
     ) -> AnyPublishedResult | AnalysisJob:
         task_started = perf_counter()
         queue_wait_ms = max(0, (datetime.now(UTC) - lease.job.created_at).total_seconds() * 1000)
@@ -399,6 +405,7 @@ class Worker:
                     "queue_timing": queue_timing,
                     "timings_ms": {
                         **measurements.timings_ms,
+                        **({"run_handoff": handoff_ms} if handoff_ms is not None else {}),
                         "queue_wait": queue_wait_ms,
                         "input_load": input_load_ms,
                         "artifact_upload_verify": (perf_counter() - upload_started) * 1000,
