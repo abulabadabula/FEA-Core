@@ -262,11 +262,9 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
   currentCommands.current=viewCommands(commands,post,locked);
   return <ModelEditScope readOnly={locked || post}><div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
-    <ServerModelDialog dimension={2} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async loaded => {
+    <ServerModelDialog dimension={2} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async (loaded, signal) => {
       const next = parseModel2D(loaded.revision.source_document);
-      analysis.assertServerModelLoadAvailable();
-      backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource);
-      await analysis.restoreServerModel(loaded);
+      await analysis.restoreServerModel(loaded, signal, () => backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource));
       setModel(next); setHistory([]); setFuture([]); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
       setMessage('Server revision loaded. Further edits stay local until Save revision succeeds.');
     }}/>

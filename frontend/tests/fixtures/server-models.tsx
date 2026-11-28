@@ -8,6 +8,7 @@ import { setModelingMode } from '../../src/app/store/slices/uiSlice';
 import { EditorShell } from '../../src/components/editor/EditorShell';
 import { emptyModel } from '../../src/features/fea3d/model';
 import { serializeModel2D } from '../../src/features/fea2d/model';
+import { runRequest } from '../../src/lib/backend/analysisRun';
 import { createStaticBatch } from '../../src/lib/backend/staticBatch';
 import '../../src/index.css';
 
@@ -57,13 +58,38 @@ const api = {
     return {binding,revision,reused:true};
   },
   submit: async () => { calls.submitted++; throw new Error('NO_SOLVING_IN_FIXTURE'); },
+  runStatus: async (project, runId) => {
+    calls.reads.push(['runStatus', project, runId]);
+    await wait(window.__runStatusDelay ?? 0);
+    if (project !== projects[0] || runId !== window.__savedRun?.request.run_id) throw new Error('UNEXPECTED_RUN_LOOKUP');
+    return structuredClone(window.__savedRun);
+  },
+  startRun: async () => { calls.submitted++; throw new Error('NO_SOLVING_IN_FIXTURE'); },
+  resumeRun: async () => { calls.submitted++; throw new Error('NO_SOLVING_IN_FIXTURE'); },
 };
 window.__analysisTestAuth = { profile: 'cloud', user: { id: 'alice' }, tenantId: id(99), api };
-window.__seedPendingBatch = () => {
+window.__seedPendingBatch = (serverManaged = false) => {
   const scope = `fea-analysis/1:alice:${projects[0]}:3:cloud:${id(99)}:http://127.0.0.1:1`;
-  const batch = createStaticBatch(scope, 'fixture', ['case:1'], [{ expires_at: new Date(Date.now() + 600000).toISOString(), plan: { plan_id: id(60), plan_hash: 'sha256:' + 'b'.repeat(64), revision_id: id(33), revision_hash: 'sha256:' + 'a'.repeat(64), request: { kind: 'linear_static', case_ids: ['case:1'] } } }]);
+  const cases = serverManaged ? ['case:1', 'case:2'] : ['case:1'];
+  const plans = cases.map((caseId, index) => ({
+    expires_at: new Date(Date.now() + 600000).toISOString(),
+    plan: { plan_id: id(60 + index), plan_hash: 'sha256:' + 'b'.repeat(64), revision_id: id(33),
+      revision_hash: 'sha256:' + 'a'.repeat(64), request: { kind: 'linear_static', case_ids: [caseId] } },
+  }));
+  const batch = createStaticBatch(scope, 'fixture', cases, plans);
   batch.status = 'paused'; batch.entries[0].attempted = true; batch.entries[0].state = 'uncertain';
-  localStorage.setItem('fea-static-batch/1:' + scope, JSON.stringify(batch));
+  if (serverManaged) {
+    const jobId = id(70);
+    batch.serverManaged = true; batch.serverPending = true;
+    Object.assign(batch.entries[0], { jobId, state: 'queued', sequence: 1 });
+    window.__savedRun = { request: runRequest(batch), state: 'running', error_code: null, jobs: [{
+      job_id: jobId, project_id: projects[0], revision_id: batch.revisionId, plan_id: batch.entries[0].planId,
+      plan_hash: batch.entries[0].planHash, state: 'queued', event_sequence: 1,
+    }, null] };
+  }
+  const key = 'fea-static-batch/1:' + scope;
+  localStorage.setItem(key, JSON.stringify(batch));
+  return key;
 };
 store.dispatch(setModelingMode('3d'));
 function Fixture() {

@@ -118,17 +118,37 @@ export function useStaticBatch(context: Context) {
       const value = await context.api.pauseRun(context.project, batch.id, signal);
       persist(acceptRunStatus(batch, value, context.project), batch.id);
     }),
-    clearFinished: async () => {
-      assertFinished();
-      if (!visible.batch) return;
+    clearFinished: async (modelLoad?: { signal: AbortSignal; backup: () => void }) => {
+      const assertCurrent = () => {
+        modelLoad?.signal.throwIfAborted();
+        assertIdentity();
+        if (request.current) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
+      };
+      assertCurrent();
+      const expected = visible.batch;
+      if (!expected && !read()) {
+        modelLoad?.backup();
+        return;
+      }
       if (!navigator.locks) throw new APIError('BATCH_BROWSER_LOCK_REQUIRED');
-      await navigator.locks.request(storageKey, { ifAvailable: true }, lock => {
+      await navigator.locks.request(storageKey, { ifAvailable: true }, async lock => {
         if (!lock) throw new APIError('BATCH_OTHER_TAB_BUSY');
-        assertIdentity(); const stored = read();
-        if (!stored && canReplaceBatch(visible.batch)) { setState({ scope: context.scope, batch: null, active: false, error: '' }); return; }
-        if (stored?.id !== visible.batch?.id) throw new APIError('BATCH_RECOVERY_CHANGED');
+        assertCurrent();
+        let stored = read();
+        if (stored ? stored.id !== expected?.id : !canReplaceBatch(expected)) {
+          throw new APIError('BATCH_RECOVERY_CHANGED');
+        }
+        if (modelLoad && stored?.serverManaged && !canReplaceBatch(stored)) {
+          // Loading a model may confirm the saved run. Only explicit resume may advance it.
+          const status = await context.api.runStatus(context.project, stored.id, modelLoad.signal);
+          assertCurrent();
+          stored = acceptRunStatus(stored, status, context.project);
+          if (!canReplaceBatch(stored)) persist(stored, stored.id);
+        }
         if (!canReplaceBatch(stored)) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
-        localStorage.removeItem(storageKey); setState({ scope: context.scope, batch: null, active: false, error: '' });
+        modelLoad?.backup();
+        if (stored) localStorage.removeItem(storageKey);
+        setState({ scope: context.scope, batch: null, active: false, error: '' });
       });
     },
     review: (ids: string[], engine: string, prescribed: PrescribedDisplacement[]) => operate(async (old, signal) => {

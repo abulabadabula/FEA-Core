@@ -8,7 +8,7 @@ import { checkServerBranches, checkServerModels, checkServerRevision, SERVER_MOD
 
 export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, blocked, storageKey }: {
   dimension: 2 | 3; open: boolean; onOpenChange: (open: boolean) => void;
-  onLoad: (loaded: LoadedServerModel) => void | Promise<void>; blocked: boolean; storageKey: string;
+  onLoad: (loaded: LoadedServerModel, signal: AbortSignal) => void | Promise<void>; blocked: boolean; storageKey: string;
 }) {
   const { api, user, tenantId } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
@@ -85,7 +85,8 @@ export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, block
       const revision = await api.revision(project, branch.head_revision_id, signal);
       const loaded = await checkServerRevision(project, dimension, model, branch, revision);
       if (!active(signal)) return;
-      await onLoad(loaded); close(false);
+      await onLoad(loaded, signal);
+      if (active(signal)) close(false);
     } catch (failure) { if (active(signal)) report(failure); }
     finally { if (active(signal)) setBusy(false); }
   }

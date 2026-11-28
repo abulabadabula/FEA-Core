@@ -109,6 +109,33 @@ try {
   assert.equal(await page.evaluate(k => localStorage.getItem(k), key(3)), before);
   assert.equal(await page.evaluate(() => window.__calls.submitted), 0);
   checks.push('an unresolved batch prevents workspace replacement without changing its journal or previous backup');
+  await page.getByRole('button', { name: 'Keep current local draft', exact: true }).click();
+  await page.evaluate(() => window.__identity('bob'));
+  await page.getByRole('button', { name: '3D FEA', exact: true }).waitFor();
+  const batchKey = await page.evaluate(() => {
+    const key = window.__seedPendingBatch(true);
+    window.__identity('alice');
+    return key;
+  });
+  await page.getByRole('button', { name: '3D FEA', exact: true }).click();
+  await selectModel(3); await confirmLoad();
+  await page.getByRole('alert').filter({ hasText: 'Resolve any uncertain task first' }).waitFor();
+  assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).entries[0].state, batchKey), 'queued');
+  assert.equal(await page.evaluate(k => localStorage.getItem(k + ':before-server-load'), key(3)), retainedBackup);
+
+  await page.getByRole('button', { name: 'Keep current local draft', exact: true }).click();
+  await page.evaluate(() => {
+    window.__savedRun.state = 'paused';
+    window.__savedRun.jobs[0].state = 'succeeded';
+    window.__savedRun.jobs[0].event_sequence = 4;
+  });
+  await reopen(); await selectModel(3); await confirmLoad();
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), batchKey), null);
+  assert.equal(JSON.parse(await page.evaluate(k => localStorage.getItem(k), key(3))).model.nodes[0].id, 29);
+  assert.equal(await page.evaluate(() => window.__calls.reads.filter(([name]) => name === 'runStatus').length), 2);
+  assert.equal(await page.evaluate(() => window.__calls.submitted), 0);
+  checks.push('a saved cloud run is checked read-only and permits loading once the server confirms that no task is active');
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
   await page.screenshot({ path: path.join(output, 'server-model-dialog.png'), fullPage: true });
   await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ localOnly: true, passed: true, checks, errors, blocked }, null, 2));

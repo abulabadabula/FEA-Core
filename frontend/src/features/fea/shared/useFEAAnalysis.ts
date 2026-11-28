@@ -634,14 +634,13 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   function assertServerModelLoadAvailable() {
     if (modelLock.busy) throw new APIError('MODEL_OPERATION_ACTIVE');
     if (operating.current || batch.active) throw new APIError('MODEL_OPERATION_ACTIVE');
-    if (!batch.replaceable) throw new APIError('BATCH_RESOLVE_CURRENT_TASK_FIRST');
     if (current.current.submissionKey && !current.current.jobId || current.current.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state))) throw new APIError('RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL');
   }
-  async function restoreServerModel(loaded: LoadedServerModel) {
-    assertServerModelLoadAvailable();
-    await batch.clearFinished();
+  async function restoreServerModel(loaded: LoadedServerModel, signal: AbortSignal, backup: () => void) {
     assertServerModelLoadAvailable();
     if (loaded.binding.model.project_id !== project || loaded.binding.model.dimension !== dimension || loaded.revision.metadata.revision_id !== loaded.binding.branch.head_revision_id) throw new APIError('API_MODEL_BINDING_INVALID');
+    await batch.clearFinished({ signal, backup: () => { assertServerModelLoadAvailable(); backup(); } });
+    signal.throwIfAborted();
     setLogState({scope:analysisScope,entries:[]});progressSeen.current.clear();setRunStage('Ready');
     // Preserve the existing branch and its optimistic concurrency ETag for saves.
     commit({ ...empty(), binding: loaded.binding, revisionId: loaded.revision.metadata.revision_id });
@@ -656,7 +655,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (!cached || !('summary' in cached.overview) || !cached.overview.summary.case_ids.includes(caseId)) { report(new APIError('RESULT_CASE_NOT_CACHED')); return; }
       setCaseSelection({ jobId, caseId }); void selectJob(jobId, true);
     },
-    assertServerModelLoadAvailable, restoreServerModel, issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
+    restoreServerModel, issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
     save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => { setError(''); setIssues([]); setWatchEpoch(epoch => epoch + 1); } };
 }
