@@ -77,6 +77,8 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   useEffect(() => { if (a.requestedKind === 'modal') { setModal(true); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
   const cloudSpatialAvailable = a.capabilities.some(item => ['native-3d', 'native-shell-3d', 'native-connected-3d'].includes(item.engine));
 
+  const local = a.profile !== 'cloud';
+  const canUsePDelta = dimension === 3 && (local || a.freeBudget?.pdelta === true);
   const cloudModalAvailable = a.capabilities.some(item => item.engine === 'native-modal-3d' && item.verified_rules?.some(rule => rule.analysis === 'modal' && rule.dimension === dimension));
   let modalError='';
   if(modalInput){try{validateModalInput(modalInput,new Set(modalNodes),new Set(modalPatterns));}catch(error){modalError=(error as Error).message;}}
@@ -148,7 +150,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const results = a.dialog?.view === 'results';
   const tasks = a.dialog?.view === 'tasks';
   const analysis = !results && !tasks;
-  const hasResults = !!(a.overview || a.modalOverview || [a.pdelta?.status, a.axial?.status, a.materialStatic?.status, a.directHistory?.status].some(value => value?.job.state === 'succeeded'));
+  const hasResults = !!(a.overview || a.modalOverview || a.pdelta?.status?.output || [a.axial?.status, a.materialStatic?.status, a.directHistory?.status].some(value => value?.job.state === 'succeeded'));
   const running = !!a.session.jobId && (!a.job || !['succeeded', 'failed', 'cancelled'].includes(a.job.state));
   const taskFeedback = a.job && <div role="status" className="space-y-1 rounded border p-2 break-all">
 
@@ -182,8 +184,10 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </details>;
   const resultContent = <>
     {!hasResults && <div role="status" className="rounded border p-4"><p>{a.error ? 'Saved results could not be loaded. Inspect task status and retry.' : running && a.job ? 'Computation is still running. Results will be available after completion.' : a.session.jobId ? 'Loading saved result metadata…' : 'No completed result is selected. Open task status to choose a saved task.'}</p><Button className="mt-3" size="sm" variant="outline" onClick={a.openTasks}>View task status</Button></div>}
-    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis results</summary>
+    {(canUsePDelta || dimension === 3 && !!a.pdelta.status) && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">P-Delta results</summary>
     <PDeltaControls mode="results" analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+    </details>}
+    {dimension === 3 && local && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Other analysis results</summary>
     <DirectHistoryControls mode="results" analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <MaterialStaticControls mode="results" analysis={a} definition={materialStaticPath} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <AxialControls mode="results" analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
@@ -262,15 +266,17 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       {cloudSpatialAvailable && <p>3D: supported frames, plates/shells and rigid floor connections. At most 1000 source and meshed nodes, 2000 elements and one load case per job. Sequential batches can submit up to 5 independent jobs; each case counts separately. Member results use three stations. Dense meshes or oversized results are refused; no automatic capacity purchase.</p>}
       <p>Limits: {a.freeBudget?.limits.account_day ?? 20} submissions per account/day; {a.freeBudget?.limits.global_day ?? 30} across the site/day and {a.freeBudget?.limits.global_month ?? 80}/month (UTC). Admitted jobs count toward these limits. VM and CPU budgets apply separately, including retries.</p>
       <Button size="sm" variant="outline" disabled={a.busy} onClick={a.refreshFreeBudget}>Check remaining free quota</Button>
+      {canUsePDelta && <p>P-Delta: one 3D Euler–Bernoulli frame case, at most 600 reduced DOFs. Shares the same cloud quotas.</p>}
       {a.freeBudget && <p>{a.freeBudget.accepting && a.freeBudget.profile_valid && a.freeBudget.resource_available ? 'Available' : 'Paused'} · Remaining: account today {a.freeBudget.remaining.account_day}; site today {a.freeBudget.remaining.global_day}; site this month {a.freeBudget.remaining.global_month}.</p>}
-      <p>{cloudModalAvailable ? 'Modal: one explicit 2D/3D case, at most 6 modes and 600 reduced DOFs, 30 seconds / 512 MiB / 1 MiB. Shares static quotas. Sparse modal, spectrum, time-history and nonlinear analysis remain local only.' : cloudSpatialAvailable ? 'Modal is unavailable in the deployed engine list. Time-history and nonlinear analysis remain local only.' : 'Online modal engines are unavailable.'}</p>
+      <p>{cloudModalAvailable ? 'Modal: one explicit 2D/3D case, at most 6 modes and 600 reduced DOFs, 30 seconds / 512 MiB / 1 MiB. Shares static quotas. Sparse modal, response spectrum, time history and material nonlinear analysis are local features.' : cloudSpatialAvailable ? 'Modal is unavailable in the deployed engine list. Time-history and nonlinear analysis remain local only.' : 'Online modal engines are unavailable.'}</p>
     </div>}
     </details>
     </details>
 
     <details open={!!gravityIssue} aria-label="Gravity and mesh settings" className="rounded border p-3"><summary className="cursor-pointer">Gravity and mesh settings</summary><fieldset disabled={a.modelLock?.locked||a.busy}><GravityFields dimension={dimension} gravity={gravity} onApply={applyGravity} disabled={a.busy||!!pending}/>{meshEditor}</fieldset></details>
-<fieldset disabled={a.busy || a.modelLock?.locked}>    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced project definitions</summary>
-    {dimension === 3 && applyPDeltaAnalysis && <ProjectPDeltaDefinition value={pDeltaAnalysis} cases={sourceStaticCases} onApply={applyPDeltaAnalysis} disabled={a.busy || !!pending}/>}
+<fieldset disabled={a.busy || a.modelLock?.locked}>
+    {canUsePDelta && applyPDeltaAnalysis && <ProjectPDeltaDefinition value={pDeltaAnalysis} cases={sourceStaticCases} onApply={applyPDeltaAnalysis} disabled={a.busy || !!pending} singleCase={!local}/>}
+    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced project definitions</summary>
     {dimension === 3 && applyDirectHistory && <ProjectDirectDefinition value={directHistory} onApply={applyDirectHistory} frames={sourceFrames} nodes={modalNodes} patterns={modalPatterns} disabled={a.busy || !!pending}/>}
     {dimension === 3 && applyMaterialStaticPath && <ProjectMaterialStaticDefinition value={materialStaticPath} onApply={applyMaterialStaticPath} shells={sourceShells} frames={sourceFrames} nodes={modalNodes} cases={cases.filter(c => c.kind === 'linear_static' || c.kind === 'linear_add').map(c => c.id)} disabled={a.busy || !!pending}/>}
     {dimension === 3 && applyUnilateralAnalysis && <ProjectUnilateralDefinition value={unilateralAnalysis} frames={sourceFrames} cases={cases.filter(c => c.kind === 'linear_static' || c.kind === 'linear_add').map(c => c.id)} onApply={applyUnilateralAnalysis} disabled={a.busy || !!pending}/>}
@@ -290,8 +296,10 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <AnalysisLog entries={a.analysisLog??[]}/>
     {a.batch&&(a.batch.batch||a.batch.error)&&<StaticBatchControls analysis={a} ids={[...(staticEnabled?batchIds:[]),...(modal&&modalInput?[modalInput.case_id]:[])]} engine={engine} prescribed={staticEnabled?displacements.values:[]} modal={modal?modalInput:undefined} blocked={a.dirty||checksBlocked||staticEnabled&&!!displacements.error||modal&&modalChanged}/>}
     {pending&&a.plan&&<Button variant="outline" disabled={a.busy} onClick={()=>{const input=modalInput??a.plan?.plan.execution?.modal?.analysis;return a.plan?.plan.request.kind==='modal'&&input?a.submitModal(input,engine):a.submit(caseId,engine,displacements.values);}}>Resolve saved submission</Button>}
-    {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced analysis tasks</summary>
+    {canUsePDelta && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Run P-Delta</summary>
     <PDeltaControls analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+    </details>}
+    {dimension === 3 && local && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Other analysis tasks</summary>
     <DirectHistoryControls analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <MaterialStaticControls analysis={a} definition={materialStaticPath} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <AxialControls analysis={a} definition={unilateralAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>

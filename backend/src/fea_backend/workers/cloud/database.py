@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from fea_backend.application.jobs.ports import ExecutionCheck
 from fea_backend.domain.analysis_runs import LOGIN_CLEANED, LOGIN_CLEANUP_PENDING
 from fea_backend.domain.jobs import AnalysisJob, JobLease
+from fea_backend.domain.pdelta_task import PDeltaStatus
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.db.job_mappings import AttemptRow, JobRow
 from fea_backend.infrastructure.db.jobs import (
@@ -32,6 +33,43 @@ class CloudJobRepository(PostgresJobRepository):
     def compute_status(self) -> dict[str, Any]:
         return dict(self.session.scalar(text("SELECT fea.free_cloud_status()")) or {})
 
+    def pdelta_result_jobs(self, ids: tuple[UUID, ...]) -> tuple[UUID, ...]:
+        return tuple(self.session.scalars(text("""
+            SELECT j.id FROM fea.analysis_jobs j
+            WHERE j.id=ANY(:ids) AND j.tenant_id=:tenant AND j.project_id=:project
+              AND j.kind='p_delta' AND j.state='succeeded'
+              AND fea.pdelta_artifact_visible(j.id)
+            ORDER BY j.id
+        """), {"ids": list(ids), "tenant": self.scope.tenant_id, "project": self.scope.project_id}))
+
+    def pdelta_status(self, job_id: UUID) -> PDeltaStatus:
+        value = super().pdelta_status(job_id)
+        if value.output is not None and not self.pdelta_result_jobs((job_id,)):
+            return value.model_copy(update={"output": None})
+        return value
+
+    def model_pdelta_candidates(self, model: UUID) -> tuple[UUID, ...]:
+        return tuple(self.session.scalars(text("""
+            SELECT j.id FROM fea.analysis_jobs j
+            JOIN fea.model_revisions r ON r.id=j.revision_id AND r.project_id=j.project_id
+                AND r.tenant_id=j.tenant_id AND r.model_id=:model
+            WHERE j.tenant_id=:tenant AND j.project_id=:project AND j.created_by=:owner
+                AND j.kind='p_delta' AND j.state IN ('queued','retry_wait','running','cancel_requested')
+            ORDER BY j.created_at LIMIT 20
+        """), {"model": model, "tenant": self.scope.tenant_id, "project": self.scope.project_id,
+                "owner": self.scope.principal_id}))
+
+    def tombstone_pdelta_result(self, job_id: UUID) -> None:
+        job = self._row(job_id, locked=True)
+        if job.kind != "p_delta" or job.state != "succeeded":
+            raise self.not_found()
+        self.session.execute(text("""
+            INSERT INTO fea.pdelta_result_tombstones (job_id,tenant_id,project_id,deleted_by)
+            VALUES (:job,:tenant,:project,:principal)
+            ON CONFLICT (job_id) DO NOTHING
+        """), {"job": job_id, "tenant": self.scope.tenant_id, "project": self.scope.project_id,
+                "principal": self.scope.principal_id})
+
     def submit(self, *args: Any, **kwargs: Any) -> AnalysisJob:
         if any(
             kwargs.get(k) is not None
@@ -41,14 +79,13 @@ class CloudJobRepository(PostgresJobRepository):
                 "spectrum_export",
                 "dependency",
                 "history",
-                "pdelta",
                 "axial",
                 "material_static",
                 "direct_history",
             )
         ):
             raise BackendError(
-                "CLOUD_PLAN_UNSUPPORTED", "Only bounded native linear-static analysis is enabled"
+                "CLOUD_PLAN_UNSUPPORTED", "This task is unavailable in the bounded cloud profile"
             )
         job = super().submit(*args, **kwargs)
         # Same transaction as the job/reservation. A failure rolls everything back.
@@ -252,6 +289,34 @@ class CloudQueue(PostgresWorkerQueue):
             session.refresh(job, with_for_update=True)
             if job.state in {"queued", "retry_wait"}:
                 terminal(session, job, budgets, "failed", code, server_now(session))
+
+    def recover_model_pdelta(self, principal: UUID, project: UUID, ids: tuple[UUID, ...]) -> None:
+        if not ids:
+            return
+        with self.transaction() as session:
+            rows = tuple(session.execute(text("""
+                SELECT j.id,j.tenant_id,j.state
+                FROM fea.analysis_jobs j
+                LEFT JOIN fea.job_attempts a ON a.id=j.active_attempt_id
+                WHERE j.id=ANY(:ids) AND j.created_by=:owner AND j.project_id=:project AND j.kind='p_delta'
+                  AND EXISTS(SELECT FROM fea.cloud_outbox o WHERE o.job_id=j.id AND o.generation=1)
+                  AND ((j.state IN ('queued','retry_wait') AND
+                        j.available_at<=clock_timestamp()-interval '15 minutes')
+                    OR (j.state IN ('running','cancel_requested') AND a.lease_expires_at<=clock_timestamp()))
+                ORDER BY j.created_at LIMIT 5
+            """), {"owner": principal, "project": project, "ids": list(ids)}))
+        running = tuple(row.id for row in rows if row.state in {"running", "cancel_requested"})
+        if running:
+            self.reap(limit=5, job_ids=running)
+        for row in rows:
+            if row.state not in {"queued", "retry_wait"}:
+                continue
+            with self.transaction() as session:
+                budgets = lock_budgets(session, row.tenant_id, project)
+                job = session.get(JobRow, row.id, with_for_update=True)
+                now = server_now(session)
+                if job and job.state in {"queued", "retry_wait"} and job.available_at <= now - timedelta(minutes=15):
+                    terminal(session, job, budgets, "cancelled", LOGIN_CLEANUP_PENDING, now)
 
     def recover(self) -> tuple[UUID, ...]:
         with self.transaction() as session:

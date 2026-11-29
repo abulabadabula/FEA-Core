@@ -5,6 +5,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from time import perf_counter
+from threading import Event
 from uuid import UUID
 
 from fea_backend.application.analysis_plans.service import AnalysisPlanService
@@ -28,6 +29,8 @@ from fea_backend.workers.cloud.messages import QueueDelivery
 from fea_backend.workers.cloud.policy import bounded_request, require_cloud_execution
 from fea_backend.workers.cloud.sandbox import SandboxExecutor
 from fea_backend.workers.runner.worker import Worker
+from fea_backend.infrastructure.db.pdelta import PostgresPDeltaPublisher
+from fea_backend.workers.runner.pdelta_task import PDeltaRunner
 
 # Within the existing 120-second subscriber limit, reserve 30 seconds for the
 # task lease, 20 for Sandbox cleanup and 15 for startup, dispatch and ACK.
@@ -76,20 +79,26 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
 
         plans.mesh_inputs = MeshInputs(artifacts)
         with tempfile.TemporaryDirectory(prefix="fea-cloud-parent-") as temporary:
+            executor = SandboxExecutor(
+                settings.cloud_snapshot_id, settings=settings, reserve=queue.reserve_runtime_sandbox
+            )
+            stop = Event()
+            directory = Path(temporary)
             yield (
                 Worker(
                     queue,
                     jobs,
                     artifacts,
                     PostgresResultPublisher(queue),
-                    Path(temporary),
+                    directory,
                     heartbeat_seconds=2,
+                    shutdown=stop,
                     blas_threads=1,
                     output_bytes=1048576,
-                    numerical_executor=SandboxExecutor(
-                        settings.cloud_snapshot_id,
-                        settings=settings,
-                        reserve=queue.reserve_runtime_sandbox,
+                    numerical_executor=executor,
+                    pdelta_runner=PDeltaRunner(
+                        queue, jobs, artifacts, PostgresPDeltaPublisher(queue), directory, stop,
+                        executor=executor.pdelta, output_bytes=1048576,
                     ),
                 ),
                 queue,

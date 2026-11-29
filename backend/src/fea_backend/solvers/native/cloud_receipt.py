@@ -52,8 +52,19 @@ def manifest() -> dict[str, Any]:
             if record["receipt"]["evidence_hash"] != digest(record["evidence_json"].encode()):
                 raise ValueError("Spatial qualification evidence differs")
             json.loads(record["evidence_json"])
+        pdelta = value.get("pdelta")
+        if pdelta is not None:
+            evidence = pdelta["evidence_json"]
+            report = json.loads(evidence)
+            if (
+                pdelta["suite_version"] != "pdelta-eb-closed-form/1"
+                or pdelta["evidence_hash"] != digest(evidence.encode())
+                or set(report) != {"beam_column", "axial", "buckling_refusal"}
+                or tuple(map(len, (report["beam_column"], report["axial"], report["buckling_refusal"]))) != (8, 2, 2)
+            ):
+                raise ValueError("P-Delta qualification evidence differs")
         return dict(value)
-    except (OSError, ValueError, KeyError, TypeError):
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         raise BackendError(
             "CAPABILITY_VERIFICATION_FAILED", "Local cloud qualification missing or stale"
         ) from None

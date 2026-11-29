@@ -2,10 +2,12 @@
 
 import json
 import tempfile
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event
-from typing import Protocol
+from typing import Any, Protocol
+from uuid import UUID
 
 from fea_backend.application.analysis_plans.planner import require_frozen_model
 from fea_backend.application.artifacts.service import ArtifactService
@@ -14,7 +16,7 @@ from fea_backend.application.jobs.service import JobService
 from fea_backend.domain.advanced_tasks import AdvancedTaskContext, PDeltaTask
 from fea_backend.domain.artifacts import ArtifactDescriptor
 from fea_backend.domain.compilation import CompileRequest
-from fea_backend.domain.execution import ProcessLimits
+from fea_backend.domain.execution import ProcessLimits, ProcessMeasurements
 from fea_backend.domain.jobs import AnalysisJob, JobLease, LeaseToken
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.pdelta_task import FrozenPDeltaTask, PDeltaReceipt, PDeltaTaskOutput
@@ -33,11 +35,18 @@ class PDeltaPublisher(Protocol):
                 output: PDeltaTaskOutput, receipt: PDeltaReceipt) -> AnalysisJob: ...
 
 
+class PDeltaExecutor(Protocol):
+    def __call__(self, context: AdvancedTaskContext, directory: Path,
+                 cancel: Callable[[], bool], attempt_id: UUID) -> tuple[dict[str, Any], ProcessMeasurements]: ...
+
+
 class PDeltaRunner:
     def __init__(self, queue: WorkerQueue, jobs: JobService, artifacts: ArtifactService,
-                 publisher: PDeltaPublisher, directory: Path, shutdown: Event):
+                 publisher: PDeltaPublisher, directory: Path, shutdown: Event, *,
+                 executor: PDeltaExecutor | None = None, output_bytes: int = 67108864):
         self.queue, self.jobs, self.artifacts = queue, jobs, artifacts
         self.publisher, self.directory, self.shutdown = publisher, directory.resolve(), shutdown
+        self.executor, self.output_bytes = executor, min(output_bytes, artifacts.max_bytes)
 
     def run(self, lease: JobLease) -> AnalysisJob:
         task = FrozenPDeltaTask.model_validate(lease.task_payload)
@@ -80,11 +89,18 @@ class PDeltaRunner:
             context = AdvancedTaskContext(runtime_source_hash=task.runtime_source_hash,
                 task=PDeltaTask(kind="p_delta", model=model, settings=task.settings, production_source=task),
                 limits=ProcessLimits(wall_seconds=remaining, cpu_seconds=remaining,
-                    memory_mib=task.memory_mib, output_bytes=min(67108864, self.artifacts.max_bytes)))
+                    memory_mib=task.memory_mib, output_bytes=self.output_bytes))
             self.directory.mkdir(parents=True, exist_ok=True)
             with tempfile.TemporaryDirectory(prefix="pdelta-", dir=self.directory) as directory:
-                value, measurements = execute_advanced(context, Path(directory) / "solve",
-                    cancel=lambda: monitor.cancel.is_set() or self.shutdown.is_set())
+                solve_dir = Path(directory) / "solve"
+
+                def cancelled() -> bool:
+                    return monitor.cancel.is_set() or self.shutdown.is_set()
+
+                value, measurements = (
+                    self.executor(context, solve_dir, cancelled, lease.token.attempt_id)
+                    if self.executor is not None else execute_advanced(context, solve_dir, cancelled)
+                )
                 monitor.require_live()
                 try:
                     receipt = PDeltaReceipt.model_validate(value["result"])
@@ -127,6 +143,13 @@ class PDeltaRunner:
                 monitor.require_live()
                 if self.shutdown.is_set():
                     raise BackendError("CANCELLED", "Worker stopping before P-Delta publication")
-                return self.publisher.publish(lease.token, self.jobs.check_execution, artifact,
-                    PDeltaTaskOutput(artifact=artifact.reference(), task_hash=contract_hash(task),
-                        receipt_hash=contract_hash(receipt), measurements=measurements, index=index, geometry=geometry, members=members), receipt)
+                output = PDeltaTaskOutput(
+                    artifact=artifact.reference(), task_hash=contract_hash(task),
+                    receipt_hash=contract_hash(receipt), measurements=measurements,
+                    index=index, geometry=geometry, members=members,
+                )
+                if self.executor is not None and (
+                    index.artifact_bytes + len(output.model_dump_json().encode()) > self.output_bytes
+                ):
+                    raise BackendError("OUTPUT_LIMIT", "P-Delta result and index exceed the cloud output limit")
+                return self.publisher.publish(lease.token, self.jobs.check_execution, artifact, output, receipt)

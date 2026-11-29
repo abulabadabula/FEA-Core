@@ -44,6 +44,15 @@ def execute_advanced(
         (sys.executable, "-I", "-m", "fea_backend.workers.advanced_child", str(path.resolve())),
         output, context.limits, cancel,
     )
+    return validate_advanced_output(context, output, measurements, cancel)
+
+
+def validate_advanced_output(
+    context: AdvancedTaskContext,
+    output: Path,
+    measurements: ProcessMeasurements,
+    cancel: Callable[[], bool],
+) -> tuple[dict[str, Any], ProcessMeasurements]:
     if measurements.error_code:
         raise BackendError(measurements.error_code, "Advanced process stopped before completion")
     if cancel():

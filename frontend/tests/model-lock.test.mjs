@@ -38,6 +38,19 @@ test('running and advanced typed tasks prevent deletion', async () => {
   await assert.rejects(h.service.unlock(new AbortController().signal, () => {}), /MODEL_HAS_TYPED_RESULTS/);
   assert.equal(h.deleted.size, 0);
 });
+test('cloud unlock retires scoped P-Delta outputs and preserves the job audit', async () => {
+  const h = harness();
+  h.jobs[1].kind = 'p_delta';
+  h.api.pdeltaResultJobs = async (_project, jobs) => jobs.filter(id => id === 'b' && !h.deleted.has(id));
+  h.api.deletePDeltaResult = async (_project, id) => h.deleted.add(id);
+  const service = new ModelLockService(h.api, 'p', 'm', true);
+  const before = await service.inspect(new AbortController().signal);
+  assert.deepEqual(before.pdeltaResults, ['b']);
+  assert.equal(before.unsupported, false);
+  await service.unlock(new AbortController().signal, () => {});
+  assert.deepEqual([...h.deleted], ['a', 'b']);
+  assert.equal((await service.inspect(new AbortController().signal)).jobs.length, 2);
+});
 test('lost deletion acknowledgement is not treated as success; retry reconciles remaining results', async () => {
   const h = harness(), original = h.api.deleteAnalysisResult; let lose = true;
   h.api.deleteAnalysisResult = async (...args) => { await original(...args); if (lose) { lose = false; throw new TypeError('lost acknowledgement'); } };

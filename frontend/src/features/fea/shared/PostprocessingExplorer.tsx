@@ -29,19 +29,24 @@ export function PostprocessingExplorer({ analysis: a, targets, emptyOutput, task
     ? a.viewer.settings.caseId
     : a.overview?.summary.case_ids[0] ?? '';
   const caseId = a.modalOverview?.provenance.summary.case_id ?? staticCaseId;
-  const activeCase = overview && caseId ? caseKey(overview.job_id, caseId) : '';
+  const pdelta = a.pdelta.status?.job.state === 'succeeded' && a.pdelta.status.output ? a.pdelta.status : null;
+  const pdeltaCase = pdelta?.source.settings.case_ids[0];
+  const pdeltaKey = pdelta && pdeltaCase ? caseKey(pdelta.job.job_id, pdeltaCase) : '';
+  const activeCase = overview && caseId ? caseKey(overview.job_id, caseId) : pdeltaKey;
   const entries = [...a.caseResults.analyses];
   if (overview && caseId && !entries.some(entry => caseKey(entry.jobId, entry.caseId) === activeCase)) {
     entries.unshift({ jobId: overview.job_id, caseId, resultId: overview.result_id, kind: a.modalOverview ? 'modal' : 'linear_static' });
   }
   const batch = a.batch.batch;
   const batchEntries = batch?.revisionId === revisionId ? batch?.entries ?? [] : [];
-  const options = entries.map(entry => ({ ...entry, key: caseKey(entry.jobId, entry.caseId) }));
+  const options: { jobId: string; caseId: string; kind: 'linear_static' | 'modal' | 'p_delta'; key: string }[] =
+    entries.map(entry => ({ ...entry, key: caseKey(entry.jobId, entry.caseId) }));
+  if (pdelta && pdeltaCase) options.push({ jobId: pdelta.job.job_id, caseId: pdeltaCase, kind: 'p_delta', key: pdeltaKey });
   for (const entry of batchEntries) {
     if (!entry.jobId || entry.state !== 'succeeded') continue;
     const key = caseKey(entry.jobId, entry.caseId);
     if (!options.some(option => option.key === key)) {
-      options.push({ jobId: entry.jobId, caseId: entry.caseId, kind: entry.kind ?? 'linear_static', resultId: '', key });
+      options.push({ jobId: entry.jobId, caseId: entry.caseId, kind: entry.kind ?? 'linear_static', key });
     }
   }
 
@@ -50,6 +55,9 @@ export function PostprocessingExplorer({ analysis: a, targets, emptyOutput, task
   useEffect(() => {
     if (staticProbe || modalProbe) setTab('output');
   }, [staticProbe, modalProbe]);
+  useEffect(() => {
+    if (pdeltaKey && activeCase === pdeltaKey) setTab('output');
+  }, [activeCase, pdeltaKey]);
 
   const selectTab = (value: string) => {
     setTab(value as Tab);
@@ -81,7 +89,7 @@ export function PostprocessingExplorer({ analysis: a, targets, emptyOutput, task
           <select className="mt-1 w-full rounded border bg-background p-2 font-normal" value={activeCase}
             disabled={a.busy || !options.length} onChange={event => selectCase(event.target.value)}>
             <option value="" disabled>{options.length ? 'Choose a calculated case' : 'No calculated cases'}</option>
-            {options.map(entry => <option key={entry.key} value={entry.key}>{entry.caseId} · {entry.kind === 'modal' ? 'Modal' : 'Static'}</option>)}
+            {options.map(entry => <option key={entry.key} value={entry.key}>{entry.caseId} · {entry.kind === 'modal' ? 'Modal' : entry.kind === 'p_delta' ? 'P-Delta' : 'Static'}</option>)}
           </select>
         </label>
         <div ref={setOutputTree}/>

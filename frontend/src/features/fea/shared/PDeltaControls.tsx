@@ -10,6 +10,7 @@ export function PDeltaControls({ mode = 'analysis', analysis: a, definition, sco
   mode?: 'analysis' | 'results'; analysis: FEAAnalysis; definition?: PDeltaSettings; scopeBlocked: boolean; blocked: boolean; locateIssue: (issue: LocatedIssue) => void;
 }) {
   const p = a.pdelta;
+  const cloud = a.profile === 'cloud';
   const [text, setText] = useState(''), [localError, setLocalError] = useState('');
   const [jobId, setJobId] = useState(''), [caseId, setCaseId] = useState('');
   const [memberId, setMemberId] = useState('');
@@ -22,7 +23,17 @@ export function PDeltaControls({ mode = 'analysis', analysis: a, definition, sco
   const members = p.status?.output?.members ?? [];
   const selectedMember = members.some(m => m.analysis_id === memberId) ? memberId : members[0]?.analysis_id ?? '';
   let parsed: PDeltaRequest | null = null, diagnostic = '';
-  try { if (text.trim()) parsed = parsePDeltaRequest(text); }
+  try {
+    if (text.trim()) {
+      const value = parsePDeltaRequest(text);
+      if (cloud && (value.settings.case_ids.length !== 1 || (value.settings.max_reduced_dofs ?? 600) > 600 ||
+          (value.settings.load_steps ?? 4) * (value.settings.max_iterations ?? 30) > 1200 ||
+          value.wall_time_seconds > 30 || value.memory_mib > 512)) {
+        throw new Error('Online P-Delta requires one case, at most 600 reduced DOFs and 1200 step-iterations, within 30 seconds and 512 MiB.');
+      }
+      parsed = value;
+    }
+  }
   catch (failure) { diagnostic = failure instanceof Error ? failure.message : 'PDELTA_INPUT_INVALID'; }
   function edit(value: string) {
     setText(value); p.invalidate();
@@ -33,15 +44,15 @@ export function PDeltaControls({ mode = 'analysis', analysis: a, definition, sco
     {mode === 'analysis' && <>
     <p>Small-displacement Ke + Kg iteration with explicit load steps and dual convergence. Each selected case/combination starts independently. This task publishes distinct second-order results. Nonconvergence or instability never falls back to linear analysis.</p>
     <p>Create an EB second-order input scope above, then review these parameters. Shells, Timoshenko members, nonzero prescribed movements, material plasticity and large rotations are outside this profile.</p>
-    <Button size="sm" variant="outline" disabled={scopeBlocked || !!p.busy || !definition} onClick={() => { if (definition) void a.reviewPDeltaCases(definition.case_ids); }}>Create input scope for saved P-Delta cases</Button>
+    <Button size="sm" variant="outline" disabled={scopeBlocked || !!p.busy || !definition || cloud && definition.case_ids.length !== 1} onClick={() => { if (definition) void a.reviewPDeltaCases(definition.case_ids); }}>Create input scope for saved P-Delta cases</Button>
     <Button size="sm" variant="outline" disabled={blocked || !!p.busy || !definition} onClick={() => {
       const budgets = a.plan?.plan.execution?.budgets;
       if (!definition || typeof budgets?.wall_time_seconds !== 'number' || typeof budgets.memory_mib !== 'number') return;
-      edit(JSON.stringify({ settings: definition, wall_time_seconds: Math.min(30, budgets.wall_time_seconds), memory_mib: Math.floor(Math.min(256, budgets.memory_mib)) }, null, 2));
+      edit(JSON.stringify({ settings: definition, wall_time_seconds: Math.min(30, budgets.wall_time_seconds), memory_mib: Math.floor(Math.min(cloud ? 512 : 256, budgets.memory_mib)) }, null, 2));
     }}>Load saved P-Delta settings</Button>
     <Button size="sm" variant="outline" disabled={blocked || !a.plan || a.plan.plan.request.kind !== 'linear_static' || !!p.busy} onClick={() => {
       const plan = a.plan; if (!plan?.plan.execution || typeof plan.plan.execution.budgets.wall_time_seconds !== 'number' || typeof plan.plan.execution.budgets.memory_mib !== 'number') return;
-      edit(JSON.stringify({ settings: { case_ids: plan.plan.request.case_ids, formulation: 'iterated_initial_force_eb/1', load_steps: 4, max_iterations: 30, displacement_tolerance: 1e-8, residual_tolerance: 1e-8, max_reduced_dofs: 600 }, wall_time_seconds: Math.min(30, plan.plan.execution.budgets.wall_time_seconds), memory_mib: Math.floor(Math.min(256, plan.plan.execution.budgets.memory_mib)) }, null, 2));
+      edit(JSON.stringify({ settings: { case_ids: plan.plan.request.case_ids, formulation: 'iterated_initial_force_eb/1', load_steps: 4, max_iterations: 30, displacement_tolerance: 1e-8, residual_tolerance: 1e-8, max_reduced_dofs: 600 }, wall_time_seconds: Math.min(30, plan.plan.execution.budgets.wall_time_seconds), memory_mib: Math.floor(Math.min(cloud ? 512 : 256, plan.plan.execution.budgets.memory_mib)) }, null, 2));
     }}>Load input-scope cases and default iteration controls</Button>
     <label className="block">P-Delta request JSON<textarea aria-label="P-Delta request JSON" className="h-40 w-full rounded border bg-background p-1 font-mono" maxLength={65536} value={text} disabled={!!p.busy} onChange={e => edit(e.target.value)}/></label>
     <p>Defaults shown above match the numerical settings contract and require review. Apply project settings above to include them in project import/export and undo history. This per-job request draft also holds resource limits and requires its own review.</p>
@@ -53,7 +64,7 @@ export function PDeltaControls({ mode = 'analysis', analysis: a, definition, sco
     <Button size="sm" variant="outline" disabled={!!p.busy} onClick={p.recover}>Recover original P-Delta submission</Button>
     </>}
     {mode === 'results' && p.error && <p role="alert" className="break-all text-red-700">{p.error}</p>}
-    {mode === 'analysis' && p.status?.job.state === 'succeeded' && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
+    {mode === 'analysis' && p.status?.output && <Button size="sm" onClick={a.openResults}>Choose result data</Button>}
     <label className="block">P-Delta job ID<input aria-label="P-Delta job ID" className="w-full rounded border bg-background p-1" value={jobId} onChange={e => setJobId(e.target.value)}/></label>
     <Button size="sm" variant="outline" disabled={!!p.busy || !jobId} onClick={() => p.refresh(jobId)}>Refresh P-Delta job</Button>
     {p.status && <div className="break-all"><p>{p.status.job.job_id} · {p.status.job.state}</p><p>Frozen result revision: {p.status.source.revision_id}</p>{p.status.job.error_code && <p role="alert">{p.status.job.error_code}. No successful result was published for this failed attempt.</p>}</div>}
@@ -67,7 +78,8 @@ export function PDeltaControls({ mode = 'analysis', analysis: a, definition, sco
       </tbody></table></div>
     </details>}
     <Button size="sm" variant="outline" disabled={!!p.busy || !p.status || ['succeeded', 'failed', 'cancelled'].includes(p.status.job.state)} onClick={p.cancel}>Cancel P-Delta job</Button>
-    {mode === 'results' && p.status?.job.state === 'succeeded' && <>
+    {p.status?.job.state === 'succeeded' && !p.status.output && <p>This result was removed.</p>}
+    {mode === 'results' && p.status?.job.state === 'succeeded' && p.status.output && <>
       <p>Forces and moments are generalized equilibrium actions of the frozen EB initial-force model, with its actual MPC/end-region mapping. They do not represent a finite-rotation formulation.</p>
       <label className="block">Independently solved case<select aria-label="P-Delta result case" className="w-full rounded border bg-background" value={selectedCase} onChange={e => { setCaseId(e.target.value); p.hideDeformation(); }}>{p.status.source.settings.case_ids.map(c => <option key={c} value={c}>{c}</option>)}</select></label>
       <Button size="sm" variant="outline" disabled={!!p.busy || !selectedCase || !p.status.output?.geometry} onClick={() => p.loadDeformation(selectedCase)}>Show frozen P-Delta deformation</Button>

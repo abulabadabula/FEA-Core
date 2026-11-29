@@ -9,7 +9,7 @@ from fea_backend.domain.analysis_runs import CleanedAnalysisRun
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.db.engine import make_engine
-from fea_backend.workers.cloud.database import CloudQueue
+from fea_backend.workers.cloud.database import CloudJobRepository, CloudQueue
 
 
 def cleanup_login_runs(
@@ -60,9 +60,10 @@ def cleanup_model_runs(
         } <= principal.scopes:
             return ()
         candidates = work.runs.model_recovery_candidates(model)
-    if not candidates:
+        repository = work.jobs
+        pdelta_jobs = repository.model_pdelta_candidates(model) if isinstance(repository, CloudJobRepository) else ()
+    if not (candidates or pdelta_jobs):
         return ()
-
     engine = make_engine(
         settings.worker_database_url.get_secret_value(), pool_size=1, max_overflow=0
     )
@@ -70,10 +71,11 @@ def cleanup_model_runs(
         queue = CloudQueue(engine, settings.queue_policy)
         runs = RunService(jobs)
         cleaned = []
+        jobs.authorization.revalidate(
+            identity, project, "analysis:cancel", resource_owner_id=identity.principal_id
+        )
+        queue.recover_model_pdelta(identity.principal_id, project, pdelta_jobs)
         for run in candidates:
-            jobs.authorization.revalidate(
-                identity, project, "analysis:cancel", resource_owner_id=identity.principal_id
-            )
             queue.stop_login_run(identity.principal_id, project, run, on_model_open=True)
             outcome = runs.clear_stopped_run(identity, project, run)
             if outcome is not None:

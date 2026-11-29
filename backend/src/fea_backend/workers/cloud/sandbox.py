@@ -8,12 +8,13 @@ from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 from time import perf_counter
-from typing import TYPE_CHECKING, Annotated
+from typing import TYPE_CHECKING, Annotated, Any
 from uuid import UUID
 
 from pydantic import Field, ValidationError, model_validator
 
 from fea_backend.config import Settings
+from fea_backend.domain.advanced_tasks import AdvancedTaskContext, PDeltaTask
 from fea_backend.domain.execution import (
     AnyResultHeader,
     ProcessMeasurements,
@@ -31,8 +32,11 @@ from fea_backend.workers.cloud.policy import (
     STATIC_ENGINES,
     bounded_modal,
     bounded_model,
+    bounded_pdelta,
+    require_cloud_pdelta,
     require_cloud_execution,
 )
+from fea_backend.workers.runner.advanced import validate_advanced_output
 from fea_backend.workers.runner.numerical import validate_output
 
 if TYPE_CHECKING:
@@ -56,7 +60,7 @@ class Receipt(Contract):
     def bounded_files(self) -> "Receipt":
         if (
             self.measurements.isolation != "vercel-sandbox-linux/1"
-            or any(item.name not in sandbox_runner.FILES for item in self.files)
+            or any(item.name not in sandbox_runner.FILES | sandbox_runner.PDELTA_FILES for item in self.files)
             or len({item.name for item in self.files}) != len(self.files)
             or sum(item.size for item in self.files) != self.measurements.output_bytes
         ):
@@ -128,7 +132,7 @@ async def read_bounded(session: "SandboxRuntimeSession", name: str, maximum: int
 
 
 async def download(
-    session: "SandboxRuntimeSession", context: SolveContext, directory: Path
+    session: "SandboxRuntimeSession", context: SolveContext | AdvancedTaskContext, directory: Path
 ) -> ProcessMeasurements:
     started = perf_counter()
     receipt_data = await read_bounded(session, ROOT + "/receipt.json", 8192)
@@ -140,6 +144,9 @@ async def download(
         receipt = Receipt.model_validate_json(receipt_data)
     except ValidationError:
         raise BackendError("OUTPUT_INVALID", "Invalid Sandbox receipt") from None
+    allowed = sandbox_runner.PDELTA_FILES if isinstance(context, AdvancedTaskContext) else sandbox_runner.FILES
+    if any(item.name not in allowed for item in receipt.files):
+        raise BackendError("OUTPUT_INVALID", "Sandbox output does not belong to this task")
     measured, limits = receipt.measurements, context.limits
     if measured.error_code is not None:
         raise BackendError(measured.error_code, "Sandbox numerical process stopped")
@@ -218,21 +225,67 @@ class SandboxExecutor:
             "timings_ms": {**measurements.timings_ms, **self.timings}
         })
 
+    def pdelta(
+        self,
+        context: AdvancedTaskContext,
+        directory: Path,
+        cancel: Callable[[], bool],
+        attempt_id: UUID,
+    ) -> tuple[dict[str, Any], ProcessMeasurements]:
+        require_cloud_pdelta(self.settings)
+        self.timings = {}
+        context = AdvancedTaskContext.model_validate(context.model_dump(mode="json"))
+        task, limits = context.task, context.limits
+        if not isinstance(task, PDeltaTask) or task.production_source is None:
+            raise BackendError("CLOUD_PLAN_UNSUPPORTED", "Frozen P-Delta task required")
+        bounded_pdelta(task.settings, limits.wall_seconds, limits.memory_mib)
+        if (
+            len(task.model.nodes) > 1000 or len(task.model.elements) > 2000
+            or len(task.model.dof_map.entries) > MAX_DOFS
+            or limits.cpu_seconds > 30 or limits.output_bytes > MAX_BYTES
+            or limits.log_bytes > 65536 or limits.blas_threads != 1
+        ):
+            raise BackendError("CLOUD_PLAN_UNSUPPORTED", "P-Delta exceeds Sandbox limits")
+        data = context.model_dump_json().encode()
+        if len(data) > MAX_BYTES:
+            raise BackendError("SOLVE_CONTEXT_INVALID", "Cloud solve context exceeds 1 MiB")
+        if cancel():
+            raise BackendError("CANCELLED", "Attempt cancelled before Sandbox creation")
+        directory.mkdir(parents=False, exist_ok=False)
+        output = directory / "output"
+        output.mkdir()
+        measurements = asyncio.run(self._run(
+            context, data, output, cancel, lambda _: None, attempt_id=attempt_id
+        ))
+        result, measurements = validate_advanced_output(context, output, measurements, cancel)
+        return result, measurements.model_copy(update={
+            "timings_ms": {**measurements.timings_ms, **self.timings}
+        })
+
     async def _run(
         self,
-        context: SolveContext,
+        context: SolveContext | AdvancedTaskContext,
         data: bytes,
         output: Path,
         cancel: Callable[[], bool],
         progress: Callable[[ProgressEvent], None],
+        *,
+        attempt_id: UUID | None = None,
     ) -> ProcessMeasurements:
         require_cloud_execution(self.settings)
+        if isinstance(context, SolveContext):
+            attempt_id = context.attempt_id
+            child_args = []
+        else:
+            child_args = ["p_delta"]
+        if attempt_id is None:
+            raise BackendError("CLOUD_ALLOCATION_DENIED", "Durable attempt required")
         wheel, wheel_sha256 = runtime_wheel(self.snapshot_id)
         if self.reserve is None:
             raise BackendError("CLOUD_ALLOCATION_DENIED", "Durable attempt reservation required")
         # A rejected/unknown repeated reservation must not release an earlier orphan hold.
         self.cleanup_confirmed = False
-        self.reserve(context.attempt_id, self.snapshot_id)
+        self.reserve(attempt_id, self.snapshot_id)
         # Lazy imports preserve the Windows install and its existing SDK-free path.
         import anyio
         from vercel import sandbox
@@ -258,7 +311,7 @@ class SandboxExecutor:
                         self.cleanup_confirmed = False
                         started = perf_counter()
                         box = await sandbox.create_sandbox(
-                            name="fea-core-attempt-" + context.attempt_id.hex,
+                            name="fea-core-attempt-" + attempt_id.hex,
                             source=SnapshotSource(snapshot_id=self.snapshot_id),
                             resources=SandboxResources(vcpus=1, memory=2048),
                             execution_time_limit=75,
@@ -284,7 +337,7 @@ class SandboxExecutor:
                         started = perf_counter()
                         command = await runtime.create_command(
                             sandbox_runner.PYTHON,
-                            ["-I", ROOT + "/runner.py", wheel_sha256],
+                            ["-I", ROOT + "/runner.py", wheel_sha256, *child_args],
                             cwd=ROOT,
                             kill_after=40,
                             stdout=subprocess.DEVNULL,

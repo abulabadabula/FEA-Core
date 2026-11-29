@@ -193,6 +193,13 @@ export class FEAApi {
   modelAnalysisJobs(project: string, cursor?: string, signal?: AbortSignal): Promise<JobPage> {
     return this.json(this.root(project) + '/analysis-jobs?limit=100' + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''), { signal });
   }
+  pdeltaResultJobs(project: string, jobs: string[], signal?: AbortSignal): Promise<string[]> {
+    const query = new URLSearchParams(jobs.map(job => ['job_id', job]));
+    return this.json(this.root(project) + '/pdelta-result-jobs?' + query, { signal });
+  }
+  async deletePDeltaResult(project: string, job: string, signal?: AbortSignal): Promise<void> {
+    await this.json(this.root(project) + `/pdelta-jobs/${encodeURIComponent(job)}/result`, { method: 'DELETE', signal });
+  }
   async deleteAnalysisResult(project: string, result: string, signal?: AbortSignal): Promise<void> {
     await this.json(this.root(project) + `/results/${encodeURIComponent(result)}`, { method: 'DELETE', signal });
   }

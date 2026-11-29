@@ -24,7 +24,7 @@ def test_offline_registry_never_calls_benchmarks(monkeypatch):
     cloud_receipt.manifest.cache_clear()
 
 
-@pytest.mark.parametrize("tamper", ["source", "dependency", "evidence", "missing", "spatial", "modal"])
+@pytest.mark.parametrize("tamper", ["source", "dependency", "evidence", "missing", "spatial", "modal", "pdelta"])
 def test_tampered_or_missing_receipt_fails_closed(monkeypatch, tmp_path, tamper):
     data = json.loads(cloud_receipt.MANIFEST.read_text())
     path = tmp_path / "receipt.json"
@@ -38,6 +38,8 @@ def test_tampered_or_missing_receipt_fails_closed(monkeypatch, tmp_path, tamper)
         data["spatial"]["native-connected-3d"]["evidence_json"] = '{}'
     if tamper == "modal":
         data["modal"]["evidence_json"] = "[]"
+    if tamper == "pdelta":
+        data["pdelta"]["evidence_json"] = "{}"
     if tamper != "missing":
         path.write_text(json.dumps(data))
     monkeypatch.setattr(cloud_receipt, "MANIFEST", path)

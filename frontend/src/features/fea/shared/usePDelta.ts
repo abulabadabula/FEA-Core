@@ -81,6 +81,7 @@ export function usePDelta(api: FEAApi, project: string, identity: string, source
     catch { /* A mismatched or unsafe result cannot reach the viewport. */ }
   }
   return { ...visible, scope, displayScale, deformationScene, memberScene, memberSettings,
+    clear: () => { epoch.current++; request.current?.abort(); setState({ binding }); },
     setMemberSettings: (patch: Partial<typeof memberSettings>) => {
       const next = { ...memberSettings, ...patch };
       try {

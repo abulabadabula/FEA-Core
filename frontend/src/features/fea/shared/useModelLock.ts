@@ -35,9 +35,13 @@ export function useModelLock(context: Context) {
       if (controller.signal.aborted || current.current !== manager) return;
       let rememberedNow = remembered;
       try { rememberedNow = localStorage.getItem(storageKey) !== null; } catch { rememberedNow = true; }
-      const locked = rememberedNow || latest.current.started || latest.current.resultAvailable || !!value.active || !!value.results.length || value.unsupported;
-      if (locked) persist(true);
-      setState(valueState => ({ ...valueState, manager, jobs: value.jobs, available: value.available, locked, hasResults: value.results.length > 0 || value.unsupported, checking: false }));
+      const locked = rememberedNow || latest.current.started || latest.current.resultAvailable || !!value.active || !!value.results.length || !!value.pdeltaResults.length || value.unsupported;
+      const activeNonPDelta = value.jobs.some(job => job.kind !== 'p_delta' &&
+        !['succeeded', 'failed', 'cancelled'].includes(job.state));
+      if (locked && (!context.cloud || rememberedNow || activeNonPDelta || !value.active ||
+          latest.current.started || latest.current.resultAvailable || value.results.length ||
+          value.pdeltaResults.length || value.unsupported)) persist(true);
+      setState(valueState => ({ ...valueState, manager, jobs: value.jobs, available: value.available, locked, hasResults: value.results.length + value.pdeltaResults.length > 0 || value.unsupported, checking: false }));
     }).catch(failure => {
       if (!controller.signal.aborted && current.current === manager) setState(value => ({ ...value, manager, checking: false, locked: true, error: failure instanceof Error ? failure.message : 'MODEL_LOCK_CHECK_FAILED' }));
     }).finally(() => { if (manager.controller === controller) manager.controller = null; });
