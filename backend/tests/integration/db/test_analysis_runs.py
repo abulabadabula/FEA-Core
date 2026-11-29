@@ -8,8 +8,8 @@ import pytest
 from sqlalchemy import func, select, text, update
 from sqlalchemy.exc import DBAPIError
 
-from fea_backend.application.jobs.runs import RunService
 from fea_backend.application.jobs.results import ResultService
+from fea_backend.application.jobs.runs import RunService
 from fea_backend.application.result_queries.service import ResultQueries
 from fea_backend.domain.analysis_runs import LOGIN_CLEANED, RunEntry, RunRequest
 from fea_backend.errors import BackendError
@@ -18,8 +18,8 @@ from fea_backend.workers.cloud.database import CloudQueue
 from tests.integration.db.test_cloud_outbox import cloud_schema as cloud_schema
 from tests.integration.db.test_jobs import jobs as jobs
 from tests.integration.db.test_jobs import registry as registry
-from tests.integration.db.test_preprocessing import pipeline as pipeline
 from tests.integration.db.test_native_plans import native_request
+from tests.integration.db.test_preprocessing import pipeline as pipeline
 from tests.integration.db.test_workers import worker as worker
 
 pytestmark = [pytest.mark.postgres, pytest.mark.windows_process]
@@ -161,6 +161,7 @@ def test_http_reads_never_start_next_and_manual_resume_reuses_run(
     jobs, pipeline, cantilever, worker,
 ):
     from fastapi.testclient import TestClient
+
     from fea_backend.api.app import create_app
     from fea_backend.api.dependencies.security import current_identity
     from fea_backend.config import Settings
@@ -187,7 +188,7 @@ def test_http_reads_never_start_next_and_manual_resume_reuses_run(
 
 
 def test_login_cleanup_cancels_only_expired_run_and_hides_its_results(
-    jobs, pipeline, cantilever, worker, admin_engine, queue_engine,
+    jobs, pipeline, cantilever, worker, admin_engine, queue_engine, cloud_schema,
 ):
     runs, identity, project, request = register(jobs, pipeline, cantilever)
     runs.advance(identity, project, request.run_id)
@@ -197,6 +198,9 @@ def test_login_cleanup_cancels_only_expired_run_and_hides_its_results(
     lease = queue.claim(worker.worker_id, jobs[0].check_execution)
     assert lease is not None
     second_job = lease.token.job_id
+    with jobs[0].work(pipeline[3][0]) as work:
+        model = work.revisions.describe(request.revision_id).model_id
+        assert work.runs.model_recovery_candidates(model) == ()
     assert queue.login_cleanup_candidates(identity.principal_id) == ()
     assert not queue.stop_login_run(identity.principal_id, project, request.run_id)
 
@@ -205,9 +209,21 @@ def test_login_cleanup_cancels_only_expired_run_and_hides_its_results(
             update(AttemptRow).where(AttemptRow.id == lease.token.attempt_id)
             .values(lease_expires_at=func.clock_timestamp() - timedelta(seconds=1))
         )
+        connection.execute(text("""
+            UPDATE fea.cloud_observations SET sandbox_attempt=:attempt,
+                sandbox_hold_until=clock_timestamp()+interval '180 seconds'
+        """), {"attempt": lease.token.attempt_id})
+    with jobs[0].work(pipeline[3][0]) as work:
+        assert work.runs.model_recovery_candidates(model) == (request.run_id,)
     assert queue.login_cleanup_candidates(identity.principal_id) == ((project, request.run_id),)
     assert not queue.stop_login_run(uuid4(), project, request.run_id)
-    assert queue.stop_login_run(identity.principal_id, project, request.run_id)
+    assert queue.stop_login_run(identity.principal_id, project, request.run_id, on_model_open=True)
+    with admin_engine.connect() as connection:
+        assert connection.scalar(text("SELECT sandbox_attempt FROM fea.cloud_observations")) == lease.token.attempt_id
+        assert connection.scalar(text(
+            "SELECT sandbox_hold_until>clock_timestamp() FROM fea.cloud_observations"
+        )) is True
+    queue.release_sandbox(lease)
     assert [j.state for j in runs.status(identity, project, request.run_id).jobs] == [
         "succeeded", "cancelled"
     ]
@@ -219,7 +235,7 @@ def test_login_cleanup_cancels_only_expired_run_and_hides_its_results(
     assert runs.status(identity, project, request.run_id).error_code == LOGIN_CLEANED
     assert queue.login_cleanup_candidates(identity.principal_id) == ()
     assert runs.clear_stopped_run(identity, project, request.run_id) == cleaned
-    with pytest.raises(BackendError, match="This run was stopped at sign-in"):
+    with pytest.raises(BackendError, match="This interrupted run was cleared"):
         runs.pause(identity, project, request.run_id, None)
 
 
@@ -259,3 +275,74 @@ def test_redelivered_anchor_checks_the_existing_tail_before_advancing(
     assert state.jobs[0].state == "succeeded"
     assert state.jobs[1].job_id == lease.job.job_id
     assert state.jobs[1].state in {"retry_wait", "failed"}
+
+
+
+def test_open_model_recovers_paused_undelivered_run_and_replays_receipt(
+    jobs, pipeline, cantilever, worker, admin_engine, queue_engine, cloud_schema,
+):
+    from fastapi.testclient import TestClient
+
+    from fea_backend.api.app import create_app
+    from fea_backend.api.cloud import model_recovery_router
+    from fea_backend.api.dependencies.security import current_identity
+    from fea_backend.config import Settings
+
+    runs, identity, project, request = register(jobs, pipeline, cantilever)
+    runs.advance(identity, project, request.run_id)
+    first = worker.tick()
+    assert first is not None
+    queued = runs.status(identity, project, request.run_id).jobs[1]
+    assert queued is not None and queued.state == "queued"
+    runs.pause(identity, project, request.run_id, "RUN_PAUSED")
+    with jobs[0].work(pipeline[3][0]) as work:
+        model = work.revisions.describe(request.revision_id).model_id
+        other = work.models.create("Other saved model", 2).model_id
+        work.commit()
+
+    def delivery(rounds, due):
+        with admin_engine.begin() as conn:
+            conn.execute(update(JobRow).where(JobRow.id == queued.job_id).values(
+                available_at=func.clock_timestamp() - timedelta(minutes=4)
+            ))
+            conn.execute(text("""
+                INSERT INTO fea.cloud_outbox(job_id,generation,send_count,next_send_at)
+                VALUES(:job,1,:rounds,clock_timestamp()+CAST(:window AS interval))
+                ON CONFLICT(job_id,generation) DO UPDATE SET send_count=EXCLUDED.send_count,
+                    next_send_at=EXCLUDED.next_send_at
+            """), {
+                "job": queued.job_id, "rounds": rounds, "window": "-1 second" if due else "1 minute",
+            })
+
+    app = create_app(Settings(database_url=None, runtime_mode="windows_worker",
+        worker_database_url=queue_engine.url.render_as_string(hide_password=False)))
+    app.state.jobs = jobs[0]
+    app.dependency_overrides[current_identity] = lambda: identity
+    app.include_router(model_recovery_router)
+    def path(model_id):
+        return f"/api/v1/projects/{project}/models/{model_id}/analysis-recovery"
+
+    with TestClient(app, base_url="http://127.0.0.1") as client:
+        assert client.post(path(model)).json() == []
+        delivery(1, True)
+        assert client.post(path(model)).json() == []
+        delivery(2, False)
+        assert client.post(path(model)).json() == []
+        delivery(2, True)
+        assert client.post(path(other)).json() == []
+        assert runs.status(identity, project, request.run_id).jobs[1].state == "queued"
+        response = client.post(path(model))
+        assert response.status_code == 200, response.text
+        assert response.json() == [{
+            "run_id": str(request.run_id), "project_id": str(project), "model_id": str(model),
+            "job_ids": [str(first.job_id), str(queued.job_id)],
+        }]
+        assert client.post(path(model)).json() == response.json()
+
+    after = runs.status(identity, project, request.run_id)
+    assert after.error_code == LOGIN_CLEANED
+    assert [job.state for job in after.jobs] == ["succeeded", "cancelled"]
+    assert after.jobs[1].attempt_count == 0
+    with jobs[0].work(pipeline[3][0]) as work:
+        assert work.results.descriptors_for_jobs((first.job_id,)) == ()
+        assert work.revisions.describe(request.revision_id).model_id == model

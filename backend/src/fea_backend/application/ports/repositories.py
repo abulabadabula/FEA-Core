@@ -10,13 +10,13 @@ from pydantic import JsonValue
 
 from fea_backend.application.jobs.ports import JobRepository as JobRepository
 from fea_backend.application.ports.artifacts import ArtifactRepository
+from fea_backend.domain.analysis_runs import RunRequest
 from fea_backend.domain.contracts import (
     AnalysisPlan,
     ModelRevisionSnapshot,
     ProjectScope,
 )
 from fea_backend.domain.execution import AnyPublishedResult
-from fea_backend.domain.analysis_runs import RunRequest
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.persistence import Branch, Draft, Project, StoredModel
 from fea_backend.domain.proposals import ModelProposal
@@ -135,6 +135,7 @@ class PlanRepository(Protocol):
 
 class RunRepository(Protocol):
     def for_job(self, job: UUID) -> UUID | None: ...
+    def model_recovery_candidates(self, model: UUID) -> tuple[UUID, ...]: ...
     def get(self, run: UUID, *, lock: bool = False) -> dict[str, Any]: ...
     def create(self, request: "RunRequest") -> None: ...
     def attach(self, run: UUID, index: int, job: UUID) -> None: ...

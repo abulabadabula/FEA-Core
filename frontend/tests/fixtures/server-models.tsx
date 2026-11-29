@@ -14,7 +14,7 @@ import '../../src/index.css';
 
 const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const projects = [id(1), id(2)];
-const calls = window.__calls = { reads: [], saves: [], creates: 0, submitted: 0 };
+const calls = window.__calls = { reads: [], recoveries: [], saves: [], creates: 0, submitted: 0 };
 window.__store = store;
 const library = structuredClone(store.getState().properties);
 library.materials[0].name = 'Server-only material';
@@ -63,6 +63,19 @@ const api = {
     await wait(window.__runStatusDelay ?? 0);
     if (project !== projects[0] || runId !== window.__savedRun?.request.run_id) throw new Error('UNEXPECTED_RUN_LOOKUP');
     return structuredClone(window.__savedRun);
+  },
+  cleanupModelRuns: async (project, model) => {
+    calls.recoveries.push([project, model]);
+    const run = window.__savedRun;
+    if (!window.__recoverRun || !run || project !== projects[0] || model !== id(13)) return [];
+    const receipt = { run_id: run.request.run_id, project_id: project,
+      model_id: window.__foreignRecovery ? id(12) : model, job_ids: run.jobs.filter(Boolean).map(job => job.job_id) };
+    if (!window.__foreignRecovery) {
+      run.state = 'paused';
+      run.jobs[0].state = 'cancelled';
+      run.error_code = 'RUN_LOGIN_CLEANED';
+    }
+    return [receipt];
   },
   startRun: async () => { calls.submitted++; throw new Error('NO_SOLVING_IN_FIXTURE'); },
   resumeRun: async () => { calls.submitted++; throw new Error('NO_SOLVING_IN_FIXTURE'); },

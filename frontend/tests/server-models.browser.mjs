@@ -104,7 +104,7 @@ try {
   await page.evaluate(() => { window.__deny = false; window.__seedPendingBatch(); window.__identity('alice'); });
   await page.getByRole('button', { name: '3D FEA', exact: true }).click(); await selectModel(3);
   const retainedBackup = await page.evaluate(k => localStorage.getItem(k + ':before-server-load'), key(3));
-  await confirmLoad(); await page.getByRole('alert').filter({ hasText: 'Resolve any uncertain task first' }).waitFor();
+  await confirmLoad(); await page.getByRole('alert').filter({ hasText: 'A saved analysis task still needs to finish or be cancelled' }).waitFor();
   assert.equal(await page.evaluate(k => localStorage.getItem(k + ':before-server-load'), key(3)), retainedBackup);
   assert.equal(await page.evaluate(k => localStorage.getItem(k), key(3)), before);
   assert.equal(await page.evaluate(() => window.__calls.submitted), 0);
@@ -119,7 +119,7 @@ try {
   });
   await page.getByRole('button', { name: '3D FEA', exact: true }).click();
   await selectModel(3); await confirmLoad();
-  await page.getByRole('alert').filter({ hasText: 'Resolve any uncertain task first' }).waitFor();
+  await page.getByRole('alert').filter({ hasText: 'A saved analysis task still needs to finish or be cancelled' }).waitFor();
   assert.equal(await page.evaluate(k => JSON.parse(localStorage.getItem(k)).entries[0].state, batchKey), 'queued');
   assert.equal(await page.evaluate(k => localStorage.getItem(k + ':before-server-load'), key(3)), retainedBackup);
 
@@ -136,6 +136,33 @@ try {
   assert.equal(await page.evaluate(() => window.__calls.reads.filter(([name]) => name === 'runStatus').length), 2);
   assert.equal(await page.evaluate(() => window.__calls.submitted), 0);
   checks.push('a saved cloud run is checked read-only and permits loading once the server confirms that no task is active');
+  // This saved model has a stale local lock from its interrupted run.
+  await page.evaluate(() => window.__identity('bob'));
+  await page.getByRole('button', { name: '3D FEA', exact: true }).waitFor();
+  const automaticRecovery = await page.evaluate(() => {
+    const batch = window.__seedPendingBatch(true);
+    const lock = batch.replace('fea-static-batch', 'fea-model-lock') + ':00000000-0000-4000-8000-000000000013';
+    localStorage.setItem(lock, JSON.stringify({ version: 1, locked: true, manual: false }));
+    window.__recoverRun = true;
+    window.__foreignRecovery = true;
+    window.__identity('alice');
+    return { batch, lock };
+  });
+  await page.getByRole('button', { name: '3D FEA', exact: true }).click();
+  await selectModel(3); await confirmLoad();
+  await page.getByRole('alert').filter({ hasText: 'API_MODEL_BINDING_INVALID' }).waitFor();
+  assert.ok(await page.evaluate(k => localStorage.getItem(k), automaticRecovery.batch));
+  assert.ok(await page.evaluate(k => localStorage.getItem(k), automaticRecovery.lock));
+  await page.evaluate(() => { window.__foreignRecovery = false; });
+  await confirmLoad();
+  await page.getByRole('dialog').waitFor({ state: 'hidden' });
+  await page.getByRole('button', { name: 'Lock model', exact: true }).waitFor();
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), automaticRecovery.batch), null);
+  assert.equal(await page.evaluate(k => localStorage.getItem(k), automaticRecovery.lock), null);
+  assert.equal(await page.evaluate(() => window.__savedRun.jobs[0].state), 'cancelled');
+  assert.equal(await page.evaluate(() => window.__calls.submitted), 0);
+  assert.equal(await page.evaluate(() => window.__calls.reads.filter(([name]) => name === 'runStatus').length), 2);
+  checks.push('model open uses a scoped recovery receipt to clear a queued run and automatic lock without resubmitting');
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
   await page.screenshot({ path: path.join(output, 'server-model-dialog.png'), fullPage: true });
   await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ localOnly: true, passed: true, checks, errors, blocked }, null, 2));

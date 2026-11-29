@@ -132,6 +132,7 @@ if(onlineModal){
       if(!state.runs[request.run_id])state.runs[request.run_id]={request,jobs:[],paused:false};
       write(state);return advanceRun(request);
     },
+    cleanupModelRuns:async()=>[],
     runStatus:async(_p,id)=>runValue({run_id:id}),
     resumeRun:async(_p,id)=>{
       const state=read(),run=state.runs?.[id];

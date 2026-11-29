@@ -89,10 +89,12 @@ class CloudQueue(PostgresWorkerQueue):
             """), {"owner": principal, "pending": LOGIN_CLEANUP_PENDING, "cleaned": LOGIN_CLEANED})
             return tuple((row.project_id, row.id) for row in rows)
 
-    def stop_login_run(self, principal: UUID, project: UUID, run: UUID) -> bool:
+    def stop_login_run(
+        self, principal: UUID, project: UUID, run: UUID, *, on_model_open: bool = False
+    ) -> bool:
         with self.transaction() as session:
             entry = session.execute(text("""
-                SELECT tenant_id,job_ids,error_code,
+                SELECT tenant_id,job_ids,error_code,paused,
                   jsonb_array_length(request->'entries') AS plan_count FROM fea.analysis_runs
                 WHERE id=:run AND project_id=:project AND created_by=:owner FOR UPDATE
             """), {"run": run, "project": project, "owner": principal}).first()
@@ -130,7 +132,19 @@ class CloudQueue(PostgresWorkerQueue):
                     )
                 elif job.state in {"queued", "retry_wait"}:
                     if job.available_at > now - timedelta(minutes=15):
-                        return False
+                        # An explicitly paused run may be abandoned sooner if two bounded
+                        # deliveries have already had time to be claimed.
+                        if (
+                            not on_model_open or not entry.paused
+                            or job.available_at > now - timedelta(seconds=120)
+                        ):
+                            return False
+                        if not session.scalar(text("""
+                            SELECT EXISTS(SELECT 1 FROM fea.cloud_outbox
+                              WHERE job_id=:job AND generation=:generation
+                                AND send_count>=2 AND next_send_at<=:now)
+                        """), {"job": job.id, "generation": job.attempt_count + 1, "now": now}):
+                            return False
                     terminal(session, job, budgets, "cancelled", LOGIN_CLEANUP_PENDING, now)
                 elif job.state != "failed" and not pending:
                     return False

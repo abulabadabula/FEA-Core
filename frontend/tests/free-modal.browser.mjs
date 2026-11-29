@@ -211,6 +211,7 @@ try{
  await calculator.selectOption({label:'modal:local · Modal'});
  await page.getByRole('tree',{name:'Modal results',exact:true}).waitFor();
  checks.push(`${dimension}D completed run directory switches between static and modal postprocessing`);
+ const savedJournal = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('fea-static-batch/1:')));
  // Reopen from the saved server revision with no client session or batch journal.
  await page.evaluate(()=>{
    for(const key of Object.keys(localStorage)) {
@@ -249,6 +250,46 @@ try{
  assert.deepEqual(await page.evaluate(()=>window.__resultRequests),warm);
  assert.equal(await page.evaluate(()=>window.__runServer().requests.length),3);
  checks.push(`${dimension}D restores two static cases and modal modes without a batch journal; switching and probing issue zero additional reads`);
+ // Simulate the incident locally: a paused run still has one queued task and no successor.
+ await page.evaluate(({journal, dimension}) => {
+   const [key, text] = journal;
+   const batch = JSON.parse(text);
+   const state = window.__runServer();
+   const run = state.runs[batch.id];
+   const queued = { ...run.jobs[0], state: 'queued', phase: null, finished_at: null, attempt_count: 0 };
+   run.jobs = [queued];
+   run.paused = true;
+   state.jobs = { [batch.entries[0].key]: queued };
+   batch.status = 'paused';
+   batch.serverPending = false;
+   batch.entries = batch.entries.map((entry, index) => ({
+     ...entry, state: index === 0 ? 'queued' : 'reviewed', jobId: index === 0 ? queued.job_id : null,
+     attempted: index === 0, sequence: 0, observedElapsedMs: undefined,
+   }));
+   localStorage.setItem(key, JSON.stringify(batch));
+   localStorage.setItem(`run-analysis-server:${dimension}`, JSON.stringify(state));
+   for (const key of Object.keys(localStorage)) if (key.startsWith('fea-analysis/1:')) localStorage.removeItem(key);
+ }, { journal: savedJournal, dimension });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Keep current local draft',exact:true}).click();
+ await page.getByRole('button',{name:'Check model',exact:true}).click();
+ const pausedBatch = page.getByLabel('Sequential case batch',{exact:true});
+ const refreshStatus = pausedBatch.getByRole('button',{name:'Refresh saved run status',exact:true});
+ const clear = pausedBatch.getByRole('button',{name:'Clear batch list',exact:true});
+ assert.equal(await clear.isDisabled(),true);
+ const runReads = () => page.evaluate(() => window.__resultRequests.filter(name => ['runStatus','startRun','resumeRun','pauseRun'].includes(name)));
+ const beforeRefresh = await runReads();
+ await refreshStatus.click();
+ await page.waitForFunction(count => window.__resultRequests.filter(name => name === 'runStatus').length > count,
+   beforeRefresh.filter(name => name === 'runStatus').length);
+ await refreshStatus.waitFor();
+ assert.deepEqual(await runReads(), [...beforeRefresh,'runStatus']);
+ assert.equal(await clear.isDisabled(),true);
+ await pausedBatch.getByRole('button',{name:'View task status',exact:true}).click();
+ const tasks = page.getByRole('dialog');
+ await tasks.getByRole('heading',{name:'Analysis tasks',exact:true}).waitFor();
+ await tasks.getByRole('button',{name:'Cancel job',exact:true}).waitFor();
+ checks.push(`${dimension}D a paused run refresh only reads status and exposes the existing queued task without resuming it`);
  await context.close();
  }
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);

@@ -146,6 +146,9 @@ export class FEAApi {
   cleanupLoginRuns(signal: AbortSignal): Promise<import('./contracts').CleanedAnalysisRun[]> {
     return this.post('/api/v1/auth/analysis-cleanup', {}, { signal });
   }
+  cleanupModelRuns(project: string, model: string, signal: AbortSignal): Promise<import('./contracts').CleanedAnalysisRun[]> {
+    return this.post(this.root(project) + `/models/${encodeURIComponent(model)}/analysis-recovery`, {}, { signal });
+  }
   root(project: string): string { return `/api/v1/projects/${encodeURIComponent(project)}`; }
   async runtimeStatus(signal?:AbortSignal):Promise<RuntimeReadiness>{
     const controller=new AbortController(),abort=()=>controller.abort(signal?.reason);

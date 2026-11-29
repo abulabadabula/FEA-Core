@@ -91,7 +91,7 @@ class RunService:
             state = work.runs.get(run, lock=True)
             if state["error_code"] in {LOGIN_CLEANUP_PENDING, LOGIN_CLEANED}:
                 if code is None:
-                    raise BackendError(LOGIN_CLEANED, "This run was stopped at sign-in")
+                    raise BackendError(LOGIN_CLEANED, "This interrupted run was cleared")
                 return
             work.runs.pause(run, code)
             work.commit()

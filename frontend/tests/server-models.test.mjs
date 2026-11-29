@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FEAApi } from '../src/lib/backend/api.ts';
-import { backupLocalWorkspace, checkServerModels, checkServerBranches, checkServerRevision } from '../src/lib/backend/serverModels.ts';
+import { checkModelRecovery, backupLocalWorkspace, checkServerModels, checkServerBranches, checkServerRevision } from '../src/lib/backend/serverModels.ts';
 
 async function saved(dimension = 3) {
   const project = crypto.randomUUID(), model = { model_id: crypto.randomUUID(), project_id: project, dimension, name: 'Saved model' };
@@ -66,4 +66,23 @@ test('model discovery uses bounded authenticated GET only; subsequent save keeps
     assert.ok(calls.slice(2).every(c => c.path.includes(`/branches/${f.branch.branch_id}/`)));
     assert.ok(calls.every(c => !c.path.includes('analysis-jobs')));
   } finally { globalThis.fetch = oldFetch; }
+});
+
+
+test('model recovery uses a scoped authenticated POST and rejects foreign receipts', async t => {
+  const f = await saved();
+  const model = f.model.model_id;
+  const receipt = { project_id: f.project, model_id: model, run_id: crypto.randomUUID(),
+    job_ids: [crypto.randomUUID()] };
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    calls.push({ path: new URL(url).pathname, method: options.method, token: options.headers.get('Authorization') });
+    return new Response(JSON.stringify([receipt]));
+  });
+  const api = new FEAApi('http://127.0.0.1:1', () => 'local-fixture-token');
+  const cleaned = await api.cleanupModelRuns(f.project, model, new AbortController().signal);
+  assert.deepEqual(calls, [{ path: `/api/v1/projects/${f.project}/models/${model}/analysis-recovery`,
+    method: 'POST', token: 'Bearer local-fixture-token' }]);
+  assert.deepEqual(checkModelRecovery(cleaned, f.project, model), [receipt]);
+  assert.throws(() => checkModelRecovery(cleaned, f.project, crypto.randomUUID()), /MODEL_BINDING_INVALID/);
 });

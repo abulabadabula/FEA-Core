@@ -11,7 +11,7 @@ import { useStaticBatch } from './useStaticBatch';
 import { apiOrigin } from '@/lib/backend/config';
 import type { AnalysisStep } from './useAnalysisDialog';
 import { validateBatchJob } from '@/lib/backend/staticBatch';
-import type { LoadedServerModel } from '@/lib/backend/serverModels';
+import { checkModelRecovery, type LoadedServerModel } from '@/lib/backend/serverModels';
 import { useAnalysisDialog } from './useAnalysisDialog';
 import { selfWeightGravityIssue } from './gravity';
 import { useDirectHistory } from './useDirectHistory';
@@ -118,6 +118,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const operating = useRef(false);
   useEffect(()=>{runRequest.current=null;operating.current=false;setBusy(false);setRunActive(false);setRunStage('Ready');progressSeen.current.clear();},[analysisScope]);
   const workspaceRestoreEpoch = useRef(0);
+  const [modelInspectionEpoch, inspectModelAgain] = useState(0);
   const discoveredResults = useRef<{scope:string; model:string; available:ModelResultState['available']}>({scope:'',model:'',available:[]});
   const [watchEpoch, setWatchEpoch] = useState(0);
   const { dialog, open, openAnalysis, openTasks, openResults: showResults, postprocessing, exitResults, setOpen } = useAnalysisDialog(!!session.submissionKey);
@@ -232,9 +233,9 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       const terminal = ['succeeded', 'failed', 'cancelled'].includes(initial.state) ? initial : await watchJob(api, project, id, {
         pollOnly: profile === 'cloud',
         after: current.current.sequence, signal: controller.signal,
-        onEvent: event => { if (!controller.signal.aborted) setSignal({ state: event.state, phase: event.phase ?? null }); },
-        onSequence: sequence => { if (!controller.signal.aborted) commit({ sequence }); },
-        onStatus: value => { if (!controller.signal.aborted) setJob(value); },
+        onEvent: event => { if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) setSignal({ state: event.state, phase: event.phase ?? null }); },
+        onSequence: sequence => { if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) commit({ sequence }); },
+        onStatus: value => { if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) setJob(value); },
       });
       if (terminal.state === 'succeeded') {
         const discovered = discoveredResults.current;
@@ -594,7 +595,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const sameModel = !!boundModel && (revision?.metadata.model_id === boundModel || jobRevision?.metadata.model_id === boundModel);
   const started = identityReady && sameModel && (!!session.submissionKey || !!session.jobId || !!batch.batch?.serverPending || !!batch.batch?.entries.some(e => e.attempted && e.state !== 'rejected'));
   const unresolved = busy || batch.active || !batch.replaceable || !!(session.submissionKey && !session.jobId) || !!(session.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state)));
-  const modelLock = useModelLock({ api, project, model: boundModel, scope: analysisScope, cloud: profile === 'cloud', revision: session.revisionId ?? undefined, started, unresolved, preparing: runActive,
+  const modelLock = useModelLock({ api, project, model: boundModel, scope: analysisScope, cloud: profile === 'cloud', revision: session.revisionId ?? undefined, inspectionEpoch: modelInspectionEpoch, started, unresolved, preparing: runActive,
     resultAvailable: identityReady && !!(overview || modalOverview),
     assertCanUnlock: () => {
       if (boundModel && jobRevision?.metadata.model_id && jobRevision.metadata.model_id !== boundModel) throw new APIError('OPEN_MATCHING_MODEL_TO_UNLOCK');
@@ -631,16 +632,36 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     }
     showResults();
   };
-  function assertServerModelLoadAvailable() {
-    if (modelLock.busy) throw new APIError('MODEL_OPERATION_ACTIVE');
-    if (operating.current || batch.active) throw new APIError('MODEL_OPERATION_ACTIVE');
-    if (current.current.submissionKey && !current.current.jobId || current.current.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state))) throw new APIError('RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL');
+  function assertNoModelOperation() {
+    if (modelLock.busy || operating.current || batch.active) throw new APIError('MODEL_OPERATION_ACTIVE');
   }
   async function restoreServerModel(loaded: LoadedServerModel, signal: AbortSignal, backup: () => void) {
-    assertServerModelLoadAvailable();
+    assertNoModelOperation();
+    const model = loaded.binding.model.model_id;
     if (loaded.binding.model.project_id !== project || loaded.binding.model.dimension !== dimension || loaded.revision.metadata.revision_id !== loaded.binding.branch.head_revision_id) throw new APIError('API_MODEL_BINDING_INVALID');
-    await batch.clearFinished({ signal, backup: () => { assertServerModelLoadAvailable(); backup(); } });
+    const cleaned = profile === 'cloud' ? checkModelRecovery(await api.cleanupModelRuns(project, model, signal), project, model) : [];
     signal.throwIfAborted();
+    const cleanedRuns = new Set(cleaned.map(run => run.run_id));
+    const cleanedJobs = new Set(cleaned.flatMap(run => run.job_ids));
+    await batch.clearFinished({ signal, cleanedRuns, backup: () => {
+      assertNoModelOperation();
+      const saved = read(key);
+      const task = current.current.jobId;
+      const confirmed = !!task && current.current.binding?.model.model_id === model && cleanedJobs.has(task);
+      if ((saved.submissionKey && !saved.jobId) || (saved.jobId && saved.jobId !== task)
+        || (current.current.submissionKey && !task) || (task && !confirmed && (job?.job_id !== task
+          || !['succeeded', 'failed', 'cancelled'].includes(job.state)))) {
+        throw new APIError('RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL');
+      }
+      backup();
+      if (cleaned.length) {
+        const lockKey = `fea-model-lock/1:${analysisScope}:${model}`;
+        const lock = JSON.parse(localStorage.getItem(lockKey) ?? 'null');
+        if (lock?.locked && !lock.manual && !lock.invalidating) localStorage.removeItem(lockKey);
+      }
+    } });
+    signal.throwIfAborted();
+    inspectModelAgain(epoch => epoch + 1);
     setLogState({scope:analysisScope,entries:[]});progressSeen.current.clear();setRunStage('Ready');
     // Preserve the existing branch and its optimistic concurrency ETag for saves.
     commit({ ...empty(), binding: loaded.binding, revisionId: loaded.revision.metadata.revision_id });

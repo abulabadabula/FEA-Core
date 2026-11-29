@@ -53,13 +53,16 @@ export function StaticBatchControls({ analysis: a, ids, engine, prescribed, bloc
       <p className="text-xs text-muted-foreground">{batch.serverManaged ? 'The server starts the next task after success and resource release. Closing this page pauses observation; the submitted run continues. Quota failures pause remaining tasks.' : 'All tasks use the same saved revision. The next case starts after success. Quota failures pause remaining tasks.'}</p>
       <ul className="space-y-2">{batch.entries.map(entry => <li key={entry.key} className="flex flex-wrap items-center gap-2 rounded border p-2">
         <span>{entry.caseId} � {entry.kind??'linear_static'}</span><span className="text-muted-foreground">{entry.state}</span>
-        {entry.state === 'succeeded' && entry.jobId && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.selectJob(entry.jobId!, true)}>View case result</Button>}
+        {entry.jobId && (entry.state === 'succeeded'
+          ? <Button size="sm" variant="outline" disabled={a.busy} onClick={() => a.selectJob(entry.jobId!, true)}>View case result</Button>
+          : <Button size="sm" variant="outline" disabled={a.busy} onClick={() => { a.openTasks(); void a.selectJob(entry.jobId!); }}>View task status</Button>)}
       </li>)}</ul>
       {changed && <p className="text-amber-800">Selection changed. A fresh review is required for new submissions. An uncertain existing task can still be resolved using its original request.</p>}
       <details className="text-xs text-muted-foreground"><summary>Saved revision and plans</summary><p className="break-all">{batch.revisionId}</p>{batch.entries.map(e => <p key={e.key} className="break-all">{e.caseId} · {e.planId} · valid until {new Date(e.expiresAt).toLocaleTimeString()}</p>)}</details>
       <div className="flex flex-wrap gap-2">
         {controller.active ? <Button size="sm" variant="outline" onClick={controller.pause}>{batch.serverManaged ? 'Stop following run' : 'Pause batch'}</Button> : batch.status !== 'completed' && <Button size="sm" disabled={a.busy || stopped || ((!unresolved && !batch.serverManaged) && (blocked || changed || !!controller.error))}
           onClick={() => controller.start(choice)}>{unresolved && (blocked || changed) ? 'Resolve current task only' : batch.entries.some(e => e.attempted) ? 'Resume saved batch' : `Start sequential batch (${batch.entries.length} ${batch.entries.length === 1 ? 'job' : 'jobs'})`}</Button>}
+        {batch.serverManaged && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => void controller.refreshStatus()}>Refresh saved run status</Button>}
         <Button size="sm" variant="outline" disabled={a.busy || !controller.replaceable} onClick={controller.clear}>Clear batch list</Button>
         {batch.serverPending && !controller.active && <Button size="sm" variant="outline" disabled={a.busy} onClick={() => void controller.stopRemaining()}>Pause remaining tasks on server</Button>}
       </div>
