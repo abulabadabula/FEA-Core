@@ -113,6 +113,9 @@ async def solve(message: Message[Notification]) -> None:
             consume, Settings(), notification.job_id, notification.generation, delivery
         )
     except BackendError as exc:
+        if exc.code == "CLOUD_HANDOFF_HELD":
+            # Preserve the original message beyond the durable 180-second orphan hold.
+            raise RetryAfter(185, reason=exc.code) from None
         # Permanent policy/quota/stale errors are acknowledged, never retried forever.
         if exc.code not in {
             "CLOUD_ANALYSIS_PAUSED",
