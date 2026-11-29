@@ -31,11 +31,17 @@ try {
     const page = await context.newPage(); debugPage = page; page.setDefaultTimeout(30000); page.on('pageerror', error => errors.push(error.message));
     await page.goto(origin + `/editor/00000000-0000-4000-8000-000000000001?dimension=${dimension}`, { waitUntil: 'domcontentloaded', timeout: 60000 });
     await page.getByRole('button', { name: 'Postprocessing', exact: true }).click();
+    const runTab = page.getByRole('tab', { name: 'Run information', exact: true });
+    const outputTab = page.getByRole('tab', { name: 'Result Output', exact: true });
+    const reportTab = page.getByRole('tab', { name: 'Report', exact: true });
+    const calculator = page.getByRole('combobox', { name: 'Calculated case', exact: true });
+    assert.equal(await runTab.getAttribute('aria-selected'), 'true');
+    await outputTab.click();
     await page.getByText('All completed static cases loaded · 3 cases', { exact: true }).waitFor();
     const tree=page.getByRole('tree',{name:'Analysis results',exact:true});
     const left=page.getByRole('complementary',{name:'Result details',exact:true});
     const right=page.getByRole('complementary',{name:'Result directory',exact:true});
-    for(const category of ['Load cases','Nodes','Members','Supports'])await tree.getByRole('treeitem',{name:category,exact:true}).waitFor();
+    for(const category of ['Joint output','Member output','Supports'])await tree.getByRole('treeitem',{name:category,exact:true}).waitFor();
     if(dimension===3)await tree.getByRole('treeitem',{name:'Areas / shells',exact:true}).waitFor();
     await tree.getByRole('treeitem',{name:'Member forces',exact:true}).click();
     await left.getByRole('heading',{name:'Member forces',exact:true}).waitFor();
@@ -43,12 +49,25 @@ try {
     await page.locator('[data-result-sample][data-field="member_force"][data-entity="frame:1"]').first().waitFor();
     assert.equal(await left.getByRole('article').count()>0,true);
     assert.equal(await right.getByRole('article').count(),0,'the tree must not contain result value cards');
+    const fields = new Set(await left.getByRole('article').getByRole('heading').allTextContents());
+    for (let i = 0; fields.size === 1 && i < 10; i++) {
+      await left.getByRole('button', { name: 'Next samples', exact: true }).click();
+      for (const name of await left.getByRole('article').getByRole('heading').allTextContents()) fields.add(name);
+    }
+    assert.ok(fields.has('Member forces') && fields.size > 1, 'the entity inspector includes its other fields');
+    await reportTab.click();
+    const report = page.getByRole('tree', { name: 'Report directory' });
+    await report.getByRole('treeitem', { name: 'Reports', exact: true }).click();
+    await page.getByRole('complementary', { name: 'Report details' }).getByText('Generated reports will appear here.').waitFor();
+    assert.equal(await left.count(), 0);
+    await outputTab.click();
+    await left.getByText(/Member 1/).first().waitFor();
     assert.equal(await page.getByLabel('Result field',{exact:true}).count(),0,'no competing table selector in the left panel');
     checks.push(`${dimension}D tree selects result category/object, left panel shows values, original canvas shows matching samples`);
     const before=await page.evaluate(()=>structuredClone(window.__caseCalls));
     assert.equal(before.downloads.length,3);assert.equal(new Set(before.downloads).size,3);
     for(const number of [2,3,1,2]){
-      await tree.getByRole('treeitem',{name:`case:${number}`,exact:true}).click();
+      await calculator.selectOption({ label: `case:${number} · Static` });
       await page.locator(`[data-result-sample][data-field="member_force"][data-entity="frame:1"][data-case="case:${number}"]`).first().waitFor();
       await left.getByRole('article').first().getByText(new RegExp(`case:${number}`)).waitFor();
       assert.equal(await page.locator('[data-result-sample]').evaluateAll(nodes=>nodes.every(node=>node.dataset.entity==='frame:1')),true);
@@ -88,6 +107,7 @@ try {
     checks.push(`${dimension}D export remains a browser download inside the left panel`);
     await page.getByRole('button', { name: 'Preprocessing', exact: true }).click();
     await page.getByRole('button', { name: 'Postprocessing', exact: true }).click();
+    await outputTab.click();
     await page.getByText('All completed static cases loaded · 3 cases', { exact: true }).waitFor();
     assert.deepEqual(await page.evaluate(() => window.__caseCalls), before, 'reopening postprocessing must retain the same result set');
     checks.push(`${dimension}D retains the result set across preprocessing/postprocessing`);

@@ -29,6 +29,7 @@ export class StaticCaseResults {
     this.records.set(job.job_id, record);
     if (preferred) this.currentJob = job.job_id;
   }
+  metadata(id: string) { return this.records.get(id); }
   cached(id: string) {
     const record = this.records.get(id);
     return record && (!('summary' in record.overview) || this.pool.get(record.overview, record.manifest)) ? record : null;

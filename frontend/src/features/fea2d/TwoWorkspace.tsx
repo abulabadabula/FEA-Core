@@ -314,7 +314,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
           </g>;})}
           </g>
           {post&&analysis.modalViewer.geometry&&<ModalLayer2D viewer={analysis.modalViewer} project={modelToCanvas}/>}
-          {(post?analysis.viewer.scene:null)&&<ResultLayer pixelsPerUnit={(svgRef.current?.clientWidth||view.width)/view.width} scene={analysis.viewer.scene!} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{void analysis.viewer.select(row);}}/>}
+          {(post?analysis.viewer.scene:null)&&<ResultLayer pixelsPerUnit={(svgRef.current?.clientWidth||view.width)/view.width} scene={analysis.viewer.scene!} project={p=>modelToCanvas(p[0],p[1])} probe={analysis.viewer.probe} onProbe={row=>{void analysis.viewer.select(row);if(!leftPanelOpen)dispatch(toggleLeftPanel());}}/>}
           {gridPreview&&<g data-testid="grid-snap-preview" data-model-x={gridTarget!.x} data-model-y={gridTarget!.y} pointerEvents="none" transform={`translate(${gridPreview.x} ${gridPreview.y})`}><circle r="7" fill="#dbeafe" stroke="#2563eb" vectorEffect="non-scaling-stroke"/><path d="M -11 0 H 11 M 0 -11 V 11" stroke="#2563eb" vectorEffect="non-scaling-stroke"/></g>}
           {drawingActive&&<DrawingFeedback points={pending.filter(id=>model.nodes.some(n=>n.id===id)).map(point)} pointer={previewPointer} candidate={candidate} area={tool==='area'} pixelScale={Math.abs(svgRef.current?.getScreenCTM()?.a??1)}/> }
         </svg>

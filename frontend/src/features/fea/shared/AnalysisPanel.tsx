@@ -1,10 +1,8 @@
-import { ModalResultExplorer } from './ModalResultExplorer';
 import { freeModalIssue } from '@/lib/backend/freeModal';
 import { PostprocessingExplorer } from './PostprocessingExplorer';
 import { AnalysisLog } from './AnalysisLog';
-import { BatchCaseSelection, StaticBatchControls, BatchResultLinks } from './StaticBatchControls';
+import { BatchCaseSelection, StaticBatchControls } from './StaticBatchControls';
 import { CaseResultsControls } from './CaseResultsControls';
-import { viewFields } from './useResultViewer';
 import { createPortal } from 'react-dom';
 import { StaticResultTable } from './StaticResultTable';
 import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
@@ -216,12 +214,9 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       {!resultTargets&&a.resultData.data&&<><div hidden={resultMode!=='table'}><StaticResultTable data={a.resultData.data} onProbe={row=>{setResultMode('visualization');void a.viewer.select(row);}}/></div><div hidden={resultMode!=='export'}><ResultExportPanel overview={a.overview} data={a.resultData.data} active={resultMode==='export'}/></div>{a.viewer.scene&&<Button onClick={()=>a.setOpen(false)}>Show on model canvas</Button>}</>}
     </div>}
     </>;
-  if (a.postprocessing && resultTargets && a.modalOverview) return <ModalResultExplorer key={a.modalOverview.result_id} analysis={a} targets={resultTargets}/>;
-  if (a.postprocessing && resultTargets && a.overview) return <PostprocessingExplorer key={a.overview.revision_id} analysis={a} targets={resultTargets}/>;
-  if (a.postprocessing && resultTargets) return <>
-    {resultTargets.left && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result display controls">{a.error&&<p role="alert">{a.error}</p>}{resultContent}</div>,resultTargets.left)}
-    {resultTargets.right && createPortal(<div className="space-y-3 p-3 text-xs" aria-label="Result directory"><h3>Result directory</h3><BatchResultLinks analysis={a}/>{a.oldResult&&<p role="status">Historical result · frozen revision</p>}{a.overview&&<p className="break-all">{a.overview.revision_id}</p>}{a.overview&&<div className="space-y-2">{a.overview.summary.case_ids.map(id=><details key={id} open={a.viewer.settings.caseId===id}><summary>{id}</summary>{(['deformation','diagram','surface'] as const).filter(mode=>viewFields(a.overview,mode).length>0).map(mode=><button key={mode} type="button" className="block w-full rounded border p-2 text-left disabled:opacity-40" onClick={()=>a.viewer.configure({caseId:id,mode})}>{mode==='deformation'?'Deformed shape':mode==='diagram'?'Member response':'Area / shell samples'}</button>)}</details>)}</div>}{a.modalOverview&&<details open><summary>Modal · {a.modalOverview.provenance.summary.case_id}</summary>{a.modalOverview.provenance.summary.modes.map(mode=><button type="button" key={mode.mode_id} className="block w-full rounded border p-2 text-left" onClick={()=>void a.loadModalView(mode.mode_id)}>{mode.mode_id} · {mode.frequency_hz.toPrecision(6)} Hz</button>)}</details>}{taskDirectory}</div>,resultTargets.right)}
-  </>;
+  if (a.postprocessing && resultTargets) {
+    return <PostprocessingExplorer analysis={a} targets={resultTargets} emptyOutput={resultContent} taskDirectory={taskDirectory}/>;
+  }
   return <Dialog open={a.open} onOpenChange={a.setOpen}>
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
       <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">

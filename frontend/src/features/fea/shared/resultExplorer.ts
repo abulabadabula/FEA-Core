@@ -22,7 +22,7 @@ export function indexResultFields(rows: readonly ResultField[]): ResultGroup[] {
     for (const component of row.component_names ?? []) value.components.add(component);
   }
   const groups: ResultGroup[] = [
-    { id: 'nodes', label: 'Nodes', fields: [] }, { id: 'members', label: 'Members', fields: [] },
+    { id: 'nodes', label: 'Joint output', fields: [] }, { id: 'members', label: 'Member output', fields: [] },
     { id: 'surfaces', label: 'Areas / shells', fields: [] }, { id: 'supports', label: 'Supports', fields: [] },
     { id: 'connections', label: 'Connections', fields: [] }, { id: 'other', label: 'Other results', fields: [] },
   ];
@@ -38,4 +38,10 @@ export function resolveResultSelection(groups: ResultGroup[], selection: ResultS
   const field = fields.find(value => value.field === selection.field) ?? fields.find(value => value.field === 'nodal_translation') ?? fields[0];
   if (!field) return null;
   return { field: field.field, component: field.components.includes(selection.component) ? selection.component : field.components[0] ?? '', entity: field.entities.includes(selection.entity) ? selection.entity : '' };
+}
+
+export function rowsForResultSelection(rows: ResultField[], field: string, entity: string, side: 'top' | 'bottom') {
+  const visible = rows.filter(row => (entity ? row.entity_id === entity : row.field === field)
+    && (row.field !== 'shell_surface_stress' || row.surface_side === side));
+  return entity ? visible.sort((a, b) => Number(b.field === field) - Number(a.field === field)) : visible;
 }

@@ -45,6 +45,6 @@ export function useStaticCaseResults(api: FEAApi, project: string, scope: string
     document.addEventListener('visibilitychange', hidden); return () => document.removeEventListener('visibilitychange', hidden);
   }, [manager, cancel]);
   const analyses = manager.collection.options();
-  return { ...state, status: state.manager === manager ? state.status : 'idle', error: state.manager === manager ? state.error : '', pool: manager.collection.pool, modalPool: manager.collection.modalPool, analyses, entries: analyses.filter(entry => entry.kind === 'linear_static'), cached: (id: string) => manager.collection.cached(id), load, cancel,
+  return { ...state, status: state.manager === manager ? state.status : 'idle', error: state.manager === manager ? state.error : '', pool: manager.collection.pool, modalPool: manager.collection.modalPool, analyses, entries: analyses.filter(entry => entry.kind === 'linear_static'), cached: (id: string) => manager.collection.cached(id), metadata: (id: string) => manager.collection.metadata(id), load, cancel,
     seedJobs: (revision: string, jobs: AnalysisJob[]) => { inspection.current = {scope, revision, jobs: jobs.filter(job => job.revision_id === revision)}; } };
 }

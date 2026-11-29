@@ -395,14 +395,14 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     const cached = caseResults.cached(id);
     if (cached) {
-      viewer.hide(); setSlice(null); setModalPage(null);
+      viewer.hide(); modalViewer.hide(); setSlice(null); setModalPage(null);
       commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null });
       setPlan(null); setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
       setOverview('summary' in cached.overview ? cached.overview : null);
       setModalOverview('summary' in cached.overview ? null : cached.overview);
       if (showResults) showResultsDialog(); return;
     }
-    viewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
+    viewer.hide();modalViewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
     const value = await api.job(project, id, signal);
     const batchEntry = showResults ? batch.batch?.entries.find(entry => entry.jobId === id) : undefined;
     if (batchEntry && batch.batch) validateBatchJob(value, batch.batch, batchEntry, project);
