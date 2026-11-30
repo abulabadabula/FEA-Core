@@ -16,6 +16,7 @@ from fea_backend.domain.jobs import (
     QueuePolicy,
 )
 from fea_backend.domain.queries import JobPage, SubmitJobRequest
+from fea_backend.domain.nonlinear_cases import require_linear_case
 from fea_backend.domain.results import PostprocessSettings
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.domain.serialization import digest
@@ -66,6 +67,9 @@ class JobService:
                     uow.commit()
                 return existing  # a committed retry survives plan expiry, after current auth
             frozen = uow.plans.record(request.plan_id)
+            if frozen.plan.request.kind == "linear_static":
+                snapshot = uow.revisions.get(scope, frozen.plan.revision_id)
+                require_linear_case(snapshot.canonical_json, frozen.plan.request.case_ids)
         plan = frozen.plan
         self.plans.require_mesh_available(identity, project_id, plan)
         if plan.plan_hash != request.expected_plan_hash:
@@ -163,6 +167,9 @@ class JobService:
         )
         with self.work(scope) as uow:
             existing = uow.jobs.idempotent(key_hash, request_hash)
+            if existing is None and request.analysis.kind == "linear_static":
+                snapshot = uow.revisions.get(scope, revision_id)
+                require_linear_case(snapshot.canonical_json, request.analysis.case_ids)
         if existing is not None:
             return existing
         # Durable execution always freezes the actual shared normalization implementation.

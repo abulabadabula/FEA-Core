@@ -2,26 +2,47 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseProject } from '../src/features/fea3d/projectStorage.ts';
-import { parsePDeltaSettings, pDeltaCaseIds } from '../src/lib/backend/pdeltaProject.ts';
+import { defaultPDeltaParameters, parsePDeltaSettings, pDeltaCaseIds, pDeltaSettingsForCase } from '../src/lib/backend/pdeltaProject.ts';
 import { buildStaticPlan } from '../src/lib/backend/staticPlan.ts';
 
 const source = () => JSON.parse(readFileSync(new URL('../../backend/examples/clients/cantilever-fea3d.json', import.meta.url), 'utf8'));
 const settings = value => parsePDeltaSettings(JSON.stringify(value));
 
-test('old projects remain compatible; saved settings round-trip with independent snapshots', () => {
+test('legacy project-wide P-Delta settings become independent nonlinear static cases', () => {
   const original = parseProject(JSON.stringify(source()));
   assert.equal(original.model.pDeltaAnalysis, undefined);
   const ids = [...pDeltaCaseIds(original.model)];
   assert.ok(ids.length);
   const next = { ...original, model: { ...original.model, pDeltaAnalysis: settings({ case_ids: ids, load_steps: 7 }) } };
   const restored = parseProject(JSON.stringify(next));
-  assert.deepEqual(restored.model.pDeltaAnalysis, next.model.pDeltaAnalysis);
+  assert.equal(restored.model.pDeltaAnalysis, undefined);
   assert.deepEqual(restored.library, original.library);
-  assert.equal(restored.model.pDeltaAnalysis.max_iterations, 30);
-  restored.model.pDeltaAnalysis.case_ids.pop();
+  assert.deepEqual(restored.model.loadCases.slice(0, original.model.loadCases.length), original.model.loadCases);
+  const nonlinear = restored.model.loadCases.find(item => item.type === 'Nonlinear Static');
+  assert.equal(nonlinear.geometricNonlinearity, 'p_delta');
+  assert.deepEqual(nonlinear.patterns, original.model.loadCases[0].patterns);
+  assert.deepEqual(nonlinear.pDelta, {...defaultPDeltaParameters, load_steps: 7});
+  assert.deepEqual(parseProject(JSON.stringify(restored)).model, restored.model);
   assert.deepEqual(next.model.pDeltaAnalysis.case_ids, ids);
   assert.equal(original.model.pDeltaAnalysis, undefined);
   assert.equal(parseProject(JSON.stringify(original)).model.pDeltaAnalysis, undefined);
+});
+
+test('saved nonlinear cases bind their own controls and cannot enter linear combinations', () => {
+  const fixture = source();
+  const pattern = fixture.model.patterns[0].id;
+  fixture.model.loadCases.push({ id: 20, name: 'Wind P-Delta', type: 'Nonlinear Static',
+    patterns: [{patternId: pattern, factor: 1.2}], geometricNonlinearity: 'p_delta',
+    pDelta: {...defaultPDeltaParameters, load_steps: 9} });
+  const result = parseProject(JSON.stringify(fixture));
+  const selected = result.model.loadCases.find(item => item.id === 20);
+  assert.equal(pDeltaSettingsForCase('case:20', selected.pDelta).load_steps, 9);
+  assert.equal(pDeltaCaseIds(result.model).has('case:20'), false);
+  fixture.model.combinations = [{ id: 8, name: 'Invalid', method: 'Linear Add', cases: [{caseId: 20, factor: 1}] }];
+  assert.throws(() => parseProject(JSON.stringify(fixture)), /load combination/);
+  fixture.model.combinations = [];
+  fixture.model.loadCases.find(item => item.id === 20).pDelta.load_steps = 0;
+  assert.throws(() => parseProject(JSON.stringify(fixture)), /PDELTA/);
 });
 
 test('case choices exclude modal cases, envelopes and combinations containing modal cases', () => {

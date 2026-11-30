@@ -183,12 +183,11 @@ def test_pdelta_approval_reservation_and_verified_publication(
 def test_pdelta_release_and_rollback_preserve_approval_and_usage(
     spatial_cloud, spatial_schema, admin_engine,
 ):
-    import json
+    import re
 
     script, _ = spatial_schema
-    deploy = Path(__file__).resolve().parents[3] / "deploy"
     previous = "9957d5ee2a14b5b813eeb0725d2ffc3ffe1b1c43736c24508047776406751022"
-    current = json.loads((deploy.parent / "runtime/release.json").read_bytes())["sha256"]
+    current = re.search(r"approved_pdelta_sha256='([0-9a-f]{64})'", script("cloud-pdelta-resume.sql"))[1]
     with admin_engine.begin() as connection:
         connection.exec_driver_sql(script("cloud-pdelta.sql"), execution_options={"no_parameters": True})
         connection.execute(text("""
@@ -226,3 +225,43 @@ def test_pdelta_release_and_rollback_preserve_approval_and_usage(
             status = tuple(connection.execute(query).one())
             assert status[:3] == expected
             assert status[3:] == baseline[3:]
+
+
+def test_saved_nonlinear_case_cannot_run_as_linear_or_use_different_controls(spatial_cloud, pipeline):
+    import json
+
+    from fea_backend.domain.queries import SubmitJobRequest
+
+    service, _ = spatial_cloud
+    models, identity, scope = pipeline[0], pipeline[2][0], pipeline[3][0]
+    project = scope.project_id
+    examples = Path(__file__).resolve().parents[3] / "examples"
+    workspace = json.loads((examples / "clients/cantilever-fea3d.json").read_bytes())
+    selected = workspace["model"]["loadCases"][0]
+    selected.update(type="Nonlinear Static", geometricNonlinearity="p_delta", pDelta={"load_steps": 7})
+    created = models.create(identity, project, "Nonlinear case fixture", 3)
+    source = json.dumps(workspace).encode()
+    draft = models.save_draft(identity, project, created.branch.branch_id, source, "frontend-fea3d-workspace-v1", None)
+    published = models.publish(identity, project, created.branch.branch_id, draft.draft.draft_id,
+        source, "frontend-fea3d-workspace-v1", None, if_match=created.etag, draft_etag=draft.etag).revision
+    with service.work(scope) as uow:
+        snapshot = uow.revisions.get(scope, published.revision_id)
+    canonical = json.loads(snapshot.canonical_json)["model"]
+    preview = static_context("native-connected-3d", canonical).plan
+    request = PlanInput(analysis=preview.request, settings=preview.execution.settings)
+    plan = service.plans.create(identity, project, published.revision_id, request).plan
+    execution = SubmitJobRequest(plan_id=plan.plan_id, expected_plan_hash=plan.plan_hash)
+    with pytest.raises(BackendError) as caught:
+        service.submit_plan(identity, project, execution, "nonlinear-linear-refused")
+    assert caught.value.code == "NONLINEAR_CASE_REQUIRES_TYPED_JOB"
+
+    artifacts = ArtifactService(service.authorization, service.work, lambda: None)
+    pdelta = PDeltaService(service, artifacts)
+    case_id = f"case:{selected['id']}"
+    settings = PDeltaSettings(case_ids=(case_id,), load_steps=7)
+    body = PDeltaRequest(settings=settings, wall_time_seconds=30, memory_mib=512)
+    valid = pdelta.review(identity, project, plan.plan_id, body)
+    assert valid.task is not None and valid.task.settings.load_steps == 7
+    modified = body.model_copy(update={"settings": settings.model_copy(update={"load_steps": 8})})
+    refused = pdelta.review(identity, project, plan.plan_id, modified)
+    assert refused.task is None and refused.issues[0].code == "PDELTA_CASE_SETTINGS_CHANGED"

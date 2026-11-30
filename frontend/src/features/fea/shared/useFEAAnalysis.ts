@@ -1,5 +1,7 @@
 import { staticBatchChoice } from '@/lib/backend/staticBatch';
 import { freeModalIssue } from '@/lib/backend/freeModal';
+import { freePDeltaIssue } from '@/lib/backend/pdeltaProject';
+import { canonical } from './modalView';
 import { toast } from 'sonner';
 import { checkSavedSnapshot } from '@/lib/backend/snapshot';
 import type { AnalysisLogEntry } from './AnalysisLog';
@@ -33,7 +35,7 @@ import { buildModalPlan, modalChoice } from '@/lib/backend/modalPlan';
 import { loadAnalysisResult } from '@/lib/backend/analysisResult';
 import { resolveSpectrumHistory } from '@/lib/backend/spectrumHistory';
 import { resolveWaitingHistory } from '@/lib/backend/spectrumWaiting';
-import type { ModalInput, ModalOverview, ModalShapePage } from '@/lib/backend/contracts';
+import type { ModalInput, ModalOverview, ModalShapePage, PDeltaSettings } from '@/lib/backend/contracts';
 import { useModalViewer } from './useModalViewer';
 import { useResultViewer } from './useResultViewer';
 import type { PrescribedDisplacement } from '@/lib/backend/contracts';
@@ -128,7 +130,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const modalMass = useModalMass(api, project, key, session.jobId, modalOverview, source, modalViewer.hide);
   const spectrum = useSpectrum(api, project, key, source, modalOverview, revision, session.spectrumJobId ?? null);
   const modalHistory = useHistory(api, project, key, source, modalOverview, revision);
-  const pdelta = usePDelta(api, project, key, source, plan);
+  const pdelta = usePDelta(api, project, key, source);
   const axial = useAxial(api, project, key, source, plan);
   const materialStatic = useMaterialStatic(api, project, key, source, plan);
   const directHistory = useDirectHistory(api, project, key, source, plan);
@@ -560,21 +562,103 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const p=value.plan;
     appendLog('Plan','Analysis plan accepted by the server.',`Cases: ${p.request.case_ids.join(', ')}\nEngine: ${p.solver.engine} ${p.solver.engine_version}\nEffective limits: ${p.execution?.budgets.wall_time_seconds}s · ${p.execution?.budgets.memory_mib} MiB · ${p.execution?.budgets.max_dofs} DOFs\nOutputs: ${p.request.output_fields.join(', ')}\nParameters: ${JSON.stringify(p.execution?.settings??{})}\nPlan: ${p.plan_id}\nHash: ${p.plan_hash}\nExpires: ${value.expires_at}`);
   }
-  async function runAnalysis(options:{ids:string[];engine:string;prescribed:PrescribedDisplacement[];checks:{message:string;severity?:'error'|'warning'}[];modal?:ModalInput}) {
+  async function runNonlinearCase(settings: Required<PDeltaSettings>, signal: AbortSignal, assertScope: () => void) {
+    const caseId = settings.case_ids[0];
+    const frozen = await saveInput(signal);
+    assertScope();
+    const deployed = await api.capabilities(project, signal);
+    assertScope();
+    setCapabilities(deployed);
+    const { mesh, published } = await prepareRunMesh(frozen, signal, true);
+    assertScope();
+    const request = buildStaticPlan(mesh?.generation?.generated_model ?? frozen.canonical_model, deployed, caseId, '', [], true);
+    if (published && mesh) {
+      if (mesh.compiler_settings.constraint_policy !== 'spatial_rigid_3d') {
+        throw new APIError('PDELTA_SPATIAL_MESH_SCOPE_REQUIRED');
+      }
+      request.settings = { ...request.settings, mesh: { artifact_id: published.artifact.artifact_id, mesh_hash: published.mesh_hash },
+        compiler: mesh.compiler_settings };
+    }
+    setRunStage('Reviewing nonlinear case');
+    await pace(true, signal);
+    const reviewed = await api.plan(project, frozen.metadata.revision_id, request, signal);
+    assertScope();
+    const plan = reviewed.plan;
+    if (plan.revision_id !== frozen.metadata.revision_id || plan.revision_hash !== frozen.metadata.content_hash ||
+        plan.request.kind !== 'linear_static' || plan.request.case_ids.length !== 1 || plan.request.case_ids[0] !== caseId || !plan.execution) {
+      throw new APIError('PLAN_INPUT_BINDING_INVALID');
+    }
+    logPlan(reviewed);
+    const {wall_time_seconds, memory_mib} = plan.execution.budgets;
+    if (typeof wall_time_seconds !== 'number' || typeof memory_mib !== 'number') {
+      throw new APIError('PLAN_INPUT_BINDING_INVALID');
+    }
+    const body = {
+      settings,
+      wall_time_seconds: Math.min(30, wall_time_seconds),
+      memory_mib: Math.min(profile === 'cloud' ? 512 : 256, memory_mib),
+    };
+    await pace(true, signal);
+    const review = await api.reviewPDelta(project, plan.plan_id, body, signal);
+    assertScope();
+    if (review.issues?.some(issue => issue.severity === 'error') || !review.task || !review.review_hash) {
+      throw new APIError('PDELTA_REVIEW_CONFLICT', 422, undefined,
+        (review.issues ?? []).map(issue => ({ ...issue, pointer: issue.pointer ?? '' })));
+    }
+    const task = review.task;
+    if (task.source_plan_id !== plan.plan_id || task.source_plan_hash !== plan.plan_hash ||
+        task.revision_id !== plan.revision_id || task.compiled_hash !== plan.execution.compiled_hash ||
+        canonical(task.settings) !== canonical(settings) || task.wall_time_seconds !== body.wall_time_seconds ||
+        task.memory_mib !== body.memory_mib) {
+      throw new APIError('PDELTA_REVIEW_BINDING_INVALID');
+    }
+    setRunStage('Submitting nonlinear case');
+    await pace(true, signal);
+    const initial = await pdelta.start({task, expected_review_hash: review.review_hash}, signal);
+    assertScope();
+    const id = initial.job.job_id;
+    setRunStage('Following nonlinear task');
+    appendLog('Task', `${caseId}: ${initial.job.state}`, `Job: ${id}`);
+    const terminal = ['succeeded', 'failed', 'cancelled'].includes(initial.job.state) ? initial.job
+      : await watchJob(api, project, id, {
+          pollOnly: profile === 'cloud', after: 0, signal,
+          onEvent: event => appendLog('Task', `${caseId}: ${event.state}`, event.phase ?? ''),
+          onSequence: () => {},
+          onStatus: value => setRunStage(`Nonlinear case · ${value.phase ?? value.state}`),
+        });
+    assertScope();
+    await pdelta.refresh(id);
+    assertScope();
+    setRunStage(terminal.state === 'succeeded' ? 'Completed' : 'Stopped');
+    appendLog('Task', `${caseId}: ${terminal.state}`, terminal.error_code ?? '');
+  }
+
+  async function runAnalysis(options:{ids:string[];engine:string;prescribed:PrescribedDisplacement[];checks:{message:string;severity?:'error'|'warning'}[];modal?:ModalInput;pdelta?:Required<PDeltaSettings>}) {
     if(runRequest.current || operating.current || batch.active)return;
     const scope=analysisScope, text=sourceRef.current;
     const assertScope=()=>{lifetime.current.signal.throwIfAborted();if(logScope.current!==scope)throw new APIError('ANALYSIS_IDENTITY_CHANGED');if(sourceRef.current!==text)throw new APIError('SAVE_CURRENT_EDITS_FIRST');};
     const token={};runRequest.current=token;
     try {
       modelLock.assertEditable();batch.assertFinished();
+      if (pdelta.hasUncertainSubmission) throw new APIError('PDELTA_PENDING_REQUIRES_RECOVERY');
       if(options.modal&&profile==='cloud'&&freeModalIssue(options.modal))throw new APIError('CLOUD_MODAL_LIMIT');
       if(current.current.submissionKey&&!current.current.jobId || current.current.jobId&&(!job||!['succeeded','failed','cancelled'].includes(job.state)))throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
       setRunActive(true);setRunStage('Checking model');setError('');setIssues([]);progressSeen.current.clear();
-      appendLog('Run','Run Analysis requested.',`Selected cases: ${[...options.ids,...(options.modal?[options.modal.case_id]:[])].join(', ')} - ${options.ids.length+(options.modal?1:0)} independent submission(s)`);
+      appendLog('Run','Run Analysis requested.',`Selected cases: ${[...options.ids,...(options.modal?[options.modal.case_id]:[]), ...(options.pdelta?.case_ids ?? [])].join(', ')}`);
       for(const issue of options.checks)appendLog('Model check',issue.message,'',issue.severity??'warning');
       if(options.checks.some(issue=>issue.severity==='error'))throw new APIError('MODEL_CHECK_FAILED');
       commit({jobId:null,planId:null,submissionKey:null,sequence:0});setJob(null);setJobRevision(null);setOverview(null);setModalOverview(null);setManifest(null);setPlan(null);clearSlice();
       appendLog('Model check','Local checks passed. Solver support is checked in the plan; stability is evaluated during the solve.');
+      if (options.pdelta) {
+        if (dimension !== 3 || options.ids.length || options.modal || options.pdelta.case_ids.length !== 1) {
+          throw new APIError('BATCH_CASE_SELECTION_INVALID');
+        }
+        if (profile === 'cloud' && (!freeBudget?.pdelta || freePDeltaIssue(options.pdelta))) {
+          throw new APIError('CLOUD_PLAN_UNSUPPORTED');
+        }
+        await runNonlinearCase(options.pdelta, lifetime.current.signal, assertScope);
+        return;
+      }
       if(options.ids.length+(options.modal?1:0)<1||options.ids.length+(options.modal?1:0)>5||new Set([...options.ids,...(options.modal?[options.modal.case_id]:[])]).size!==options.ids.length+(options.modal?1:0))throw new APIError('BATCH_CASE_SELECTION_INVALID');
       const ids = [...options.ids, ...(options.modal ? [options.modal.case_id] : [])];
       const choice = staticBatchChoice(ids, options.engine, options.prescribed, options.modal);
@@ -696,6 +780,6 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     },
     restoreServerModel, issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
-    save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => { setError(''); setIssues([]); setWatchEpoch(epoch => epoch + 1); } };
+    save, review, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => { setError(''); setIssues([]); setWatchEpoch(epoch => epoch + 1); } };
 }
 export type FEAAnalysis = ReturnType<typeof useFEAAnalysis>;

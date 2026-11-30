@@ -1,9 +1,15 @@
+import { pDeltaSettingsForCase, type PDeltaParameters } from '../../lib/backend/pdeltaProject.ts';
+
 export type PatternFactor = { patternId: number; factor: number };
 export type MassSource = { id: number; name: string; elementSelfMass: boolean; fromLoads: boolean; gravity: number; patterns: PatternFactor[] };
 export type DynamicFunction = { id: number; name: string; type: 'Response Spectrum' | 'Time History'; damping: number; points: [number, number][] };
 export type Excitation = { direction: 'UX' | 'UY' | 'UZ'; functionId: number; scale: number };
 export type LoadCase = { id: number; name: string } & (
   { type: 'Linear Static'; patterns: PatternFactor[] } |
+  { type: 'Nonlinear Static'; patterns: PatternFactor[] } & (
+    { geometricNonlinearity: 'none'; pDelta?: never } |
+    { geometricNonlinearity: 'p_delta'; pDelta: PDeltaParameters }
+  ) |
   { type: 'Modal'; massSourceId: number; modes: number; method: 'Eigen' } |
   { type: 'Response Spectrum'; modalCaseId: number; damping: number; modalCombination: 'CQC' | 'SRSS'; directionCombination: 'SRSS' | 'ABS'; excitations: Excitation[] } |
   { type: 'Linear Modal Time History'; modalCaseId: number; damping: number; timeStep: number; steps: number; excitations: Excitation[] }
@@ -44,7 +50,15 @@ export function validateAnalysisDefinitions(model: AnalysisDefinitions & { patte
   }
   for (const item of model.loadCases) {
     if (item.type==='Linear Static') factors(item.patterns);
-    else if (item.type==='Modal') {
+    else if (item.type === 'Nonlinear Static') {
+      factors(item.patterns);
+      if (item.geometricNonlinearity === 'p_delta') {
+        if (!item.pDelta || Object.keys(item.pDelta).length !== 5) fail('Complete the P-Delta solution controls.');
+        pDeltaSettingsForCase(`case:${item.id}`, item.pDelta);
+      } else if (item.geometricNonlinearity !== 'none' || item.pDelta !== undefined) {
+        fail('Choose an available geometric nonlinearity option.');
+      }
+    } else if (item.type==='Modal') {
       if (item.method!=='Eigen'||!model.massSources.some(s=>s.id===item.massSourceId)||!Number.isSafeInteger(item.modes)||item.modes<1) fail('Modal cases require a mass source and a positive integer mode count.');
     } else if (item.type==='Response Spectrum'||item.type==='Linear Modal Time History') {
       if (!model.loadCases.some(c=>c.id===item.modalCaseId&&c.type==='Modal')) fail('Dynamic cases require an existing modal case.');

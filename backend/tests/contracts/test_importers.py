@@ -277,3 +277,31 @@ def test_pdelta_project_rejects_invalid_settings(settings):
     result = imported(value)
     assert result.canonical_model is None
     assert any(i.pointer.startswith("/model/pDeltaAnalysis") for i in result.issues)
+
+
+def test_nonlinear_workspace_cases_keep_distinct_saved_solution_controls():
+    value = json.loads(source("fea3d-frame.json"))
+    model = value.get("model", value)
+    model["loadCases"] = [
+        {"id": 10, "name": "Gravity second order", "type": "Nonlinear Static",
+         "patterns": [{"patternId": model["patterns"][0]["id"], "factor": 1.2}],
+         "geometricNonlinearity": "p_delta", "pDelta": {"load_steps": 7}},
+        {"id": 11, "name": "Material only", "type": "Nonlinear Static",
+         "patterns": [{"patternId": model["patterns"][0]["id"], "factor": 1}],
+         "geometricNonlinearity": "none"},
+    ]
+    model["combinations"] = []
+    result = imported(value)
+    assert result.canonical_model is not None, result.issues
+    cases = result.canonical_model.metadata["nonlinear_static_cases"]
+    assert cases["case:10"]["p_delta"]["case_ids"] == ["case:10"]
+    assert cases["case:10"]["p_delta"]["load_steps"] == 7
+    assert cases["case:11"] == {"geometric_nonlinearity": "none"}
+    assert result.canonical_model.load_cases[0].patterns[0].factor == 1.2
+
+    model["combinations"] = [
+        {"id": 8, "name": "Invalid", "method": "Linear Add", "cases": [{"caseId": 10, "factor": 1}]}
+    ]
+    result = imported(value)
+    assert result.canonical_model is None
+    assert any("solved independently" in issue.message for issue in result.issues)

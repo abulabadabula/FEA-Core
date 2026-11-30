@@ -6,13 +6,13 @@ import { CaseResultsControls } from './CaseResultsControls';
 import { createPortal } from 'react-dom';
 import { StaticResultTable } from './StaticResultTable';
 import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
-import { ProjectPDeltaDefinition } from './ProjectPDeltaDefinition';
+import { freePDeltaIssue } from '@/lib/backend/pdeltaProject';
 import { DirectHistoryControls, ProjectDirectDefinition } from './DirectHistoryControls';
 import type { DirectHistoryDefinition } from '@/lib/backend/contracts';
 import type { LayerShellTarget } from '@/lib/backend/materialStaticProject';
 import { MaterialStaticControls, ProjectMaterialStaticDefinition } from './MaterialStaticControls';
 import { SpectrumWaitingControls } from './SpectrumWaitingControls';
-import { PDeltaControls } from './PDeltaControls';
+import { PDeltaControls, PDeltaFailureDetails } from './PDeltaControls';
 import { AxialControls } from './AxialControls';
 import { ProjectSpectrumDefinitions, ProjectHistoryDefinitions, ProjectUnilateralDefinition } from './ProjectSpectrumDefinitions';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -60,7 +60,7 @@ function resultDownloadMessage(code: string) {
 const EMPTY_SPECTRA: SpectrumSettings[] = [];
 const EMPTY_HISTORIES: ModalHistorySettings[] = [];
 
-export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modelCheckItems = [], inputCases, inputSupports, modalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, pDeltaAnalysis, applyPDeltaAnalysis, sourceStaticCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null;onSelect?:()=>void}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; modelCheckItems?:{message:string;severity?:'error'|'warning'}[]; inputCases?:{id:string;kind:string}[]; inputSupports?:import('@/lib/backend/contracts').CanonicalModel['supports']; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; pDeltaAnalysis?: PDeltaSettings; applyPDeltaAnalysis?: (value: PDeltaSettings | undefined) => void; sourceStaticCases?: string[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
+export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, applyGravity, openLoadCases, meshEditor, modelChecks, modelCheckItems = [], inputCases, inputSupports, modalInput, spectrumDefinitions = EMPTY_SPECTRA, applySpectrumDefinitions, historyDefinitions = EMPTY_HISTORIES, applyHistoryDefinitions, unilateralAnalysis, applyUnilateralAnalysis, materialStaticPath, applyMaterialStaticPath, directHistory, applyDirectHistory, nonlinearCases = [], sourceShells = [], sourceFrames = [], modalNodes = [], modalPatterns = [], selfWeightPatterns, modelCheckErrors = false, resultTargets }: { resultTargets?: {left:HTMLElement|null;right:HTMLElement|null;bottom:HTMLElement|null;onSelect?:()=>void}; analysis: FEAAnalysis; locateIssue: (issue: LocatedIssue) => void; dimension: 2 | 3; openLoadCases?: () => void; gravity?: Gravity; applyGravity: (value: Gravity | undefined) => void; meshEditor?:ReactNode; modelChecks?:ReactNode; modelCheckItems?:{message:string;severity?:'error'|'warning'}[]; inputCases?:{id:string;kind:string}[]; inputSupports?:import('@/lib/backend/contracts').CanonicalModel['supports']; spectrumDefinitions?: SpectrumSettings[]; applySpectrumDefinitions?: (value: SpectrumSettings[] | undefined) => void; historyDefinitions?: ModalHistorySettings[]; applyHistoryDefinitions?: (value: ModalHistorySettings[] | undefined) => void; directHistory?: DirectHistoryDefinition; applyDirectHistory?: (value: DirectHistoryDefinition | undefined) => void; materialStaticPath?: HingePathDefinition | LayeredPathDefinition; applyMaterialStaticPath?: (value: HingePathDefinition | LayeredPathDefinition | undefined) => void; unilateralAnalysis?: CanonicalAxialSettings; applyUnilateralAnalysis?: (value: CanonicalAxialSettings | undefined) => void; nonlinearCases?: {id: string; name: string; settings: Required<PDeltaSettings> | null}[]; sourceShells?: LayerShellTarget[]; sourceFrames?: string[]; modalInput?: ModalInput; modalNodes?: string[]; modalPatterns?: string[]; selfWeightPatterns?: SelfWeightPattern[]; modelCheckErrors?: boolean }) {
 
 
 
@@ -69,12 +69,15 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   const [modal, setModal] = useState(!!modalInput);
   const [staticEnabled,setStaticEnabled]=useState(true);
+  const [nonlinearMode, setNonlinearMode] = useState(false);
+  const [nonlinearId, setNonlinearId] = useState('');
+  const selectedNonlinear = nonlinearCases.find(item => item.id === nonlinearId) ?? nonlinearCases[0];
   const kind=modal&&!staticEnabled?'modal':'linear_static';
 
 
 
 
-  useEffect(() => { if (a.requestedKind === 'modal') { setModal(true); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
+  useEffect(() => { if (a.requestedKind === 'modal') { setNonlinearMode(false); setModal(true); setEngine(''); a.setRequestedKind(null); } }, [a.requestedKind, a.setRequestedKind]);
   const cloudSpatialAvailable = a.capabilities.some(item => ['native-3d', 'native-shell-3d', 'native-connected-3d'].includes(item.engine));
 
   const local = a.profile !== 'cloud';
@@ -98,7 +101,9 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
   const requested = a.plan?.plan.revision_id === revisionId ? a.plan.plan.request.case_ids : [];
 
-  const caseId=defaultStaticCase(a.revision?.canonical_model,requested)||cases.find(c=>c.kind==='linear_static'||c.kind==='linear_add')?.id||'';
+  const defaultCaseId = defaultStaticCase(a.revision?.canonical_model, requested);
+  const caseId = cases.some(item => item.id === defaultCaseId && (item.kind === 'linear_static' || item.kind === 'linear_add'))
+    ? defaultCaseId : cases.find(item => item.kind === 'linear_static' || item.kind === 'linear_add')?.id ?? '';
   const batchMode=staticEnabled;
   const batchIds = (batchSelection ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
   const setBatchCases = (ids: string[], enabled = batchMode) => setBatchSelection({ revision: selectionKey, ids, enabled });
@@ -108,7 +113,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     if(!saved||saved.id===restoredBatch.current||saved.revisionId!==revisionId)return;
     restoredBatch.current=saved.id;
     const statics=saved.entries.filter(e=>e.kind!=='modal').map(e=>e.caseId);
-    setStaticEnabled(statics.length>0);setModal(saved.entries.some(e=>e.kind==='modal'));
+    setNonlinearMode(false);setStaticEnabled(statics.length>0);setModal(saved.entries.some(e=>e.kind==='modal'));
     setBatchSelection({revision:selectionKey,ids:statics,enabled:statics.length>0});
   },[a.batch?.batch?.id,revisionId]);
   const supportModel = inputSupports ? {supports:inputSupports} : a.revision?.canonical_model ?? null;
@@ -126,9 +131,14 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const modalSetupMessage = !modalInput
     ? 'Define the model mass source in Define > Mass Sources, then configure Define > Modal Modes.'
     : modalError;
+  const nonlinearBlocker = !selectedNonlinear ? 'Define a nonlinear static load case to continue.'
+    : !selectedNonlinear.settings ? 'This case requires a material nonlinear solver.'
+    : !canUsePDelta ? 'P-Delta is unavailable for this deployment.'
+    : local ? '' : freePDeltaIssue(selectedNonlinear.settings);
   const runBlocker = a.busy ? 'An analysis operation is in progress.'
-    : pending ? 'Resolve the saved submission before starting another analysis.'
+    : pending || a.pdelta.hasUncertainSubmission ? 'Resolve the saved submission before starting another analysis.'
     : a.modelLock?.locked ? 'Model locked. View existing results, resume an unfinished run, or unlock to change the model.'
+    : nonlinearMode ? nonlinearBlocker
     : !staticEnabled && !modal ? 'Select at least one analysis to run.'
     : (staticEnabled ? batchIds.length : 0) + (modal ? 1 : 0) > 5 ? 'Select at most 5 static and modal tasks in total.'
     : staticEnabled && !batchIds.length ? 'Select at least one static case, or turn off Static analysis.'
@@ -185,7 +195,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const resultContent = <>
     {!hasResults && <div role="status" className="rounded border p-4"><p>{a.error ? 'Saved results could not be loaded. Inspect task status and retry.' : running && a.job ? 'Computation is still running. Results will be available after completion.' : a.session.jobId ? 'Loading saved result metadata…' : 'No completed result is selected. Open task status to choose a saved task.'}</p><Button className="mt-3" size="sm" variant="outline" onClick={a.openTasks}>View task status</Button></div>}
     {(canUsePDelta || dimension === 3 && !!a.pdelta.status) && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">P-Delta results</summary>
-    <PDeltaControls mode="results" analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
+    <PDeltaControls analysis={a}/>
     </details>}
     {dimension === 3 && local && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Other analysis results</summary>
     <DirectHistoryControls mode="results" analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
@@ -225,7 +235,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <DialogContent className="flex max-h-[90dvh] w-[calc(100vw-2rem)] max-w-4xl flex-col gap-0 overflow-hidden p-0">
       <DialogHeader className="shrink-0 border-b px-6 py-5 pr-12">
         <DialogTitle>{results ? 'Analysis results' : tasks ? 'Analysis tasks' : 'Run analysis'}</DialogTitle>
-        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : tasks ? 'Inspect saved tasks and open completed results without running another analysis.' : 'Select cases and parameters, then run. Model checks, server saving, plan review and submission happen automatically.'}</DialogDescription>
+        <DialogDescription>{results ? 'Results load once. Switch tables, inspect graphs or download selected data from browser memory.' : tasks ? 'Inspect saved tasks and open completed results without running another analysis.' : 'Select the load cases to run. Model checks, saving, review and submission follow automatically.'}</DialogDescription>
       </DialogHeader>
       <section ref={scrollBody} aria-label={results ? 'Postprocessing' : tasks ? 'Task status' : 'Analysis workflow'} className="min-h-0 flex-1 space-y-4 overflow-y-auto p-6 text-sm" aria-busy={a.busy}>
 
@@ -238,7 +248,24 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     </>}
     {analysis && <>
-    <h3 className="font-semibold">Analysis settings</h3>
+    {dimension === 3 && <fieldset aria-label="Run type" disabled={a.busy || !!pending} className="flex flex-wrap gap-4 rounded border p-3">
+      <legend>Run type</legend>
+      <label className="flex items-center gap-2"><input type="radio" name="run-type" checked={!nonlinearMode}
+        onChange={() => setNonlinearMode(false)}/>Linear static and modal</label>
+      <label className="flex items-center gap-2"><input type="radio" name="run-type" checked={nonlinearMode}
+        onChange={() => setNonlinearMode(true)}/>Nonlinear static</label>
+    </fieldset>}
+    {nonlinearMode ? <fieldset aria-label="Nonlinear cases to run" disabled={a.busy || !!pending || !!a.modelLock?.locked}
+      className="space-y-2 rounded border p-3">
+      <legend>Nonlinear case to run</legend>
+      {nonlinearCases.length ? <label className="block">Load case
+        <select aria-label="Nonlinear load case" className="mt-1 w-full rounded border bg-background p-2"
+          value={selectedNonlinear?.id ?? ''} onChange={event => setNonlinearId(event.target.value)}>
+          {nonlinearCases.map(item => <option key={item.id} value={item.id}>{item.name} · {item.settings ? 'P-Delta' : 'Material nonlinear'}</option>)}
+        </select>
+      </label> : <p role="status">No nonlinear static case is defined.</p>}
+      {openLoadCases && <Button variant="outline" size="sm" onClick={openLoadCases}>Edit Load Cases</Button>}
+    </fieldset> : <>
     <fieldset disabled={a.busy||!!pending||a.modelLock?.locked} aria-label="Analyses to run" className="space-y-2 rounded border p-3">
       <legend>Analyses to run</legend>
       <label className="flex items-center gap-2"><input type="checkbox" aria-label="Run static analysis" checked={staticEnabled} onChange={e=>{setStaticEnabled(e.target.checked);setEngine('');}}/>Static analysis</label>
@@ -255,6 +282,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
       {staticEnabled&&<PrescribedDisplacements model={supportModel} rows={prescribed} onChange={setPrescribed} disabled={a.busy||!!pending||!!a.modelLock?.locked}/>}
       {displacements.error&&<p role="alert">{displacements.error}</p>}
     </details>
+    </>}
 <details className="rounded border p-3"><summary className="cursor-pointer">Model checks and free-tier limits</summary>
     <h3 className="font-semibold">Model checks</h3>
     {modelChecks}
@@ -275,7 +303,6 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
 
     <details open={!!gravityIssue} aria-label="Gravity and mesh settings" className="rounded border p-3"><summary className="cursor-pointer">Gravity and mesh settings</summary><fieldset disabled={a.modelLock?.locked||a.busy}><GravityFields dimension={dimension} gravity={gravity} onApply={applyGravity} disabled={a.busy||!!pending}/>{meshEditor}</fieldset></details>
 <fieldset disabled={a.busy || a.modelLock?.locked}>
-    {canUsePDelta && applyPDeltaAnalysis && <ProjectPDeltaDefinition value={pDeltaAnalysis} cases={sourceStaticCases} onApply={applyPDeltaAnalysis} disabled={a.busy || !!pending} singleCase={!local}/>}
     {dimension === 3 && a.profile !== 'cloud' && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Advanced project definitions</summary>
     {dimension === 3 && applyDirectHistory && <ProjectDirectDefinition value={directHistory} onApply={applyDirectHistory} frames={sourceFrames} nodes={modalNodes} patterns={modalPatterns} disabled={a.busy || !!pending}/>}
     {dimension === 3 && applyMaterialStaticPath && <ProjectMaterialStaticDefinition value={materialStaticPath} onApply={applyMaterialStaticPath} shells={sourceShells} frames={sourceFrames} nodes={modalNodes} cases={cases.filter(c => c.kind === 'linear_static' || c.kind === 'linear_add').map(c => c.id)} disabled={a.busy || !!pending}/>}
@@ -288,7 +315,7 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     </details>}
 </fieldset>
     <div className="space-y-2 rounded border bg-muted/30 p-3">
-      <Button aria-describedby={readinessId} disabled={!!runBlocker} onClick={()=>void a.runAnalysis({ids:staticEnabled?batchIds:[],engine,prescribed:staticEnabled?displacements.values:[],checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:modal?modalInput:undefined})}>Run Analysis</Button>
+      <Button aria-describedby={readinessId} disabled={!!runBlocker} onClick={()=>void a.runAnalysis({ids:!nonlinearMode&&staticEnabled?batchIds:[],engine,prescribed:!nonlinearMode&&staticEnabled?displacements.values:[],checks:[...modelCheckItems,...(!modelCheckItems.length&&modelCheckErrors?[{message:'Resolve model check errors before analysis.',severity:'error' as const}]:[]),...(gravityIssue?[{message:gravityIssue,severity:'error' as const}]:[])],modal:!nonlinearMode&&modal?modalInput:undefined,pdelta:nonlinearMode?selectedNonlinear?.settings??undefined:undefined})}>Run Analysis</Button>
       <p id={readinessId} role="status" aria-label="Analysis readiness">{a.runActive ? a.runStage : runBlocker || 'Ready. One click checks, saves, reviews and submits the selected analysis.'}</p>
 
       <p className="text-xs text-muted-foreground">Each selected case uses one existing quota admission. The model is read-only during preparation and stays locked once submission begins. Closing this window does not cancel a task.</p>
@@ -296,9 +323,19 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
     <AnalysisLog entries={a.analysisLog??[]}/>
     {a.batch&&(a.batch.batch||a.batch.error)&&<StaticBatchControls analysis={a} ids={[...(staticEnabled?batchIds:[]),...(modal&&modalInput?[modalInput.case_id]:[])]} engine={engine} prescribed={staticEnabled?displacements.values:[]} modal={modal?modalInput:undefined} blocked={a.dirty||checksBlocked||staticEnabled&&!!displacements.error||modal&&modalChanged}/>}
     {pending&&a.plan&&<Button variant="outline" disabled={a.busy} onClick={()=>{const input=modalInput??a.plan?.plan.execution?.modal?.analysis;return a.plan?.plan.request.kind==='modal'&&input?a.submitModal(input,engine):a.submit(caseId,engine,displacements.values);}}>Resolve saved submission</Button>}
-    {canUsePDelta && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Run P-Delta</summary>
-    <PDeltaControls analysis={a} definition={pDeltaAnalysis} scopeBlocked={a.busy || a.dirty || !!pending || !a.revision} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
-    </details>}
+    {(a.pdelta.status || a.pdelta.hasSavedSubmission || a.pdelta.error) && <section className="space-y-2 rounded border p-3" aria-label="Nonlinear task status">
+      {a.pdelta.status && <p role="status">P-Delta · {a.pdelta.status.job.state}{a.pdelta.status.job.error_code ? ` · ${analysisErrorFeedback(a.pdelta.status.job.error_code)}` : ''}</p>}
+      {a.pdelta.error && <p role="alert">{analysisErrorFeedback(a.pdelta.error)}</p>}
+      <PDeltaFailureDetails status={a.pdelta.status}/>
+      <div className="flex flex-wrap gap-2">
+        {a.pdelta.hasSavedSubmission && <Button size="sm" variant="outline" disabled={a.runActive || !!a.pdelta.busy} onClick={a.pdelta.recover}>Recover saved submission</Button>}
+        {a.pdelta.status && <Button size="sm" variant="outline" disabled={!!a.pdelta.busy}
+          onClick={() => a.pdelta.status && a.pdelta.refresh(a.pdelta.status.job.job_id)}>Refresh nonlinear task</Button>}
+        {a.pdelta.status && !['succeeded','failed','cancelled'].includes(a.pdelta.status.job.state) &&
+          <Button size="sm" variant="outline" disabled={!!a.pdelta.busy} onClick={a.pdelta.cancel}>Cancel nonlinear task</Button>}
+        {a.pdelta.status?.output && <Button size="sm" variant="outline" onClick={a.openResults}>View nonlinear results</Button>}
+      </div>
+    </section>}
     {dimension === 3 && local && <details className="space-y-3 rounded border p-3"><summary className="cursor-pointer">Other analysis tasks</summary>
     <DirectHistoryControls analysis={a} definition={directHistory} scopeCase={caseId} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>
     <MaterialStaticControls analysis={a} definition={materialStaticPath} blocked={a.busy || a.dirty || !!pending || expired || !a.plan || a.plan.plan.revision_id !== a.revision?.metadata.revision_id} locateIssue={locateIssue}/>

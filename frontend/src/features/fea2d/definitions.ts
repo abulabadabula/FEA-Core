@@ -18,6 +18,7 @@ export function validateDefinitions2D(value: Definitions2D) {
   if (value.patterns.some(p => !['Dead', 'Live', 'Wind', 'Other'].includes(p.type) || !Number.isFinite(p.selfWeight))) throw new Error('Invalid load pattern.');
   if (value.areaSections.some(a => ![a.E, a.thickness].every(n => Number.isFinite(n) && n > 0) || !Number.isFinite(a.nu) || a.nu <= -1 || a.nu >= .5 || !['plane-stress', 'plane-strain'].includes(a.behavior))) throw new Error('Invalid area section.');
   validateAnalysisDefinitions(value);
+  if (value.loadCases.some(item => item.type === 'Nonlinear Static')) throw new Error('Nonlinear static cases require a 3D model.');
   validateCombinations(value.combinations, value.loadCases);
   if (value.loadCases.some(c => 'excitations' in c && c.excitations.some(e => e.direction === 'UZ'))) throw new Error('Planar acceleration inputs must use UX or UY.');
 }
