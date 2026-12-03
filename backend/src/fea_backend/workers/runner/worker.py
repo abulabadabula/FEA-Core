@@ -6,6 +6,8 @@ import io
 import json
 import math
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event
@@ -16,7 +18,7 @@ from uuid import UUID, uuid4
 from fea_backend.application.artifacts.service import ArtifactService
 from fea_backend.application.jobs.ports import WorkerQueue
 from fea_backend.application.jobs.service import JobService
-from fea_backend.domain.artifacts import ArtifactFormat
+from fea_backend.domain.artifacts import ArtifactDescriptor, ArtifactFormat
 from fea_backend.domain.execution import (
     AnyPublishedResult,
     ProcessLimits,
@@ -38,6 +40,8 @@ from fea_backend.workers.runner.spectrum_task import SpectrumRunner
 from fea_backend.workers.runner.history_task import HistoryRunner
 from fea_backend.workers.runner.pdelta_task import PDeltaRunner
 from fea_backend.workers.runner.unilateral_task import AxialRunner
+
+ArtifactOutput = tuple[str, Literal['result_field', 'diagnostic'], ArtifactFormat, str]
 from fea_backend.workers.runner.material_static_task import MaterialStaticRunner
 
 
@@ -64,6 +68,7 @@ class Worker:
         material_static_runner: MaterialStaticRunner | None = None,
         direct_runner: DirectRunner | None = None,
         numerical_executor: NumericalExecutor | None = None,
+        parallel_artifacts: bool = False,
     ) -> None:
         if (
             heartbeat_seconds <= 0
@@ -86,6 +91,7 @@ class Worker:
         self.material_static_runner = material_static_runner
         self.direct_runner = direct_runner
         self.numerical_executor = numerical_executor
+        self.parallel_artifacts = parallel_artifacts
         self.metrics = Metrics(("attempt",))
 
     def tick(self) -> AnalysisJob | AnyPublishedResult | None:
@@ -346,10 +352,7 @@ class Worker:
                 set_phase("publishing")
                 log_event(LOGGER, "worker_phase", phase="publishing")
                 upload_started = perf_counter()
-                descriptors = []
-                files: tuple[
-                    tuple[str, Literal["result_field", "diagnostic"], ArtifactFormat, str], ...
-                ] = (
+                files: tuple[ArtifactOutput, ArtifactOutput] = (
                     (
                         "fields.bin"
                         if header.fields_encoding in {"fea-indexed-npy/1", "fea-modal-npy/1"}
@@ -360,7 +363,9 @@ class Worker:
                     ),
                     ("raw.json", "diagnostic", "json", "application/json"),
                 )
-                for filename, kind, format, media_type in files:
+
+                def stage_output(spec: ArtifactOutput) -> ArtifactDescriptor:
+                    filename, kind, format, media_type = spec
                     monitor.require_live()
                     with (private / "solve/output" / filename).open("rb") as source:
                         descriptor = self.artifacts.stage(
@@ -374,12 +379,21 @@ class Worker:
                             format=format,
                             media_type=media_type,
                         )
-                    descriptors.append(
-                        self.artifacts.verify_staged(
-                            authorization.identity, authorization.project_id, descriptor.artifact_id
-                        )
+                    monitor.require_live()
+                    return self.artifacts.verify_staged(
+                        authorization.identity, authorization.project_id, descriptor.artifact_id
                     )
-                fields, raw = descriptors
+
+                if self.parallel_artifacts:
+                    # On failure, wait for any in-flight write before settling the lease.
+                    with ThreadPoolExecutor(max_workers=2) as uploads:
+                        futures = [
+                            uploads.submit(copy_context().run, stage_output, spec) for spec in files
+                        ]
+                        fields, raw = (future.result() for future in futures)
+                else:
+                    fields, raw = map(stage_output, files)
+                monitor.require_live()
                 final_manifest = header.manifest.model_copy(
                     update={"artifacts": (fields.reference(), raw.reference())}
                 )

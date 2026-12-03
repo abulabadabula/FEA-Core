@@ -43,7 +43,7 @@ PHASES = frozenset(
 )
 WORKER_STAGES = frozenset({
     "claim", "sandbox_start", "input_upload", "sandbox_command", "output_download",
-    "sandbox_cleanup", "artifact_auth", "artifact_job_check", "artifact_revision",
+    "sandbox_cleanup", "artifact_auth",
     "artifact_reserve", "artifact_upload", "artifact_complete", "artifact_verify_record",
     "artifact_verify_content", "result_publish",
 })

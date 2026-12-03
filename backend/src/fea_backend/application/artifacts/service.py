@@ -62,41 +62,39 @@ class ArtifactService:
     ) -> ArtifactDescriptor:
         with worker_stage("artifact_auth", artifact_kind=kind):
             scope = self.authorization.require(identity, project_id, "analysis:submit")[1]
-        if job_id is not None:
-            if attempt_id is None or revision_id is None:
-                raise BackendError(
-                    "JOB_CONTEXT_REQUIRED", "Job artifacts require attempt and revision"
-                )
-            with worker_stage("artifact_job_check", artifact_kind=kind), self.work(scope) as uow:
-                uow.jobs.authorize_artifact(job_id, attempt_id, revision_id)
-        model_id = None
+        if job_id is not None and (attempt_id is None or revision_id is None):
+            raise BackendError("JOB_CONTEXT_REQUIRED", "Job artifacts require attempt and revision")
         if revision_id is not None:
-            self.authorization.require(identity, project_id, "model:read")
-            with worker_stage("artifact_revision", artifact_kind=kind), self.work(scope) as uow:
-                model_id = uow.revisions.describe(revision_id).model_id
-        record = ArtifactRecord.model_validate(
-            dict(
-                artifact_id=uuid4(),
-                tenant_id=scope.tenant_id,
-                project_id=scope.project_id,
-                created_by=scope.principal_id,
-                model_id=model_id,
-                revision_id=revision_id,
-                job_id=job_id,
-                attempt_id=attempt_id,
-                format=format,
-                media_type=media_type,
-                kind=kind,
-                state="uploading",
-                created_at=datetime.now(UTC),
-                store_id=self.store.store_id,
-                storage_key=(
-                    f"{scope.tenant_id.hex}/{scope.project_id.hex}/"
-                    f"{(attempt_id or uuid4()).hex}/{uuid4().hex}.{format}"
-                ),
-            )
-        )
+            with worker_stage("artifact_auth", artifact_kind=kind):
+                self.authorization.require(identity, project_id, "model:read")
+        store_id = self.store.store_id
         with worker_stage("artifact_reserve", artifact_kind=kind), self.work(scope) as uow:
+            if job_id is not None:
+                assert attempt_id is not None and revision_id is not None
+                uow.jobs.authorize_artifact(job_id, attempt_id, revision_id)
+            model_id = uow.revisions.describe(revision_id).model_id if revision_id is not None else None
+            record = ArtifactRecord.model_validate(
+                dict(
+                    artifact_id=uuid4(),
+                    tenant_id=scope.tenant_id,
+                    project_id=scope.project_id,
+                    created_by=scope.principal_id,
+                    model_id=model_id,
+                    revision_id=revision_id,
+                    job_id=job_id,
+                    attempt_id=attempt_id,
+                    format=format,
+                    media_type=media_type,
+                    kind=kind,
+                    state="uploading",
+                    created_at=datetime.now(UTC),
+                    store_id=store_id,
+                    storage_key=(
+                        f"{scope.tenant_id.hex}/{scope.project_id.hex}/"
+                        f"{(attempt_id or uuid4()).hex}/{uuid4().hex}.{format}"
+                    ),
+                )
+            )
             uow.artifacts.reserve(record)
             uow.commit()
         stored = None

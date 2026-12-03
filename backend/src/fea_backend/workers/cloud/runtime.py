@@ -97,6 +97,7 @@ def parent_worker(settings: Settings) -> Iterator[tuple[Worker, CloudQueue]]:
                     blas_threads=1,
                     output_bytes=1048576,
                     numerical_executor=executor,
+                    parallel_artifacts=True,
                     pdelta_runner=PDeltaRunner(
                         queue, jobs, artifacts, PostgresPDeltaPublisher(queue), directory, stop,
                         executor=executor.pdelta, output_bytes=1048576,
