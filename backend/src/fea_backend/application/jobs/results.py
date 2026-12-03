@@ -38,6 +38,14 @@ class ResultService:
         with self.work(scope) as uow:
             return uow.results.for_job(job_id)
 
+    def for_jobs(
+        self, identity: AuthenticatedIdentity, project_id: UUID, revision_id: UUID,
+        job_ids: tuple[UUID, ...],
+    ) -> tuple[AnyPublishedResult, ...]:
+        scope = self.authorization.revalidate(identity, project_id, "results:read")[1]
+        with self.work(scope) as uow:
+            return uow.results.for_jobs(revision_id, job_ids)
+
     def descriptors_for_jobs(
         self, identity: AuthenticatedIdentity, project_id: UUID, job_ids: tuple[UUID, ...]
     ) -> tuple[ResultDescriptor, ...]:

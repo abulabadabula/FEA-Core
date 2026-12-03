@@ -41,3 +41,41 @@ export function startStatusPolling(
   schedule();
   return stop;
 }
+
+
+/** A hidden tab only schedules the deadline. Visibility changes rearm the next eligible read. */
+export function waitForVisiblePoll(
+  notBefore: number, deadline: number, signal: AbortSignal, now = () => performance.now(),
+): Promise<boolean> {
+  signal.throwIfAborted();
+  const page = typeof document === 'undefined' ? undefined : document;
+  return new Promise((resolve, reject) => {
+    let timer: ReturnType<typeof setTimeout>;
+    let wasHidden = !!page?.hidden;
+    const cleanup = () => {
+      clearTimeout(timer);
+      page?.removeEventListener('visibilitychange', schedule);
+      signal.removeEventListener('abort', abort);
+    };
+    const abort = () => { cleanup(); reject(signal.reason); };
+    function schedule() {
+      clearTimeout(timer);
+      const tick = now();
+      if (tick >= deadline) {
+        cleanup();
+        reject(new Error('JOB_WATCH_PAUSED'));
+        return;
+      }
+      if (page?.hidden) wasHidden = true;
+      else if (tick >= notBefore) {
+        cleanup();
+        resolve(wasHidden);
+        return;
+      }
+      timer = setTimeout(schedule, (page?.hidden ? deadline : Math.min(notBefore, deadline)) - tick);
+    }
+    signal.addEventListener('abort', abort, { once: true });
+    page?.addEventListener('visibilitychange', schedule);
+    schedule();
+  });
+}

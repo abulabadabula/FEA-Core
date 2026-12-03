@@ -72,6 +72,19 @@ class PostgresResultRepository(ScopedRepository):
             raise self.not_found()
         return parse_published_result(row.payload)
 
+    def for_jobs(
+        self, revision_id: UUID, job_ids: tuple[UUID, ...]
+    ) -> tuple[AnyPublishedResult, ...]:
+        payloads = self.session.scalars(
+            select(ResultSetRow.payload).where(
+                ResultSetRow.tenant_id == self.scope.tenant_id,
+                ResultSetRow.project_id == self.scope.project_id,
+                ResultSetRow.revision_id == revision_id,
+                ResultSetRow.job_id.in_(job_ids),
+            )
+        )
+        return tuple(parse_published_result(payload) for payload in payloads)
+
     def descriptors_for_jobs(self, job_ids: tuple[UUID, ...]) -> tuple[ResultDescriptor, ...]:
         rows = self.session.execute(
             select(

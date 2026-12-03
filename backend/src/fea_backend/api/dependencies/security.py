@@ -43,6 +43,7 @@ def current_identity(
                 "/analysis-plan-preview",
                 "/queries",
                 "/envelope-queries",
+                "/modal-shapes",
             )
         ):
             operation = "heavy"

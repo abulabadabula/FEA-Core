@@ -98,6 +98,28 @@ def completed(http, pipeline, cantilever):
 
 
 @pytest.mark.windows_process
+def test_bounded_result_presentations_use_result_scope_and_tombstones(http, completed):
+    client, headers, _, _ = http
+    prefix, _, result = completed
+    endpoint = prefix + "/analysis-result-presentations"
+    params = [("revision_id", str(result.revision_id)), ("job_id", str(result.job_id)), ("job_id", str(uuid4()))]
+    response = client.get(endpoint, params=params, headers=headers[0])
+    assert response.status_code == 200, response.text
+    assert response.headers["Cache-Control"] == "private, no-store"
+    [presentation] = response.json()
+    paths = prefix + f"/results/{result.result_id}"
+    assert presentation["overview"] == client.get(paths + "/summary", headers=headers[0]).json()
+    assert presentation["manifest"] == client.get(paths + "/manifest", headers=headers[0]).json()
+    assert client.get(endpoint, params=params, headers=headers[2]).status_code == 404
+    assert client.get(endpoint, params=[("revision_id", str(uuid4())), params[1]], headers=headers[0]).json() == []
+    too_many = params + [("job_id", str(uuid4())) for _ in range(4)]
+    assert client.get(endpoint, params=too_many, headers=headers[0]).status_code == 422
+
+    assert client.delete(paths, headers=headers[0]).status_code == 204
+    assert client.get(endpoint, params=params, headers=headers[0]).json() == []
+
+
+@pytest.mark.windows_process
 def test_result_query_pagination_masks_and_filter_errors(http, completed, pipeline):
     client, headers, _, _ = http
     prefix, _, result = completed

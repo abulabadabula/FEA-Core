@@ -38,3 +38,24 @@ test('identity changes during a wait cannot send an old request',async t=>{
  const next=api.post('/api/v1/projects/p/results',{});const rejected=assert.rejects(next,/API_IDENTITY_CHANGED/);
  owner='b';t.mock.timers.tick(61000);await rejected;assert.equal(calls,6);
 });
+
+
+test('modal shape pages can use the bounded read budget when writes are exhausted', async t => {
+  t.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 100000 });
+  const calls = [];
+  t.mock.method(globalThis, 'fetch', async url => {
+    calls.push(new URL(url).pathname);
+    return new Response('{}');
+  });
+  const api = new FEAApi('http://127.0.0.1:1', () => 'local-test', { cloud: true, identity: () => 'owner' });
+  for (let i = 0; i < 6; i++) await api.post('/api/v1/projects/p/analysis-plans', {});
+  for (let i = 0; i < 6; i++) await api.modalShapes('p', 'result', { mode_id: 'mode:1' });
+  assert.equal(calls.filter(path => path.endsWith('/modal-shapes')).length, 6);
+  const next = api.modalShapes('p', 'result', { mode_id: 'mode:2' });
+  t.mock.timers.tick(60999);
+  await Promise.resolve();
+  assert.equal(calls.length, 12);
+  t.mock.timers.tick(1);
+  await next;
+  assert.equal(calls.length, 13);
+});

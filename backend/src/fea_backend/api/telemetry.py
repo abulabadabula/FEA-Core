@@ -1,5 +1,6 @@
 """Observe ASGI completion (including SSE) without reading bodies, paths or headers."""
 
+import os
 from time import perf_counter
 from uuid import uuid4
 
@@ -12,6 +13,7 @@ from fea_backend.telemetry import LOGGER, Metrics, log_context, log_event
 class RequestTelemetry:
     def __init__(self, app: ASGIApp, metrics: Metrics) -> None:
         self.app, self.metrics = app, metrics
+        self.function_region = os.environ.get("VERCEL_REGION")
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
@@ -65,6 +67,7 @@ class RequestTelemetry:
                     LOGGER,
                     "http_request",
                     status=status,
+                    function_region=self.function_region,
                     elapsed_ms=elapsed,
                     error_code=state.get("error_code"),
                 )

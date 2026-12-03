@@ -88,6 +88,9 @@ def log_event(logger: logging.Logger, event: str, **context: object) -> None:
             fields[key] = value
         elif key == "artifact_kind" and isinstance(value, str) and value in ARTIFACT_KINDS:
             fields[key] = value
+        elif key == "function_region" and isinstance(value, str):
+            if re.fullmatch(r"[a-z]{3}[0-9]{1,2}", value):
+                fields[key] = value
         elif key == "phase" and isinstance(value, str) and value in PHASES:
             fields[key] = value
         elif key == "engine" and isinstance(value, str) and value in ENGINES:

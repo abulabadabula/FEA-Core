@@ -267,13 +267,21 @@ def test_saved_nonlinear_case_cannot_run_as_linear_or_use_different_controls(spa
     assert refused.task is None and refused.issues[0].code == "PDELTA_CASE_SETTINGS_CHANGED"
 
 
-def test_latency_release_requires_pause_and_preserves_usage(spatial_cloud, spatial_schema, admin_engine):
+@pytest.mark.parametrize("release, previous", [
+    ("cloud-latency", "f517fa89ba0a49de0520824bf826e09da07a223f096a907c64639b6e2b0c258a"),
+    ("cloud-result-ui", "40caacfad1b74ab70cd466de0400ae59c1297f6b1695df227d38cd0cb26396bb"),
+])
+def test_runtime_release_requires_pause_and_preserves_usage(
+    spatial_cloud, spatial_schema, admin_engine, release, previous
+):
     import json
 
     script, _ = spatial_schema
     release_path = Path(__file__).resolve().parents[3] / "runtime/release.json"
-    reviewed = json.loads(release_path.read_text())["sha256"]
-    previous = "f517fa89ba0a49de0520824bf826e09da07a223f096a907c64639b6e2b0c258a"
+    if release == "cloud-result-ui":
+        reviewed = json.loads(release_path.read_text())["sha256"]
+    else:
+        reviewed = "40caacfad1b74ab70cd466de0400ae59c1297f6b1695df227d38cd0cb26396bb"
 
     def apply(name, connection):
         connection.exec_driver_sql(script(name), execution_options={"no_parameters": True})
@@ -295,8 +303,8 @@ def test_latency_release_requires_pause_and_preserves_usage(spatial_cloud, spati
             VALUES(date_trunc('month',clock_timestamp() AT TIME ZONE 'UTC')::date,4,750,2)
         """)
 
-    activate = "cloud-latency-activate.sql"
-    resume = "cloud-latency-resume.sql"
+    activate = f"{release}-activate.sql"
+    resume = f"{release}-resume.sql"
     with pytest.raises(DBAPIError, match="requires paused admission"), admin_engine.begin() as connection:
         apply(activate, connection)
 

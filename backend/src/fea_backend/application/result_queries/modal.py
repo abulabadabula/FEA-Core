@@ -27,6 +27,24 @@ from fea_backend.domain.spectrum_dependency import SpectrumDependencyQuery, Spec
 from fea_backend.errors import BackendError
 
 
+def modal_overview(value: PublishedModalResult) -> ModalOverview:
+    overview = ModalOverview(
+        timings_ms=value.measurements.timings_ms,
+        queue_timing=value.measurements.queue_timing,
+        output_transfers=value.measurements.output_transfers,
+        result_id=value.result_id,
+        job_id=value.job_id,
+        revision_id=value.revision_id,
+        plan_id=value.plan_id,
+        attempt_id=value.attempt_id,
+        created_at=value.created_at,
+        provenance=value.header.normalization,
+    )
+    if len(overview.model_dump_json().encode()) > 1048576:
+        raise BackendError("QUERY_TOO_LARGE", "Modal summary exceeds response budget")
+    return overview
+
+
 class ModalQueries:
     def spectrum_dependency(
         self,
@@ -84,21 +102,7 @@ class ModalQueries:
         self, identity: AuthenticatedIdentity, project: UUID, result: UUID
     ) -> ModalOverview:
         value = self.get(identity, project, result)
-        overview = ModalOverview(
-            timings_ms=value.measurements.timings_ms,
-            queue_timing=value.measurements.queue_timing,
-            output_transfers=value.measurements.output_transfers,
-            result_id=result,
-            job_id=value.job_id,
-            revision_id=value.revision_id,
-            plan_id=value.plan_id,
-            attempt_id=value.attempt_id,
-            created_at=value.created_at,
-            provenance=value.header.normalization,
-        )
-        if len(overview.model_dump_json().encode()) > 1048576:
-            raise BackendError("QUERY_TOO_LARGE", "Modal summary exceeds response budget")
-        return overview
+        return modal_overview(value)
 
     def _context(self, value: PublishedModalResult) -> ModalContext:
         evidence = value.header.mass_evidence

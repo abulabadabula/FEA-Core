@@ -149,3 +149,31 @@ test('collection reads and files add no fixed delay above the shared API budget'
   assert.equal(files[1],files[0]);
   assert.ok(stamps.every((value, index) => !index || value === stamps[index - 1]));
 });
+
+
+test('a completed run fetches its own metadata together and only loads the chosen case data', async () => {
+  const f = await staticCaseData(native);
+  const cache = new StaticCaseResults(f.api, f.project, f.revision, true);
+  const requests = [];
+  f.api.jobs = async () => assert.fail('No project history scan for this run');
+  f.api.resultPresentations = async (project, revision, ids) => {
+    assert.equal(project, f.project);
+    assert.equal(revision, f.revision.metadata.revision_id);
+    requests.push(ids);
+    return f.records.filter(record => ids.includes(record.job.job_id))
+      .map(({overview, manifest}) => ({ overview, manifest }));
+  };
+  cache.remember({ ...f.records[0], revision: f.revision }, true);
+  await cache.loadRunMetadata(f.records.map(record => record.job), signal());
+  assert.deepEqual(requests, [f.records.slice(1).map(record => record.job.job_id)]);
+  assert.equal(f.calls.downloads.length, 0);
+  const selected = cache.metadata(f.records[2].job.job_id);
+  await cache.pool.load(selected.overview, selected.manifest);
+  assert.deepEqual(f.calls.downloads, ['fields-3']);
+
+  const corrupt = structuredClone(f.records[0]);
+  corrupt.manifest.attempt_id = 'wrong-attempt';
+  const other = new StaticCaseResults({ ...f.api, resultPresentations: async () => [corrupt] }, f.project, f.revision, true);
+  await assert.rejects(other.loadRunMetadata([f.records[0].job], signal()), /RESULT_BINDING_INVALID/);
+  assert.equal(other.metadata(f.records[0].job.job_id), undefined);
+});

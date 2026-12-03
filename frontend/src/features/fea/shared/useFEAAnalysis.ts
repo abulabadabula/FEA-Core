@@ -32,7 +32,7 @@ import { watchJob } from '@/lib/backend/events';
 import { buildStaticPlan, issueEntity, type LocatedIssue } from '@/lib/backend/staticPlan';
 import { staticPlanChoice } from '@/lib/backend/planParameters';
 import { buildModalPlan, modalChoice } from '@/lib/backend/modalPlan';
-import { loadAnalysisResult } from '@/lib/backend/analysisResult';
+import { analysisJobResponse, loadAnalysisResult } from '@/lib/backend/analysisResult';
 import { resolveSpectrumHistory } from '@/lib/backend/spectrumHistory';
 import { resolveWaitingHistory } from '@/lib/backend/spectrumWaiting';
 import type { ModalInput, ModalOverview, ModalShapePage, PDeltaSettings } from '@/lib/backend/contracts';
@@ -122,6 +122,13 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const workspaceRestoreEpoch = useRef(0);
   const [modelInspectionEpoch, inspectModelAgain] = useState(0);
   const discoveredResults = useRef<{scope:string; model:string; available:ModelResultState['available']}>({scope:'',model:'',available:[]});
+  const completedRun = useRef<{ scope: string; revisionId: string; jobs: JobResponse[] } | null>(null);
+  function jobFromCompletedRun(id: string): JobResponse | undefined {
+    const run = completedRun.current, saved = latestRevision.current;
+    if (run?.scope !== analysisScope || run.revisionId !== saved?.metadata.revision_id ||
+        saved.metadata.model_id !== current.current.binding?.model.model_id) return;
+    return run.jobs.find(job => job.job_id === id && job.project_id === project);
+  }
   const [watchEpoch, setWatchEpoch] = useState(0);
   const { dialog, open, openAnalysis, openTasks, openResults: showResults, postprocessing, exitResults, setOpen } = useAnalysisDialog(!!session.submissionKey);
   const [requestedKind, setRequestedKind] = useState<'modal' | null>(null);
@@ -204,7 +211,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!identityReady || !session.jobId) return;
     const id = session.jobId;
     const resultGeneration = workspaceRestoreEpoch.current;
-    const cached = caseResults.cached(id);
+    const cached = caseResults.metadata(id);
     if (cached) {
       setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
       setOverview('summary' in cached.overview ? cached.overview : null);
@@ -215,7 +222,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setSlice(null); setSignal(null);
     resultEpoch.current++; resultRequest.current?.abort();
     void (async () => {
-      const initial = await api.job(project, id, controller.signal);
+      const initial = jobFromCompletedRun(id) ?? await api.job(project, id, controller.signal);
       if (initial.project_id !== project || initial.job_id !== id) throw new APIError('API_JOB_BINDING_INVALID');
       if (initial.kind === 'response_spectrum') {
         const selected = await resolveSpectrumSelection(initial, controller.signal);
@@ -242,7 +249,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (terminal.state === 'succeeded') {
         const discovered = discoveredResults.current;
         const known = discovered.scope === analysisScope && discovered.model === frozen.metadata.model_id ? discovered.available.find(value => value.job.job_id === id)?.descriptor : undefined;
-        const loaded = await loadAnalysisResult(api, project, initial, frozen, controller.signal, known);
+        const loaded = await loadAnalysisResult(api, project, terminal, frozen, controller.signal, known);
         if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) {
           setOverview(loaded.kind === 'linear_static' ? loaded.overview : null);
           setModalOverview(loaded.kind === 'modal' ? loaded.overview : null);
@@ -396,7 +403,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const showResultsDialog = showResults;
   const selectJob = (id: string, showResults = false) => run(async signal => {
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
-    const cached = caseResults.cached(id);
+    const cached = caseResults.metadata(id);
     if (cached) {
       viewer.hide(); modalViewer.hide(); setSlice(null); setModalPage(null);
       commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null });
@@ -406,7 +413,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (showResults) showResultsDialog(); return;
     }
     viewer.hide();modalViewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
-    const value = await api.job(project, id, signal);
+    const value = jobFromCompletedRun(id) ?? await api.job(project, id, signal);
     const batchEntry = showResults ? batch.batch?.entries.find(entry => entry.jobId === id) : undefined;
     if (batchEntry && batch.batch) validateBatchJob(value, batch.batch, batchEntry, project);
     if (value.kind === 'direct_history') { await directHistory.refresh(id); return; }
@@ -427,10 +434,11 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       setPlan(selected.kind === 'waiting' ? selected.value.plan : null); setJob(resolved.parent); setWatchEpoch(epoch => epoch + 1);
       return;
     }
-    const frozen = await api.revision(project, value.revision_id, signal);
+    const saved = latestRevision.current;
+    const frozen = saved?.metadata.revision_id === value.revision_id ? saved : await api.revision(project, value.revision_id, signal);
     if (frozen.canonical_model.dimension !== dimension) throw new APIError('RESULT_DIMENSION_MISMATCH');
     if (activeIdentity.current !== key) throw new APIError('ANALYSIS_IDENTITY_CHANGED');
-    commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setWatchEpoch(epoch => epoch + 1);
+    commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setJobRevision(frozen); setWatchEpoch(epoch => epoch + 1);
     if (showResults) showResultsDialog();
   });
   const refreshFreeBudget = () => run(async signal => {
@@ -516,6 +524,15 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       const key=`progress:${id}`, stamp=`${state}:${phase??''}:${error??''}`;
       if(progressSeen.current.get(key)===stamp)return;
       progressSeen.current.set(key,stamp);appendLog('Task',`${state}${phase?` - ${phase}`:''}`,`Job: ${id}${error?`\n${error}`:''}`,state==='failed'?'error':'info');
+    },
+    onCompleted: (value, jobs) => {
+      const replies = jobs.map(analysisJobResponse);
+      completedRun.current = { scope: analysisScope, revisionId: value.revisionId, jobs: replies };
+      caseResults.seedJobs(value.revisionId, replies, true);
+    },
+    onPollTiming: ({ scheduleDelayMs, clientWaitMs, requestMs, wasHidden }) => {
+      appendLog('Status poll', 'Read run status.',
+        `Schedule delay: ${Math.round(scheduleDelayMs)} ms · Request budget wait: ${Math.round(clientWaitMs)} ms · HTTP: ${Math.round(requestMs)} ms · Hidden while waiting: ${wasHidden ? 'yes' : 'no'}`);
     },
     onUpdate: value => {
       for(const entry of value.entries){
@@ -696,7 +713,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (stored.binding && current.current.binding && stored.binding.model.model_id !== current.current.binding.model.model_id) throw new APIError('ANALYSIS_MODEL_CHANGED_IN_ANOTHER_TAB');
     },
     onInvalidate: () => {
-      workspaceRestoreEpoch.current++; caseResults.cancel(); clearSlice(); modalViewer.hide(); spectrum.hideMap(); pdelta.clear(); directHistory.hideMotion(); exitResults();
+      workspaceRestoreEpoch.current++; completedRun.current = null; caseResults.clearSeed(); caseResults.cancel(); clearSlice(); modalViewer.hide(); spectrum.hideMap(); pdelta.clear(); directHistory.hideMotion(); exitResults();
       setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setJobRevision(null); setSlice(null);
     },
     onUnlocked: async () => {
@@ -752,6 +769,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       }
     } });
     signal.throwIfAborted();
+    completedRun.current = null; caseResults.clearSeed();
     inspectModelAgain(epoch => epoch + 1);
     setLogState({scope:analysisScope,entries:[]});progressSeen.current.clear();setRunStage('Ready');
     // Preserve the existing branch and its optimistic concurrency ETag for saves.

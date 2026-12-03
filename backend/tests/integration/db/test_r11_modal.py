@@ -176,6 +176,14 @@ def test_real_modal_worker_publishes_and_queries(http, pipeline, admin_engine, k
     assert response.headers["Cache-Control"] == "private, no-store"
     assert response.json()["analysis"] == "modal"
     assert response.json()["provenance"]["summary"]["shape_is_physical_displacement"] is False
+    presentations = client.get(
+        prefix + "/analysis-result-presentations", headers=headers[0],
+        params={"revision_id": revision, "job_id": job["job_id"]},
+    )
+    assert presentations.status_code == 200, presentations.text
+    [presentation] = presentations.json()
+    assert presentation["overview"] == response.json()
+    assert presentation["manifest"]["result_id"] == str(value.result_id)
     for mode in value.header.normalization.summary.modes:
         offset, rows = 0, []
         while True:

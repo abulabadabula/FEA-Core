@@ -39,6 +39,27 @@ def provenance(result: PublishedResult) -> ResultProvenance:
     )
 
 
+def static_overview(result: PublishedResult) -> ResultOverview:
+    value = ResultOverview(
+        timings_ms=result.measurements.timings_ms,
+        queue_timing=result.measurements.queue_timing,
+        output_transfers=result.measurements.output_transfers,
+        result_id=result.result_id,
+        job_id=result.job_id,
+        revision_id=result.revision_id,
+        plan_id=result.plan_id,
+        attempt_id=result.attempt_id,
+        quality=result.quality,
+        created_at=result.created_at,
+        summary=result.header.normalization.summary,
+        quality_report=result.header.normalization.quality,
+        provenance=provenance(result),
+    )
+    if len(value.model_dump_json().encode()) > MAX_RESPONSE:
+        raise BackendError("QUERY_TOO_LARGE", "Use bounded field pages and manifest artifacts")
+    return value
+
+
 def bounded_lines(chunks: Iterator[bytes]) -> Iterator[bytes]:
     buffer = bytearray()
     for chunk in chunks:
@@ -65,24 +86,7 @@ class ResultQueries:
         self, identity: AuthenticatedIdentity, project_id: UUID, result_id: UUID
     ) -> ResultOverview:
         result = self.results.get(identity, project_id, result_id)
-        value = ResultOverview(
-            timings_ms=result.measurements.timings_ms,
-            queue_timing=result.measurements.queue_timing,
-            output_transfers=result.measurements.output_transfers,
-            result_id=result.result_id,
-            job_id=result.job_id,
-            revision_id=result.revision_id,
-            plan_id=result.plan_id,
-            attempt_id=result.attempt_id,
-            quality=result.quality,
-            created_at=result.created_at,
-            summary=result.header.normalization.summary,
-            quality_report=result.header.normalization.quality,
-            provenance=provenance(result),
-        )
-        if len(value.model_dump_json().encode()) > MAX_RESPONSE:
-            raise BackendError("QUERY_TOO_LARGE", "Use bounded field pages and manifest artifacts")
-        return value
+        return static_overview(result)
 
     def envelope_query(
         self,

@@ -14,7 +14,8 @@ from fea_backend.application.result_queries.codec import (
     encode_rows,
 )
 from fea_backend.application.result_queries.exports import ResultExports
-from fea_backend.application.result_queries.service import ResultQueries
+from fea_backend.application.result_queries.modal import modal_overview
+from fea_backend.application.result_queries.service import ResultQueries, static_overview
 from fea_backend.domain.contracts import ResultManifest
 from fea_backend.domain.execution import PublishedModalResult
 from fea_backend.domain.exports import ExportStatus
@@ -24,6 +25,7 @@ from fea_backend.domain.queries import (
     ExportRequest,
     ResultDescriptor,
     ResultOverview,
+    ResultPresentation,
     ResultQuery,
     ResultSlice,
 )
@@ -133,6 +135,32 @@ def result_descriptors(
 ) -> tuple[ResultDescriptor, ...]:
     response.headers["Cache-Control"] = "private, no-store"
     return service.descriptors_for_jobs(identity, project_id, job_ids)
+
+
+@router.get("/analysis-result-presentations")
+def result_presentations(
+    project_id: UUID,
+    revision_id: UUID,
+    identity: Identity,
+    service: Results,
+    response: Response,
+    job_ids: Annotated[tuple[UUID, ...], Query(alias="job_id", min_length=1, max_length=5)],
+) -> tuple[ResultPresentation, ...]:
+    values = service.for_jobs(identity, project_id, revision_id, job_ids)
+    presentations = tuple(
+        ResultPresentation(
+            overview=(
+                modal_overview(value) if isinstance(value, PublishedModalResult)
+                else static_overview(value)
+            ),
+            manifest=value.manifest,
+        )
+        for value in values
+    )
+    if sum(len(item.model_dump_json().encode()) for item in presentations) > 1048576 - 16:
+        raise BackendError("QUERY_TOO_LARGE", "Read fewer result presentations per request")
+    response.headers["Cache-Control"] = "private, no-store"
+    return presentations
 
 
 @router.get("/results/{result_id}/summary")
