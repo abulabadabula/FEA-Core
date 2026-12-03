@@ -20,6 +20,7 @@ from typing import Any
 
 ROOT = Path("/vercel/sandbox/job")
 PYTHON = "/vercel/sandbox/backend/.venv/bin/python"
+OUTPUT_ARCHIVE = "output.pack"
 FILES = frozenset(
     {"outcome.json", "header.json", "raw.json", "fields.bin", "fields.jsonl", "progress.jsonl"}
 )
@@ -86,6 +87,23 @@ def entries(directory: Path, maximum: int, allowed: frozenset[str] = FILES) -> t
             raise ValueError("OUTPUT_LIMIT")
         records.append({"name": path.name, "size": info.st_size})
     return total, records
+
+
+def pack_output(
+    output: Path, records: list[dict[str, Any]], archive: Path
+) -> str:
+    # The manifest describes consecutive, uncompressed byte ranges in this order.
+    digest = hashlib.sha256()
+    with archive.open("xb") as stream:
+        for record in records:
+            with (output / record["name"]).open("rb") as member:
+                data = member.read(record["size"] + 1)
+            if len(data) != record["size"]:
+                raise ValueError("OUTPUT_INVALID")
+            record["sha256"] = hashlib.sha256(data).hexdigest()
+            stream.write(data)
+            digest.update(data)
+    return digest.hexdigest()
 
 
 def process_group(group: int) -> tuple[int, int]:
@@ -202,10 +220,13 @@ def supervise(
             if process.returncode == -signal.SIGXFSZ
             else "PROCESS_CRASH"
         )
-    # Hash after the entire group has been killed; no writer races during download.
-    for record in records:
-        data = (output / record["name"]).read_bytes()
-        record["sha256"] = hashlib.sha256(data).hexdigest()
+    archive_sha256 = None
+    if code is None:
+        # Package only after killing the entire process group.
+        records.sort(key=lambda item: item["name"])
+        archive_sha256 = pack_output(output, records, root / OUTPUT_ARCHIVE)
+    else:
+        count, records = 0, []
     return {
         "measurements": {
             "isolation": "vercel-sandbox-linux/1",
@@ -219,6 +240,7 @@ def supervise(
             "error_code": code,
         },
         "files": records,
+        "archive_sha256": archive_sha256,
     }
 
 
@@ -265,7 +287,11 @@ def main() -> None:
         PDELTA_FILES if pdelta else FILES,
     )
     outcome = ROOT / "output/outcome.json"
-    timings = json.loads(outcome.read_text()).get("timings_ms", {}) if outcome.is_file() else {}
+    timings = (
+        json.loads(outcome.read_text()).get("timings_ms", {})
+        if receipt["measurements"]["error_code"] is None and outcome.is_file()
+        else {}
+    )
     timings["runtime_unpack"] = unpack_ms
     timings["process_total"] = receipt["measurements"]["elapsed_ms"]
     timings["process_bootstrap"] = max(0, timings["process_total"] - timings.get("child_total", 0))

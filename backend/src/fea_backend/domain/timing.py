@@ -19,7 +19,7 @@ class QueueTiming(Contract):
 
 class OutputTransfer(Contract):
     name: Literal[
-        "receipt.json", "outcome.json", "header.json", "raw.json",
+        "receipt.json", "output.pack", "outcome.json", "header.json", "raw.json",
         "fields.bin", "fields.jsonl", "progress.jsonl",
     ]
     bytes_read: Annotated[int, Field(strict=True, ge=0, le=1048576)]

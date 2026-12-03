@@ -1,12 +1,14 @@
 import asyncio
 import hashlib
 import json
+import os
 from types import SimpleNamespace
 
 import pytest
 
 from fea_backend.domain.execution import ProcessMeasurements
 from fea_backend.errors import BackendError
+from fea_backend.workers.cloud import sandbox_runner
 from fea_backend.workers.cloud.sandbox import SandboxExecutor, bounded_context, download
 
 
@@ -31,24 +33,31 @@ class Stream:
         return self.value[:maximum]
 
 
+OUTPUTS = {"header.json": b"verified-header", "raw.json": b"verified-output"}
+
+
 class Filesystem:
-    def __init__(self, receipt, data=b"verified-output"):
+    def __init__(self, receipt, data):
         self.receipt = receipt
         self.data = data
-        self.entries = [SimpleNamespace(path="raw.json", kind="file")]
+        self.opened = []
 
     def open(self, name, mode):
         assert mode == "rb"
-        value = json.dumps(self.receipt).encode() if name.endswith("receipt.json") else self.data
-        return Stream(value)
-
-    async def listdir(self, path):
-        return self.entries
+        name = name.rsplit("/", 1)[-1]
+        self.opened.append(name)
+        return Stream({"receipt.json": json.dumps(self.receipt).encode(), "output.pack": self.data}[name])
 
 
 @pytest.fixture
-def remote():
-    data = b"verified-output"
+def remote(tmp_path):
+    output = tmp_path / "sandbox"
+    output.mkdir()
+    for name, data in OUTPUTS.items():
+        (output / name).write_bytes(data)
+    size, files = sandbox_runner.entries(output, 1024)
+    archive = output / "output.pack"
+    digest = sandbox_runner.pack_output(output, files, archive)
     measurements = ProcessMeasurements(
         isolation="vercel-sandbox-linux/1",
         pid=100,
@@ -57,57 +66,67 @@ def remote():
         cpu_ms=50,
         peak_memory_bytes=1024,
         log_bytes=0,
-        output_bytes=len(data),
+        output_bytes=size,
         error_code=None,
     )
-    return SimpleNamespace(
-        fs=Filesystem(
-            {
-                "measurements": measurements.model_dump(),
-                "files": [
-                    {
-                        "name": "raw.json",
-                        "size": len(data),
-                        "sha256": hashlib.sha256(data).hexdigest(),
-                    }
-                ],
-            }
-        )
-    )
+    return SimpleNamespace(fs=Filesystem({
+        "measurements": measurements.model_dump(), "files": files, "archive_sha256": digest,
+    }, archive.read_bytes()))
 
 
-def test_verified_download(context, remote, tmp_path):
-    measured = asyncio.run(download(remote, context, tmp_path))
+@pytest.fixture
+def destination(tmp_path):
+    output = tmp_path / "output"
+    output.mkdir()
+    return output
+
+
+def test_verified_download(context, remote, destination):
+    measured = asyncio.run(download(remote, context, destination))
     assert measured.isolation == "vercel-sandbox-linux/1"
-    assert (tmp_path / "raw.json").read_bytes() == b"verified-output"
+    assert {path.name: path.read_bytes() for path in destination.iterdir()} == OUTPUTS
     assert [(row.name, row.bytes_read) for row in measured.output_transfers] == [
         ("receipt.json", len(json.dumps(remote.fs.receipt).encode())),
-        ("raw.json", len(b"verified-output")),
+        ("output.pack", sum(map(len, OUTPUTS.values()))),
     ]
     assert all(row.elapsed_ms >= 0 for row in measured.output_transfers)
-    assert measured.timings_ms["output_listing"] >= 0
+    assert remote.fs.opened == ["receipt.json", "output.pack"]
 
 
-@pytest.mark.parametrize("data", [b"tampered-output", b"short", b"verified-output-extra"])
-def test_download_rejects_corruption_truncation_and_extra_bytes(context, remote, tmp_path, data):
-    remote.fs.data = data
+@pytest.mark.parametrize("mutation", ["corrupt", "truncated", "trailing", "member-checksum"])
+def test_download_rejects_corruption_truncation_and_extra_bytes(context, remote, destination, mutation):
+    if mutation == "corrupt":
+        remote.fs.data = b"!" + remote.fs.data[1:]
+    elif mutation == "truncated":
+        remote.fs.data = remote.fs.data[:-1]
+    elif mutation == "trailing":
+        remote.fs.data += b"!"
+    else:
+        remote.fs.receipt["files"][-1]["sha256"] = "a" * 64
     with pytest.raises(BackendError) as caught:
-        asyncio.run(download(remote, context, tmp_path))
+        asyncio.run(download(remote, context, destination))
     assert caught.value.code in {"OUTPUT_LIMIT", "RESULT_INTEGRITY_INVALID"}
-    assert not (tmp_path / "raw.json").exists()
+    assert not list(destination.iterdir())
 
 
-@pytest.mark.parametrize("kind", ["symlink", "directory", "other"])
-def test_download_rejects_non_regular_files(context, remote, tmp_path, kind):
-    remote.fs.entries[0].kind = kind
-    with pytest.raises(BackendError, match="listing"):
-        asyncio.run(download(remote, context, tmp_path))
+@pytest.mark.parametrize("kind", ["hardlink", "directory", "extra"])
+def test_supervisor_rejects_invalid_output_entries(destination, tmp_path, kind):
+    if kind == "hardlink":
+        source = tmp_path / "regular"
+        source.touch()
+        os.link(source, destination / "raw.json")
+    elif kind == "directory":
+        (destination / "raw.json").mkdir()
+    else:
+        (destination / "unexpected.json").touch()
+    with pytest.raises(ValueError, match="OUTPUT_INVALID"):
+        sandbox_runner.entries(destination, 1024)
 
 
 @pytest.mark.parametrize(
-    "mutation", ["escape", "duplicate", "wrong-total", "wrong-isolation", "extra"]
+    "mutation", ["escape", "duplicate", "wrong-total", "wrong-isolation", "wrong-task", "missing-hash"]
 )
-def test_download_rejects_untrusted_receipts(context, remote, tmp_path, mutation):
+def test_download_rejects_untrusted_receipts(context, remote, destination, mutation):
     receipt = remote.fs.receipt
     if mutation == "escape":
         receipt["files"][0]["name"] = "../raw.json"
@@ -117,21 +136,26 @@ def test_download_rejects_untrusted_receipts(context, remote, tmp_path, mutation
         receipt["measurements"]["output_bytes"] += 1
     elif mutation == "wrong-isolation":
         receipt["measurements"]["isolation"] = "windows-job-object/1"
+    elif mutation == "wrong-task":
+        receipt["files"][0]["name"] = "advanced.json"
     else:
-        remote.fs.entries.append(SimpleNamespace(path="unexpected.json", kind="file"))
+        receipt["archive_sha256"] = None
     with pytest.raises(BackendError) as caught:
-        asyncio.run(download(remote, context, tmp_path))
+        asyncio.run(download(remote, context, destination))
     assert caught.value.code == "OUTPUT_INVALID"
+    assert remote.fs.opened == ["receipt.json"]
 
 
 @pytest.mark.parametrize(
     "code", ["WALL_TIME_LIMIT", "CPU_TIME_LIMIT", "OUT_OF_MEMORY", "OUTPUT_LIMIT"]
 )
-def test_remote_failure_never_downloads_output(context, remote, tmp_path, code):
-    remote.fs.receipt["measurements"]["error_code"] = code
+def test_remote_failure_never_downloads_output(context, remote, destination, code):
+    remote.fs.receipt["measurements"].update(error_code=code, output_bytes=0)
+    remote.fs.receipt.update(archive_sha256=None, files=[])
     with pytest.raises(BackendError) as caught:
-        asyncio.run(download(remote, context, tmp_path))
-    assert caught.value.code == code and not list(tmp_path.iterdir())
+        asyncio.run(download(remote, context, destination))
+    assert caught.value.code == code and not list(destination.iterdir())
+    assert remote.fs.opened == ["receipt.json"]
 
 
 @pytest.mark.parametrize(

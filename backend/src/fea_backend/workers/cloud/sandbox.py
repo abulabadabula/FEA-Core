@@ -46,20 +46,26 @@ ROOT = "/vercel/sandbox/job"
 MAX_BYTES = 1048576
 
 
+Sha256 = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+
+
 class OutputFile(Contract):
     name: str
     size: Annotated[int, Field(strict=True, ge=0, le=MAX_BYTES)]
-    sha256: Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
+    sha256: Sha256
 
 
 class Receipt(Contract):
     measurements: ProcessMeasurements
     files: Annotated[tuple[OutputFile, ...], Field(max_length=6)]
+    archive_sha256: Sha256 | None
 
     @model_validator(mode="after")
     def bounded_files(self) -> "Receipt":
         if (
             self.measurements.isolation != "vercel-sandbox-linux/1"
+            or (self.archive_sha256 is None) != (self.measurements.error_code is not None)
+            or (self.archive_sha256 is None and self.files)
             or any(item.name not in sandbox_runner.FILES | sandbox_runner.PDELTA_FILES for item in self.files)
             or len({item.name for item in self.files}) != len(self.files)
             or sum(item.size for item in self.files) != self.measurements.output_bytes
@@ -158,31 +164,31 @@ async def download(
         or measured.cpu_ms > limits.cpu_seconds * 1000
     ):
         raise BackendError("OUTPUT_INVALID", "Sandbox measurements exceed frozen limits")
-    # The supervisor checked lstat, link count and aggregate bytes after killing writers.
-    # The SDK listing independently rejects directories, symlinks and extra entries.
     started = perf_counter()
-    entries = await session.fs.listdir(ROOT + "/output")
-    listing_ms = (perf_counter() - started) * 1000
+    archive = await read_bounded(
+        session, ROOT + "/" + sandbox_runner.OUTPUT_ARCHIVE, measured.output_bytes
+    )
+    transfers.append(OutputTransfer(
+        name=sandbox_runner.OUTPUT_ARCHIVE, bytes_read=len(archive),
+        elapsed_ms=(perf_counter() - started) * 1000,
+    ))
     if (
-        any(item.kind != "file" for item in entries)
-        or {Path(item.path).name for item in entries} != {item.name for item in receipt.files}
-        or len(entries) != len(receipt.files)
+        len(archive) != measured.output_bytes
+        or hashlib.sha256(archive).hexdigest() != receipt.archive_sha256
     ):
-        raise BackendError("OUTPUT_INVALID", "Sandbox output listing differs from receipt")
+        raise BackendError("RESULT_INTEGRITY_INVALID", "Sandbox archive checksum differs")
+
+    offset = 0
+    verified = {}
     for item in receipt.files:
-        started = perf_counter()
-        data = await read_bounded(session, ROOT + "/output/" + item.name, item.size)
-        elapsed_ms = (perf_counter() - started) * 1000
-        if len(data) != item.size or hashlib.sha256(data).hexdigest() != item.sha256:
-            raise BackendError("RESULT_INTEGRITY_INVALID", "Sandbox transfer checksum differs")
-        (directory / item.name).write_bytes(data)
-        transfers.append(OutputTransfer.model_validate({
-            "name": item.name, "bytes_read": len(data), "elapsed_ms": elapsed_ms,
-        }))
-    return measured.model_copy(update={
-        "output_transfers": tuple(transfers),
-        "timings_ms": {**measured.timings_ms, "output_listing": listing_ms},
-    })
+        member = memoryview(archive)[offset:offset + item.size]
+        if hashlib.sha256(member).hexdigest() != item.sha256:
+            raise BackendError("RESULT_INTEGRITY_INVALID", "Sandbox output checksum differs")
+        verified[item.name] = member
+        offset += item.size
+    for name, member in verified.items():
+        (directory / name).write_bytes(member)
+    return measured.model_copy(update={"output_transfers": tuple(transfers)})
 
 
 class SandboxExecutor:
