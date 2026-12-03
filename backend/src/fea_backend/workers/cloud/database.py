@@ -25,6 +25,20 @@ from fea_backend.infrastructure.db.queue import PostgresWorkerQueue
 from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 
 
+class CloudClaimContention(BackendError):
+    """The short-lived claim transaction currently holds the advisory lock."""
+
+    def __init__(self) -> None:
+        super().__init__("CLOUD_BUSY", "Cloud consumer is occupied")
+
+
+class CloudSandboxHeld(BackendError):
+    """Another attempt has a durable Sandbox hold."""
+
+    def __init__(self) -> None:
+        super().__init__("CLOUD_BUSY", "Sandbox cleanup or expiry is pending")
+
+
 class CloudJobRepository(PostgresJobRepository):
     def prepare_delivery(self, job_id: UUID) -> tuple[int, int] | None:
         value = self.session.scalar(text("SELECT fea.free_cloud_delivery(:job)"), {"job": job_id})
@@ -340,7 +354,7 @@ class CloudQueue(PostgresWorkerQueue):
             # This lock gates cloud Sandbox starts only. No trigger or global change
             # is attached to ordinary jobs, claims, heartbeat, cancellation or reaping.
             if session.scalar(text("SELECT pg_try_advisory_xact_lock(761904138220)")) is not True:
-                raise BackendError("CLOUD_BUSY", "Cloud consumer is occupied")
+                raise CloudClaimContention()
             exists = session.scalar(
                 text(
                     "SELECT EXISTS(SELECT 1 FROM fea.cloud_outbox "
@@ -357,7 +371,7 @@ class CloudQueue(PostgresWorkerQueue):
                 )
             )
             if held:
-                raise BackendError("CLOUD_BUSY", "Sandbox cleanup or expiry is pending")
+                raise CloudSandboxHeld()
             active = session.scalar(
                 text("""
                 SELECT EXISTS(SELECT 1 FROM fea.analysis_jobs j

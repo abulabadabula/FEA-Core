@@ -267,6 +267,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(config.allowed_origins),
         allow_credentials=config.cookie_auth,
+        max_age=3600,
         expose_headers=[
             "ETag",
             "Location",

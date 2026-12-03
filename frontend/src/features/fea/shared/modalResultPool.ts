@@ -51,8 +51,10 @@ export class ModalResultPool {
   async preload(api: FEAApi, project: string, revision: RevisionDetail, overview: ModalOverview, signal: AbortSignal) {
     let packet: Promise<ModalGeometryOverview> | undefined;
     const readGeometry = () => packet ??= api.modalGeometry(project, overview.result_id, signal);
-    for (const mode of overview.provenance.summary.modes) {
-      await this.load(api, project, revision, overview, mode.mode_id, signal, readGeometry, true);
+    const modes = overview.provenance.summary.modes;
+    for (let start = 0; start < modes.length; start += 2) {
+      await Promise.all(modes.slice(start, start + 2).map(mode =>
+        this.load(api, project, revision, overview, mode.mode_id, signal, readGeometry, true)));
     }
   }
 
