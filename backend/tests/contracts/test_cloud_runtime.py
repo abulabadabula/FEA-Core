@@ -140,6 +140,7 @@ def test_vercel_entry_liveness_auth_hosts_and_preflight(monkeypatch):
         )
         assert response.status_code == 200
         assert response.headers["access-control-allow-origin"] == "https://frontend.invalid"
+        assert response.headers["access-control-max-age"] == "3600"
         rejected = client.options(
             "/api/v1/auth/me",
             headers={"Origin": "https://untrusted.invalid", "Access-Control-Request-Method": "GET"},

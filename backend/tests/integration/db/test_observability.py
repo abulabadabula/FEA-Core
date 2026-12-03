@@ -2,6 +2,7 @@
 
 import json
 import logging
+from threading import Barrier, Lock
 
 import pytest
 
@@ -28,7 +29,25 @@ def test_trace_joins_real_http_job_and_isolated_worker_without_secrets(
         cantilever["metadata"]["name"] = "PRIVATE_CLIENT_MODEL"
         prefix, revision = save(http, pipeline, cantilever)
         submitted, _ = plan_and_submit(http, prefix, revision)
-        result = http[2].tick()
+        worker = http[2]
+        worker.parallel_artifacts = True
+        put_new = worker.artifacts.store.put_new
+        first_uploads = Barrier(2, timeout=5)
+        lock = Lock()
+        upload_count = 0
+
+        def upload(key, source):
+            nonlocal upload_count
+            with lock:
+                upload_count += 1
+                concurrent = upload_count <= 2
+            if concurrent:
+                first_uploads.wait()
+            return put_new(key, source)
+
+        monkeypatch.setattr(worker.artifacts.store, "put_new", upload)
+        result = worker.tick()
+        assert upload_count == 3
         assert isinstance(result, PublishedResult)
         values = [json.loads(item.message) for item in caplog.records if item.name == LOGGER.name]
         accepted = next(item for item in values if item["event"] == "job_submitted")

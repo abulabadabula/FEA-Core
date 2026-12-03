@@ -44,7 +44,7 @@ test('with a static case open, discover the modal result and preload all its mod
   const provenance = { ...saved.normalization, plan_hash: modal.job.plan_hash, revision_hash: f.revision.metadata.content_hash };
   modal.descriptor.analysis = 'modal';
   const overview = { ...modal.descriptor, provenance, quality: 'passed' };
-  let geometryReads = 0, shapeReads = 0;
+  let geometryReads = 0, shapeReads = 0, activeShapes = 0, maxActiveShapes = 0;
   f.api.modalSummary = async () => overview;
   f.api.modalGeometry = async () => {
     geometryReads++;
@@ -52,6 +52,9 @@ test('with a static case open, discover the modal result and preload all its mod
   };
   f.api.modalShapes = async (_project, result, {mode_id}) => {
     shapeReads++;
+    maxActiveShapes = Math.max(++activeShapes, maxActiveShapes);
+    await Promise.resolve();
+    activeShapes--;
     return { result_id: result, mode_id, provenance, rows: saved.rows[mode_id], next_offset: null, shape_is_physical_displacement: false };
   };
   const cache = new StaticCaseResults(f.api, f.project, f.revision, false);
@@ -66,6 +69,7 @@ test('with a static case open, discover the modal result and preload all its mod
   }
   assert.equal(geometryReads, 1);
   assert.equal(shapeReads, provenance.summary.modes.length);
+  assert.equal(maxActiveShapes, 2);
   cache.dispose();
   assert.equal(cache.modalPool.get(overview, provenance.summary.modes[0].mode_id), undefined);
 });

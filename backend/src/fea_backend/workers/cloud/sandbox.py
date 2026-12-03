@@ -43,7 +43,7 @@ from fea_backend.workers.runner.numerical import validate_output
 if TYPE_CHECKING:
     from vercel.sandbox import SandboxRuntimeSession
 
-ROOT = str(sandbox_runner.ROOT)
+ROOT = sandbox_runner.ROOT.as_posix()
 MAX_BYTES = 1048576
 
 
@@ -333,7 +333,7 @@ class SandboxExecutor:
                         if cancel():
                             raise BackendError("CANCELLED", "Attempt cancelled during VM startup")
                         with worker_stage("input_upload", timings=self.timings):
-                            async with runtime.fs.batch(cwd=str(sandbox_runner.WORKSPACE)) as batch:
+                            async with runtime.fs.batch(cwd=sandbox_runner.WORKSPACE.as_posix()) as batch:
                                 batch.write_bytes(sandbox_runner.CONTEXT_FILE, data, mode=0o600)
                                 batch.write_bytes(sandbox_runner.RUNTIME_FILE, wheel, mode=0o600)
                                 batch.write_bytes(
@@ -345,7 +345,7 @@ class SandboxExecutor:
                             command = await runtime.create_command(
                                 sandbox_runner.PYTHON,
                                 ["-I", sandbox_runner.RUNNER_FILE, wheel_sha256, *child_args],
-                                cwd=str(sandbox_runner.WORKSPACE),
+                                cwd=sandbox_runner.WORKSPACE.as_posix(),
                                 kill_after=40,
                                 stdout=subprocess.DEVNULL,
                                 stderr=subprocess.DEVNULL,
