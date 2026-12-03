@@ -18,7 +18,11 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-ROOT = Path("/vercel/sandbox/job")
+WORKSPACE = Path("/vercel/sandbox")
+ROOT = WORKSPACE / "job"
+CONTEXT_FILE = ".fea-context.json"
+RUNTIME_FILE = ".fea-runtime.whl"
+RUNNER_FILE = ".fea-runner.py"
 PYTHON = "/vercel/sandbox/backend/.venv/bin/python"
 OUTPUT_ARCHIVE = "output.pack"
 FILES = frozenset(
@@ -247,11 +251,12 @@ def supervise(
 def main() -> None:
     if len(sys.argv) != 2 and (len(sys.argv) != 3 or sys.argv[2] != "p_delta"):
         raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+    ROOT.mkdir(mode=0o700)
     runtime = ROOT / "runtime"
     started = time.monotonic()
-    unpack_runtime(ROOT / "runtime.whl", sys.argv[1], runtime)
+    unpack_runtime(WORKSPACE / RUNTIME_FILE, sys.argv[1], runtime)
     unpack_ms = (time.monotonic() - started) * 1000
-    with (ROOT / "context.json").open("rb") as stream:
+    with (WORKSPACE / CONTEXT_FILE).open("rb") as stream:
         data = stream.read(1048577)
     if len(data) > 1048576:
         raise ValueError("SOLVE_CONTEXT_INVALID")
@@ -280,7 +285,7 @@ def main() -> None:
             "sys.argv=['fea-child',sys.argv[2]];"
             f"runpy.run_module({module!r},run_name='__main__')",
             str(runtime),
-            str(ROOT / "context.json"),
+            str(WORKSPACE / CONTEXT_FILE),
         ],
         limits,
         ROOT,

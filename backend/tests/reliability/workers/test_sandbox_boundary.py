@@ -182,9 +182,9 @@ def test_precancelled_attempt_never_creates_directory_or_vm(context, tmp_path):
     assert caught.value.code == "CLOUD_ANALYSIS_PAUSED" and not target.exists()
 
 
-@pytest.mark.parametrize("cancelled", [False, True])
+@pytest.mark.parametrize("cancelled, attached", [(False, True), (False, False), (True, True)])
 def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
-    context, tmp_path, monkeypatch, cancelled
+    context, tmp_path, monkeypatch, cancelled, attached
 ):
     sdk = pytest.importorskip("vercel.sandbox")
     import fea_backend.workers.cloud.sandbox as subject
@@ -206,10 +206,8 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
             observed[name] = data
 
     class FS:
-        async def mkdir(self, path):
-            pass
-
         def batch(self, cwd):
+            assert cwd == '/vercel/sandbox'
             return Batch()
 
     class Runtime:
@@ -227,7 +225,10 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
             return Command()
 
     class Box:
+        current_session = Runtime() if attached else None
+
         async def session(self):
+            observed['resume'] = True
             return Runtime()
 
         async def destroy(self, **kwargs):
@@ -268,10 +269,11 @@ def test_sdk_lifecycle_always_destroys_attempt_and_keeps_snapshot(
         assert observed["create"]["network_policy"].model_dump()["mode"] == "deny-all"
         assert observed["create"]["ports"] == []
         assert observed["create"]["name"] == "fea-core-attempt-" + context.attempt_id.hex
-        assert observed["context.json"] == bounded_context(context)
-        assert b"database_url" not in observed["context.json"]
-        assert observed["command"][1] == ["-I", "/vercel/sandbox/job/runner.py", "a" * 64]
-        assert observed["runtime.whl"] == b"reviewed-package"
+        assert observed[".fea-context.json"] == bounded_context(context)
+        assert b"database_url" not in observed[".fea-context.json"]
+        assert observed["command"][1] == ["-I", ".fea-runner.py", "a" * 64]
+        assert observed[".fea-runtime.whl"] == b"reviewed-package"
+    assert bool(observed.get("resume")) is not attached
     assert observed["destroy"] == {"delete_orphan_snapshots": False}
 
 

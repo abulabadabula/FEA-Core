@@ -42,7 +42,7 @@ from fea_backend.workers.runner.numerical import validate_output
 if TYPE_CHECKING:
     from vercel.sandbox import SandboxRuntimeSession
 
-ROOT = "/vercel/sandbox/job"
+ROOT = str(sandbox_runner.ROOT)
 MAX_BYTES = 1048576
 
 
@@ -326,25 +326,27 @@ class SandboxExecutor:
                             network_policy=NetworkPolicy.deny_all(),
                             region="hnd1",
                         )
-                        # Pin the runtime session; never auto-resume a stopped VM mid-attempt.
-                        runtime = await box.session()
+                        # Bind to the created session to avoid an unconditional resume request.
+                        # Older creation responses may omit the attached session.
+                        runtime = box.current_session or await box.session()
                         self.timings["sandbox_start"] = (perf_counter() - started) * 1000
                         if cancel():
                             raise BackendError("CANCELLED", "Attempt cancelled during VM startup")
                         started = perf_counter()
-                        await runtime.fs.mkdir(ROOT)
-                        async with runtime.fs.batch(cwd=ROOT) as batch:
-                            batch.write_bytes("context.json", data, mode=0o600)
-                            batch.write_bytes("runtime.whl", wheel, mode=0o600)
+                        async with runtime.fs.batch(cwd=str(sandbox_runner.WORKSPACE)) as batch:
+                            batch.write_bytes(sandbox_runner.CONTEXT_FILE, data, mode=0o600)
+                            batch.write_bytes(sandbox_runner.RUNTIME_FILE, wheel, mode=0o600)
                             batch.write_bytes(
-                                "runner.py", Path(sandbox_runner.__file__).read_bytes(), mode=0o600
+                                sandbox_runner.RUNNER_FILE,
+                                Path(sandbox_runner.__file__).read_bytes(),
+                                mode=0o600,
                             )
                         self.timings["input_upload"] = (perf_counter() - started) * 1000
                         started = perf_counter()
                         command = await runtime.create_command(
                             sandbox_runner.PYTHON,
-                            ["-I", ROOT + "/runner.py", wheel_sha256, *child_args],
-                            cwd=ROOT,
+                            ["-I", sandbox_runner.RUNNER_FILE, wheel_sha256, *child_args],
+                            cwd=str(sandbox_runner.WORKSPACE),
                             kill_after=40,
                             stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL,
