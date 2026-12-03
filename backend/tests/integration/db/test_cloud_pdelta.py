@@ -265,3 +265,58 @@ def test_saved_nonlinear_case_cannot_run_as_linear_or_use_different_controls(spa
     modified = body.model_copy(update={"settings": settings.model_copy(update={"load_steps": 8})})
     refused = pdelta.review(identity, project, plan.plan_id, modified)
     assert refused.task is None and refused.issues[0].code == "PDELTA_CASE_SETTINGS_CHANGED"
+
+
+def test_latency_release_requires_pause_and_preserves_usage(spatial_cloud, spatial_schema, admin_engine):
+    import json
+
+    script, _ = spatial_schema
+    release_path = Path(__file__).resolve().parents[3] / "runtime/release.json"
+    reviewed = json.loads(release_path.read_text())["sha256"]
+    previous = "f517fa89ba0a49de0520824bf826e09da07a223f096a907c64639b6e2b0c258a"
+
+    def apply(name, connection):
+        connection.exec_driver_sql(script(name), execution_options={"no_parameters": True})
+
+    with admin_engine.begin() as connection:
+        apply("cloud-pdelta.sql", connection)
+        connection.execute(text("""
+            UPDATE fea.cloud_control SET accepting=true, approved_runtime_sha256=:sha,
+              approved_pdelta_sha256=:sha, snapshot_expires_at=clock_timestamp()+interval '2 days'
+            WHERE singleton
+        """), {"sha": previous})
+        predicate = "CREATE OR REPLACE FUNCTION fea.free_static_plan_valid"
+        deployed = script("cloud-planar-modal.sql").split(predicate, 1)[1].replace(
+            "fe8361c59239284de938a077c450f44dcad461a21c4ad917e0c512833f206490", previous,
+        )
+        connection.exec_driver_sql(predicate + deployed)
+        connection.exec_driver_sql("""
+            INSERT INTO fea.free_cloud_usage(period,creations,cpu_seconds,builds)
+            VALUES(date_trunc('month',clock_timestamp() AT TIME ZONE 'UTC')::date,4,750,2)
+        """)
+
+    activate = "cloud-latency-activate.sql"
+    resume = "cloud-latency-resume.sql"
+    with pytest.raises(DBAPIError, match="requires paused admission"), admin_engine.begin() as connection:
+        apply(activate, connection)
+
+    def status():
+        with admin_engine.connect() as connection:
+            return tuple(connection.execute(text("""
+                SELECT accepting,approved_runtime_sha256,approved_pdelta_sha256,
+                  free_approval_expires_at,snapshot_expires_at,creations,cpu_seconds,builds
+                FROM fea.cloud_control CROSS JOIN fea.free_cloud_usage WHERE singleton
+            """)).one())
+
+    baseline = status()
+    assert baseline[:3] == (True, previous, previous)
+    with admin_engine.begin() as connection:
+        connection.exec_driver_sql("UPDATE fea.cloud_control SET accepting=false WHERE singleton")
+    with pytest.raises(DBAPIError, match="modal predicate differs"), admin_engine.begin() as connection:
+        apply(resume, connection)
+    with admin_engine.begin() as connection:
+        apply(activate, connection)
+    assert status() == (False, reviewed, None, *baseline[3:])
+    with admin_engine.begin() as connection:
+        apply(resume, connection)
+    assert status() == (True, reviewed, reviewed, *baseline[3:])
