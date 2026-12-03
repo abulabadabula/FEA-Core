@@ -27,7 +27,7 @@ from fea_backend.domain.jobs import AnalysisJob, ExecutionAuthorization, JobLeas
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.timing import QueueTiming
 from fea_backend.errors import BackendError, DirectAttemptError, PDeltaAttemptError, AxialAttemptError, MaterialStaticAttemptError
-from fea_backend.telemetry import LOGGER, Metrics, log_context, log_event, set_phase
+from fea_backend.telemetry import LOGGER, Metrics, log_context, log_event, set_phase, worker_stage
 from fea_backend.workers.monitor.lease import LeaseMonitor
 from fea_backend.workers.publication.ports import ResultPublisher
 from fea_backend.workers.runner.exports import ExportRunner
@@ -412,12 +412,13 @@ class Worker:
                         "worker_before_commit": (perf_counter() - task_started) * 1000,
                     },
                 })
-                return self.publisher.publish(
-                    lease.token,
-                    require_execution,
-                    header,
-                    measurements,
-                    manifest,
-                    fields,
-                    raw,
-                )
+                with worker_stage("result_publish"):
+                    return self.publisher.publish(
+                        lease.token,
+                        require_execution,
+                        header,
+                        measurements,
+                        manifest,
+                        fields,
+                        raw,
+                    )

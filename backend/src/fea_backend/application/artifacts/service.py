@@ -19,6 +19,7 @@ from fea_backend.domain.artifacts import (
 from fea_backend.domain.contracts import ArtifactRef
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
+from fea_backend.telemetry import worker_stage
 
 
 class ArtifactService:
@@ -59,18 +60,19 @@ class ArtifactService:
         attempt_id: UUID | None = None,
         job_id: UUID | None = None,
     ) -> ArtifactDescriptor:
-        scope = self.authorization.require(identity, project_id, "analysis:submit")[1]
+        with worker_stage("artifact_auth", artifact_kind=kind):
+            scope = self.authorization.require(identity, project_id, "analysis:submit")[1]
         if job_id is not None:
             if attempt_id is None or revision_id is None:
                 raise BackendError(
                     "JOB_CONTEXT_REQUIRED", "Job artifacts require attempt and revision"
                 )
-            with self.work(scope) as uow:
+            with worker_stage("artifact_job_check", artifact_kind=kind), self.work(scope) as uow:
                 uow.jobs.authorize_artifact(job_id, attempt_id, revision_id)
         model_id = None
         if revision_id is not None:
             self.authorization.require(identity, project_id, "model:read")
-            with self.work(scope) as uow:
+            with worker_stage("artifact_revision", artifact_kind=kind), self.work(scope) as uow:
                 model_id = uow.revisions.describe(revision_id).model_id
         record = ArtifactRecord.model_validate(
             dict(
@@ -94,12 +96,13 @@ class ArtifactService:
                 ),
             )
         )
-        with self.work(scope) as uow:
+        with worker_stage("artifact_reserve", artifact_kind=kind), self.work(scope) as uow:
             uow.artifacts.reserve(record)
             uow.commit()
         stored = None
         try:
-            stored = self.store.put_new(record.storage_key, source)
+            with worker_stage("artifact_upload", artifact_kind=kind):
+                stored = self.store.put_new(record.storage_key, source)
             if format in {"npy", "npz"}:
                 from fea_backend.application.artifacts.formats import validate_arrays
 
@@ -108,8 +111,9 @@ class ArtifactService:
                         for chunk in chunks:
                             file.write(chunk)
                         validate_arrays(file, format, stored.byte_length, max_bytes=self.max_bytes)
-            scope = self.authorization.revalidate(identity, project_id, "analysis:submit")[1]
-            with self.work(scope) as uow:
+            with worker_stage("artifact_auth", artifact_kind=kind):
+                scope = self.authorization.revalidate(identity, project_id, "analysis:submit")[1]
+            with worker_stage("artifact_complete", artifact_kind=kind), self.work(scope) as uow:
                 if job_id is not None:
                     assert attempt_id is not None and revision_id is not None
                     uow.jobs.authorize_artifact(job_id, attempt_id, revision_id)
@@ -168,8 +172,10 @@ class ArtifactService:
     def verify_staged(
         self, identity: AuthenticatedIdentity, project_id: UUID, artifact_id: UUID
     ) -> ArtifactDescriptor:
-        record = self._record(identity, project_id, artifact_id, staged=True)
-        actual = self.store.head(record.storage_key)
+        with worker_stage("artifact_verify_record"):
+            record = self._record(identity, project_id, artifact_id, staged=True)
+        with worker_stage("artifact_verify_content", artifact_kind=record.kind):
+            actual = self.store.head(record.storage_key)
         expected = self._expected(record)
         if (actual.checksum, actual.byte_length) != (expected.checksum, expected.byte_length):
             raise BackendError(

@@ -22,6 +22,7 @@ from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.pdelta_task import FrozenPDeltaTask, PDeltaReceipt, PDeltaTaskOutput
 from fea_backend.domain.serialization import contract_hash
 from fea_backend.errors import BackendError
+from fea_backend.telemetry import worker_stage
 from fea_backend.preprocessing.compiler import compile_model
 from fea_backend.postprocessing.pdelta_index import write_pdelta_artifact
 from fea_backend.domain.direct_history_task import DirectGeometry, DirectGeometryNode
@@ -152,4 +153,5 @@ class PDeltaRunner:
                     index.artifact_bytes + len(output.model_dump_json().encode()) > self.output_bytes
                 ):
                     raise BackendError("OUTPUT_LIMIT", "P-Delta result and index exceed the cloud output limit")
-                return self.publisher.publish(lease.token, self.jobs.check_execution, artifact, output, receipt)
+                with worker_stage("result_publish"):
+                    return self.publisher.publish(lease.token, self.jobs.check_execution, artifact, output, receipt)

@@ -24,6 +24,7 @@ from fea_backend.domain.execution import (
 from fea_backend.domain.models import Contract
 from fea_backend.domain.timing import OutputTransfer
 from fea_backend.errors import BackendError
+from fea_backend.telemetry import worker_stage
 from fea_backend.workers.cloud import sandbox_runner
 from fea_backend.workers.cloud.artifact import runtime_wheel
 from fea_backend.workers.cloud.policy import (
@@ -315,69 +316,64 @@ class SandboxExecutor:
                     with anyio.fail_after(90):
                         # An interrupted create may have succeeded remotely.
                         self.cleanup_confirmed = False
-                        started = perf_counter()
-                        box = await sandbox.create_sandbox(
-                            name="fea-core-attempt-" + attempt_id.hex,
-                            source=SnapshotSource(snapshot_id=self.snapshot_id),
-                            resources=SandboxResources(vcpus=1, memory=2048),
-                            execution_time_limit=75,
-                            persistent=False,
-                            ports=[],
-                            network_policy=NetworkPolicy.deny_all(),
-                            region="hnd1",
-                        )
-                        # Bind to the created session to avoid an unconditional resume request.
-                        # Older creation responses may omit the attached session.
-                        runtime = box.current_session or await box.session()
-                        self.timings["sandbox_start"] = (perf_counter() - started) * 1000
+                        with worker_stage("sandbox_start", timings=self.timings):
+                            box = await sandbox.create_sandbox(
+                                name="fea-core-attempt-" + attempt_id.hex,
+                                source=SnapshotSource(snapshot_id=self.snapshot_id),
+                                resources=SandboxResources(vcpus=1, memory=2048),
+                                execution_time_limit=75,
+                                persistent=False,
+                                ports=[],
+                                network_policy=NetworkPolicy.deny_all(),
+                                region="hnd1",
+                            )
+                            # Bind to the created session to avoid an unconditional resume request.
+                            # Older creation responses may omit the attached session.
+                            runtime = box.current_session or await box.session()
                         if cancel():
                             raise BackendError("CANCELLED", "Attempt cancelled during VM startup")
-                        started = perf_counter()
-                        async with runtime.fs.batch(cwd=str(sandbox_runner.WORKSPACE)) as batch:
-                            batch.write_bytes(sandbox_runner.CONTEXT_FILE, data, mode=0o600)
-                            batch.write_bytes(sandbox_runner.RUNTIME_FILE, wheel, mode=0o600)
-                            batch.write_bytes(
-                                sandbox_runner.RUNNER_FILE,
-                                Path(sandbox_runner.__file__).read_bytes(),
-                                mode=0o600,
+                        with worker_stage("input_upload", timings=self.timings):
+                            async with runtime.fs.batch(cwd=str(sandbox_runner.WORKSPACE)) as batch:
+                                batch.write_bytes(sandbox_runner.CONTEXT_FILE, data, mode=0o600)
+                                batch.write_bytes(sandbox_runner.RUNTIME_FILE, wheel, mode=0o600)
+                                batch.write_bytes(
+                                    sandbox_runner.RUNNER_FILE,
+                                    Path(sandbox_runner.__file__).read_bytes(),
+                                    mode=0o600,
+                                )
+                        with worker_stage("sandbox_command", timings=self.timings):
+                            command = await runtime.create_command(
+                                sandbox_runner.PYTHON,
+                                ["-I", sandbox_runner.RUNNER_FILE, wheel_sha256, *child_args],
+                                cwd=str(sandbox_runner.WORKSPACE),
+                                kill_after=40,
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL,
                             )
-                        self.timings["input_upload"] = (perf_counter() - started) * 1000
-                        started = perf_counter()
-                        command = await runtime.create_command(
-                            sandbox_runner.PYTHON,
-                            ["-I", sandbox_runner.RUNNER_FILE, wheel_sha256, *child_args],
-                            cwd=str(sandbox_runner.WORKSPACE),
-                            kill_after=40,
-                            stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL,
-                        )
-                        progress(ProgressEvent(phase="solving"))
-                        waiter = asyncio.create_task(command.wait())
-                        try:
-                            while not waiter.done():
-                                if cancel():
-                                    raise BackendError(
-                                        "CANCELLED", "Attempt cancelled during solve"
-                                    )
-                                await anyio.sleep(0.25)
-                            returncode = await waiter
-                        finally:
-                            waiter.cancel()
-                            await asyncio.gather(waiter, return_exceptions=True)
-                        if returncode != 0:
-                            raise BackendError("PROCESS_CRASH", "Sandbox supervisor failed")
-                        self.timings["sandbox_command"] = (perf_counter() - started) * 1000
-                        started = perf_counter()
-                        measured = await download(runtime, context, output)
-                        self.timings["output_download"] = (perf_counter() - started) * 1000
+                            progress(ProgressEvent(phase="solving"))
+                            waiter = asyncio.create_task(command.wait())
+                            try:
+                                while not waiter.done():
+                                    if cancel():
+                                        raise BackendError(
+                                            "CANCELLED", "Attempt cancelled during solve"
+                                        )
+                                    await anyio.sleep(0.25)
+                                returncode = await waiter
+                            finally:
+                                waiter.cancel()
+                                await asyncio.gather(waiter, return_exceptions=True)
+                            if returncode != 0:
+                                raise BackendError("PROCESS_CRASH", "Sandbox supervisor failed")
+                        with worker_stage("output_download", timings=self.timings):
+                            measured = await download(runtime, context, output)
                         return measured
                 finally:
                     if box is not None:
                         # Destroy the attempt, retaining the reusable source snapshot.
                         with anyio.CancelScope(shield=True), anyio.fail_after(20):
-                            started = perf_counter()
-                            await box.destroy(delete_orphan_snapshots=False)
-                            self.timings["sandbox_cleanup"] = (perf_counter() - started) * 1000
+                            with worker_stage("sandbox_cleanup", timings=self.timings):
+                                await box.destroy(delete_orphan_snapshots=False)
                             self.cleanup_confirmed = True
         except BackendError:
             raise

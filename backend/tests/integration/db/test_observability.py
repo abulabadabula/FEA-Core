@@ -42,6 +42,12 @@ def test_trace_joins_real_http_job_and_isolated_worker_without_secrets(
         assert completed["peak_memory_bytes"] > 0 and completed["output_bytes"] > 0
         phases = [item for item in values if item["event"] == "worker_phase"]
         assert phases and all(item["trace_id"] == completed["trace_id"] for item in phases)
+        uploads = [item for item in phases if item.get("stage") == "artifact_upload"]
+        assert {item["artifact_kind"] for item in uploads} == {
+            "result_field", "diagnostic", "result_manifest",
+        }
+        assert all(item["elapsed_ms"] >= 0 for item in uploads)
+        assert any(item.get("stage") == "result_publish" for item in phases)
         assert http[2].metrics.snapshot()["series"][0]["outcome"] == "success"
         assert any(
             item["operation"] == "/api/v1/projects/{project_id}/analysis-jobs"

@@ -24,6 +24,7 @@ from fea_backend.infrastructure.db.results import PostgresResultPublisher
 from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
 from fea_backend.infrastructure.identity.store import PostgresIdentityStore
 from fea_backend.solvers.registry import production_registry
+from fea_backend.telemetry import log_context, worker_stage
 from fea_backend.workers.cloud.database import CloudQueue, CloudUnitOfWork
 from fea_backend.workers.cloud.messages import QueueDelivery
 from fea_backend.workers.cloud.policy import bounded_request, require_cloud_execution
@@ -143,9 +144,10 @@ def execute_task(
             return None
         raise
     try:
-        lease = queue.claim_notified(
-            worker.worker_id, worker.jobs.check_execution, job_id, generation
-        )
+        with log_context(job_id=str(job_id)), worker_stage("claim"):
+            lease = queue.claim_notified(
+                worker.worker_id, worker.jobs.check_execution, job_id, generation
+            )
     except BackendError as exc:
         if exc.code == "CLOUD_NOTIFICATION_STALE":
             return None
