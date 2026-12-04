@@ -151,7 +151,7 @@ test('collection reads and files add no fixed delay above the shared API budget'
 });
 
 
-test('a completed run fetches its own metadata together and only loads the chosen case data', async () => {
+test('an inspected run fetches metadata together and downloads every case for postprocessing', async () => {
   const f = await staticCaseData(native);
   const cache = new StaticCaseResults(f.api, f.project, f.revision, true);
   const requests = [];
@@ -164,12 +164,10 @@ test('a completed run fetches its own metadata together and only loads the chose
       .map(({overview, manifest}) => ({ overview, manifest }));
   };
   cache.remember({ ...f.records[0], revision: f.revision }, true);
-  await cache.loadRunMetadata(f.records.map(record => record.job), signal());
+  assert.equal(await cache.loadAll(signal(), () => {}, f.records.map(record => record.job)), 3);
   assert.deepEqual(requests, [f.records.slice(1).map(record => record.job.job_id)]);
-  assert.equal(f.calls.downloads.length, 0);
-  const selected = cache.metadata(f.records[2].job.job_id);
-  await cache.pool.load(selected.overview, selected.manifest);
-  assert.deepEqual(f.calls.downloads, ['fields-3']);
+  assert.deepEqual([...f.calls.downloads].sort(), ['fields-1', 'fields-2', 'fields-3']);
+  for (const record of f.records) assert.ok(cache.cached(record.job.job_id));
 
   const corrupt = structuredClone(f.records[0]);
   corrupt.manifest.attempt_id = 'wrong-attempt';

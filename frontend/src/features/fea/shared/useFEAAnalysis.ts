@@ -400,7 +400,16 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       return { kind: 'waiting' as const, value: await resolveWaitingHistory(api, project, value, dimension, signal) };
     }
   }
-  const showResultsDialog = showResults;
+  const showResultsDialog = (revisionId = jobRevision?.metadata.revision_id ?? revision?.metadata.revision_id) => {
+    if (revisionId && !modelLock.checking && !modelLock.busy && !modelLock.error) {
+      const run = completedRun.current;
+      const recent = run?.scope === analysisScope && run.revisionId === revisionId ? run.jobs : [];
+      const jobs = new Map([...modelLock.jobs, ...recent]
+        .filter(job => job.revision_id === revisionId).map(job => [job.job_id, job]));
+      if (jobs.size) caseResults.seedJobs(revisionId, [...jobs.values()]);
+    }
+    showResults();
+  };
   const selectJob = (id: string, showResults = false) => run(async signal => {
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
     const cached = caseResults.metadata(id);
@@ -410,7 +419,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       setPlan(null); setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
       setOverview('summary' in cached.overview ? cached.overview : null);
       setModalOverview('summary' in cached.overview ? null : cached.overview);
-      if (showResults) showResultsDialog(); return;
+      if (showResults) showResultsDialog(cached.revision.metadata.revision_id); return;
     }
     viewer.hide();modalViewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
     const value = jobFromCompletedRun(id) ?? await api.job(project, id, signal);
@@ -439,7 +448,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (frozen.canonical_model.dimension !== dimension) throw new APIError('RESULT_DIMENSION_MISMATCH');
     if (activeIdentity.current !== key) throw new APIError('ANALYSIS_IDENTITY_CHANGED');
     commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setJobRevision(frozen); setWatchEpoch(epoch => epoch + 1);
-    if (showResults) showResultsDialog();
+    if (showResults) showResultsDialog(frozen.metadata.revision_id);
   });
   const refreshFreeBudget = () => run(async signal => {
     const value = await api.json<NonNullable<typeof freeBudget>>(api.root(project) + '/analysis-jobs/free-budget', { signal });
@@ -528,7 +537,6 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     onCompleted: (value, jobs) => {
       const replies = jobs.map(analysisJobResponse);
       completedRun.current = { scope: analysisScope, revisionId: value.revisionId, jobs: replies };
-      caseResults.seedJobs(value.revisionId, replies, true);
     },
     onPollTiming: ({ scheduleDelayMs, clientWaitMs, requestMs, wasHidden }) => {
       appendLog('Status poll', 'Read run status.',
@@ -735,10 +743,11 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (current.current.submissionKey || operating.current || modelLock.unresolved) { openTasks(); return; }
       try { commit({jobId: candidate.job.job_id, sequence: 0}); }
       catch (failure) { report(failure); return; }
-      caseResults.seedJobs(candidate.job.revision_id, modelLock.jobs);
       setError('');
+      showResultsDialog(candidate.job.revision_id);
+      return;
     }
-    showResults();
+    showResultsDialog();
   };
   function assertNoModelOperation() {
     if (modelLock.busy || pdelta.busy || operating.current || batch.active) throw new APIError('MODEL_OPERATION_ACTIVE');

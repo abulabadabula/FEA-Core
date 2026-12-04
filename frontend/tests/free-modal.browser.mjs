@@ -224,6 +224,12 @@ try{
  await page.getByRole('checkbox',{name:/Replace this workspace/}).check();
  await page.getByRole('button',{name:'Load saved revision',exact:true}).click();
  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
+ await page.waitForFunction(expectedShapes => {
+   const calls = window.__resultRequests;
+   return calls.filter(name => name === 'downloadArtifact').length === 2
+     && calls.filter(name => name === 'modalGeometry').length === 1
+     && calls.filter(name => name === 'modalShapes').length === expectedShapes;
+ }, dimension === 2 ? 2 : 3);
  await outputTab.click();
  await page.getByText('All completed analyses loaded · 3 cases',{exact:true}).waitFor();
  await tree.waitFor();

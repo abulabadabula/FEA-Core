@@ -70,7 +70,7 @@ export class StaticCaseResults {
     try {
       loaded = await loadRunPresentations(this.api, this.project, missing, this.revision, signal);
     } catch (error) {
-      // Older backends and large metadata sets still support loading each case on demand.
+      // Older backends and large metadata sets still support automatic loading with individual requests.
       if (error instanceof APIError && (error.status === 404 || error.code === 'QUERY_TOO_LARGE')) return;
       throw error;
     }
@@ -81,7 +81,7 @@ export class StaticCaseResults {
   }
   async loadAll(signal: AbortSignal, onProgress: (ready: number, total: number) => void, inspected?: AnalysisJob[]) {
     const jobs = await this.findJobs(signal, inspected);
-    if (inspected && jobs.length <= 5) await this.loadRunMetadata(jobs, signal);
+    if (jobs.length <= 5) await this.loadRunMetadata(jobs, signal);
     const records: CaseRecord[] = [], cases = new Set<string>();
     // Keep the result the owner explicitly opened; fill other cases with their latest success.
     const current = this.records.get(this.currentJob);
@@ -112,15 +112,24 @@ export class StaticCaseResults {
       added.forEach(id => cases.add(id)); records.push(record);
     }
     this.selected = records; onProgress(0, records.length);
-    // Make static files available even if a modal result exceeds its view budget.
-    const ordered = records.slice().sort((a, b) => Number('summary' in b.overview) - Number('summary' in a.overview));
-    for (const [i, record] of ordered.entries()) {
-      signal.throwIfAborted();
-      if ('summary' in record.overview) await this.pool.load(record.overview, record.manifest);
-      else await this.modalPool.preload(this.api, this.project, this.revision, record.overview, signal);
-      signal.throwIfAborted(); onProgress(i + 1, records.length);
-    }
-    return records.length;
+    let ready = 0;
+    const loadRecords = async (group: CaseRecord[]) => {
+      for (const { overview, manifest } of group) {
+        signal.throwIfAborted();
+        if ('summary' in overview) await this.pool.load(overview, manifest);
+        else await this.modalPool.preload(this.api, this.project, this.revision, overview, signal);
+        signal.throwIfAborted();
+        onProgress(++ready, records.length);
+      }
+    };
+    // The pools enforce their own capacity limits and share the API request budget.
+    const outcomes = await Promise.allSettled([
+      loadRecords(records.filter(record => 'summary' in record.overview)),
+      loadRecords(records.filter(record => !('summary' in record.overview))),
+    ]);
+    const failed = outcomes.find(outcome => outcome.status === 'rejected');
+    if (failed) throw failed.reason;
+    return ready;
   }
   dispose() { this.pool.dispose(); this.modalPool.dispose(); this.records.clear(); this.selected = []; }
 }

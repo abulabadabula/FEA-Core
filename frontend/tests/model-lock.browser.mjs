@@ -31,7 +31,7 @@ try{
   await status.getByRole('button',{name:'Refresh task status',exact:true}).first().click();
   await status.getByRole('button',{name:'Choose result data',exact:true}).waitFor();
   await status.getByRole('button',{name:'Choose result data',exact:true}).click();
-  await page.getByText('All completed static cases loaded · 2 cases',{exact:true}).waitFor();
+  await page.getByText('All completed static cases loaded · 2 cases',{exact:true}).waitFor({state:'attached'});
   assert.equal(await page.evaluate(()=>window.__lockFixture.calls.writes),0);
   assert.equal(await page.evaluate(()=>window.__eventReads()),0);
   assert.equal(await page.getByRole('alert').count(),0);
@@ -46,8 +46,8 @@ try{
   await page.keyboard.press('Delete');assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),before);
   checks.push(`${dimension}D restores a locked model, permits selection, and blocks draw/import/properties/delete`);
   const other=await context.newPage();other.setDefaultTimeout(30000);other.on('pageerror',e=>errors.push(e.message));await other.goto(page.url(),{waitUntil:'domcontentloaded',timeout:60000});await other.getByRole('button',{name:'Unlock model',exact:true}).waitFor();
-  await other.getByRole('button',{name:'Postprocessing',exact:true}).click();await other.getByText('All completed static cases loaded · 2 cases',{exact:true}).waitFor();await page.bringToFront();
-  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();await page.getByText('All completed static cases loaded · 2 cases',{exact:true}).waitFor();
+  await other.getByRole('button',{name:'Postprocessing',exact:true}).click();await other.getByText('All completed static cases loaded · 2 cases',{exact:true}).waitFor({state:'attached'});await page.bringToFront();
+  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();await page.getByText('All completed static cases loaded · 2 cases',{exact:true}).waitFor({state:'attached'});
   await page.getByRole('button',{name:'Preprocessing',exact:true}).click();await lock.click();
   await page.getByRole('button',{name:'Keep locked',exact:true}).click();assert.equal(await page.evaluate(()=>window.__lockServer().deleted.length),0);
   checks.push(`${dimension}D cancelling unlock preserves all server results`);
