@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { solveBeam } from '../src/features/toolbox/tools/beam-fea/beamSolver.ts';
+import { computeLoads } from '../src/features/toolbox/tools/nzs1170-loads/nzsCalc.ts';
+import { buildInput, defaultState as defaultNzsState } from '../src/features/toolbox/tools/nzs1170-loads/nzsState.ts';
 import { solvePortal } from '../src/features/toolbox/tools/portal-frame/portalSolver.ts';
 import { computeSection } from '../src/features/toolbox/tools/section-properties/sectionCalc.ts';
 
@@ -97,4 +99,20 @@ test('toolbox seismic distribution reproduces the Excel workbook (storey forces,
     const ref = fx.members[idx];
     for (const [a, b] of [['design1', 'an'], ['design2', 'ao'], ['noAcc1', 'ap'], ['noAcc2', 'aq'], ['M', 'M'], ['T', 'T'], ['down', 'down'], ['up', 'up']]) rel(m[a], ref[b]);
   });
+});
+
+test('toolbox NZS 1170 loads preserves the source example and recalculates snow-region inputs', () => {
+  const state = defaultNzsState();
+  const example = computeLoads(buildInput(state));
+  assert.equal(example.error, undefined);
+  near(example.gravity.roofArea, 240);
+  near(example.gravity.wallWeight, 3.6);
+  near(example.wind.forceUls, 86.17890996);
+  near(example.seismic.vUls, 169.252356);
+  near(example.combos.roofDown, 0.615);
+
+  const snowySite = computeLoads(buildInput({ ...state, altitude: '500', snowRegion: 'N3' }));
+  assert.equal(snowySite.error, undefined);
+  near(snowySite.snow.sUls, 0.91875);
+  near(snowySite.combos.roofDown, 1.15875);
 });

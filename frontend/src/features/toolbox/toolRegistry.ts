@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, Sigma, Spline, Warehouse, type LucideIcon } from 'lucide-react';
+import { Activity, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export interface ToolDef {
@@ -47,6 +47,13 @@ export const TOOLS: ToolDef[] = [
       'AS/NZS 1170.4 equivalent static base shear, storey forces, rigid-diaphragm shear distribution to walls, frames, braces and columns with accidental eccentricity, drift, end loads and level plans',
     icon: Activity,
     component: lazy(() => import('./tools/seismic-distribution/SeismicDistributionTool')),
+  },
+  {
+    id: 'nzs1170-loads',
+    title: 'NZS 1170 loads',
+    description: 'Gravity, wind, snow and earthquake loads, load combinations and component forces',
+    icon: Wind,
+    component: lazy(() => import('./tools/nzs1170-loads/NzsLoadsTool')),
   },
 ];
 
