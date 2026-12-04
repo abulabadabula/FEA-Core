@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Sigma, Spline, Warehouse, type LucideIcon } from 'lucide-react';
+import { Activity, Sigma, Spline, Warehouse, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export interface ToolDef {
@@ -39,6 +39,14 @@ export const TOOLS: ToolDef[] = [
       'Portal frame with pinned or fixed bases: steel sections, point and trapezoidal member loads, load combinations, reactions, M / V / N and deflected shape',
     icon: Warehouse,
     component: lazy(() => import('./tools/portal-frame/PortalFrameTool')),
+  },
+  {
+    id: 'seismic-distribution',
+    title: 'Seismic load distribution',
+    description:
+      'AS/NZS 1170.4 equivalent static base shear, storey forces, rigid-diaphragm shear distribution to walls, frames, braces and columns with accidental eccentricity, drift, end loads and level plans',
+    icon: Activity,
+    component: lazy(() => import('./tools/seismic-distribution/SeismicDistributionTool')),
   },
 ];
 
