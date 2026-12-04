@@ -1,0 +1,66 @@
+/*
+ * spreadsheet-ui / tokens.css
+ *
+ * Design tokens for the compact, spreadsheet-like calculation pages.
+ * Every token is a plain CSS custom property prefixed with --sx-, so the folder
+ * has no dependency on Tailwind or on any other stylesheet of the host app.
+ * Tool pages scope their tokens to their own page wrapper.
+ * Dark mode is switched on by a `.dark` or `[data-theme="dark"]` ancestor.
+ */
+.sx-page {
+  --sx-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --sx-font-mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+  --sx-font-size: 12px;
+  --sx-font-size-small: 11px;
+  --sx-row-h: 22px;
+
+  --sx-page-bg: #f3f5f8;
+  --sx-bg: #ffffff;
+  --sx-bg-alt: #f3f5f8;
+  --sx-bg-head: #eceff4;
+  --sx-bg-hover: #e8f0fe;
+  --sx-fg: #1d2433;
+  --sx-fg-muted: #627089;
+  --sx-grid: #cfd6e0;
+  --sx-border: #cfd6e0;
+
+  /* Editable cells: pale yellow with blue text, the usual spreadsheet "input" look. */
+  --sx-input-bg: #fffbe6;
+  --sx-input-fg: #1747b5;
+  --sx-input-disabled-bg: #f3f5f8;
+
+  --sx-accent: #2563eb;
+  --sx-error: #c62828;
+  --sx-error-bg: #fdecea;
+  --sx-ok: #2e7d32;
+
+  --sx-shape-fill: #9db8e6;
+  --sx-shape-stroke: #1d3f8a;
+  --sx-axis: #c62828;
+}
+
+.dark .sx-page,
+[data-theme="dark"] .sx-page {
+  --sx-page-bg: #14171d;
+  --sx-bg: #1c2027;
+  --sx-bg-alt: #181b21;
+  --sx-bg-head: #242932;
+  --sx-bg-hover: #26324a;
+  --sx-fg: #e6e9ef;
+  --sx-fg-muted: #98a2b5;
+  --sx-grid: #343b48;
+  --sx-border: #343b48;
+
+  --sx-input-bg: #2a2716;
+  --sx-input-fg: #8fb4ff;
+  --sx-input-disabled-bg: #181b21;
+
+  --sx-accent: #6c9cff;
+  --sx-error: #ff8a80;
+  --sx-error-bg: #3a1d1b;
+  --sx-ok: #81c784;
+
+  --sx-shape-fill: #3b5a96;
+  --sx-shape-stroke: #9db8e6;
+  --sx-axis: #ff8a80;
+}

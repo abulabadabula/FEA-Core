@@ -6,6 +6,7 @@ import Landing from "@/pages/Landing";
 import Auth from "@/pages/Auth";
 import Projects from "@/pages/Projects";
 import { EditorShell } from "@/components/editor/EditorShell";
+import ToolPage from "@/features/toolbox/ToolPage";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -49,6 +50,12 @@ function AppRouter() {
       <Route path="/projects">
         <ProtectedRoute>
           <Projects />
+        </ProtectedRoute>
+      </Route>
+
+      <Route path="/tools/:toolId">
+        <ProtectedRoute>
+          <ToolPage />
         </ProtectedRoute>
       </Route>
 

@@ -1,0 +1,62 @@
+/* Portal frame tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.pf-top {
+  display: grid;
+  grid-template-columns: minmax(0, 620px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.pf-top > * {
+  min-width: 0;
+}
+
+.pf-diagrams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+}
+
+.pf-diagrams > * {
+  border-right: 1px solid var(--sx-grid);
+  border-bottom: 1px solid var(--sx-grid);
+  min-width: 0;
+}
+
+.pf-diagrams > *:nth-child(2n) {
+  border-right: 0;
+}
+
+.pf-diagrams > *:nth-last-child(-n + 2) {
+  border-bottom: 0;
+}
+
+@media (max-width: 960px) {
+  .pf-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 720px) {
+  .pf-diagrams {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pf-diagrams > * {
+    border-right: 0;
+  }
+}
+
+/* Members table: keep the drop-downs wide enough to read. */
+.pf-members select.sx-cell {
+  min-width: 64px;
+}
+
+.pf-members td.pf-sec select.sx-cell {
+  min-width: 120px;
+}
+
+.pf-members input.sx-cell {
+  min-width: 52px;
+}
