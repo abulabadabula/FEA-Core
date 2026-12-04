@@ -59,3 +59,42 @@ test('toolbox portal frame balances a symmetric apex load and rejects loads outs
   residual.forEach(value => near(value, 0));
   assert.match(solvePortal({ ...input, points: [{ ...input.points[0], a: 6 }] }).error, /position/);
 });
+
+test('toolbox seismic distribution reproduces the Excel workbook (storey forces, drift, member shears, end loads)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { solveSeismic } = await import('../src/features/toolbox/tools/seismic-distribution/seismicSolver.ts');
+  const { defaultLibrary } = await import('../src/features/toolbox/tools/seismic-distribution/seismicLibrary.ts');
+  const fx = JSON.parse(await readFile(new URL('./fixtures/seismic-distribution-reference.json', import.meta.url), 'utf8'));
+  const i = fx.input;
+  const blank = (v) => (v === null || v === undefined ? Number.NaN : Number(v));
+  const none = { mu: Number.NaN, sp: Number.NaN, kt: Number.NaN, t1: Number.NaN };
+  const result = solveSeismic({
+    Z: i.Z, kp: i.kp, siteClass: i.siteClass, ea: i.ea, comb: i.comb, driftLimit: i.driftLimit,
+    typeX: i.typeX, typeY: i.typeY, overX: none, overY: none,
+    levels: i.levels.filter((l) => l[1] != null).map((l) => ({ name: l[0], h: l[1], G: l[2], Q: l[3], psi: l[4], clad: l[5] })),
+    outline: i.outline.filter((p) => p[0] != null).map((p) => [p[0], p[1]]),
+    library: defaultLibrary().filter((r) => r.name).map((r) => ({
+      name: r.name, family: r.family, k: +r.k, n: +r.n, kt: +r.kt, mu: +r.mu, sp: +r.sp,
+    })),
+    members: i.members.map((m) => ({
+      id: m[0], type: m[1], level: m[2], active: m[3] === 1, x1: blank(m[4]), y1: blank(m[5]),
+      x2: blank(m[6]), y2: blank(m[7]), kOverride: blank(m[8]), g: blank(m[9]), gc: blank(m[10]),
+    })),
+  });
+  const rel = (actual, expected) => near(actual / Math.max(1, Math.abs(expected)), expected / Math.max(1, Math.abs(expected)), 1e-9);
+  assert.deepEqual(result.warnings, []);
+  rel(result.Wt, fx.summary.Wt); rel(result.Cx, fx.summary.Cx); rel(result.Cy, fx.summary.Cy);
+  rel(result.X.V, fx.summary.V[0]); rel(result.Y.V, fx.summary.V[1]);
+  fx.levels.forEach((ref, k) => {
+    const l = result.levels[k];
+    for (const [a, b] of [['Fx', 'Fx'], ['Vx', 'Vx'], ['Fy', 'Fy'], ['Vy', 'Vy'], ['xR', 'xR'], ['yR', 'yR'], ['Kt', 'Kt'],
+      ['dX', 'dX'], ['dY', 'dY'], ['rot', 'rot'], ['uX', 'uX'], ['uY', 'uY'], ['vertX', 'vX'], ['vertY', 'vY']]) rel(l[a], ref[b]);
+    assert.equal(l.check, ref.chk);
+  });
+  const active = result.members.filter((m) => m.active);
+  assert.equal(active.length, fx.members.length);
+  active.forEach((m, idx) => {
+    const ref = fx.members[idx];
+    for (const [a, b] of [['design1', 'an'], ['design2', 'ao'], ['noAcc1', 'ap'], ['noAcc2', 'aq'], ['M', 'M'], ['T', 'T'], ['down', 'down'], ['up', 'up']]) rel(m[a], ref[b]);
+  });
+});
