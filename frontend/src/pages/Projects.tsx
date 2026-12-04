@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import type { UIProject } from '@/lib/backend/projects';
+import { Toolbox } from "@/features/toolbox/Toolbox";
 
 export type Project = UIProject;
 
@@ -92,6 +93,8 @@ export default function Projects() {
             <p className="text-sm text-muted-foreground mt-1">Manage your PDF drawings and annotation projects</p>
           </div>
         </div>
+
+        <Toolbox />
 
         <div className="bg-card border border-border rounded-xl p-5 mb-8">
           <div className="flex items-center gap-2 mb-3">

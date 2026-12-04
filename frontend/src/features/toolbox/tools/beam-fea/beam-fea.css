@@ -1,0 +1,135 @@
+/* Beam FEA tool: layout helpers on top of the portable sx-* spreadsheet styles. */
+
+.bf-top {
+  display: grid;
+  grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.bf-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.bf-full {
+  margin-top: 10px;
+}
+
+@media (max-width: 960px) {
+  .bf-top,
+  .bf-two {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.bf-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--sx-bg);
+  color: var(--sx-fg);
+}
+
+.bf-table td.bf-label {
+  color: var(--sx-fg-muted);
+  background: var(--sx-bg-alt);
+  font-size: var(--sx-font-size-small);
+  max-width: 230px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bf-table td.bf-note {
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+  white-space: normal;
+}
+
+.bf-table td.bf-calc {
+  text-align: right;
+  font-family: var(--sx-font-mono);
+  background: var(--sx-bg);
+}
+
+.bf-table tr.bf-selected td {
+  background: var(--sx-bg-hover);
+}
+
+.bf-table tr.bf-inactive td {
+  color: var(--sx-fg-muted);
+}
+
+.bf-table tr.bf-pick {
+  cursor: pointer;
+}
+
+.bf-ok {
+  color: var(--sx-ok);
+  font-weight: 600;
+}
+
+.bf-fail {
+  color: var(--sx-error);
+  font-weight: 600;
+}
+
+.bf-pass-bar {
+  margin: 0;
+  padding: 4px 8px;
+  border-top: 1px solid var(--sx-grid);
+  font-weight: 600;
+}
+
+.bf-pass-bar.bf-ok {
+  background: color-mix(in srgb, var(--sx-ok) 12%, var(--sx-bg));
+}
+
+.bf-pass-bar.bf-fail {
+  background: var(--sx-error-bg);
+}
+
+.bf-chart-title {
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+/* Field grids always fit their panel: fixed layout, labels truncate, selects shrink. */
+.bf-table.bf-fixed {
+  table-layout: fixed;
+}
+
+.bf-table.bf-fixed td.bf-label {
+  max-width: none;
+}
+
+.bf-table select.sx-cell {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.bf-table .sx-cell {
+  min-width: 0;
+}
+
+.bf-table td.bf-note {
+  min-width: 180px;
+}
+
+.bf-table td.bf-calc {
+  min-width: 56px;
+}
+
+.bf-top > *,
+.bf-two > * {
+  min-width: 0;
+}
+
+.sx-panel {
+  overflow: hidden;
+}

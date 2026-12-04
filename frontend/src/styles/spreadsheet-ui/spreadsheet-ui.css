@@ -1,0 +1,365 @@
+/*
+ * spreadsheet-ui / spreadsheet-ui.css
+ *
+ * Class styles for compact, spreadsheet-like calculation pages (all classes are
+ * prefixed sx-). Needs tokens.css. Plain CSS: no Tailwind, no framework.
+ *
+ * Typical markup:
+ *
+ *   <div class="sx-page">
+ *     <header class="sx-page-header">...</header>
+ *     <main class="sx-page-body sx-root">
+ *       <div class="sx-toolbar">...</div>
+ *       <div class="sx-layout">
+ *         <section class="sx-panel">
+ *           <h3 class="sx-panel-title">Dimensions</h3>
+ *           <table class="sx-table">...</table>
+ *         </section>
+ *       </div>
+ *     </main>
+ *   </div>
+ */
+
+.sx-page,
+.sx-root,
+.sx-root * {
+  box-sizing: border-box;
+}
+
+.sx-page {
+  min-height: 100vh;
+  background: var(--sx-page-bg);
+  color: var(--sx-fg);
+  font-family: var(--sx-font);
+  font-size: var(--sx-font-size);
+  line-height: 1.3;
+}
+
+.sx-page-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--sx-bg);
+  border-bottom: 1px solid var(--sx-border);
+}
+
+.sx-page-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sx-page-subtitle {
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.sx-page-body {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 10px 12px 24px;
+}
+
+/* ---- controls ------------------------------------------------------------ */
+
+.sx-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 6px 8px;
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-grid);
+}
+
+.sx-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.sx-select,
+.sx-btn {
+  height: var(--sx-row-h);
+  border: 1px solid var(--sx-grid);
+  color: var(--sx-fg);
+  font: inherit;
+}
+
+.sx-select {
+  padding: 0 4px;
+  background: var(--sx-input-bg);
+  color: var(--sx-input-fg);
+}
+
+.sx-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  background: var(--sx-bg);
+  cursor: pointer;
+}
+
+.sx-btn:hover:not(:disabled) {
+  background: var(--sx-bg-hover);
+}
+
+.sx-btn:disabled {
+  color: var(--sx-fg-muted);
+  cursor: default;
+}
+
+.sx-btn-icon {
+  justify-content: center;
+  width: var(--sx-row-h);
+  padding: 0;
+}
+
+.sx-select:focus-visible,
+.sx-btn:focus-visible {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: -1px;
+}
+
+/* ---- layout -------------------------------------------------------------- */
+
+.sx-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .sx-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.sx-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sx-panel {
+  min-width: 0;
+  background: var(--sx-bg);
+  border: 1px solid var(--sx-grid);
+}
+
+.sx-panel-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: var(--sx-row-h);
+  margin: 0;
+  padding: 2px 8px;
+  background: var(--sx-bg-head);
+  border-bottom: 1px solid var(--sx-grid);
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sx-panel-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.sx-scroll {
+  overflow-x: auto;
+}
+
+.sx-note {
+  margin: 0;
+  padding: 4px 8px;
+  border-top: 1px solid var(--sx-grid);
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.sx-note.sx-error {
+  color: var(--sx-error);
+  background: var(--sx-error-bg);
+}
+
+/* ---- the grid ------------------------------------------------------------ */
+
+.sx-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sx-table th,
+.sx-table td {
+  height: var(--sx-row-h);
+  padding: 0 6px;
+  border: 1px solid var(--sx-grid);
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.sx-table thead th {
+  background: var(--sx-bg-head);
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+  font-weight: 600;
+}
+
+.sx-table tbody tr:hover td {
+  background: var(--sx-bg-hover);
+}
+
+.sx-table tbody tr:hover td.sx-edit {
+  background: var(--sx-input-bg);
+}
+
+.sx-table tr.sx-group td {
+  background: var(--sx-bg-alt);
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.sx-table td.sx-rownum {
+  width: 28px;
+  background: var(--sx-bg-head);
+  color: var(--sx-fg-muted);
+  font-size: 10px;
+  text-align: center;
+}
+
+.sx-table td.sx-sym {
+  width: 56px;
+  color: var(--sx-fg-muted);
+  font-style: italic;
+}
+
+.sx-table td.sx-unit {
+  width: 48px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.sx-table td.sx-num,
+.sx-table th.sx-num {
+  text-align: right;
+  font-family: var(--sx-font-mono);
+}
+
+.sx-table td.sx-value {
+  font-weight: 600;
+}
+
+.sx-table td.sx-na {
+  color: var(--sx-fg-muted);
+}
+
+/* Editable cell: the <td> holds only the input, which fills it edge to edge. */
+.sx-table td.sx-edit {
+  padding: 0;
+  background: var(--sx-input-bg);
+}
+
+.sx-cell {
+  display: block;
+  width: 100%;
+  height: calc(var(--sx-row-h) - 1px);
+  padding: 0 6px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--sx-input-fg);
+  font: inherit;
+  font-family: var(--sx-font-mono);
+  text-align: right;
+}
+
+.sx-cell.sx-cell-text {
+  font-family: var(--sx-font);
+  text-align: left;
+}
+
+.sx-cell:focus {
+  outline: 2px solid var(--sx-accent);
+  outline-offset: -2px;
+}
+
+.sx-cell[aria-invalid="true"] {
+  background: var(--sx-error-bg);
+}
+
+.sx-cell:disabled {
+  background: var(--sx-input-disabled-bg);
+  color: var(--sx-fg-muted);
+}
+
+select.sx-cell {
+  min-width: 88px;
+  cursor: pointer;
+}
+
+/* ---- preview / drawing --------------------------------------------------- */
+
+.sx-preview {
+  display: block;
+  width: 100%;
+  height: 230px;
+  background: var(--sx-bg);
+}
+
+.sx-preview .sx-shape {
+  fill: var(--sx-shape-fill);
+  stroke: var(--sx-shape-stroke);
+  stroke-width: 1.2;
+}
+
+.sx-preview .sx-void {
+  fill: var(--sx-bg);
+  stroke: var(--sx-shape-stroke);
+  stroke-width: 1.2;
+}
+
+.sx-preview .sx-axis {
+  stroke: var(--sx-axis);
+  stroke-width: 1;
+  stroke-dasharray: 5 3;
+  fill: none;
+}
+
+.sx-preview .sx-centroid {
+  stroke: var(--sx-axis);
+  stroke-width: 1.6;
+  fill: none;
+}
+
+.sx-preview .sx-origin {
+  stroke: var(--sx-fg-muted);
+  stroke-width: 1;
+  fill: none;
+}
+
+.sx-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--sx-grid);
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
