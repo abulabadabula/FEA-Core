@@ -98,7 +98,7 @@ export class FEAApi {
       if(identity!==this.budgetIdentity){this.budgetIdentity=identity;this.budget=new AnalysisPacing();}
       const method=(options.method??'GET').toUpperCase();
       let operation:RequestOperation=['GET','HEAD','OPTIONS'].includes(method)?'read':'write';
-      if(method==='POST'&&/\/(validation|compilation|analysis-plan-preview|queries|envelope-queries)$/.test(url.pathname))operation='heavy';
+      if(method==='POST'&&/\/(validation|compilation|analysis-plan-preview|queries|envelope-queries|modal-shapes)$/.test(url.pathname))operation='heavy';
       if(url.pathname.includes('/artifacts/'))operation=operation==='read'?'heavy':'write';
       await this.budget.wait(operation,options.signal??new AbortController().signal);
       if(token!==this.getToken()||identity!==this.pacing.identity())throw new APIError('API_IDENTITY_CHANGED');
@@ -122,12 +122,16 @@ export class FEAApi {
     } catch { /* Error payloads are never displayed or logged. */ }
     throw new APIError(code, response.status, response.headers.get('X-Request-ID') ?? undefined, issues);
   }
-  async json<T>(path: string, options: RequestInit = {}, timeoutMs = 15000): Promise<T> {
+  async json<T>(path: string, options: RequestInit = {}, timeoutMs = 15000, onRequestStart?: () => void): Promise<T> {
     const controller = new AbortController();
     const aborted = () => controller.abort(options.signal?.reason);
     if (options.signal?.aborted) aborted();
     options.signal?.addEventListener('abort', aborted, { once: true });
-    let timer:ReturnType<typeof setTimeout>|undefined;const start=()=>{timer=setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs);};
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      timer = setTimeout(() => controller.abort(new DOMException('Request timed out', 'TimeoutError')), timeoutMs);
+      onRequestStart?.();
+    };
     try {
       const response = await this.check(await this.request(path, { ...options, signal: controller.signal },start));
       if (response.status === 204) return undefined as T;
@@ -145,6 +149,9 @@ export class FEAApi {
   }
   cleanupLoginRuns(signal: AbortSignal): Promise<import('./contracts').CleanedAnalysisRun[]> {
     return this.post('/api/v1/auth/analysis-cleanup', {}, { signal });
+  }
+  cleanupModelRuns(project: string, model: string, signal: AbortSignal): Promise<import('./contracts').CleanedAnalysisRun[]> {
+    return this.post(this.root(project) + `/models/${encodeURIComponent(model)}/analysis-recovery`, {}, { signal });
   }
   root(project: string): string { return `/api/v1/projects/${encodeURIComponent(project)}`; }
   async runtimeStatus(signal?:AbortSignal):Promise<RuntimeReadiness>{
@@ -189,6 +196,13 @@ export class FEAApi {
   }
   modelAnalysisJobs(project: string, cursor?: string, signal?: AbortSignal): Promise<JobPage> {
     return this.json(this.root(project) + '/analysis-jobs?limit=100' + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''), { signal });
+  }
+  pdeltaResultJobs(project: string, jobs: string[], signal?: AbortSignal): Promise<string[]> {
+    const query = new URLSearchParams(jobs.map(job => ['job_id', job]));
+    return this.json(this.root(project) + '/pdelta-result-jobs?' + query, { signal });
+  }
+  async deletePDeltaResult(project: string, job: string, signal?: AbortSignal): Promise<void> {
+    await this.json(this.root(project) + `/pdelta-jobs/${encodeURIComponent(job)}/result`, { method: 'DELETE', signal });
   }
   async deleteAnalysisResult(project: string, result: string, signal?: AbortSignal): Promise<void> {
     await this.json(this.root(project) + `/results/${encodeURIComponent(result)}`, { method: 'DELETE', signal });
@@ -238,8 +252,8 @@ export class FEAApi {
   startRun(project: string, request: import('./contracts').RunRequest, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
     return this.post(this.root(project) + '/analysis-runs', request, { signal });
   }
-  runStatus(project: string, run: string, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
-    return this.json(this.root(project) + '/analysis-runs/' + run, { signal });
+  runStatus(project: string, run: string, signal?: AbortSignal, onRequestStart?: () => void): Promise<import('./contracts').RunStatus> {
+    return this.json(this.root(project) + '/analysis-runs/' + run, { signal }, 15000, onRequestStart);
   }
   resumeRun(project: string, run: string, signal?: AbortSignal): Promise<import('./contracts').RunStatus> {
     return this.post(this.root(project) + '/analysis-runs/' + run + '/resume', {}, { signal });
@@ -251,6 +265,11 @@ export class FEAApi {
   cancel(project: string, id: string, signal?: AbortSignal): Promise<JobResponse> { return this.post(this.root(project) + `/analysis-jobs/${encodeURIComponent(id)}/cancel`, {}, { signal }); }
   summary(project: string, job: string, signal?: AbortSignal): Promise<ResultOverview> { return this.json(this.root(project) + `/analysis-jobs/${job}/result`, { signal }); }
   resultDescriptor(project: string, job: string, signal?: AbortSignal): Promise<ResultDescriptor> { return this.json(this.root(project) + `/analysis-jobs/${encodeURIComponent(job)}/result-descriptor`, { signal }); }
+  resultPresentations(project: string, revision: string, ids: readonly string[], signal?: AbortSignal): Promise<import('./contracts').ResultPresentation[]> {
+    const search = new URLSearchParams({ revision_id: revision });
+    for (const id of ids) search.append('job_id', id);
+    return this.json(this.root(project) + '/analysis-result-presentations?' + search, { signal });
+  }
   resultDescriptors(project: string, jobs: readonly string[], signal?: AbortSignal): Promise<ResultDescriptor[]> {
     if (!jobs.length || jobs.length > MAX_RESULT_DESCRIPTOR_JOBS) throw new APIError('RESULT_DESCRIPTOR_BATCH_INVALID');
     const query = new URLSearchParams();

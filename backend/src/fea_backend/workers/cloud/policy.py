@@ -139,7 +139,29 @@ def require_cloud_execution(settings: "Settings | None" = None) -> None:
         )
 
 
+def bounded_pdelta(settings: "PDeltaSettings", wall_seconds: float, memory_mib: int) -> None:
+    if (
+        len(settings.case_ids) != 1 or settings.max_reduced_dofs > 600
+        or settings.load_steps * settings.max_iterations > 1200
+        or wall_seconds > 30 or memory_mib > 512
+    ):
+        raise BackendError(
+            "CLOUD_PLAN_UNSUPPORTED",
+            "Free P-Delta requires one 3D EB frame case, at most 600 reduced DOFs "
+            "and 1200 step-iterations, within 30 seconds and 512 MiB",
+        )
+
+
+def require_cloud_pdelta(settings: "Settings | None" = None) -> None:
+    from fea_backend.solvers.native.cloud_receipt import manifest
+
+    require_cloud_execution(settings)
+    if settings is None or settings.cloud_compute_profile != FREE_PROFILE or not manifest().get("pdelta"):
+        raise BackendError("CLOUD_ANALYSIS_PAUSED", "Qualified cloud P-Delta is unavailable")
+
+
 if TYPE_CHECKING:
     from fea_backend.domain.contracts import PlanInput
+    from fea_backend.domain.advanced3d import PDeltaSettings
     from fea_backend.domain.modal import ModalInput
     from fea_backend.domain.models import CanonicalModel

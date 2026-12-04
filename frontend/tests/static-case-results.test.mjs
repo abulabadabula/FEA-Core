@@ -44,7 +44,7 @@ test('with a static case open, discover the modal result and preload all its mod
   const provenance = { ...saved.normalization, plan_hash: modal.job.plan_hash, revision_hash: f.revision.metadata.content_hash };
   modal.descriptor.analysis = 'modal';
   const overview = { ...modal.descriptor, provenance, quality: 'passed' };
-  let geometryReads = 0, shapeReads = 0;
+  let geometryReads = 0, shapeReads = 0, activeShapes = 0, maxActiveShapes = 0;
   f.api.modalSummary = async () => overview;
   f.api.modalGeometry = async () => {
     geometryReads++;
@@ -52,6 +52,9 @@ test('with a static case open, discover the modal result and preload all its mod
   };
   f.api.modalShapes = async (_project, result, {mode_id}) => {
     shapeReads++;
+    maxActiveShapes = Math.max(++activeShapes, maxActiveShapes);
+    await Promise.resolve();
+    activeShapes--;
     return { result_id: result, mode_id, provenance, rows: saved.rows[mode_id], next_offset: null, shape_is_physical_displacement: false };
   };
   const cache = new StaticCaseResults(f.api, f.project, f.revision, false);
@@ -66,6 +69,7 @@ test('with a static case open, discover the modal result and preload all its mod
   }
   assert.equal(geometryReads, 1);
   assert.equal(shapeReads, provenance.summary.modes.length);
+  assert.equal(maxActiveShapes, 2);
   cache.dispose();
   assert.equal(cache.modalPool.get(overview, provenance.summary.modes[0].mode_id), undefined);
 });
@@ -144,4 +148,30 @@ test('collection reads and files add no fixed delay above the shared API budget'
   await flight;
   assert.equal(files[1],files[0]);
   assert.ok(stamps.every((value, index) => !index || value === stamps[index - 1]));
+});
+
+
+test('an inspected run fetches metadata together and downloads every case for postprocessing', async () => {
+  const f = await staticCaseData(native);
+  const cache = new StaticCaseResults(f.api, f.project, f.revision, true);
+  const requests = [];
+  f.api.jobs = async () => assert.fail('No project history scan for this run');
+  f.api.resultPresentations = async (project, revision, ids) => {
+    assert.equal(project, f.project);
+    assert.equal(revision, f.revision.metadata.revision_id);
+    requests.push(ids);
+    return f.records.filter(record => ids.includes(record.job.job_id))
+      .map(({overview, manifest}) => ({ overview, manifest }));
+  };
+  cache.remember({ ...f.records[0], revision: f.revision }, true);
+  assert.equal(await cache.loadAll(signal(), () => {}, f.records.map(record => record.job)), 3);
+  assert.deepEqual(requests, [f.records.slice(1).map(record => record.job.job_id)]);
+  assert.deepEqual([...f.calls.downloads].sort(), ['fields-1', 'fields-2', 'fields-3']);
+  for (const record of f.records) assert.ok(cache.cached(record.job.job_id));
+
+  const corrupt = structuredClone(f.records[0]);
+  corrupt.manifest.attempt_id = 'wrong-attempt';
+  const other = new StaticCaseResults({ ...f.api, resultPresentations: async () => [corrupt] }, f.project, f.revision, true);
+  await assert.rejects(other.loadRunMetadata([f.records[0].job], signal()), /RESULT_BINDING_INVALID/);
+  assert.equal(other.metadata(f.records[0].job.job_id), undefined);
 });

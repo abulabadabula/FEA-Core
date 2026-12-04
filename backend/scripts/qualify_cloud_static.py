@@ -6,11 +6,45 @@ Never call this from a build, hosted startup, or a cloud attempt.
 import importlib
 import json
 import os
+import sys
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from importlib.metadata import version
 from unittest.mock import patch
 
 from fea_backend.domain.serialization import digest
 from fea_backend.solvers.native.cloud_receipt import MANIFEST, source_hashes
+
+
+def qualify_pdelta() -> dict[str, str]:
+    """Reuse the independent beam-column and instability checks from the local suite."""
+    import pytest
+
+    root = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(root))
+    from tests import evidence as evidence_paths
+
+    with TemporaryDirectory(prefix="fea-pdelta-qualification-") as directory:
+        evidence = Path(directory)
+        with patch.object(evidence_paths, "completion_evidence", return_value=evidence):
+            result = pytest.main(["-q", str(root / "tests/numerical/native3d/test_pdelta_qualification.py")])
+        if result != 0:
+            raise RuntimeError("P-Delta numerical qualification failed")
+        report = {}
+        for name, pattern, count in (
+            ("beam_column", "beam-column-*.json", 8),
+            ("axial", "axial-scale-*.json", 2),
+            ("buckling_refusal", "weak-axis-refusal-*.json", 2),
+        ):
+            records = [json.loads(path.read_text(encoding="utf-8")) for path in sorted(evidence.glob(pattern))]
+            if len(records) != count:
+                raise RuntimeError("P-Delta qualification evidence is incomplete")
+            for item in records:
+                item.pop("seconds", None)
+            report[name] = records
+    document = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return {"suite_version": "pdelta-eb-closed-form/1", "evidence_hash": digest(document.encode()),
+            "evidence_json": document}
 
 
 def main() -> None:
@@ -65,6 +99,7 @@ def main() -> None:
         "report": json.loads(primary["evidence_json"]),
         "spatial": records,
         "modal": modal,
+        "pdelta": qualify_pdelta(),
         "source_hashes": source_hashes(),
     }
     encoded = json.dumps(value, sort_keys=True, indent=2, allow_nan=False) + "\n"

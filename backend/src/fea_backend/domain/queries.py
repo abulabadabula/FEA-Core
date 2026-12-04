@@ -6,8 +6,9 @@ from uuid import UUID
 from pydantic import AwareDatetime, Field, model_validator
 
 from fea_backend.domain.compilation import Hash
-from fea_backend.domain.contracts import AnalysisPlan, PlanInput, ResultField
+from fea_backend.domain.contracts import AnalysisPlan, PlanInput, ResultField, ResultManifest
 from fea_backend.domain.jobs import AnalysisJob, JobOptions
+from fea_backend.domain.modal import ModalOverview
 from fea_backend.domain.models import Contract, Identifier, Vector
 from fea_backend.domain.results import EnvelopeComponent, QualityReport, ResultSummary
 from fea_backend.domain.timing import OutputTransfers, QueueTiming, StageTimings
@@ -127,6 +128,11 @@ class ResultSlice(Contract):
     rows: tuple[ResultField, ...]
     scanned_rows: Annotated[int, Field(ge=0)]
     next_cursor: str | None
+
+
+class ResultPresentation(Contract):
+    overview: ResultOverview | ModalOverview
+    manifest: ResultManifest
 
 
 class ResultDescriptor(Contract):

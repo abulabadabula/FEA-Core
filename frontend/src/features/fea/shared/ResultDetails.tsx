@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import type { ResultField } from '@/lib/backend/contracts';
 import { Button } from '@/components/ui/button';
-import { displayNumber, displayUnit, resultEntityLabel } from './resultLabels';
+import { displayNumber, displayUnit, resultEntityLabel, resultFieldLabel } from './resultLabels';
 import { ResultSampling } from './ResultSampling';
 import { rowIdentity } from './resultGeometry';
 import { exactValue } from './StaticResultControls';
 
 /** Compact cards fit the same narrow inspector used by preprocessing. */
-export function ResultDetails({ rows, component, probe, onProbe }: { rows: ResultField[]; component: string; probe: ResultField | null; onProbe: (row: ResultField) => void }) {
+export function ResultDetails({ rows, component, probe, onProbe, showField = false }: { rows: ResultField[]; component: string; probe: ResultField | null; onProbe: (row: ResultField) => void; showField?: boolean }) {
   const [page, setPage] = useState(0), [engineering, setEngineering] = useState(true);
   const lastPage = Math.max(0, Math.ceil(rows.length / 20) - 1), visiblePage = Math.min(page, lastPage);
   return <section aria-label="Selected result data" className="space-y-3">
@@ -16,7 +16,7 @@ export function ResultDetails({ rows, component, probe, onProbe }: { rows: Resul
     {rows.slice(visiblePage * 20, (visiblePage + 1) * 20).map(row => {
       const unit = displayUnit(row.unit, engineering), selected = !!probe && rowIdentity(probe) === rowIdentity(row);
       return <article key={rowIdentity(row)} aria-label={`Result ${row.entity_id}`} className={`space-y-2 rounded border p-2 ${selected ? 'border-accent bg-editor-active' : ''}`}>
-        <h4 className="font-semibold">{resultEntityLabel(row.entity_id)}</h4>
+        <h4 className="font-semibold">{showField ? resultFieldLabel(row.field) : resultEntityLabel(row.entity_id)}</h4>
         <p className="text-muted-foreground">{row.case_id}{row.station != null ? ` · station ${displayNumber(row.station)} m` : ''}{row.point_index != null ? ` · point ${row.point_index}` : ''}{row.surface_side ? ` · ${row.surface_side}` : ''} · {row.coordinate_system}</p>
         <dl className="grid grid-cols-2 gap-1">{row.components.map((value, i) => {
           const name = row.component_names?.[i] ?? String(i + 1), available = value !== null && row.availability?.[i] !== false;

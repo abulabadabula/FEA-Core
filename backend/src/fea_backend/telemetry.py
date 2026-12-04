@@ -9,6 +9,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from threading import Lock
+from time import perf_counter
 from typing import Any
 
 CONTEXT: ContextVar[dict[str, object] | None] = ContextVar("fea_log_context", default=None)
@@ -40,6 +41,13 @@ PHASES = frozenset(
         "settling",
     }
 )
+WORKER_STAGES = frozenset({
+    "claim", "sandbox_start", "input_upload", "sandbox_command", "output_download",
+    "sandbox_cleanup", "artifact_auth",
+    "artifact_reserve", "artifact_upload", "artifact_complete", "artifact_verify_record",
+    "artifact_verify_content", "result_publish",
+})
+ARTIFACT_KINDS = frozenset({"diagnostic", "result_field", "result_manifest"})
 ENGINES = frozenset({"native-2d", "pynite-3d", "native-plane-2d", "native-modal-3d", "none"})
 ID = re.compile(r"(?:[0-9a-f]{32}|[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|job:[0-9]+)\Z")
 
@@ -76,6 +84,13 @@ def log_event(logger: logging.Logger, event: str, **context: object) -> None:
         if key in {"trace_id", "job_id", "attempt_id", "result_id"}:
             if isinstance(value, str) and ID.fullmatch(value):
                 fields[key] = value
+        elif key == "stage" and isinstance(value, str) and value in WORKER_STAGES:
+            fields[key] = value
+        elif key == "artifact_kind" and isinstance(value, str) and value in ARTIFACT_KINDS:
+            fields[key] = value
+        elif key == "function_region" and isinstance(value, str):
+            if re.fullmatch(r"[a-z]{3}[0-9]{1,2}", value):
+                fields[key] = value
         elif key == "phase" and isinstance(value, str) and value in PHASES:
             fields[key] = value
         elif key == "engine" and isinstance(value, str) and value in ENGINES:
@@ -93,6 +108,22 @@ def log_event(logger: logging.Logger, event: str, **context: object) -> None:
     except (OSError, ValueError):
         # Observability must not turn a committed result into a failed attempt.
         return
+
+
+@contextmanager
+def worker_stage(
+    stage: str, *, timings: dict[str, float] | None = None, artifact_kind: str | None = None
+) -> Iterator[None]:
+    started = perf_counter()
+    try:
+        yield
+    finally:
+        elapsed_ms = (perf_counter() - started) * 1000
+        if timings is not None:
+            timings[stage] = elapsed_ms
+        if (CONTEXT.get() or {}).get("job_id"):
+            log_event(LOGGER, "worker_phase", stage=stage, artifact_kind=artifact_kind,
+                      elapsed_ms=round(elapsed_ms, 3))
 
 
 class Metrics:

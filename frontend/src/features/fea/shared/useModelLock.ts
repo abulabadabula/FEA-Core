@@ -5,7 +5,7 @@ import { ModelLockService } from '@/lib/backend/modelLock';
 
 interface Context {
   api: FEAApi; project: string; model: string; scope: string; cloud: boolean;
-  revision?: string; preparing?: boolean; started: boolean; resultAvailable: boolean; unresolved: boolean;
+  revision?: string; inspectionEpoch: number; preparing?: boolean; started: boolean; resultAvailable: boolean; unresolved: boolean;
   assertCanUnlock: () => void; onInvalidate: () => void; onUnlocked: () => void | Promise<void>;
 }
 const noTasks = (): Pick<ModelResultState, 'jobs' | 'available'> => ({ jobs: [], available: [] });
@@ -13,7 +13,7 @@ export function useModelLock(context: Context) {
   const latest = useRef(context); latest.current = context;
   const scope = `${context.scope}:${context.model || 'local-draft'}`;
   const storageKey = `fea-model-lock/1:${scope}`;
-  const manager = useMemo(() => ({ service: new ModelLockService(context.api, context.project, context.model, context.cloud), controller: null as AbortController | null, mounted: false }), [context.api, scope, context.cloud, context.revision]);
+  const manager = useMemo(() => ({ service: new ModelLockService(context.api, context.project, context.model, context.cloud), controller: null as AbortController | null, mounted: false }), [context.api, scope, context.cloud, context.revision, context.inspectionEpoch]);
   const current = useRef(manager); current.current = manager;
   const [state, setState] = useState({ manager, ...noTasks(), locked: false, hasResults: false, checking: !!context.model, busy: false, error: '', done: 0, total: 0 });
   const visible = state.manager === manager ? state : { ...state, manager, ...noTasks(), locked: false, hasResults: false, checking: !!context.model, busy: false, error: '' };
@@ -35,9 +35,13 @@ export function useModelLock(context: Context) {
       if (controller.signal.aborted || current.current !== manager) return;
       let rememberedNow = remembered;
       try { rememberedNow = localStorage.getItem(storageKey) !== null; } catch { rememberedNow = true; }
-      const locked = rememberedNow || latest.current.started || latest.current.resultAvailable || !!value.active || !!value.results.length || value.unsupported;
-      if (locked) persist(true);
-      setState(valueState => ({ ...valueState, manager, jobs: value.jobs, available: value.available, locked, hasResults: value.results.length > 0 || value.unsupported, checking: false }));
+      const locked = rememberedNow || latest.current.started || latest.current.resultAvailable || !!value.active || !!value.results.length || !!value.pdeltaResults.length || value.unsupported;
+      const activeNonPDelta = value.jobs.some(job => job.kind !== 'p_delta' &&
+        !['succeeded', 'failed', 'cancelled'].includes(job.state));
+      if (locked && (!context.cloud || rememberedNow || activeNonPDelta || !value.active ||
+          latest.current.started || latest.current.resultAvailable || value.results.length ||
+          value.pdeltaResults.length || value.unsupported)) persist(true);
+      setState(valueState => ({ ...valueState, manager, jobs: value.jobs, available: value.available, locked, hasResults: value.results.length + value.pdeltaResults.length > 0 || value.unsupported, checking: false }));
     }).catch(failure => {
       if (!controller.signal.aborted && current.current === manager) setState(value => ({ ...value, manager, checking: false, locked: true, error: failure instanceof Error ? failure.message : 'MODEL_LOCK_CHECK_FAILED' }));
     }).finally(() => { if (manager.controller === controller) manager.controller = null; });

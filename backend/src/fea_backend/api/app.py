@@ -243,11 +243,12 @@ def create_app(
 
     app.include_router(run_router)
     if config.execution_mode == "vercel":
-        from fea_backend.api.cloud import login_router
+        from fea_backend.api.cloud import login_router, model_recovery_router
         from fea_backend.api.cloud import router as cloud_router
 
         app.include_router(cloud_router)
         app.include_router(login_router)
+        app.include_router(model_recovery_router)
     app.include_router(event_router)
     app.include_router(result_router)
     app.include_router(modal_router)
@@ -266,6 +267,7 @@ def create_app(
         CORSMiddleware,
         allow_origins=list(config.allowed_origins),
         allow_credentials=config.cookie_auth,
+        max_age=3600,
         expose_headers=[
             "ETag",
             "Location",

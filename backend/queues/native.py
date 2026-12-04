@@ -17,6 +17,7 @@ from vercel.queue import Message, RetryAfter, Topic, subscribe
 from fea_backend.config import Settings
 from fea_backend.errors import BackendError
 from fea_backend.telemetry import LOGGER, configure_logging
+from fea_backend.workers.cloud.database import CloudClaimContention, CloudSandboxHeld
 from fea_backend.workers.cloud.messages import TOPIC, Notification, QueueDelivery
 from fea_backend.workers.cloud.runtime import consume
 
@@ -113,6 +114,13 @@ async def solve(message: Message[Notification]) -> None:
             consume, Settings(), notification.job_id, notification.generation, delivery
         )
     except BackendError as exc:
+        if isinstance(exc, CloudClaimContention):
+            delays = (2, 4, 8)
+            index = min(max(message.metadata.delivery_count - 1, 0), len(delays) - 1)
+            raise RetryAfter(delays[index], reason=exc.code) from None
+        if exc.code == "CLOUD_HANDOFF_HELD" or isinstance(exc, CloudSandboxHeld):
+            # Preserve the original message beyond the durable 180-second orphan hold.
+            raise RetryAfter(185, reason=exc.code) from None
         # Permanent policy/quota/stale errors are acknowledged, never retried forever.
         if exc.code not in {
             "CLOUD_ANALYSIS_PAUSED",

@@ -165,18 +165,29 @@ try{
  assert.equal(await dialog.getByRole('button',{name:'Run Analysis',exact:true}).isDisabled(),true);
  checks.push(`${dimension}D one click saves once, reviews two static plans and one modal plan on the same revision, persists three distinct keys, and locks editing`);
  await dialog.getByRole('button',{name:'Choose result data',exact:true}).click();
+ const runTab = page.getByRole('tab', { name: 'Run information', exact: true });
+ const outputTab = page.getByRole('tab', { name: 'Result Output', exact: true });
+ const calculator = page.getByRole('combobox', { name: 'Calculated case', exact: true });
+ const runTree = page.getByRole('tree', { name: 'Run information', exact: true });
+ const runDetails = page.getByRole('complementary', { name: 'Run details' });
+ const steps = name => runTree.getByRole('treeitem', { name, exact: true }).locator('..');
+ await outputTab.click();
  await page.getByText('All completed analyses loaded · 3 cases',{exact:true}).waitFor();
  const tree=page.getByRole('tree',{name:'Modal results',exact:true});
  await tree.getByRole('treeitem',{name:'mode:1',exact:true}).click();
  await page.locator('[aria-label="Frozen modal geometry"][data-mode-id="mode:1"]').waitFor({state:dimension===2?'attached':'visible'});
  const left=page.getByRole('complementary',{name:'Modal result details',exact:true});
- await left.getByText('Analysis timings',{exact:true}).click();
- await left.getByRole('table',{name:'Case timing comparison',exact:true}).waitFor();
- await left.getByText('Numerical solve',{exact:true}).waitFor();
- assert.equal(await left.getByRole('columnheader',{name:'Queue to claim',exact:true}).count(),1);
- await left.getByText('Message created to subscriber received',{exact:true}).waitFor();
- await left.getByRole('table',{name:'Sandbox output downloads'}).getByRole('row',{name:'fields.bin 256 12.0 ms'}).waitFor();
- assert.ok(await left.getByText('1.3 ms',{exact:true}).count()>0);
+ await runTab.click();
+ await runDetails.getByRole('table',{name:'Case timing comparison',exact:true}).waitFor();
+ const modalSteps = steps('modal:local · Modal');
+ await modalSteps.getByRole('treeitem',{name:'Numerical solve',exact:true}).click();
+ await runDetails.getByRole('heading',{name:'Numerical solve',exact:true}).waitFor();
+ await runDetails.getByText('1.3 ms',{exact:true}).waitFor();
+ await modalSteps.getByRole('treeitem',{name:'Queue delivery',exact:true}).click();
+ await runDetails.getByText('Message created to subscriber received',{exact:true}).waitFor();
+ await modalSteps.getByRole('treeitem',{name:'Sandbox output downloads',exact:true}).click();
+ await runDetails.getByRole('table',{name:'Sandbox output downloads'}).getByRole('row',{name:'fields.bin 256 12.0 ms'}).waitFor();
+ await outputTab.click();
  await left.getByText('Modal shape · mode:1',{exact:true}).waitFor();
  await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();
  await page.locator('[aria-label="Frozen modal geometry"][data-mode-id="mode:2"]').waitFor({state:dimension===2?'attached':'visible'});
@@ -195,11 +206,12 @@ try{
  assert.equal(await page.locator('[aria-label="Frozen modal geometry"]').count(),0);
  checks.push('Overview clears the active shape without deleting or recomputing results');
  await page.screenshot({path:path.join(output,`${dimension}d-modal-overview.png`),fullPage:true});
- await page.getByRole('button',{name:/^case:1.*Static$/}).click();
+ await calculator.selectOption({label:'case:1 · Static'});
  await page.getByRole('tree',{name:'Analysis results',exact:true}).waitFor();
- await page.getByRole('button',{name:/^modal:local.*Modal$/}).click();
+ await calculator.selectOption({label:'modal:local · Modal'});
  await page.getByRole('tree',{name:'Modal results',exact:true}).waitFor();
  checks.push(`${dimension}D completed run directory switches between static and modal postprocessing`);
+ const savedJournal = await page.evaluate(() => Object.entries(localStorage).find(([key]) => key.startsWith('fea-static-batch/1:')));
  // Reopen from the saved server revision with no client session or batch journal.
  await page.evaluate(()=>{
    for(const key of Object.keys(localStorage)) {
@@ -212,6 +224,13 @@ try{
  await page.getByRole('checkbox',{name:/Replace this workspace/}).check();
  await page.getByRole('button',{name:'Load saved revision',exact:true}).click();
  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
+ await page.waitForFunction(expectedShapes => {
+   const calls = window.__resultRequests;
+   return calls.filter(name => name === 'downloadArtifact').length === 2
+     && calls.filter(name => name === 'modalGeometry').length === 1
+     && calls.filter(name => name === 'modalShapes').length === expectedShapes;
+ }, dimension === 2 ? 2 : 3);
+ await outputTab.click();
  await page.getByText('All completed analyses loaded · 3 cases',{exact:true}).waitFor();
  await tree.waitFor();
  const warm=await page.evaluate(()=>window.__resultRequests.slice());
@@ -220,20 +239,63 @@ try{
  assert.equal(warm.filter(name=>name==='modalGeometry').length,1);
  assert.equal(warm.filter(name=>name==='modalShapes').length,dimension===2?2:3);
  for(const id of ['case:1','case:2']){
-   await page.getByRole('button',{name:id+' · Static',exact:true}).click();
+   await calculator.selectOption({label:id+' · Static'});
    await page.getByRole('tree',{name:'Analysis results',exact:true}).waitFor();
-   const timings=page.getByLabel('Analysis timings',{exact:true});
-   if(!await timings.evaluate(element=>element.open))await timings.locator('summary').click();
-   await timings.getByText('Numerical solve',{exact:true}).waitFor();
-   await timings.getByRole('table',{name:'Sandbox output downloads'}).getByText('fields.bin',{exact:true}).waitFor();
+   await runTab.click();
+   const staticSteps = steps(id+' · Static');
+   await staticSteps.getByRole('treeitem',{name:'Numerical solve',exact:true}).click();
+   await runDetails.getByRole('heading',{name:'Numerical solve',exact:true}).waitFor();
+   await staticSteps.getByRole('treeitem',{name:'Sandbox output downloads',exact:true}).click();
+   await runDetails.getByRole('table',{name:'Sandbox output downloads'}).getByText('fields.bin',{exact:true}).waitFor();
+   await outputTab.click();
  }
- await page.getByRole('button',{name:'modal:local · Modal',exact:true}).click();
+ await calculator.selectOption({label:'modal:local · Modal'});
  await tree.getByRole('treeitem',{name:'mode:2',exact:true}).click();
  await tree.getByRole('treeitem',{name:dimension===2?'Joint 2':'Joint j',exact:true}).click();
  await left.getByLabel('Exact modal probe',{exact:true}).waitFor();
  assert.deepEqual(await page.evaluate(()=>window.__resultRequests),warm);
  assert.equal(await page.evaluate(()=>window.__runServer().requests.length),3);
  checks.push(`${dimension}D restores two static cases and modal modes without a batch journal; switching and probing issue zero additional reads`);
+ // Simulate the incident locally: a paused run still has one queued task and no successor.
+ await page.evaluate(({journal, dimension}) => {
+   const [key, text] = journal;
+   const batch = JSON.parse(text);
+   const state = window.__runServer();
+   const run = state.runs[batch.id];
+   const queued = { ...run.jobs[0], state: 'queued', phase: null, finished_at: null, attempt_count: 0 };
+   run.jobs = [queued];
+   run.paused = true;
+   state.jobs = { [batch.entries[0].key]: queued };
+   batch.status = 'paused';
+   batch.serverPending = false;
+   batch.entries = batch.entries.map((entry, index) => ({
+     ...entry, state: index === 0 ? 'queued' : 'reviewed', jobId: index === 0 ? queued.job_id : null,
+     attempted: index === 0, sequence: 0, observedElapsedMs: undefined,
+   }));
+   localStorage.setItem(key, JSON.stringify(batch));
+   localStorage.setItem(`run-analysis-server:${dimension}`, JSON.stringify(state));
+   for (const key of Object.keys(localStorage)) if (key.startsWith('fea-analysis/1:')) localStorage.removeItem(key);
+ }, { journal: savedJournal, dimension });
+ await page.reload({waitUntil:'domcontentloaded'});
+ await page.getByRole('button',{name:'Keep current local draft',exact:true}).click();
+ await page.getByRole('button',{name:'Check model',exact:true}).click();
+ const pausedBatch = page.getByLabel('Sequential case batch',{exact:true});
+ const refreshStatus = pausedBatch.getByRole('button',{name:'Refresh saved run status',exact:true});
+ const clear = pausedBatch.getByRole('button',{name:'Clear batch list',exact:true});
+ assert.equal(await clear.isDisabled(),true);
+ const runReads = () => page.evaluate(() => window.__resultRequests.filter(name => ['runStatus','startRun','resumeRun','pauseRun'].includes(name)));
+ const beforeRefresh = await runReads();
+ await refreshStatus.click();
+ await page.waitForFunction(count => window.__resultRequests.filter(name => name === 'runStatus').length > count,
+   beforeRefresh.filter(name => name === 'runStatus').length);
+ await refreshStatus.waitFor();
+ assert.deepEqual(await runReads(), [...beforeRefresh,'runStatus']);
+ assert.equal(await clear.isDisabled(),true);
+ await pausedBatch.getByRole('button',{name:'View task status',exact:true}).click();
+ const tasks = page.getByRole('dialog');
+ await tasks.getByRole('heading',{name:'Analysis tasks',exact:true}).waitFor();
+ await tasks.getByRole('button',{name:'Cancel job',exact:true}).waitFor();
+ checks.push(`${dimension}D a paused run refresh only reads status and exposes the existing queued task without resuming it`);
  await context.close();
  }
  assert.deepEqual(errors,[]);assert.deepEqual(blocked,[]);

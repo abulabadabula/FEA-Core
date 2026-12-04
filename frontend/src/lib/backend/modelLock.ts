@@ -3,7 +3,7 @@ import { indexResultDescriptors } from './analysisResult.ts';
 import type { FEAApi } from './api';
 import type { AnalysisJob, ResultDescriptor } from './contracts';
 
-export interface ModelResultState { active: number; results: string[]; unsupported: boolean; jobs: AnalysisJob[]; available: { job: AnalysisJob; descriptor: ResultDescriptor }[] }
+export interface ModelResultState { active: number; results: string[]; pdeltaResults: string[]; unsupported: boolean; jobs: AnalysisJob[]; available: { job: AnalysisJob; descriptor: ResultDescriptor }[] }
 export class ModelLockService {
   private api: FEAApi; private project: string; private model: string; private cloud: boolean;
   constructor(api: FEAApi, project: string, model: string, cloud: boolean) { this.api = api; this.project = project; this.model = model; this.cloud = cloud; }
@@ -30,9 +30,22 @@ export class ModelLockService {
       if (seen.has(value.next_cursor)) throw new Error('API_CURSOR_STALLED'); seen.add(value.next_cursor); cursor = value.next_cursor;
     }
     jobs.sort((a, b) => Number(b.revision_id === preferredRevision) - Number(a.revision_id === preferredRevision) || (b.created_at ?? '').localeCompare(a.created_at ?? ''));
-    const result: ModelResultState = { active: jobs.filter(j => !['succeeded', 'failed', 'cancelled'].includes(j.state)).length, results: [], unsupported: false, jobs, available: [] };
+    const result: ModelResultState = { active: jobs.filter(j => !['succeeded', 'failed', 'cancelled'].includes(j.state)).length, results: [], pdeltaResults: [], unsupported: false, jobs, available: [] };
     const succeeded = jobs.filter(job => job.state === 'succeeded');
-    result.unsupported = succeeded.some(job => !['analysis', 'result_export', 'spectrum_export'].includes(job.kind ?? 'analysis'));
+    const supported = ['analysis', 'result_export', 'spectrum_export'];
+    if (this.cloud) supported.push('p_delta');
+    result.unsupported = succeeded.some(job => !supported.includes(job.kind ?? 'analysis'));
+    if (this.cloud) {
+      const pdeltaJobs = succeeded.filter(job => job.kind === 'p_delta').map(job => job.job_id);
+      for (let offset = 0; offset < pdeltaJobs.length; offset += MAX_RESULT_DESCRIPTOR_JOBS) {
+        const group = pdeltaJobs.slice(offset, offset + MAX_RESULT_DESCRIPTOR_JOBS);
+        const available = await this.read(() => this.api.pdeltaResultJobs(this.project, group, signal), signal);
+        if (!Array.isArray(available) || new Set(available).size !== available.length || available.some(id => !group.includes(id))) {
+          throw new Error('API_JOB_BINDING_INVALID');
+        }
+        result.pdeltaResults.push(...available);
+      }
+    }
     const candidates = succeeded.filter(job => (job.kind ?? 'analysis') === 'analysis');
     for (let offset = 0; offset < candidates.length; offset += MAX_RESULT_DESCRIPTOR_JOBS) {
       const group = candidates.slice(offset, offset + MAX_RESULT_DESCRIPTOR_JOBS);
@@ -53,15 +66,21 @@ export class ModelLockService {
     const initial = await this.inspect(signal);
     if (initial.active) throw new Error('MODEL_ANALYSIS_RUNNING');
     if (initial.unsupported) throw new Error('MODEL_HAS_TYPED_RESULTS');
-    if (initial.results.length > 50) throw new Error('MODEL_UNLOCK_RESULT_LIMIT');
-    progress(0, initial.results.length);
+    const total = initial.results.length + initial.pdeltaResults.length;
+    if (total > 50) throw new Error('MODEL_UNLOCK_RESULT_LIMIT');
+    progress(0, total);
     for (let i = 0; i < initial.results.length; i++) {
       signal.throwIfAborted();
       try { await this.api.deleteAnalysisResult(this.project, initial.results[i], signal); }
       catch (failure) { if (!(failure instanceof APIError && failure.status === 404)) throw failure; }
-      progress(i + 1, initial.results.length);
+      progress(i + 1, total);
+    }
+    for (const [index, job] of initial.pdeltaResults.entries()) {
+      signal.throwIfAborted();
+      await this.api.deletePDeltaResult(this.project, job, signal);
+      progress(initial.results.length + index + 1, total);
     }
     const final = await this.inspect(signal);
-    if (final.active || final.results.length || final.unsupported) throw new Error('MODEL_UNLOCK_NOT_CONFIRMED');
+    if (final.active || final.results.length || final.pdeltaResults.length || final.unsupported) throw new Error('MODEL_UNLOCK_NOT_CONFIRMED');
   }
 }

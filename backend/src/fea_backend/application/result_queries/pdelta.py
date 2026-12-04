@@ -10,6 +10,7 @@ from fea_backend.application.jobs.service import JobService
 from fea_backend.application.artifacts.service import ArtifactService
 from fea_backend.domain.jobs import JobOptions
 from fea_backend.domain.models import CanonicalModel, Issue
+from fea_backend.domain.nonlinear_cases import nonlinear_static_cases
 from fea_backend.domain.advanced3d import ResponseChannel, IterationRecord
 from pydantic import TypeAdapter
 from fea_backend.domain.pdelta_task import (
@@ -60,6 +61,17 @@ class PDeltaService:
             if case not in plan.request.case_ids or case not in dag or dag[case].kind not in {"linear_static", "linear_add"}:
                 issue("PDELTA_CASE_UNSUPPORTED", "Select only explicitly reviewed static cases/combinations; envelopes are unsupported",
                       "/settings/case_ids", (case,))
+        defined_cases = nonlinear_static_cases(snapshot.canonical_json)
+        for case in request.settings.case_ids:
+            if case not in defined_cases:
+                continue
+            saved = defined_cases[case]
+            if not isinstance(saved, dict) or saved.get("geometric_nonlinearity") != "p_delta":
+                issue("PDELTA_CASE_UNSUPPORTED", "The saved case does not select P-Delta geometry",
+                      "/settings/case_ids", (case,))
+            elif saved.get("p_delta") != request.settings.model_dump(mode="json"):
+                issue("PDELTA_CASE_SETTINGS_CHANGED", "Use the P-Delta controls from the saved load case",
+                      "/settings", (case,))
         policy = self.jobs.plans.limits(scope.tenant_id)
         if (request.wall_time_seconds > min(execution.budgets.wall_time_seconds, policy.wall_time_seconds)
                 or request.memory_mib > min(execution.budgets.memory_mib, policy.memory_mib)):

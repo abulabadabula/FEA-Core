@@ -1,5 +1,5 @@
 import { APIError } from './api.ts';
-import type { Branch, CreatedModel, RevisionDetail, StoredModel } from './contracts';
+import type { Branch, CleanedAnalysisRun, CreatedModel, RevisionDetail, StoredModel } from './contracts';
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 export const SERVER_MODEL_PAGE_SIZE = 25;
@@ -22,6 +22,14 @@ export async function checkServerRevision(project: string, dimension: 2 | 3, mod
   const digest = 'sha256:' + Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), b => b.toString(16).padStart(2, '0')).join('');
   if (digest !== revision.metadata.source_hash) throw new APIError('SERVER_MODEL_SOURCE_CHECKSUM_INVALID');
   return { binding: { model, branch, etag: `"branch:${branch.branch_id}:${branch.version}"` }, revision };
+}
+
+export function checkModelRecovery(runs: CleanedAnalysisRun[], project: string, model: string) {
+  if (!Array.isArray(runs) || runs.length > 5 || new Set(runs.map(run => run?.run_id)).size !== runs.length
+    || runs.some(run => !run || !uuid.test(run.run_id) || run.project_id !== project || run.model_id !== model
+      || !Array.isArray(run.job_ids) || run.job_ids.length > 5 || new Set(run.job_ids).size !== run.job_ids.length
+      || run.job_ids.some(id => !uuid.test(id)))) throw new APIError('API_MODEL_BINDING_INVALID');
+  return runs;
 }
 
 /** One bounded local recovery copy. Never write to the server while opening a model. */

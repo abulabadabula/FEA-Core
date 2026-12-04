@@ -1,7 +1,7 @@
 import { APIError } from './api.ts';
-import { pause } from './events.ts';
+import { waitForVisiblePoll } from './statusPolling.ts';
 import type { FEAApi } from './api';
-import type { RunRequest, RunStatus } from './contracts';
+import type { AnalysisJob, RunRequest, RunStatus } from './contracts';
 import { validateBatchJob, type StaticBatch } from './staticBatch.ts';
 
 export function runRequest(batch: StaticBatch): RunRequest {
@@ -39,10 +39,23 @@ export function acceptRunStatus(batch: StaticBatch, value: RunStatus, project: s
     error: value.error_code ?? '' };
 }
 
+export type RunPollTiming = {
+  scheduleDelayMs: number;
+  clientWaitMs: number;
+  requestMs: number;
+  wasHidden: boolean;
+};
+
+type FollowOptions = {
+  onCompleted?: (jobs: AnalysisJob[]) => void;
+  onPollTiming?: (timing: RunPollTiming) => void;
+  wait?: typeof waitForVisiblePoll;
+};
+
 export async function followServerRun(api: FEAApi, project: string, initial: StaticBatch,
   signal: AbortSignal, save: (batch: StaticBatch) => void,
   progress: (job: string, state: string, phase?: string | null, error?: string | null) => void,
-  assertIdentity: () => void, wait = pause): Promise<StaticBatch> {
+  assertIdentity: () => void, options: FollowOptions = {}): Promise<StaticBatch> {
   const resuming = !!initial.serverManaged;
   let batch: StaticBatch = { ...initial, serverManaged: true, serverPending: true,
     startedAt: initial.startedAt ?? Date.now(), status: 'running', error: '' };
@@ -57,18 +70,40 @@ export async function followServerRun(api: FEAApi, project: string, initial: Sta
       }
     } else value = await api.startRun(project, runRequest(batch), signal);
     const started = performance.now();
+    const deadline = started + 120000;
+    let nextAt = started + 5000;
+    const watchDeadline = AbortSignal.timeout(120000);
+    const watchSignal = AbortSignal.any([signal, watchDeadline]);
     while (true) {
       signal.throwIfAborted(); assertIdentity();
       batch = acceptRunStatus(batch, value, project); save(batch);
       for (const job of value.jobs) if (job) progress(job.job_id, job.state, job.phase, job.error_code);
-      if (value.state !== 'running') return batch;
-      if (performance.now() - started >= 120000) throw new APIError('JOB_WATCH_PAUSED');
-      await wait(5000, signal);
-      while (typeof document !== 'undefined' && document.hidden) {
-        if (performance.now() - started >= 120000) throw new APIError('JOB_WATCH_PAUSED');
-        await wait(1000, signal);
+      if (value.state !== 'running') {
+        if (value.state === 'completed') options.onCompleted?.(value.jobs.filter(job => job !== null));
+        return batch;
       }
-      value = await api.runStatus(project, batch.id, signal);
+      try {
+        const wasHidden = await (options.wait ?? waitForVisiblePoll)(nextAt, deadline, watchSignal);
+        const dispatch = performance.now();
+        let sent = dispatch;
+        value = await api.runStatus(project, batch.id, watchSignal, () => {
+          if (typeof document !== 'undefined' && document.hidden) throw new APIError('BATCH_TAB_HIDDEN');
+          sent = performance.now();
+        });
+        options.onPollTiming?.({
+          scheduleDelayMs: Math.max(0, dispatch - nextAt),
+          clientWaitMs: sent - dispatch,
+          requestMs: performance.now() - sent,
+          wasHidden,
+        });
+        nextAt = sent + 5000;
+      } catch (failure) {
+        if (!signal.aborted && (watchDeadline.aborted || (failure instanceof Error && failure.message === 'JOB_WATCH_PAUSED'))) {
+          throw new APIError('JOB_WATCH_PAUSED');
+        }
+        if (failure instanceof APIError && failure.code === 'BATCH_TAB_HIDDEN') continue;
+        throw failure;
+      }
     }
   } catch (error) {
     assertIdentity();

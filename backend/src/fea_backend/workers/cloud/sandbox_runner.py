@@ -18,11 +18,17 @@ import zipfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
-ROOT = Path("/vercel/sandbox/job")
+WORKSPACE = Path("/vercel/sandbox")
+ROOT = WORKSPACE / "job"
+CONTEXT_FILE = ".fea-context.json"
+RUNTIME_FILE = ".fea-runtime.whl"
+RUNNER_FILE = ".fea-runner.py"
 PYTHON = "/vercel/sandbox/backend/.venv/bin/python"
+OUTPUT_ARCHIVE = "output.pack"
 FILES = frozenset(
     {"outcome.json", "header.json", "raw.json", "fields.bin", "fields.jsonl", "progress.jsonl"}
 )
+PDELTA_FILES = frozenset({"outcome.json", "advanced.json", "progress.jsonl", "pdelta-failure.json"})
 
 
 def unpack_runtime(wheel: Path, fingerprint: str, destination: Path) -> None:
@@ -68,16 +74,16 @@ def unpack_runtime(wheel: Path, fingerprint: str, destination: Path) -> None:
                 output.write(archive.read(item))
 
 
-def entries(directory: Path, maximum: int) -> tuple[int, list[dict[str, Any]]]:
+def entries(directory: Path, maximum: int, allowed: frozenset[str] = FILES) -> tuple[int, list[dict[str, Any]]]:
     total = 0
     records: list[dict[str, Any]] = []
     for path in directory.iterdir():
         info = path.lstat()
         if (
-            path.name not in FILES
+            path.name not in allowed
             or not stat.S_ISREG(info.st_mode)
             or info.st_nlink != 1
-            or len(records) >= len(FILES)
+            or len(records) >= len(allowed)
         ):
             raise ValueError("OUTPUT_INVALID")
         total += info.st_size
@@ -85,6 +91,23 @@ def entries(directory: Path, maximum: int) -> tuple[int, list[dict[str, Any]]]:
             raise ValueError("OUTPUT_LIMIT")
         records.append({"name": path.name, "size": info.st_size})
     return total, records
+
+
+def pack_output(
+    output: Path, records: list[dict[str, Any]], archive: Path
+) -> str:
+    # The manifest describes consecutive, uncompressed byte ranges in this order.
+    digest = hashlib.sha256()
+    with archive.open("xb") as stream:
+        for record in records:
+            with (output / record["name"]).open("rb") as member:
+                data = member.read(record["size"] + 1)
+            if len(data) != record["size"]:
+                raise ValueError("OUTPUT_INVALID")
+            record["sha256"] = hashlib.sha256(data).hexdigest()
+            stream.write(data)
+            digest.update(data)
+    return digest.hexdigest()
 
 
 def process_group(group: int) -> tuple[int, int]:
@@ -106,7 +129,9 @@ def process_group(group: int) -> tuple[int, int]:
     return cpu, rss
 
 
-def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[str, Any]:
+def supervise(
+    command: list[str], limits: dict[str, Any], root: Path, allowed: frozenset[str] = FILES
+) -> dict[str, Any]:
     import resource  # Only loaded inside Linux; importing this file on Windows is harmless.
 
     output = root / "output"
@@ -155,7 +180,7 @@ def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[st
                 current_cpu, rss = process_group(process.pid)
                 cpu, peak = max(cpu, current_cpu), max(peak, rss)
                 try:
-                    count, _ = entries(output, limits["output_bytes"])
+                    count, _ = entries(output, limits["output_bytes"], allowed)
                 except ValueError as exc:
                     code = str(exc)
                 log_bytes = sum(p.stat().st_size for p in logs)
@@ -184,7 +209,7 @@ def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[st
     peak = max(peak, int(usage.ru_maxrss) * 1024)
     log_bytes = sum(p.stat().st_size for p in logs)
     try:
-        count, records = entries(output, limits["output_bytes"])
+        count, records = entries(output, limits["output_bytes"], allowed)
     except ValueError as exc:
         count, records = 0, []
         code = code or str(exc)
@@ -199,10 +224,13 @@ def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[st
             if process.returncode == -signal.SIGXFSZ
             else "PROCESS_CRASH"
         )
-    # Hash after the entire group has been killed; no writer races during download.
-    for record in records:
-        data = (output / record["name"]).read_bytes()
-        record["sha256"] = hashlib.sha256(data).hexdigest()
+    archive_sha256 = None
+    if code is None:
+        # Package only after killing the entire process group.
+        records.sort(key=lambda item: item["name"])
+        archive_sha256 = pack_output(output, records, root / OUTPUT_ARCHIVE)
+    else:
+        count, records = 0, []
     return {
         "measurements": {
             "isolation": "vercel-sandbox-linux/1",
@@ -216,21 +244,28 @@ def supervise(command: list[str], limits: dict[str, Any], root: Path) -> dict[st
             "error_code": code,
         },
         "files": records,
+        "archive_sha256": archive_sha256,
     }
 
 
 def main() -> None:
-    if len(sys.argv) != 2:
+    if len(sys.argv) != 2 and (len(sys.argv) != 3 or sys.argv[2] != "p_delta"):
         raise ValueError("PINNED_RUNTIME_UNAVAILABLE")
+    ROOT.mkdir(mode=0o700)
     runtime = ROOT / "runtime"
     started = time.monotonic()
-    unpack_runtime(ROOT / "runtime.whl", sys.argv[1], runtime)
+    unpack_runtime(WORKSPACE / RUNTIME_FILE, sys.argv[1], runtime)
     unpack_ms = (time.monotonic() - started) * 1000
-    with (ROOT / "context.json").open("rb") as stream:
+    with (WORKSPACE / CONTEXT_FILE).open("rb") as stream:
         data = stream.read(1048577)
     if len(data) > 1048576:
         raise ValueError("SOLVE_CONTEXT_INVALID")
-    limits = json.loads(data)["limits"]
+    context = json.loads(data)
+    limits = context["limits"]
+    pdelta = len(sys.argv) == 3
+    if pdelta and (context["task"]["kind"] != "p_delta" or not context["task"]["production_source"]):
+        raise ValueError("SOLVE_CONTEXT_INVALID")
+    module = "fea_backend.workers.advanced_child" if pdelta else "fea_backend.workers.child"
     # Defense in depth; the parent validates the typed frozen context as well.
     if not (
         0 < limits["wall_seconds"] <= 30
@@ -248,15 +283,20 @@ def main() -> None:
             "-c",
             "import runpy,sys;sys.path.insert(0,sys.argv[1]);"
             "sys.argv=['fea-child',sys.argv[2]];"
-            "runpy.run_module('fea_backend.workers.child',run_name='__main__')",
+            f"runpy.run_module({module!r},run_name='__main__')",
             str(runtime),
-            str(ROOT / "context.json"),
+            str(WORKSPACE / CONTEXT_FILE),
         ],
         limits,
         ROOT,
+        PDELTA_FILES if pdelta else FILES,
     )
     outcome = ROOT / "output/outcome.json"
-    timings = json.loads(outcome.read_text()).get("timings_ms", {}) if outcome.is_file() else {}
+    timings = (
+        json.loads(outcome.read_text()).get("timings_ms", {})
+        if receipt["measurements"]["error_code"] is None and outcome.is_file()
+        else {}
+    )
     timings["runtime_unpack"] = unpack_ms
     timings["process_total"] = receipt["measurements"]["elapsed_ms"]
     timings["process_bootstrap"] = max(0, timings["process_total"] - timings.get("child_total", 0))

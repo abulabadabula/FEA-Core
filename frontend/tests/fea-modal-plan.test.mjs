@@ -92,10 +92,10 @@ test('modal source survives serialization and geometry edits, and protects orpha
 });
 
 const job = { job_id: 'job', revision_id: 'rev', plan_id: 'plan', plan_hash: 'ph' };
-const revision = { metadata: { content_hash: 'rh' } };
+const revision = { metadata: { revision_id: 'rev', content_hash: 'rh' } };
 function protocol(kind = 'modal') {
   const descriptor = { ...job, result_id: 'result', attempt_id: 'attempt', analysis: kind };
-  const overview = { ...descriptor, provenance: { plan_hash: 'ph', revision_hash: 'rh', summary: { shape_is_physical_displacement: false } } };
+  const overview = { ...descriptor, ...(kind === 'linear_static' ? { summary: {} } : {}), provenance: { plan_hash: 'ph', revision_hash: 'rh', summary: { shape_is_physical_displacement: false } } };
   const calls = [];
   const api = { resultDescriptor: async () => descriptor, manifest: async () => descriptor, modalSummary: async () => { calls.push('modal'); return overview; }, summary: async () => { calls.push('static'); return overview; } };
   return { api, descriptor, overview, calls };

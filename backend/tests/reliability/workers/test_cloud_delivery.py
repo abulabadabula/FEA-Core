@@ -100,7 +100,7 @@ def test_unconfirmed_ack_does_not_emit_timing(monkeypatch):
         native._pending_ack.reset(token)
 
 
-def delivery():
+def delivery(count=2):
     return Message(
         payload=Notification(job_id=uuid4(), generation=1),
         metadata=MessageMetadata(
@@ -108,7 +108,7 @@ def delivery():
             topic="fea-core-native-free-v1",
             consumer_group=SanitizedName("fea-core-native-free-worker-v1"),
             created_at=datetime.now(UTC),
-            delivery_count=2,
+            delivery_count=count,
         ),
     )
 
@@ -136,3 +136,30 @@ def test_unknown_failure_is_sanitized(monkeypatch):
     with pytest.raises(RetryAfter) as caught:
         asyncio.run(native.solve(delivery()))
     assert "DO_NOT_LOG" not in str(caught.value)
+
+
+@pytest.mark.parametrize("count, delay", [(1, 2), (2, 4), (3, 8)])
+def test_claim_contention_uses_short_backoff(monkeypatch, count, delay):
+    from vercel.queue import RetryAfter
+    from fea_backend.workers.cloud.database import CloudClaimContention
+
+    def occupied(*args):
+        raise CloudClaimContention()
+
+    monkeypatch.setattr(native, "consume", occupied)
+    with pytest.raises(RetryAfter) as caught:
+        asyncio.run(native.solve(delivery(count)))
+    assert caught.value.timeout_seconds == delay
+
+
+def test_sandbox_hold_outlives_short_backoff(monkeypatch):
+    from vercel.queue import RetryAfter
+    from fea_backend.workers.cloud.database import CloudSandboxHeld
+
+    def held(*args):
+        raise CloudSandboxHeld()
+
+    monkeypatch.setattr(native, "consume", held)
+    with pytest.raises(RetryAfter) as caught:
+        asyncio.run(native.solve(delivery()))
+    assert caught.value.timeout_seconds == 185

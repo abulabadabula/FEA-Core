@@ -5,26 +5,20 @@ import { pDeltaDeformationScene } from './pdeltaDeformation';
 import type { PDeltaDeformation } from '@/lib/backend/contracts';
 import { useEffect, useRef, useState } from 'react';
 import { APIError, type FEAApi } from '@/lib/backend/api';
-import type { FrozenPlan, PDeltaReview, PDeltaRequest, PDeltaSubmission, PDeltaStatus, PDeltaResponsePage, PDeltaIterationPage } from '@/lib/backend/contracts';
+import type { PDeltaSubmission, PDeltaStatus, PDeltaResponsePage, PDeltaIterationPage } from '@/lib/backend/contracts';
 import { canonical } from './modalView';
-import { parsePDeltaSettings } from '@/lib/backend/pdeltaProject';
 
 type Pending = { version: 1; body: PDeltaSubmission; key: string; job: string | null; attempted: boolean; rejected: boolean };
-type State = { binding: string; member?: PDeltaMemberPage; deformation?: PDeltaDeformation; busy?: boolean; error?: string; review?: PDeltaReview; status?: PDeltaStatus; responses?: PDeltaResponsePage; iterations?: PDeltaIterationPage };
+type State = { binding: string; member?: PDeltaMemberPage; deformation?: PDeltaDeformation; busy?: boolean; error?: string; status?: PDeltaStatus; responses?: PDeltaResponsePage; iterations?: PDeltaIterationPage };
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
-const safeRejections = new Set(['PDELTA_REVIEW_CONFLICT', 'PLAN_EXPIRED', 'PLAN_LIMITS_CHANGED', 'QUEUE_BUDGET_EXCEEDED']);
+const safeRejections = new Set([
+  'PDELTA_REVIEW_CONFLICT', 'PLAN_EXPIRED', 'PLAN_LIMITS_CHANGED', 'QUEUE_BUDGET_EXCEEDED',
+  'CLOUD_PLAN_UNSUPPORTED', 'CLOUD_ANALYSIS_PAUSED', 'CLOUD_QUOTA_EXHAUSTED',
+]);
 
-export function parsePDeltaRequest(text: string): PDeltaRequest {
-  if (new TextEncoder().encode(text).length > 65536) throw new Error('PDELTA_INPUT_TOO_LARGE');
-  const v = JSON.parse(text) as PDeltaRequest;
-  if (!v || typeof v !== 'object' || Array.isArray(v) || Object.keys(v).some(k => !['settings', 'wall_time_seconds', 'memory_mib'].includes(k)) || !v.settings || typeof v.settings !== 'object' || Array.isArray(v.settings)) throw new Error('PDELTA_INPUT_INVALID');
-  if (!Number.isFinite(v.wall_time_seconds) || v.wall_time_seconds <= 0 || v.wall_time_seconds > 120 || !Number.isInteger(v.memory_mib) || v.memory_mib < 32 || v.memory_mib > 2048) throw new Error('PDELTA_SETTINGS_OR_LIMITS_INVALID');
-  return { ...v, settings: parsePDeltaSettings(JSON.stringify(v.settings)) };
-}
-
-export function usePDelta(api: FEAApi, project: string, identity: string, source: string, plan: FrozenPlan | null) {
+export function usePDelta(api: FEAApi, project: string, identity: string, source: string) {
   const scope = `fea-pdelta/1:${identity}:${project}`;
-  const binding = JSON.stringify([scope, source, plan?.plan.plan_id, plan?.plan.plan_hash]);
+  const binding = JSON.stringify([scope, source]);
   const current = useRef(binding); current.current = binding;
   const epoch = useRef(0), request = useRef<AbortController | null>(null);
   const [state, setState] = useState<State>({ binding });
@@ -80,7 +74,15 @@ export function usePDelta(api: FEAApi, project: string, identity: string, source
     try { memberScene = pDeltaMemberScene(visible.member, visible.status, memberSettings.component, memberSettings.scale, memberSettings.ordinate); }
     catch { /* A mismatched or unsafe result cannot reach the viewport. */ }
   }
-  return { ...visible, scope, displayScale, deformationScene, memberScene, memberSettings,
+  let saved: Pending | null = null;
+  try { saved = read(); } catch { /* Submitting still validates the saved record. */ }
+  const hasUncertainSubmission = !!saved?.attempted && !saved.job && !saved.rejected;
+  const hasSavedSubmission = !!saved?.attempted && !saved.rejected &&
+    (!visible.status || visible.status.job.job_id !== saved.job ||
+      !['succeeded', 'failed', 'cancelled'].includes(visible.status.job.state));
+  return { ...visible, displayScale, deformationScene, memberScene, memberSettings,
+    hasUncertainSubmission, hasSavedSubmission,
+    clear: () => { epoch.current++; request.current?.abort(); setState({ binding }); },
     setMemberSettings: (patch: Partial<typeof memberSettings>) => {
       const next = { ...memberSettings, ...patch };
       try {
@@ -118,25 +120,27 @@ export function usePDelta(api: FEAApi, project: string, identity: string, source
       if (canonical(after.output) !== canonical(before.output) || after.job.state !== 'succeeded') throw new Error('PDELTA_OUTPUT_CHANGED');
       return { status: after, deformation, member: undefined };
     }),
-    invalidate: () => { epoch.current++; request.current?.abort(); setState({ binding }); },
-    reviewInput: (body: PDeltaRequest, blocked: boolean) => run(async signal => {
-      if (blocked || !plan || plan.plan.request.kind !== 'linear_static') throw new Error('PDELTA_FROZEN_SCOPE_REQUIRED');
-      const normalized = parsePDeltaRequest(JSON.stringify(body));
-      const review = await api.reviewPDelta(project, plan.plan.plan_id, normalized, signal);
-      if (review.task && (review.task.source_plan_id !== plan.plan.plan_id || review.task.source_plan_hash !== plan.plan.plan_hash || review.task.revision_id !== plan.plan.revision_id || review.task.compiled_hash !== plan.plan.execution?.compiled_hash || canonical(review.task.settings) !== canonical(normalized.settings) || review.task.wall_time_seconds !== normalized.wall_time_seconds || review.task.memory_mib !== normalized.memory_mib || !review.review_hash)) throw new Error('PDELTA_REVIEW_BINDING_INVALID');
-      return { review, responses: undefined, iterations: undefined, deformation: undefined, member: undefined };
-    }),
-    submit: () => run(async signal => {
-      if (!visible.review?.task || !visible.review.review_hash || !navigator.locks) throw new Error('PDELTA_REVIEW_REQUIRED');
-      const body: PDeltaSubmission = { task: visible.review.task, expected_review_hash: visible.review.review_hash };
+    start: (body: PDeltaSubmission, signal: AbortSignal) => {
+      if (!navigator.locks) throw new APIError('PDELTA_RECOVERY_LOCK_UNAVAILABLE');
       return navigator.locks.request(scope, { signal }, async () => {
         const before = read();
-        if (before && canonical(before.body) !== canonical(body) && !before.job && !before.rejected) throw new Error('PDELTA_PENDING_REQUIRES_RECOVERY');
-        const value: Pending = before && canonical(before.body) === canonical(body) ? before : { version: 1, body, key: crypto.randomUUID(), job: null, attempted: false, rejected: false };
-        localStorage.setItem(scope + ':pending', JSON.stringify(value));
-        return send(value, signal);
+        const sameRequest = before && canonical(before.body) === canonical(body);
+        if (before && !sameRequest && !before.rejected) {
+          if (!before.job) throw new APIError('PDELTA_PENDING_REQUIRES_RECOVERY');
+          const previous = await api.pdeltaStatus(project, before.job, signal);
+          checkStatus(previous, before.job);
+          if (!['succeeded', 'failed', 'cancelled'].includes(previous.job.state)) {
+            throw new APIError('PDELTA_PENDING_REQUIRES_RECOVERY');
+          }
+        }
+        if (current.current !== binding) throw new APIError('SAVE_CURRENT_EDITS_FIRST');
+        const value: Pending = sameRequest ? before
+          : { version: 1, body, key: crypto.randomUUID(), job: null, attempted: false, rejected: false };
+        const result = await send(value, signal);
+        if (current.current === binding && !signal.aborted) setState({ binding, ...result });
+        return result.status;
       });
-    }),
+    },
     recover: () => run(async signal => {
       if (!navigator.locks) throw new Error('PDELTA_RECOVERY_LOCK_UNAVAILABLE');
       return navigator.locks.request(scope, { signal }, async () => { const value = read(); if (!value) throw new Error('PDELTA_PENDING_NOT_FOUND'); return send(value, signal); });

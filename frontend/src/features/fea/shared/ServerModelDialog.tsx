@@ -3,6 +3,7 @@ import { useRoute } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { analysisErrorFeedback } from '@/lib/backend/errorFeedback';
 import type { Branch, StoredModel } from '@/lib/backend/contracts';
 import { checkServerBranches, checkServerModels, checkServerRevision, SERVER_MODEL_PAGE_SIZE, type LoadedServerModel } from '@/lib/backend/serverModels';
 
@@ -10,7 +11,7 @@ export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, block
   dimension: 2 | 3; open: boolean; onOpenChange: (open: boolean) => void;
   onLoad: (loaded: LoadedServerModel, signal: AbortSignal) => void | Promise<void>; blocked: boolean; storageKey: string;
 }) {
-  const { api, user, tenantId } = useAuth();
+  const { api, user, tenantId, profile } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
   const project = params?.projectId ?? '';
   const scope = `${user?.id}:${tenantId}:${project}:${dimension}`;
@@ -29,7 +30,11 @@ export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, block
   function active(signal: AbortSignal) { return !signal.aborted && current.current.open && current.current.scope === scope; }
   function report(failure: unknown) {
     const code = failure instanceof Error ? failure.message : 'SERVER_MODEL_READ_FAILED';
-    setError(code === 'CLEAR_BATCH_BEFORE_LOADING_MODEL' || code === 'BATCH_RESOLVE_CURRENT_TASK_FIRST' ? 'Resolve any uncertain task first. Finished batch lists are cleared automatically before loading another model.' : code === 'RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL' ? 'Wait for or resolve the current analysis task before loading another model.' : code);
+    if (['CLEAR_BATCH_BEFORE_LOADING_MODEL', 'BATCH_RESOLVE_CURRENT_TASK_FIRST', 'RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL'].includes(code)) {
+      setError('A saved analysis task still needs to finish or be cancelled before the workspace can be replaced. Choose Keep current local draft, then open Analyze → Run Analysis to check the existing task.');
+      return;
+    }
+    setError(code === 'IDENTITY_UNAVAILABLE' ? analysisErrorFeedback(code) : code);
   }
   useEffect(() => {
     if (!open || !project || !user) return;
@@ -102,6 +107,6 @@ export function ServerModelDialog({ dimension, open, onOpenChange, onLoad, block
     <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={confirmed} disabled={busy} onChange={event => setConfirmed(event.target.checked)}/>Replace this workspace with the selected server revision. Keep one local backup of the previous draft; export JSON first to retain additional copies.</label>
     <div className="flex flex-wrap gap-2"><Button disabled={busy || blocked || !confirmed || !branchId} onClick={() => void load()}>Load saved revision</Button><Button variant="outline" onClick={() => close(false)}>Keep current local draft</Button></div>
     {hasBackup && <Button variant="outline" onClick={downloadBackup}>Download previous local draft</Button>}
-    <p className="text-xs text-muted-foreground">This only reads the server. It does not submit analysis, create revisions or change free quotas. A later Save revision continues on the selected branch; concurrent edits are checked by the server.</p>
+    <p className="text-xs text-muted-foreground">{profile === 'cloud' && 'Opening a saved model clears its interrupted runs and their results when the server confirms they can be stopped. '}A later Save revision continues on the selected branch with the server’s concurrency check.</p>
   </DialogContent></Dialog>;
 }

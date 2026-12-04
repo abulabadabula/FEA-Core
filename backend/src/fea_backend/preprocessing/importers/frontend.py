@@ -974,22 +974,28 @@ def _definitions(r: Reader, value: dict[str, Any], result: dict[str, Any], prefi
                 "points": row["points"],
             }
         )
+    nonlinear_cases = {}
     for i, item in enumerate(r.rows(value.get("loadCases", []), prefix + "/loadCases")):
         p = f"{prefix}/loadCases/{i}"
         kinds = {
             "Linear Static": "linear_static",
+            "Nonlinear Static": "linear_static",
             "Modal": "modal",
             "Response Spectrum": "response_spectrum",
             "Linear Modal Time History": "modal_time_history",
         }
         allowed = {
             "Linear Static": "patterns",
+            "Nonlinear Static": "patterns geometricNonlinearity pDelta",
             "Modal": "massSourceId modes method",
             "Response Spectrum": "modalCaseId damping modalCombination directionCombination "
             "excitations",
             "Linear Modal Time History": "modalCaseId damping timeStep steps excitations",
         }
-        if not isinstance(item, dict) or item.get("type") not in kinds:
+        if (
+            not isinstance(item, dict) or item.get("type") not in kinds
+            or result["dimension"] == 2 and item.get("type") == "Nonlinear Static"
+        ):
             raise BackendError("SOURCE_SCHEMA_INVALID", "Unknown case type", p + "/type")
         row = r.object(item, "id name type " + allowed[item["type"]], p)
         case: dict[str, Any] = {
@@ -998,6 +1004,26 @@ def _definitions(r: Reader, value: dict[str, Any], result: dict[str, Any], prefi
         }
         if case["kind"] == "linear_static":
             case["patterns"] = _factors(r, row["patterns"], p + "/patterns")
+            if row["type"] == "Nonlinear Static":
+                from fea_backend.domain.advanced3d import PDeltaSettings
+
+                geometry = row.get("geometricNonlinearity")
+                if geometry not in ("none", "p_delta") or ("pDelta" in row) != (geometry == "p_delta"):
+                    raise BackendError(
+                        "SOURCE_SCHEMA_INVALID", "Invalid static nonlinear geometry controls",
+                        p + "/geometricNonlinearity",
+                    )
+                settings = {"geometric_nonlinearity": geometry}
+                if geometry == "p_delta":
+                    parameters = r.object(
+                        row["pDelta"],
+                        "load_steps max_iterations displacement_tolerance residual_tolerance max_reduced_dofs",
+                        p + "/pDelta",
+                    )
+                    settings["p_delta"] = _spatial_contract(
+                        PDeltaSettings, {"case_ids": [case["id"]], **parameters}, p + "/pDelta",
+                    )
+                nonlinear_cases[case["id"]] = settings
         elif case["kind"] == "modal":
             case.update(
                 mass_source_id=r.identifier(row["massSourceId"], "mass", p + "/massSourceId"),
@@ -1032,16 +1058,24 @@ def _definitions(r: Reader, value: dict[str, Any], result: dict[str, Any], prefi
                     time_step=r.number(row["timeStep"], p + "/timeStep"), steps=row["steps"]
                 )
         result["load_cases"].append(case)
+    if nonlinear_cases:
+        result["metadata"]["nonlinear_static_cases"] = nonlinear_cases
     for i, item in enumerate(r.rows(value.get("combinations", []), prefix + "/combinations")):
         p = f"{prefix}/combinations/{i}"
         row = r.object(item, "id name method cases", p)
         if row["method"] not in {"Linear Add", "Envelope"}:
             raise BackendError("SOURCE_SCHEMA_INVALID", "Unknown combination method", p + "/method")
+        factors = _factors(r, row["cases"], p + "/cases", cases=True)
+        if any(factor["case_id"] in nonlinear_cases for factor in factors):
+            raise BackendError(
+                "SOURCE_SCHEMA_INVALID", "Static nonlinear cases are solved independently",
+                p + "/cases",
+            )
         result["load_combinations"].append(
             {
                 "id": r.identifier(row["id"], "combination", p + "/id"),
                 "kind": "linear_add" if row["method"] == "Linear Add" else "envelope",
-                "cases": _factors(r, row["cases"], p + "/cases", cases=True),
+                "cases": factors,
             }
         )
 

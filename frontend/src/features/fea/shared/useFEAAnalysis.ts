@@ -1,5 +1,7 @@
 import { staticBatchChoice } from '@/lib/backend/staticBatch';
 import { freeModalIssue } from '@/lib/backend/freeModal';
+import { freePDeltaIssue } from '@/lib/backend/pdeltaProject';
+import { canonical } from './modalView';
 import { toast } from 'sonner';
 import { checkSavedSnapshot } from '@/lib/backend/snapshot';
 import type { AnalysisLogEntry } from './AnalysisLog';
@@ -11,7 +13,7 @@ import { useStaticBatch } from './useStaticBatch';
 import { apiOrigin } from '@/lib/backend/config';
 import type { AnalysisStep } from './useAnalysisDialog';
 import { validateBatchJob } from '@/lib/backend/staticBatch';
-import type { LoadedServerModel } from '@/lib/backend/serverModels';
+import { checkModelRecovery, type LoadedServerModel } from '@/lib/backend/serverModels';
 import { useAnalysisDialog } from './useAnalysisDialog';
 import { selfWeightGravityIssue } from './gravity';
 import { useDirectHistory } from './useDirectHistory';
@@ -30,10 +32,10 @@ import { watchJob } from '@/lib/backend/events';
 import { buildStaticPlan, issueEntity, type LocatedIssue } from '@/lib/backend/staticPlan';
 import { staticPlanChoice } from '@/lib/backend/planParameters';
 import { buildModalPlan, modalChoice } from '@/lib/backend/modalPlan';
-import { loadAnalysisResult } from '@/lib/backend/analysisResult';
+import { analysisJobResponse, loadAnalysisResult } from '@/lib/backend/analysisResult';
 import { resolveSpectrumHistory } from '@/lib/backend/spectrumHistory';
 import { resolveWaitingHistory } from '@/lib/backend/spectrumWaiting';
-import type { ModalInput, ModalOverview, ModalShapePage } from '@/lib/backend/contracts';
+import type { ModalInput, ModalOverview, ModalShapePage, PDeltaSettings } from '@/lib/backend/contracts';
 import { useModalViewer } from './useModalViewer';
 import { useResultViewer } from './useResultViewer';
 import type { PrescribedDisplacement } from '@/lib/backend/contracts';
@@ -100,7 +102,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [history, setHistory] = useState<JobPage | null>(null);
   const [error, setError] = useState('');
   const [issues, setIssues] = useState<LocatedIssue[]>([]);
-  const [freeBudget, setFreeBudget] = useState<{ profile?: string; accepting: boolean; profile_valid: boolean; resource_available: boolean; limits: { account_day: number; global_day: number; global_month: number; dofs?: number; nodes?: number; elements?: number; case_count?: number }; remaining: { account_day: number; global_day: number; global_month: number } } | null>(null);
+  const [freeBudget, setFreeBudget] = useState<{ profile?: string; pdelta?: boolean; accepting: boolean; profile_valid: boolean; resource_available: boolean; limits: { account_day: number; global_day: number; global_month: number; dofs?: number; nodes?: number; elements?: number; case_count?: number }; remaining: { account_day: number; global_day: number; global_month: number } } | null>(null);
   const [capabilities, setCapabilities] = useState<SolverCapabilities[]>([]);
   const [reviewChoice, setReviewChoice] = useState('');
   const [busy, setBusy] = useState(false);
@@ -118,7 +120,15 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const operating = useRef(false);
   useEffect(()=>{runRequest.current=null;operating.current=false;setBusy(false);setRunActive(false);setRunStage('Ready');progressSeen.current.clear();},[analysisScope]);
   const workspaceRestoreEpoch = useRef(0);
+  const [modelInspectionEpoch, inspectModelAgain] = useState(0);
   const discoveredResults = useRef<{scope:string; model:string; available:ModelResultState['available']}>({scope:'',model:'',available:[]});
+  const completedRun = useRef<{ scope: string; revisionId: string; jobs: JobResponse[] } | null>(null);
+  function jobFromCompletedRun(id: string): JobResponse | undefined {
+    const run = completedRun.current, saved = latestRevision.current;
+    if (run?.scope !== analysisScope || run.revisionId !== saved?.metadata.revision_id ||
+        saved.metadata.model_id !== current.current.binding?.model.model_id) return;
+    return run.jobs.find(job => job.job_id === id && job.project_id === project);
+  }
   const [watchEpoch, setWatchEpoch] = useState(0);
   const { dialog, open, openAnalysis, openTasks, openResults: showResults, postprocessing, exitResults, setOpen } = useAnalysisDialog(!!session.submissionKey);
   const [requestedKind, setRequestedKind] = useState<'modal' | null>(null);
@@ -127,7 +137,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const modalMass = useModalMass(api, project, key, session.jobId, modalOverview, source, modalViewer.hide);
   const spectrum = useSpectrum(api, project, key, source, modalOverview, revision, session.spectrumJobId ?? null);
   const modalHistory = useHistory(api, project, key, source, modalOverview, revision);
-  const pdelta = usePDelta(api, project, key, source, plan);
+  const pdelta = usePDelta(api, project, key, source);
   const axial = useAxial(api, project, key, source, plan);
   const materialStatic = useMaterialStatic(api, project, key, source, plan);
   const directHistory = useDirectHistory(api, project, key, source, plan);
@@ -201,7 +211,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     if (!identityReady || !session.jobId) return;
     const id = session.jobId;
     const resultGeneration = workspaceRestoreEpoch.current;
-    const cached = caseResults.cached(id);
+    const cached = caseResults.metadata(id);
     if (cached) {
       setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
       setOverview('summary' in cached.overview ? cached.overview : null);
@@ -212,7 +222,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setSlice(null); setSignal(null);
     resultEpoch.current++; resultRequest.current?.abort();
     void (async () => {
-      const initial = await api.job(project, id, controller.signal);
+      const initial = jobFromCompletedRun(id) ?? await api.job(project, id, controller.signal);
       if (initial.project_id !== project || initial.job_id !== id) throw new APIError('API_JOB_BINDING_INVALID');
       if (initial.kind === 'response_spectrum') {
         const selected = await resolveSpectrumSelection(initial, controller.signal);
@@ -232,14 +242,14 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       const terminal = ['succeeded', 'failed', 'cancelled'].includes(initial.state) ? initial : await watchJob(api, project, id, {
         pollOnly: profile === 'cloud',
         after: current.current.sequence, signal: controller.signal,
-        onEvent: event => { if (!controller.signal.aborted) setSignal({ state: event.state, phase: event.phase ?? null }); },
-        onSequence: sequence => { if (!controller.signal.aborted) commit({ sequence }); },
-        onStatus: value => { if (!controller.signal.aborted) setJob(value); },
+        onEvent: event => { if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) setSignal({ state: event.state, phase: event.phase ?? null }); },
+        onSequence: sequence => { if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) commit({ sequence }); },
+        onStatus: value => { if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) setJob(value); },
       });
       if (terminal.state === 'succeeded') {
         const discovered = discoveredResults.current;
         const known = discovered.scope === analysisScope && discovered.model === frozen.metadata.model_id ? discovered.available.find(value => value.job.job_id === id)?.descriptor : undefined;
-        const loaded = await loadAnalysisResult(api, project, initial, frozen, controller.signal, known);
+        const loaded = await loadAnalysisResult(api, project, terminal, frozen, controller.signal, known);
         if (!controller.signal.aborted && resultGeneration === workspaceRestoreEpoch.current) {
           setOverview(loaded.kind === 'linear_static' ? loaded.overview : null);
           setModalOverview(loaded.kind === 'modal' ? loaded.overview : null);
@@ -390,26 +400,39 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       return { kind: 'waiting' as const, value: await resolveWaitingHistory(api, project, value, dimension, signal) };
     }
   }
-  const showResultsDialog = showResults;
+  const showResultsDialog = (revisionId = jobRevision?.metadata.revision_id ?? revision?.metadata.revision_id) => {
+    if (revisionId && !modelLock.checking && !modelLock.busy && !modelLock.error) {
+      const run = completedRun.current;
+      const recent = run?.scope === analysisScope && run.revisionId === revisionId ? run.jobs : [];
+      const jobs = new Map([...modelLock.jobs, ...recent]
+        .filter(job => job.revision_id === revisionId).map(job => [job.job_id, job]));
+      if (jobs.size) caseResults.seedJobs(revisionId, [...jobs.values()]);
+    }
+    showResults();
+  };
   const selectJob = (id: string, showResults = false) => run(async signal => {
     if (current.current.submissionKey && !current.current.jobId) throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
-    const cached = caseResults.cached(id);
+    const cached = caseResults.metadata(id);
     if (cached) {
-      viewer.hide(); setSlice(null); setModalPage(null);
+      viewer.hide(); modalViewer.hide(); setSlice(null); setModalPage(null);
       commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null });
       setPlan(null); setJob(cached.job); setJobRevision(cached.revision); setManifest(cached.manifest);
       setOverview('summary' in cached.overview ? cached.overview : null);
       setModalOverview('summary' in cached.overview ? null : cached.overview);
-      if (showResults) showResultsDialog(); return;
+      if (showResults) showResultsDialog(cached.revision.metadata.revision_id); return;
     }
-    viewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
-    const value = await api.job(project, id, signal);
+    viewer.hide();modalViewer.hide();setSlice(null);setOverview(null);setModalOverview(null);setModalPage(null);
+    const value = jobFromCompletedRun(id) ?? await api.job(project, id, signal);
     const batchEntry = showResults ? batch.batch?.entries.find(entry => entry.jobId === id) : undefined;
     if (batchEntry && batch.batch) validateBatchJob(value, batch.batch, batchEntry, project);
     if (value.kind === 'direct_history') { await directHistory.refresh(id); return; }
     if (value.kind === 'material_static') { await materialStatic.refresh(id); return; }
     if (value.kind === 'unilateral_axial') { await axial.refresh(id); return; }
-    if (value.kind === 'p_delta') { await pdelta.refresh(id); return; }
+    if (value.kind === 'p_delta') {
+      await pdelta.refresh(id);
+      if (showResults && value.state === 'succeeded') showResultsDialog();
+      return;
+    }
     if (value.kind === 'modal_history') throw new APIError('USE_MODAL_HISTORY_RESULTS_CONTROLS');
     if (value.kind === 'response_spectrum') {
       const selected = await resolveSpectrumSelection(value, signal);
@@ -420,11 +443,12 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       setPlan(selected.kind === 'waiting' ? selected.value.plan : null); setJob(resolved.parent); setWatchEpoch(epoch => epoch + 1);
       return;
     }
-    const frozen = await api.revision(project, value.revision_id, signal);
+    const saved = latestRevision.current;
+    const frozen = saved?.metadata.revision_id === value.revision_id ? saved : await api.revision(project, value.revision_id, signal);
     if (frozen.canonical_model.dimension !== dimension) throw new APIError('RESULT_DIMENSION_MISMATCH');
     if (activeIdentity.current !== key) throw new APIError('ANALYSIS_IDENTITY_CHANGED');
-    commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setWatchEpoch(epoch => epoch + 1);
-    if (showResults) showResultsDialog();
+    commit({ jobId: id, spectrumJobId: null, waitingSpectrumJobId: null, sequence: 0, planId: null, submissionKey: null }); setPlan(null); setJob(value); setJobRevision(frozen); setWatchEpoch(epoch => epoch + 1);
+    if (showResults) showResultsDialog(frozen.metadata.revision_id);
   });
   const refreshFreeBudget = () => run(async signal => {
     const value = await api.json<NonNullable<typeof freeBudget>>(api.root(project) + '/analysis-jobs/free-budget', { signal });
@@ -510,6 +534,14 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if(progressSeen.current.get(key)===stamp)return;
       progressSeen.current.set(key,stamp);appendLog('Task',`${state}${phase?` - ${phase}`:''}`,`Job: ${id}${error?`\n${error}`:''}`,state==='failed'?'error':'info');
     },
+    onCompleted: (value, jobs) => {
+      const replies = jobs.map(analysisJobResponse);
+      completedRun.current = { scope: analysisScope, revisionId: value.revisionId, jobs: replies };
+    },
+    onPollTiming: ({ scheduleDelayMs, clientWaitMs, requestMs, wasHidden }) => {
+      appendLog('Status poll', 'Read run status.',
+        `Schedule delay: ${Math.round(scheduleDelayMs)} ms · Request budget wait: ${Math.round(clientWaitMs)} ms · HTTP: ${Math.round(requestMs)} ms · Hidden while waiting: ${wasHidden ? 'yes' : 'no'}`);
+    },
     onUpdate: value => {
       for(const entry of value.entries){
         const stamp=`${entry.state}:${entry.jobId ?? ''}`;
@@ -555,21 +587,103 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     const p=value.plan;
     appendLog('Plan','Analysis plan accepted by the server.',`Cases: ${p.request.case_ids.join(', ')}\nEngine: ${p.solver.engine} ${p.solver.engine_version}\nEffective limits: ${p.execution?.budgets.wall_time_seconds}s · ${p.execution?.budgets.memory_mib} MiB · ${p.execution?.budgets.max_dofs} DOFs\nOutputs: ${p.request.output_fields.join(', ')}\nParameters: ${JSON.stringify(p.execution?.settings??{})}\nPlan: ${p.plan_id}\nHash: ${p.plan_hash}\nExpires: ${value.expires_at}`);
   }
-  async function runAnalysis(options:{ids:string[];engine:string;prescribed:PrescribedDisplacement[];checks:{message:string;severity?:'error'|'warning'}[];modal?:ModalInput}) {
+  async function runNonlinearCase(settings: Required<PDeltaSettings>, signal: AbortSignal, assertScope: () => void) {
+    const caseId = settings.case_ids[0];
+    const frozen = await saveInput(signal);
+    assertScope();
+    const deployed = await api.capabilities(project, signal);
+    assertScope();
+    setCapabilities(deployed);
+    const { mesh, published } = await prepareRunMesh(frozen, signal, true);
+    assertScope();
+    const request = buildStaticPlan(mesh?.generation?.generated_model ?? frozen.canonical_model, deployed, caseId, '', [], true);
+    if (published && mesh) {
+      if (mesh.compiler_settings.constraint_policy !== 'spatial_rigid_3d') {
+        throw new APIError('PDELTA_SPATIAL_MESH_SCOPE_REQUIRED');
+      }
+      request.settings = { ...request.settings, mesh: { artifact_id: published.artifact.artifact_id, mesh_hash: published.mesh_hash },
+        compiler: mesh.compiler_settings };
+    }
+    setRunStage('Reviewing nonlinear case');
+    await pace(true, signal);
+    const reviewed = await api.plan(project, frozen.metadata.revision_id, request, signal);
+    assertScope();
+    const plan = reviewed.plan;
+    if (plan.revision_id !== frozen.metadata.revision_id || plan.revision_hash !== frozen.metadata.content_hash ||
+        plan.request.kind !== 'linear_static' || plan.request.case_ids.length !== 1 || plan.request.case_ids[0] !== caseId || !plan.execution) {
+      throw new APIError('PLAN_INPUT_BINDING_INVALID');
+    }
+    logPlan(reviewed);
+    const {wall_time_seconds, memory_mib} = plan.execution.budgets;
+    if (typeof wall_time_seconds !== 'number' || typeof memory_mib !== 'number') {
+      throw new APIError('PLAN_INPUT_BINDING_INVALID');
+    }
+    const body = {
+      settings,
+      wall_time_seconds: Math.min(30, wall_time_seconds),
+      memory_mib: Math.min(profile === 'cloud' ? 512 : 256, memory_mib),
+    };
+    await pace(true, signal);
+    const review = await api.reviewPDelta(project, plan.plan_id, body, signal);
+    assertScope();
+    if (review.issues?.some(issue => issue.severity === 'error') || !review.task || !review.review_hash) {
+      throw new APIError('PDELTA_REVIEW_CONFLICT', 422, undefined,
+        (review.issues ?? []).map(issue => ({ ...issue, pointer: issue.pointer ?? '' })));
+    }
+    const task = review.task;
+    if (task.source_plan_id !== plan.plan_id || task.source_plan_hash !== plan.plan_hash ||
+        task.revision_id !== plan.revision_id || task.compiled_hash !== plan.execution.compiled_hash ||
+        canonical(task.settings) !== canonical(settings) || task.wall_time_seconds !== body.wall_time_seconds ||
+        task.memory_mib !== body.memory_mib) {
+      throw new APIError('PDELTA_REVIEW_BINDING_INVALID');
+    }
+    setRunStage('Submitting nonlinear case');
+    await pace(true, signal);
+    const initial = await pdelta.start({task, expected_review_hash: review.review_hash}, signal);
+    assertScope();
+    const id = initial.job.job_id;
+    setRunStage('Following nonlinear task');
+    appendLog('Task', `${caseId}: ${initial.job.state}`, `Job: ${id}`);
+    const terminal = ['succeeded', 'failed', 'cancelled'].includes(initial.job.state) ? initial.job
+      : await watchJob(api, project, id, {
+          pollOnly: profile === 'cloud', after: 0, signal,
+          onEvent: event => appendLog('Task', `${caseId}: ${event.state}`, event.phase ?? ''),
+          onSequence: () => {},
+          onStatus: value => setRunStage(`Nonlinear case · ${value.phase ?? value.state}`),
+        });
+    assertScope();
+    await pdelta.refresh(id);
+    assertScope();
+    setRunStage(terminal.state === 'succeeded' ? 'Completed' : 'Stopped');
+    appendLog('Task', `${caseId}: ${terminal.state}`, terminal.error_code ?? '');
+  }
+
+  async function runAnalysis(options:{ids:string[];engine:string;prescribed:PrescribedDisplacement[];checks:{message:string;severity?:'error'|'warning'}[];modal?:ModalInput;pdelta?:Required<PDeltaSettings>}) {
     if(runRequest.current || operating.current || batch.active)return;
     const scope=analysisScope, text=sourceRef.current;
     const assertScope=()=>{lifetime.current.signal.throwIfAborted();if(logScope.current!==scope)throw new APIError('ANALYSIS_IDENTITY_CHANGED');if(sourceRef.current!==text)throw new APIError('SAVE_CURRENT_EDITS_FIRST');};
     const token={};runRequest.current=token;
     try {
       modelLock.assertEditable();batch.assertFinished();
+      if (pdelta.hasUncertainSubmission) throw new APIError('PDELTA_PENDING_REQUIRES_RECOVERY');
       if(options.modal&&profile==='cloud'&&freeModalIssue(options.modal))throw new APIError('CLOUD_MODAL_LIMIT');
       if(current.current.submissionKey&&!current.current.jobId || current.current.jobId&&(!job||!['succeeded','failed','cancelled'].includes(job.state)))throw new APIError('RESOLVE_PENDING_SUBMISSION_FIRST');
       setRunActive(true);setRunStage('Checking model');setError('');setIssues([]);progressSeen.current.clear();
-      appendLog('Run','Run Analysis requested.',`Selected cases: ${[...options.ids,...(options.modal?[options.modal.case_id]:[])].join(', ')} - ${options.ids.length+(options.modal?1:0)} independent submission(s)`);
+      appendLog('Run','Run Analysis requested.',`Selected cases: ${[...options.ids,...(options.modal?[options.modal.case_id]:[]), ...(options.pdelta?.case_ids ?? [])].join(', ')}`);
       for(const issue of options.checks)appendLog('Model check',issue.message,'',issue.severity??'warning');
       if(options.checks.some(issue=>issue.severity==='error'))throw new APIError('MODEL_CHECK_FAILED');
       commit({jobId:null,planId:null,submissionKey:null,sequence:0});setJob(null);setJobRevision(null);setOverview(null);setModalOverview(null);setManifest(null);setPlan(null);clearSlice();
       appendLog('Model check','Local checks passed. Solver support is checked in the plan; stability is evaluated during the solve.');
+      if (options.pdelta) {
+        if (dimension !== 3 || options.ids.length || options.modal || options.pdelta.case_ids.length !== 1) {
+          throw new APIError('BATCH_CASE_SELECTION_INVALID');
+        }
+        if (profile === 'cloud' && (!freeBudget?.pdelta || freePDeltaIssue(options.pdelta))) {
+          throw new APIError('CLOUD_PLAN_UNSUPPORTED');
+        }
+        await runNonlinearCase(options.pdelta, lifetime.current.signal, assertScope);
+        return;
+      }
       if(options.ids.length+(options.modal?1:0)<1||options.ids.length+(options.modal?1:0)>5||new Set([...options.ids,...(options.modal?[options.modal.case_id]:[])]).size!==options.ids.length+(options.modal?1:0))throw new APIError('BATCH_CASE_SELECTION_INVALID');
       const ids = [...options.ids, ...(options.modal ? [options.modal.case_id] : [])];
       const choice = staticBatchChoice(ids, options.engine, options.prescribed, options.modal);
@@ -593,9 +707,12 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const boundModel = identityReady ? session.binding?.model.model_id ?? '' : '';
   const sameModel = !!boundModel && (revision?.metadata.model_id === boundModel || jobRevision?.metadata.model_id === boundModel);
   const started = identityReady && sameModel && (!!session.submissionKey || !!session.jobId || !!batch.batch?.serverPending || !!batch.batch?.entries.some(e => e.attempted && e.state !== 'rejected'));
-  const unresolved = busy || batch.active || !batch.replaceable || !!(session.submissionKey && !session.jobId) || !!(session.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state)));
-  const modelLock = useModelLock({ api, project, model: boundModel, scope: analysisScope, cloud: profile === 'cloud', revision: session.revisionId ?? undefined, started, unresolved, preparing: runActive,
-    resultAvailable: identityReady && !!(overview || modalOverview),
+  const currentPDelta = profile === 'cloud' && revision?.metadata.model_id === boundModel &&
+    pdelta.status?.source.revision_id === revision?.metadata.revision_id ? pdelta.status : undefined;
+  const pdeltaActive = !!currentPDelta && !['succeeded', 'failed', 'cancelled'].includes(currentPDelta.job.state);
+  const unresolved = busy || pdeltaActive || batch.active || !batch.replaceable || !!(session.submissionKey && !session.jobId) || !!(session.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state)));
+  const modelLock = useModelLock({ api, project, model: boundModel, scope: analysisScope, cloud: profile === 'cloud', revision: session.revisionId ?? undefined, inspectionEpoch: modelInspectionEpoch, started, unresolved, preparing: runActive || pdeltaActive,
+    resultAvailable: identityReady && !!(overview || modalOverview || currentPDelta?.output),
     assertCanUnlock: () => {
       if (boundModel && jobRevision?.metadata.model_id && jobRevision.metadata.model_id !== boundModel) throw new APIError('OPEN_MATCHING_MODEL_TO_UNLOCK');
       batch.assertFinished();
@@ -604,7 +721,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (stored.binding && current.current.binding && stored.binding.model.model_id !== current.current.binding.model.model_id) throw new APIError('ANALYSIS_MODEL_CHANGED_IN_ANOTHER_TAB');
     },
     onInvalidate: () => {
-      workspaceRestoreEpoch.current++; caseResults.cancel(); clearSlice(); modalViewer.hide(); spectrum.hideMap(); pdelta.hideDeformation(); directHistory.hideMotion(); exitResults();
+      workspaceRestoreEpoch.current++; completedRun.current = null; caseResults.clearSeed(); caseResults.cancel(); clearSlice(); modalViewer.hide(); spectrum.hideMap(); pdelta.clear(); directHistory.hideMotion(); exitResults();
       setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setJobRevision(null); setSlice(null);
     },
     onUnlocked: async () => {
@@ -618,7 +735,7 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   discoveredResults.current = {scope: analysisScope, model: boundModel, available: modelLock.available};
   const openResults = () => {
     if (!modelLock.hasResults) { report(new APIError('MODEL_RESULTS_UNAVAILABLE')); return; }
-    if (!overview && !modalOverview && !current.current.jobId) {
+    if (!overview && !modalOverview && !current.current.jobId && !currentPDelta?.output) {
       // Reuse the lock inspection, scoped to this model and frozen revision. Opening
       // results never prepares, submits, recovers or resumes a computation.
       const candidate = modelLock.available.find(value => value.job.revision_id === revision?.metadata.revision_id);
@@ -626,28 +743,61 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
       if (current.current.submissionKey || operating.current || modelLock.unresolved) { openTasks(); return; }
       try { commit({jobId: candidate.job.job_id, sequence: 0}); }
       catch (failure) { report(failure); return; }
-      caseResults.seedJobs(candidate.job.revision_id, modelLock.jobs);
       setError('');
+      showResultsDialog(candidate.job.revision_id);
+      return;
     }
-    showResults();
+    showResultsDialog();
   };
-  function assertServerModelLoadAvailable() {
-    if (modelLock.busy) throw new APIError('MODEL_OPERATION_ACTIVE');
-    if (operating.current || batch.active) throw new APIError('MODEL_OPERATION_ACTIVE');
-    if (current.current.submissionKey && !current.current.jobId || current.current.jobId && (!job || !['succeeded', 'failed', 'cancelled'].includes(job.state))) throw new APIError('RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL');
+  function assertNoModelOperation() {
+    if (modelLock.busy || pdelta.busy || operating.current || batch.active) throw new APIError('MODEL_OPERATION_ACTIVE');
   }
   async function restoreServerModel(loaded: LoadedServerModel, signal: AbortSignal, backup: () => void) {
-    assertServerModelLoadAvailable();
+    assertNoModelOperation();
+    const model = loaded.binding.model.model_id;
     if (loaded.binding.model.project_id !== project || loaded.binding.model.dimension !== dimension || loaded.revision.metadata.revision_id !== loaded.binding.branch.head_revision_id) throw new APIError('API_MODEL_BINDING_INVALID');
-    await batch.clearFinished({ signal, backup: () => { assertServerModelLoadAvailable(); backup(); } });
+    const cleaned = profile === 'cloud' ? checkModelRecovery(await api.cleanupModelRuns(project, model, signal), project, model) : [];
     signal.throwIfAborted();
+    const cleanedRuns = new Set(cleaned.map(run => run.run_id));
+    const cleanedJobs = new Set(cleaned.flatMap(run => run.job_ids));
+    await batch.clearFinished({ signal, cleanedRuns, backup: () => {
+      assertNoModelOperation();
+      const saved = read(key);
+      const task = current.current.jobId;
+      const confirmed = !!task && current.current.binding?.model.model_id === model && cleanedJobs.has(task);
+      if ((saved.submissionKey && !saved.jobId) || (saved.jobId && saved.jobId !== task)
+        || (current.current.submissionKey && !task) || (task && !confirmed && (job?.job_id !== task
+          || !['succeeded', 'failed', 'cancelled'].includes(job.state)))) {
+        throw new APIError('RESOLVE_CURRENT_TASK_BEFORE_LOADING_MODEL');
+      }
+      backup();
+      if (cleaned.length) {
+        const lockKey = `fea-model-lock/1:${analysisScope}:${model}`;
+        const lock = JSON.parse(localStorage.getItem(lockKey) ?? 'null');
+        if (lock?.locked && !lock.manual && !lock.invalidating) localStorage.removeItem(lockKey);
+      }
+    } });
+    signal.throwIfAborted();
+    completedRun.current = null; caseResults.clearSeed();
+    inspectModelAgain(epoch => epoch + 1);
     setLogState({scope:analysisScope,entries:[]});progressSeen.current.clear();setRunStage('Ready');
     // Preserve the existing branch and its optimistic concurrency ETag for saves.
     commit({ ...empty(), binding: loaded.binding, revisionId: loaded.revision.metadata.revision_id });
     workspaceRestoreEpoch.current++;
-    clearSlice(); modalViewer.hide(); spectrum.hideMap(); pdelta.hideDeformation(); directHistory.hideMotion(); exitResults();
+    clearSlice(); modalViewer.hide(); spectrum.hideMap(); pdelta.clear(); directHistory.hideMotion(); exitResults();
     latestRevision.current=loaded.revision; setRevision(loaded.revision); setPlan(null); setReviewChoice(''); setMeshReview(null); setJob(null); setJobRevision(null); setOverview(null); setModalOverview(null); setModalPage(null); setManifest(null); setHistory(null); setSignal(null); setError(''); setIssues([]);
   }
+  useEffect(() => {
+    if (profile !== 'cloud' || dimension !== 3 || !dialog || !identityReady || freeBudget) return;
+    const controller = new AbortController();
+    void api.json<NonNullable<typeof freeBudget>>(api.root(project) + '/analysis-jobs/free-budget', {
+      signal: controller.signal,
+    }).then(value => {
+      if (!controller.signal.aborted) setFreeBudget(value);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, [api, dimension, dialog, freeBudget, identityReady, profile, project]);
+
   const openBatchAnalysis = useCallback((step?: AnalysisStep) => openAnalysis(step ?? (batch.batch ? 'submit' : undefined)), [openAnalysis, batch.batch?.id]);
   return { batch, resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis: openBatchAnalysis, openTasks, openResults, postprocessing, exitResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy: busy || batch.active || modelLock.busy || runActive, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
     modelLock, runAnalysis, runActive, runStage, analysisLog:logState.scope===analysisScope?logState.entries:[], inputKey:source, caseResults, selectCaseResult: (jobId: string, caseId: string) => {
@@ -657,6 +807,6 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
     },
     restoreServerModel, issueTarget: (issue: LocatedIssue) => issueEntity(issue, revision?.canonical_model, source),
     dirty: !!revision && revision.source_document !== source, oldResult: !!jobRevision && jobRevision.source_document !== source,
-    save, review, reviewPDeltaCases: reviewSpatialCases, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => { setError(''); setIssues([]); setWatchEpoch(epoch => epoch + 1); } };
+    save, review, reviewAxialCases: reviewSpatialCases, reviewMaterialScope: (caseId: string, preload: string | null | undefined) => review(caseId, '', [], true, preload ? [preload] : []), reviewPDeltaScope: (caseId: string, engine = '', prescribed: PrescribedDisplacement[] = []) => review(caseId, engine, prescribed, true), submit, reviewModal, submitModal, queryModalShape, loadHistory, selectJob, cancel, query, clearSlice, reconnect: () => { setError(''); setIssues([]); setWatchEpoch(epoch => epoch + 1); } };
 }
 export type FEAAnalysis = ReturnType<typeof useFEAAnalysis>;

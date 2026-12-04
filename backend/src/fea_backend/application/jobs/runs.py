@@ -12,6 +12,7 @@ from fea_backend.domain.analysis_runs import (
     RunStatus,
 )
 from fea_backend.domain.jobs import AnalysisJob
+from fea_backend.domain.nonlinear_cases import require_linear_case
 from fea_backend.domain.queries import SubmitJobRequest
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
@@ -35,6 +36,7 @@ class RunService:
                     raise BackendError("IDEMPOTENCY_CONFLICT", "Run request differs")
                 return
             cases: set[str] = set()
+            linear_cases = []
             for entry in request.entries:
                 frozen = work.plans.record(entry.plan_id)
                 plan = frozen.plan
@@ -51,6 +53,11 @@ class RunService:
                         "Run requires current single-case plans on one revision",
                     )
                 cases.add(plan.request.case_ids[0])
+                if plan.request.kind == "linear_static":
+                    linear_cases.append(plan.request.case_ids[0])
+            if linear_cases:
+                snapshot = work.revisions.get(scope, request.revision_id)
+                require_linear_case(snapshot.canonical_json, linear_cases)
             work.runs.create(request)
             work.commit()
 
@@ -91,7 +98,7 @@ class RunService:
             state = work.runs.get(run, lock=True)
             if state["error_code"] in {LOGIN_CLEANUP_PENDING, LOGIN_CLEANED}:
                 if code is None:
-                    raise BackendError(LOGIN_CLEANED, "This run was stopped at sign-in")
+                    raise BackendError(LOGIN_CLEANED, "This interrupted run was cleared")
                 return
             work.runs.pause(run, code)
             work.commit()

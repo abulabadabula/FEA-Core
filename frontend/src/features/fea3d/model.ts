@@ -18,7 +18,7 @@ import { validateConnectedInputs } from './connectedInputs.ts';
 import * as THREE from 'three';
 import { validateSurfaceLoad } from './surfaceSemantics.ts';
 import { selfWeightGravityIssue, validateGravity, type Gravity } from '../fea/shared/gravity.ts';
-import { validateAnalysisDefinitions, type AnalysisDefinitions } from './analysisDefinitions.ts';
+import { validateAnalysisDefinitions, type AnalysisDefinitions, type PatternFactor } from './analysisDefinitions.ts';
 import { validateCombinations, type LoadCombination } from '../fea/shared/combinations.ts';
 
 export const DOFS = ['UX', 'UY', 'UZ', 'RX', 'RY', 'RZ'] as const;
@@ -85,10 +85,45 @@ export function normalizeModel(raw: unknown): Model {
     return { id: `shell:${shell.id}`, thickness: section?.thickness ?? NaN, formulation: section?.behavior ?? '', nodeCount: shell.nodes.length, modified: !!shell.stiffnessModifiers, openings: !!shell.openings?.length };
   }));
   if (model.unilateralAnalysis !== undefined) model.unilateralAnalysis = parseUnilateralSettings(JSON.stringify(model.unilateralAnalysis), new Set(model.frames.map(f => `frame:${f.id}`)));
-  validateCombinations(model.combinations ?? [], model.loadCases);
-  if (model.pDeltaAnalysis !== undefined) model.pDeltaAnalysis = parsePDeltaSettings(JSON.stringify(model.pDeltaAnalysis), pDeltaCaseIds(model));
+  validateCombinations(model.combinations ?? [], model.loadCases.filter(item => item.type !== 'Nonlinear Static'));
+  if (model.pDeltaAnalysis !== undefined) migrateLegacyPDelta(model);
   return model;
 }
+function migrateLegacyPDelta(model: Model) {
+  const { case_ids, formulation: _formulation, ...pDelta } =
+    parsePDeltaSettings(JSON.stringify(model.pDeltaAnalysis), pDeltaCaseIds(model));
+  const linear = new Map(model.loadCases.flatMap(item => item.type === 'Linear Static' ? [[item.id, item] as const] : []));
+  const names = new Set(model.loadCases.map(item => item.name.trim().toLowerCase()));
+  const remaining = [];
+  for (const id of case_ids) {
+    const [kind, value] = id.split(':');
+    const source = kind === 'case' ? linear.get(Number(value)) : model.combinations?.find(item => item.id === Number(value));
+    if (!source) {
+      remaining.push(id);
+      continue;
+    }
+    const factors = new Map<number, number>();
+    const addFactors = (patterns: PatternFactor[], scale: number) => {
+      for (const row of patterns) factors.set(row.patternId, (factors.get(row.patternId) ?? 0) + scale * row.factor);
+    };
+    if ('patterns' in source) addFactors(source.patterns, 1);
+    else for (const row of source.cases) addFactors(linear.get(row.caseId)?.patterns ?? [], row.factor);
+    const patterns = [...factors].filter(([, factor]) => factor !== 0).map(([patternId, factor]) => ({patternId, factor}));
+    if (!patterns.length || patterns.some(row => !Number.isFinite(row.factor))) {
+      remaining.push(id);
+      continue;
+    }
+    const base = `${source.name} (P-Delta)`;
+    let name = base;
+    for (let suffix = 2; names.has(name.toLowerCase()); suffix++) name = `${base} ${suffix}`;
+    names.add(name.toLowerCase());
+    model.loadCases.push({id: nextId(model.loadCases), name, type: 'Nonlinear Static', patterns,
+      geometricNonlinearity: 'p_delta', pDelta: {...pDelta}});
+  }
+  if (remaining.length) model.pDeltaAnalysis = {...pDelta, case_ids: remaining};
+  else delete model.pDeltaAnalysis;
+}
+
 export function shellGeometry(nodes: Node3D[], openings: RectangularOpening[] = []): { points: THREE.Vector3[]; triangles: number[][] } {
   if (nodes.length < 3) throw new Error('Select at least three boundary nodes.');
   const points = nodes.map(p => new THREE.Vector3(p.x, p.y, p.z));

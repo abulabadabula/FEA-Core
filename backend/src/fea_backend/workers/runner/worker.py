@@ -6,6 +6,8 @@ import io
 import json
 import math
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from datetime import UTC, datetime
 from pathlib import Path
 from threading import Event
@@ -16,7 +18,7 @@ from uuid import UUID, uuid4
 from fea_backend.application.artifacts.service import ArtifactService
 from fea_backend.application.jobs.ports import WorkerQueue
 from fea_backend.application.jobs.service import JobService
-from fea_backend.domain.artifacts import ArtifactFormat
+from fea_backend.domain.artifacts import ArtifactDescriptor, ArtifactFormat
 from fea_backend.domain.execution import (
     AnyPublishedResult,
     ProcessLimits,
@@ -27,7 +29,7 @@ from fea_backend.domain.jobs import AnalysisJob, ExecutionAuthorization, JobLeas
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.timing import QueueTiming
 from fea_backend.errors import BackendError, DirectAttemptError, PDeltaAttemptError, AxialAttemptError, MaterialStaticAttemptError
-from fea_backend.telemetry import LOGGER, Metrics, log_context, log_event, set_phase
+from fea_backend.telemetry import LOGGER, Metrics, log_context, log_event, set_phase, worker_stage
 from fea_backend.workers.monitor.lease import LeaseMonitor
 from fea_backend.workers.publication.ports import ResultPublisher
 from fea_backend.workers.runner.exports import ExportRunner
@@ -38,6 +40,8 @@ from fea_backend.workers.runner.spectrum_task import SpectrumRunner
 from fea_backend.workers.runner.history_task import HistoryRunner
 from fea_backend.workers.runner.pdelta_task import PDeltaRunner
 from fea_backend.workers.runner.unilateral_task import AxialRunner
+
+ArtifactOutput = tuple[str, Literal['result_field', 'diagnostic'], ArtifactFormat, str]
 from fea_backend.workers.runner.material_static_task import MaterialStaticRunner
 
 
@@ -64,6 +68,7 @@ class Worker:
         material_static_runner: MaterialStaticRunner | None = None,
         direct_runner: DirectRunner | None = None,
         numerical_executor: NumericalExecutor | None = None,
+        parallel_artifacts: bool = False,
     ) -> None:
         if (
             heartbeat_seconds <= 0
@@ -86,6 +91,7 @@ class Worker:
         self.material_static_runner = material_static_runner
         self.direct_runner = direct_runner
         self.numerical_executor = numerical_executor
+        self.parallel_artifacts = parallel_artifacts
         self.metrics = Metrics(("attempt",))
 
     def tick(self) -> AnalysisJob | AnyPublishedResult | None:
@@ -114,7 +120,8 @@ class Worker:
         return result
 
     def run_claimed(
-        self, lease: JobLease, *, queue_timing: QueueTiming | None = None
+        self, lease: JobLease, *, queue_timing: QueueTiming | None = None,
+        handoff_ms: float | None = None,
     ) -> AnalysisJob | AnyPublishedResult | None:
         """Execute an already fenced lease; cloud consumers never call the polling tick."""
         with log_context(
@@ -124,10 +131,11 @@ class Worker:
             engine=lease.plan.solver.engine,
             phase="loading",
         ):
-            return self._attempt(lease, queue_timing)
+            return self._attempt(lease, queue_timing, handoff_ms)
 
     def _attempt(
-        self, lease: JobLease, queue_timing: QueueTiming | None = None
+        self, lease: JobLease, queue_timing: QueueTiming | None = None,
+        handoff_ms: float | None = None,
     ) -> AnalysisJob | AnyPublishedResult | None:
         started, outcome = perf_counter(), "failed"
         log_event(
@@ -139,7 +147,10 @@ class Worker:
             ),
         )
         try:
-            result = self.run(lease, queue_timing=queue_timing) if queue_timing else self.run(lease)
+            if handoff_ms is not None:
+                result = self.run(lease, queue_timing=queue_timing, handoff_ms=handoff_ms)
+            else:
+                result = self.run(lease, queue_timing=queue_timing) if queue_timing else self.run(lease)
             outcome = "success"
             if isinstance(result, AnalysisJob):
                 log_event(
@@ -200,7 +211,8 @@ class Worker:
             self.metrics.emit()
 
     def run(
-        self, lease: JobLease, *, queue_timing: QueueTiming | None = None
+        self, lease: JobLease, *, queue_timing: QueueTiming | None = None,
+        handoff_ms: float | None = None,
     ) -> AnyPublishedResult | AnalysisJob:
         task_started = perf_counter()
         queue_wait_ms = max(0, (datetime.now(UTC) - lease.job.created_at).total_seconds() * 1000)
@@ -340,10 +352,7 @@ class Worker:
                 set_phase("publishing")
                 log_event(LOGGER, "worker_phase", phase="publishing")
                 upload_started = perf_counter()
-                descriptors = []
-                files: tuple[
-                    tuple[str, Literal["result_field", "diagnostic"], ArtifactFormat, str], ...
-                ] = (
+                files: tuple[ArtifactOutput, ArtifactOutput] = (
                     (
                         "fields.bin"
                         if header.fields_encoding in {"fea-indexed-npy/1", "fea-modal-npy/1"}
@@ -354,7 +363,9 @@ class Worker:
                     ),
                     ("raw.json", "diagnostic", "json", "application/json"),
                 )
-                for filename, kind, format, media_type in files:
+
+                def stage_output(spec: ArtifactOutput) -> ArtifactDescriptor:
+                    filename, kind, format, media_type = spec
                     monitor.require_live()
                     with (private / "solve/output" / filename).open("rb") as source:
                         descriptor = self.artifacts.stage(
@@ -368,12 +379,21 @@ class Worker:
                             format=format,
                             media_type=media_type,
                         )
-                    descriptors.append(
-                        self.artifacts.verify_staged(
-                            authorization.identity, authorization.project_id, descriptor.artifact_id
-                        )
+                    monitor.require_live()
+                    return self.artifacts.verify_staged(
+                        authorization.identity, authorization.project_id, descriptor.artifact_id
                     )
-                fields, raw = descriptors
+
+                if self.parallel_artifacts:
+                    # On failure, wait for any in-flight write before settling the lease.
+                    with ThreadPoolExecutor(max_workers=2) as uploads:
+                        futures = [
+                            uploads.submit(copy_context().run, stage_output, spec) for spec in files
+                        ]
+                        fields, raw = (future.result() for future in futures)
+                else:
+                    fields, raw = map(stage_output, files)
+                monitor.require_live()
                 final_manifest = header.manifest.model_copy(
                     update={"artifacts": (fields.reference(), raw.reference())}
                 )
@@ -399,18 +419,20 @@ class Worker:
                     "queue_timing": queue_timing,
                     "timings_ms": {
                         **measurements.timings_ms,
+                        **({"run_handoff": handoff_ms} if handoff_ms is not None else {}),
                         "queue_wait": queue_wait_ms,
                         "input_load": input_load_ms,
                         "artifact_upload_verify": (perf_counter() - upload_started) * 1000,
                         "worker_before_commit": (perf_counter() - task_started) * 1000,
                     },
                 })
-                return self.publisher.publish(
-                    lease.token,
-                    require_execution,
-                    header,
-                    measurements,
-                    manifest,
-                    fields,
-                    raw,
-                )
+                with worker_stage("result_publish"):
+                    return self.publisher.publish(
+                        lease.token,
+                        require_execution,
+                        header,
+                        measurements,
+                        manifest,
+                        fields,
+                        raw,
+                    )
