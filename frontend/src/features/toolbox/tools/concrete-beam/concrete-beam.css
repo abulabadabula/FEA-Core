@@ -34,52 +34,38 @@
 }
 
 /* Step tables: expression and live substitution wrap, mono for the substitution. */
-.cb-steps td.bf-label {
-  max-width: 250px;
+.cb-steps {
+  table-layout: fixed;
+  width: 100%;
+}
+
+.cb-steps td,
+.cb-steps th {
   white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.cb-steps td.bf-label {
+  max-width: none;
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
 }
 
 .cb-steps td.cb-expr {
-  min-width: 140px;
-  max-width: 260px;
-  white-space: normal;
   color: var(--sx-fg-muted);
   font-size: var(--sx-font-size-small);
 }
 
 .cb-steps td.cb-sub {
-  min-width: 190px;
-  max-width: 400px;
-  white-space: normal;
-  word-break: break-word;
   color: var(--sx-fg-muted);
   font-family: var(--sx-font-mono);
   font-size: var(--sx-font-size-small);
 }
 
-.cb-steps td.cb-clause {
-  min-width: 150px;
-}
-
 .cb-ref {
-  width: 52px;
   color: var(--sx-fg-muted);
   font-size: var(--sx-font-size-small);
-}
-
-.cb-st {
-  width: 26px;
-  text-align: center;
-  color: var(--sx-fg-muted);
-}
-
-.cb-st.cb-confirmed {
-  color: var(--sx-ok);
-  font-weight: 600;
-}
-
-.cb-text {
-  width: 100%;
 }
 
 .cb-notes {

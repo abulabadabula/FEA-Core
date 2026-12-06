@@ -17,7 +17,7 @@ import '../beam-fea/beam-fea.css';
 import { ElevationChart, SectionChart, sectionLegend } from './ConcreteBeamDiagrams';
 import {
   isBeamError, isGroup, solveBeam,
-  type BeamInput, type BeamResult, type CalcRow, type Check as CheckStatus, type ClauseStatus, type SheetRow,
+  type BeamInput, type BeamResult, type CalcRow, type Check as CheckStatus, type SheetRow,
 } from './concreteBeamCalc';
 import {
   ACTION_ROWS, DESIGN_BASIS, FIELDS, GEOMETRY_ROWS, MATERIAL_ROWS, OTHER_ROWS, TEXT_KEYS,
@@ -29,12 +29,10 @@ import './concrete-beam.css';
 // State
 // ---------------------------------------------------------------------------
 
-interface Info { location: string; jobNo: string; by: string; checkedBy: string; date: string }
-interface State { ref: string; info: Info; values: FieldValues }
+interface State { ref: string; values: FieldValues }
 
 const DEFAULT_REF = 'Concrete Edge Beam EB2';
-const emptyInfo = (): Info => ({ location: '', jobNo: '', by: '', checkedBy: '', date: '' });
-const defaultState = (): State => ({ ref: DEFAULT_REF, info: emptyInfo(), values: defaultValues() });
+const defaultState = (): State => ({ ref: DEFAULT_REF, values: defaultValues() });
 
 function loadState(storageKey: string): State {
   try {
@@ -49,14 +47,7 @@ function loadState(storageKey: string): State {
           if (typeof v === 'string') values[fd.key] = fd.options && !fd.options.includes(v) ? fd.def : v;
         });
       }
-      const info = { ...base.info };
-      if (saved.info && typeof saved.info === 'object') {
-        (Object.keys(info) as (keyof Info)[]).forEach((k) => {
-          const v = (saved.info as unknown as Record<string, unknown>)[k];
-          if (typeof v === 'string') info[k] = v;
-        });
-      }
-      return { ref: typeof saved.ref === 'string' ? saved.ref : base.ref, info, values };
+      return { ref: typeof saved.ref === 'string' ? saved.ref : base.ref, values };
     }
   } catch {
     // Fall through to the defaults.
@@ -87,8 +78,8 @@ const buildInput = (values: FieldValues): BeamInput =>
 // ---------------------------------------------------------------------------
 
 const NOTES = [
-  'Cell colours: yellow fill = input; the calculated columns follow the workbook formulas line by line (section numbers 5 to 13 and row numbers match the sheet).',
-  'Clause status: ✓ = clause number cross-checked against a published NZS 3101:2006 implementation (CSI ETABS design manual); ? = carried over from the original sheet or cited from memory - confirm against the licensed standard.',
+  'Yellow cells are inputs; the calculated columns follow the workbook formulas line by line (section 4 to 13 numbers and row numbers match the sheet).',
+  'Clause numbers are carried over from the workbook; confirm them against the licensed NZS 3101:2006.',
   'Earthquake action E is entered as the point load P. In the ULS it is combined as G + ψE Q + E; in the SLS deflection and crack checks it is included only when kP = 1.',
   'Design shear is taken at the support (conservative). Tension bars are the bottom bars for a simple beam and the top bars for a cantilever; d is measured to the centroid of the tension steel including an optional 2nd layer.',
   'The flexural ductility checks 8.13 and 8.14 are informative only: they apply to ductile plastic regions, not to a nominally ductile or elastic beam.',
@@ -107,10 +98,6 @@ const statusClass = (s: CheckStatus | undefined) =>
 const cell = (v: number | string | null | undefined) =>
   v === null || v === undefined || v === '' ? '' : typeof v === 'number' ? f(v) : v;
 
-const ClauseMark = ({ st }: { st: ClauseStatus }) => (
-  <td className={`cb-st ${st === '✓' ? 'cb-confirmed' : ''}`} title={st === '✓' ? 'Clause cross-checked' : st === '?' ? 'Confirm against the licensed standard' : undefined}>{st}</td>
-);
-
 function InputTable({
   rows, values, onChange,
 }: { rows: InputRow[]; values: FieldValues; onChange: (key: keyof BeamInput, v: string) => void }) {
@@ -119,13 +106,13 @@ function InputTable({
       <thead>
         <tr>
           <th className="sx-rownum">#</th><th>Description</th><th>Symbol</th>
-          <th className="sx-num">Value</th><th>Unit</th><th>Clause reference</th><th title="Clause status">Cl.</th>
+          <th className="sx-num">Value</th><th>Unit</th><th>Clause reference</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((row, k) => {
           if (row.kind === 'group') {
-            return <tr key={k} className="sx-group"><td colSpan={7}>{row.title}</td></tr>;
+            return <tr key={k} className="sx-group"><td colSpan={6}>{row.title}</td></tr>;
           }
           const fd = row.field;
           return (
@@ -140,7 +127,6 @@ function InputTable({
               )}
               <td className="sx-unit">{fd.unit}</td>
               <td className="bf-note">{fd.basis}</td>
-              <ClauseMark st={fd.st} />
             </tr>
           );
         })}
@@ -149,20 +135,28 @@ function InputTable({
   );
 }
 
+/** One shared column layout so every calculation table has the same widths. */
+const StepCols = () => (
+  <colgroup>
+    {[4, 18, 17, 20, 8, 5, 8, 7, 13].map((w, k) => (<col key={k} style={{ width: `${w}%` }} />))}
+  </colgroup>
+);
+
 function StepTable({ rows }: { rows: SheetRow[] }) {
   return (
     <div className="sx-scroll"><table className="sx-table bf-table cb-steps">
+      <StepCols />
       <thead>
         <tr>
           <th>No.</th><th>Subject / process</th><th>Expression</th><th>Substitution (live values)</th>
           <th className="sx-num">Value</th><th>Unit</th><th className="sx-num">Limit / demand</th><th>Check</th>
-          <th>Clause reference (NZS 3101:2006 unless stated)</th><th title="Clause status">Cl.</th>
+          <th>Clause reference (NZS 3101:2006 unless stated)</th>
         </tr>
       </thead>
       <tbody>
         {rows.map((r, k) => {
           if (isGroup(r)) {
-            return <tr key={k} className="sx-group"><td colSpan={10}>{r.group}</td></tr>;
+            return <tr key={k} className="sx-group"><td colSpan={9}>{r.group}</td></tr>;
           }
           const row: CalcRow = r;
           return (
@@ -176,7 +170,6 @@ function StepTable({ rows }: { rows: SheetRow[] }) {
               <td className="bf-calc">{cell(row.limit)}</td>
               <td className={statusClass(row.check)}>{row.check ?? ''}</td>
               <td className="bf-note cb-clause">{row.clause}</td>
-              <ClauseMark st={row.st} />
             </tr>
           );
         })}
@@ -203,14 +196,6 @@ function Legend({ items }: { items: { color: string; text: string }[] }) {
   );
 }
 
-function TextCell({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return (
-    <td className="sx-edit">
-      <input className="sx-cell sx-cell-text cb-text" value={value} spellCheck={false} onChange={(e) => onChange(e.target.value)} />
-    </td>
-  );
-}
-
 // ---------------------------------------------------------------------------
 // The tool
 // ---------------------------------------------------------------------------
@@ -221,8 +206,6 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
 
   const setValue = (key: keyof BeamInput, v: string) =>
     setState((s) => ({ ...s, values: { ...s.values, [key]: v } }));
-  const setInfo = (key: keyof Info, v: string) =>
-    setState((s) => ({ ...s, info: { ...s.info, [key]: v } }));
 
   const problem = useMemo(() => firstProblem(state.values), [state.values]);
   const input = useMemo(() => buildInput(state.values), [state.values]);
@@ -285,7 +268,7 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
       </div>
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result
-          ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: mm, MPa, kN, kN·m (spans in m). NZBC B1 / B2, NZS 3101:Part 1:2006 (incl. A1-A3), AS/NZS 1170.0; clause status ✓ / ? as in the workbook.`
+          ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: mm, MPa, kN, kN·m (spans in m). NZBC B1 / B2, NZS 3101:Part 1:2006 (incl. A1-A3), AS/NZS 1170.0`
           : errText}
       </p>
 
@@ -293,32 +276,20 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
       <div className="cb-top">
         <div className="sx-stack">
           <section className="sx-panel">
-            <h3 className="sx-panel-title">1  Project information</h3>
-            <div className="sx-scroll"><table className="sx-table bf-table bf-fixed">
-              <colgroup><col style={{ width: '22%' }} /><col style={{ width: '28%' }} /><col style={{ width: '22%' }} /><col style={{ width: '28%' }} /></colgroup>
-              <tbody>
-                <tr>
-                  <Label>Job name</Label><TextCell value={state.ref} onChange={(v) => setState((s) => ({ ...s, ref: v }))} />
-                  <Label>Location</Label><TextCell value={state.info.location} onChange={(v) => setInfo('location', v)} />
-                </tr>
-                <tr>
-                  <Label>Job No.</Label><TextCell value={state.info.jobNo} onChange={(v) => setInfo('jobNo', v)} />
-                  <Label>Date</Label><TextCell value={state.info.date} onChange={(v) => setInfo('date', v)} />
-                </tr>
-                <tr>
-                  <Label>Calculated by</Label><TextCell value={state.info.by} onChange={(v) => setInfo('by', v)} />
-                  <Label>Checked by</Label><TextCell value={state.info.checkedBy} onChange={(v) => setInfo('checkedBy', v)} />
-                </tr>
-              </tbody>
-            </table></div>
-          </section>
-          <section className="sx-panel">
-            <h3 className="sx-panel-title">4  Input data - materials</h3>
+            <h3 className="sx-panel-title">1  Input data - materials</h3>
             <InputTable rows={MATERIAL_ROWS} values={state.values} onChange={setValue} />
           </section>
           <section className="sx-panel">
-            <h3 className="sx-panel-title">4  Input data - member geometry and reinforcement</h3>
+            <h3 className="sx-panel-title">1  Input data - member geometry and reinforcement</h3>
             <InputTable rows={GEOMETRY_ROWS} values={state.values} onChange={setValue} />
+          </section>
+          <section className="sx-panel">
+            <h3 className="sx-panel-title">1  Input data - actions</h3>
+            <InputTable rows={ACTION_ROWS} values={state.values} onChange={setValue} />
+          </section>
+          <section className="sx-panel">
+            <h3 className="sx-panel-title">1  Input data - other design inputs</h3>
+            <InputTable rows={OTHER_ROWS} values={state.values} onChange={setValue} />
           </section>
         </div>
 
@@ -331,7 +302,7 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
                   <thead>
                     <tr>
                       <th className="sx-rownum">#</th><th>Check</th><th>Expression</th><th className="sx-num">Value</th>
-                      <th>Unit</th><th>Check</th><th>Clause reference</th><th title="Clause status">Cl.</th>
+                      <th>Unit</th><th>Check</th><th>Clause reference</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -344,7 +315,6 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
                         <td className="sx-unit">{x.unit}</td>
                         <td className={statusClass(x.check)}>{x.check}</td>
                         <td className="bf-note">{x.clause}</td>
-                        <ClauseMark st={x.st} />
                       </tr>
                     ))}
                   </tbody>
@@ -380,27 +350,16 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
         </div>
       </div>
 
-      <div className="bf-two">
-        <section className="sx-panel">
-          <h3 className="sx-panel-title">4  Input data - actions</h3>
-          <InputTable rows={ACTION_ROWS} values={state.values} onChange={setValue} />
-        </section>
-        <section className="sx-panel">
-          <h3 className="sx-panel-title">4  Input data - other design inputs</h3>
-          <InputTable rows={OTHER_ROWS} values={state.values} onChange={setValue} />
-        </section>
-      </div>
-
       {result && (
         <>
           <Panel title="3  Design basis">
             <div className="sx-scroll"><table className="sx-table bf-table cb-steps">
-              <thead><tr><th>No.</th><th>Subject / process</th><th>Expression</th><th>Clause reference</th><th title="Clause status">Cl.</th></tr></thead>
+              <colgroup>{[4, 18, 38, 40].map((w, k) => (<col key={k} style={{ width: `${w}%` }} />))}</colgroup>
+              <thead><tr><th>No.</th><th>Subject / process</th><th>Expression</th><th>Clause reference</th></tr></thead>
               <tbody>
                 {DESIGN_BASIS.map((d) => (
                   <tr key={d[0]}>
                     <td className="cb-ref">{d[0]}</td><Label>{d[1]}</Label><td>{d[2]}</td><td className="bf-note">{d[3]}</td>
-                    <ClauseMark st={d[4] as ClauseStatus} />
                   </tr>
                 ))}
               </tbody>

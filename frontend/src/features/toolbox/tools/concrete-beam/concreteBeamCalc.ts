@@ -153,8 +153,8 @@ export function solveBeam(i: BeamInput): BeamResult | BeamError {
 
   // ---- 4  input checks ---------------------------------------------------------------
   const s4 = sec('4', '4  INPUT CHECKS');
-  const g34 = chk(s4, '4.5', 'Yield strength - longitudinal bars', 'fy ≤ 500 MPa', `${rd(fy)} ≤ 500`, fy, 'MPa', 500, okIf(fy <= 500), 'NZS 3101 5.3.3 (fy ≤ 500 MPa); AS/NZS 4671', '?');
-  const g35 = chk(s4, '4.6', 'Yield strength - transverse bars', 'fyt ≤ 500 MPa', `${rd(fyt)} ≤ 500`, i.fyt, 'MPa', 500, okIf(fyt <= 500), 'NZS 3101 5.3.3; AS/NZS 4671 (grade 300E is current)', '?');
+  const g34 = chk(s4, '4.1', 'Yield strength - longitudinal bars', 'fy ≤ 500 MPa', `${rd(fy)} ≤ 500`, fy, 'MPa', 500, okIf(fy <= 500), 'NZS 3101 5.3.3 (fy ≤ 500 MPa); AS/NZS 4671', '?');
+  const g35 = chk(s4, '4.2', 'Yield strength - transverse bars', 'fyt ≤ 500 MPa', `${rd(fyt)} ≤ 500`, i.fyt, 'MPa', 500, okIf(fyt <= 500), 'NZS 3101 5.3.3; AS/NZS 4671 (grade 300E is current)', '?');
   const g121 = okIf(i.aPos >= 0 && i.aPos <= L);
 
   // ---- 5  material properties ----------------------------------------------------------
