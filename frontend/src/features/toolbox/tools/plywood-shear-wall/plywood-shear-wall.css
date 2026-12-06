@@ -1,0 +1,96 @@
+/* Plywood shear wall tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.pw-top {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.pw-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .pw-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Input tables: descriptions wrap instead of being cut, value cells stay a readable width. */
+.pw-inputs td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.pw-inputs td.bf-calc {
+  min-width: 64px;
+}
+
+.pw-inputs input.sx-cell,
+.pw-inputs select.sx-cell {
+  min-width: 64px;
+}
+
+.pw-inputs td.bf-note {
+  min-width: 170px;
+}
+
+/* Step tables: equation and live substitution wrap, mono for the substitution. */
+.pw-steps td.bf-label {
+  max-width: 260px;
+  white-space: normal;
+}
+
+.pw-steps td.pw-eq {
+  min-width: 150px;
+  white-space: normal;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.pw-steps td.pw-sub {
+  min-width: 200px;
+  max-width: 420px;
+  white-space: normal;
+  word-break: break-word;
+  color: var(--sx-fg-muted);
+  font-family: var(--sx-font-mono);
+  font-size: var(--sx-font-size-small);
+}
+
+.pw-steps tr.pw-check td.bf-label {
+  font-weight: 600;
+}
+
+.pw-ref {
+  width: 70px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.pw-clauses td {
+  white-space: normal;
+}
+
+.pw-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.pw-notes li {
+  margin: 2px 0;
+}
+
+/* Summary of checks: the check name wraps so the Util. and Status columns always fit. */
+.pw-summary td.bf-label {
+  max-width: 230px;
+  white-space: normal;
+}
+
+.pw-summary td.bf-note {
+  min-width: 130px;
+}

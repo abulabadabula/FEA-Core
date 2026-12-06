@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Activity, BrickWall, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export interface ToolDef {
@@ -47,6 +47,14 @@ export const TOOLS: ToolDef[] = [
       'AS/NZS 1170.4 equivalent static base shear, storey forces, rigid-diaphragm shear distribution to walls, frames, braces and columns with accidental eccentricity, drift, end loads and level plans',
     icon: Activity,
     component: lazy(() => import('./tools/seismic-distribution/SeismicDistributionTool')),
+  },
+  {
+    id: 'plywood-shear-wall',
+    title: 'Plywood shear wall',
+    description:
+      'BRANZ capacity-designed (PDE / CPE) check of a light timber plywood shear wall: overstrength shear flow, chord, plate and connector checks, deformation components D1-D6, fastener slip, drift and ductility, equivalent stick model',
+    icon: BrickWall,
+    component: lazy(() => import('./tools/plywood-shear-wall/PlywoodShearWallTool')),
   },
   {
     id: 'nzs1170-loads',

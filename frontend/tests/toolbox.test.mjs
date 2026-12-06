@@ -4,6 +4,8 @@ import { solveBeam } from '../src/features/toolbox/tools/beam-fea/beamSolver.ts'
 import { computeLoads } from '../src/features/toolbox/tools/nzs1170-loads/nzsCalc.ts';
 import { buildInput, defaultState as defaultNzsState } from '../src/features/toolbox/tools/nzs1170-loads/nzsState.ts';
 import { solvePortal } from '../src/features/toolbox/tools/portal-frame/portalSolver.ts';
+import { defaultInput as defaultPlywoodInput } from '../src/features/toolbox/tools/plywood-shear-wall/plywoodFields.ts';
+import { solvePlywood } from '../src/features/toolbox/tools/plywood-shear-wall/plywoodCalc.ts';
 import { computeSection } from '../src/features/toolbox/tools/section-properties/sectionCalc.ts';
 
 const near = (actual, expected, tolerance = 1e-6) =>
@@ -115,4 +117,48 @@ test('toolbox NZS 1170 loads preserves the source example and recalculates snow-
   assert.equal(snowySite.error, undefined);
   near(snowySite.snow.sUls, 0.91875);
   near(snowySite.combos.roofDown, 1.15875);
+});
+
+test('toolbox plywood shear wall reproduces the SED_Plywood_Shear_Wall_Check workbook example', () => {
+  const result = solvePlywood(defaultPlywoodInput());
+  assert.equal(result.error, undefined);
+  const { v } = result;
+  near(v.vstar, 10.4166666666667, 1e-9);
+  near(v.Mi, 75, 1e-9);
+  near(v.Tstar, 33.112582781457, 1e-9);
+  near(v.phivn, 12.9066666666667, 1e-9);
+  near(v.Vo, 58.08, 1e-9);
+  near(v.r, 2.3232, 1e-9);
+  near(v.To, 76.9271523178808, 1e-9);
+  near(v.Kc, 274.066126455971, 1e-8);
+  near(v.Ktheta, 37451794.4850545, 1e-3);
+  near(v.theta, 0.00200257426997068, 1e-12);
+  near(v.Dtot, 16.295144369345, 1e-9);
+  near(v.Htot, 43.9068793988623, 1e-9);
+  near(v.Itot, 60, 1e-9);
+  near(v.I4, 34.2431206011377, 1e-9);
+  near(v.enu, 5.70718676685628, 1e-9);
+  near(v.Dcap, 97.7568793988623, 1e-9);
+  near(v.mucap, 3.33968893043428, 1e-9);
+  near(v.Geq, 24.6857142857143, 1e-9);
+  near(v.Eeq, 2860.92715231788, 1e-8);
+  const util = [0.807076446280992, 0.666666666666667, 0.864285714285714, 0.706635364472009, 0.31406016198756,
+    0.571660070134659, 0.916666666666667, 0.874172185430464, 0.801324503311259, 0.915799432355724,
+    0.864285714285714, 0.475598897238023, 0.61376754627356, 0.898287254438961];
+  assert.equal(result.summary.length, util.length);
+  result.summary.forEach((row, k) => { near(row.util, util[k], 1e-9); assert.equal(row.status, 'OK'); });
+  assert.equal(result.overall, 'ALL OK');
+  assert.equal(result.step7.at(-1).status, 'OK');
+  assert.equal(result.step1[1].sub, '25·1000/2400');
+});
+
+test('toolbox plywood shear wall flags failing checks and rejects unusable inputs', () => {
+  const weak = solvePlywood({ ...defaultPlywoodInput(), V: 40 });
+  assert.equal(weak.error, undefined);
+  assert.equal(weak.overall, 'CHECK FAILS');
+  assert.equal(weak.summary[0].status, 'NG');
+  assert.ok(solvePlywood({ ...defaultPlywoodInput(), V: 0 }).error);
+  assert.ok(solvePlywood({ ...defaultPlywoodInput(), ns: 3 }).error);
+  const two = solvePlywood({ ...defaultPlywoodInput(), ns: 2 });
+  near(two.v.phivn, 2 * 12.9066666666667, 1e-9);
 });
