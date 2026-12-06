@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BrickWall, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Activity, BrickWall, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -72,6 +72,15 @@ export const TOOLS: ToolDef[] = [
       'BRANZ capacity-designed (PDE / CPE) check of a light timber plywood shear wall: overstrength shear flow, chord, plate and connector checks, deformation components D1-D6, fastener slip, drift and ductility, equivalent stick model',
     icon: BrickWall,
     component: lazy(() => import('./tools/plywood-shear-wall/PlywoodShearWallTool')),
+  },
+  {
+    id: 'concrete-beam',
+    series: 'concrete',
+    title: 'Concrete beam (NZS 3101)',
+    description:
+      'Reinforced concrete beam to NZS 3101:2006: section diagram with bars, stirrups, cover and spacing, flexure, shear, torsion, deflection, crack width and development length with ULS / SLS load combinations',
+    icon: RectangleHorizontal,
+    component: lazy(() => import('./tools/concrete-beam/ConcreteBeamTool')),
   },
   {
     id: 'nzs1170-loads',

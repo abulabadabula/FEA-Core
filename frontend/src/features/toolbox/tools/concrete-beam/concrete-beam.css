@@ -1,0 +1,109 @@
+/* Concrete beam tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.cb-top {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.cb-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .cb-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Input tables: descriptions wrap instead of being cut, value cells stay a readable width. */
+.cb-inputs td.bf-label {
+  max-width: 270px;
+  white-space: normal;
+}
+
+.cb-inputs input.sx-cell,
+.cb-inputs select.sx-cell {
+  min-width: 64px;
+}
+
+.cb-inputs td.bf-note {
+  min-width: 150px;
+}
+
+/* Step tables: expression and live substitution wrap, mono for the substitution. */
+.cb-steps td.bf-label {
+  max-width: 250px;
+  white-space: normal;
+}
+
+.cb-steps td.cb-expr {
+  min-width: 140px;
+  max-width: 260px;
+  white-space: normal;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.cb-steps td.cb-sub {
+  min-width: 190px;
+  max-width: 400px;
+  white-space: normal;
+  word-break: break-word;
+  color: var(--sx-fg-muted);
+  font-family: var(--sx-font-mono);
+  font-size: var(--sx-font-size-small);
+}
+
+.cb-steps td.cb-clause {
+  min-width: 150px;
+}
+
+.cb-ref {
+  width: 52px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.cb-st {
+  width: 26px;
+  text-align: center;
+  color: var(--sx-fg-muted);
+}
+
+.cb-st.cb-confirmed {
+  color: var(--sx-ok);
+  font-weight: 600;
+}
+
+.cb-text {
+  width: 100%;
+}
+
+.cb-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.cb-notes li {
+  margin: 2px 0;
+}
+
+/* Summary of checks: the check name wraps so the ratio and status columns always fit. */
+.cb-summary td.bf-label {
+  max-width: 220px;
+  white-space: normal;
+}
+
+.cb-summary td.bf-note {
+  min-width: 130px;
+}
+
+.cb-muted {
+  color: var(--sx-fg-muted);
+  font-weight: 600;
+}

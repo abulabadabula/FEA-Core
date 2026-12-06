@@ -119,6 +119,13 @@ try {
   assert.equal(await timber.getAttribute('aria-pressed'), 'true');
   assert.equal(await page.getByRole('link', { name: /Plywood shear wall/ }).getAttribute('href'), '/tools/plywood-shear-wall');
   await series.getByRole('button', { name: 'Concrete', exact: true }).click();
+  const concrete = page.getByRole('link', { name: /Concrete beam \(NZS 3101\)/ });
+  assert.equal(await concrete.getAttribute('href'), '/tools/concrete-beam');
+  await concrete.click();
+  await page.getByRole('heading', { name: 'Concrete beam (NZS 3101)', exact: true }).waitFor();
+  await page.getByRole('status').filter({ hasText: /Units: mm, MPa, kN/ }).waitFor();
+  await page.getByRole('link', { name: 'Back to Projects', exact: true }).click();
+  await series.getByRole('button', { name: 'Aluminium', exact: true }).click();
   await page.getByText('No tools are available in this series yet.').waitFor();
   assert.equal(await page.getByRole('link', { name: /Plywood shear wall/ }).count(), 0);
   assert.equal(await page.getByRole('button', { name: 'Print single report' }).isDisabled(), true);

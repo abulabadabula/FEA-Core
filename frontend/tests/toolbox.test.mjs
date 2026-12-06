@@ -6,6 +6,8 @@ import { buildInput, defaultState as defaultNzsState } from '../src/features/too
 import { solvePortal } from '../src/features/toolbox/tools/portal-frame/portalSolver.ts';
 import { defaultInput as defaultPlywoodInput } from '../src/features/toolbox/tools/plywood-shear-wall/plywoodFields.ts';
 import { solvePlywood } from '../src/features/toolbox/tools/plywood-shear-wall/plywoodCalc.ts';
+import { defaultInput as defaultBeamInput } from '../src/features/toolbox/tools/concrete-beam/concreteBeamFields.ts';
+import { solveBeam as solveConcreteBeam } from '../src/features/toolbox/tools/concrete-beam/concreteBeamCalc.ts';
 import { computeSection } from '../src/features/toolbox/tools/section-properties/sectionCalc.ts';
 
 const near = (actual, expected, tolerance = 1e-6) =>
@@ -161,4 +163,76 @@ test('toolbox plywood shear wall flags failing checks and rejects unusable input
   assert.ok(solvePlywood({ ...defaultPlywoodInput(), ns: 3 }).error);
   const two = solvePlywood({ ...defaultPlywoodInput(), ns: 2 });
   near(two.v.phivn, 2 * 12.9066666666667, 1e-9);
+});
+
+test('toolbox concrete beam reproduces the Concrete_Beam_Calc_NZS3101_rev workbook example', () => {
+  const result = solveConcreteBeam(defaultBeamInput());
+  assert.equal(result.error, undefined);
+  const { v } = result;
+  near(v.Ec, 25049.148696413955, 1e-9);
+  near(v.As, 1884.9555921538758, 1e-9);
+  near(v.d, 305, 1e-12);
+  near(v.spacing, 82, 1e-12);
+  near(v.clear, 62, 1e-12);
+  near(v.Mstar, 80.99506986666665, 1e-9);
+  near(v.Vstar, 107.21400533333335, 1e-9);
+  near(v.phiMn, 214.7285554296781, 1e-9);
+  near(v.utilM, 0.3771974794157822, 1e-9);
+  near(v.AsReq, 652.1861215803272, 1e-8);
+  near(v.Vc, 155.92331291357837, 1e-9);
+  near(v.Vs, 239.5464398362217, 1e-9);
+  near(v.utilV, 0.36147393351104623, 1e-9);
+  near(v.smax, 152.5, 1e-12);
+  near(v.legSp, 146.66666666666666, 1e-9);
+  near(v.Tthr, 8.91, 1e-9);
+  near(v.Tn, 10.72, 1e-9);
+  near(v.TnProv, 31.569023027385267, 1e-9);
+  near(v.Icr, 832382078.5055748, 1e-3);
+  near(v.delta1, 1.266675625940222, 1e-9);
+  near(v.dTot, 1.434084488248779, 1e-9);
+  near(v.wCr, 0.1956841000536158, 1e-9);
+  near(v.Ld, 986.208838138918, 1e-8);
+  near(v.Ldh, 268.8, 1e-9);
+  const ratios = [0.3771974794157822, 0.36147393351104623, null, 0.21111260432337034, 0.1792605610310974, 0.6522803335120527, 75];
+  assert.equal(result.summary.length, ratios.length);
+  result.summary.forEach((row, k) => {
+    if (ratios[k] === null) assert.equal(row.value, null); else near(row.value, ratios[k], 1e-9);
+  });
+  assert.deepEqual(result.summary.map((row) => row.check), ['OK', 'OK', 'N/A', 'OK', 'OK', 'OK', 'OK']);
+  assert.equal(result.overall, 'ALL OK');
+});
+
+test('toolbox concrete beam flags failing checks, switches to a cantilever and rejects unusable inputs', () => {
+  const base = defaultBeamInput();
+  const weak = solveConcreteBeam({ ...base, P: 600 });
+  assert.equal(weak.error, undefined);
+  assert.equal(weak.overall, 'NOT OK');
+  assert.equal(weak.summary[0].check, 'NOT OK');
+
+  const thin = solveConcreteBeam({ ...base, c: 50 });
+  assert.equal(thin.summary[6].check, 'NOT OK');
+
+  const torsion = solveConcreteBeam({ ...base, Tstar: 20 });
+  assert.equal(torsion.error, undefined);
+  assert.notEqual(torsion.summary[2].check, 'N/A');
+  assert.ok(Number.isFinite(torsion.summary[2].value));
+
+  // A second bar layer moves the centroid of the tension steel up the section.
+  const layered = solveConcreteBeam({ ...base, nb2: 3, db2: 16 });
+  assert.equal(layered.error, undefined);
+  near(layered.v.ybar, (6 * Math.PI * 400 / 4 * 95 + 3 * Math.PI * 256 / 4 * (75 + 10 + 20 + 25 + 8)) / (6 * Math.PI * 400 / 4 + 3 * Math.PI * 256 / 4), 1e-9);
+
+  // The cantilever carries tension in the top bars.
+  const cantilever = solveConcreteBeam({ ...base, beamType: 'Cantilever beam', L: 1.2, aPos: 1.0 });
+  assert.equal(cantilever.error, undefined);
+  assert.equal(cantilever.geom.simple, false);
+  near(cantilever.geom.tens.d1, 16, 1e-12);
+  near(cantilever.v.d, 400 - (75 + 10 + 8), 1e-12);
+  near(cantilever.v.Vstar, 19.90056 * 1.2 + 125, 1e-9);
+
+  assert.ok(solveConcreteBeam({ ...base, B: 0 }).error);
+  assert.ok(solveConcreteBeam({ ...base, nlegs: 1 }).error);
+  assert.ok(solveConcreteBeam({ ...base, nb1: 0 }).error);
+  assert.ok(solveConcreteBeam({ ...base, kP: 2 }).error);
+  assert.ok(solveConcreteBeam({ ...base, beamType: 'Frame' }).error);
 });
