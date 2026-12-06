@@ -6,7 +6,19 @@ import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { Activity, BrickWall, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
+export const TOOL_SERIES = [
+  { id: 'loads', title: 'Loads & building design' },
+  { id: 'analysis', title: 'Structural analysis & sections' },
+  { id: 'concrete', title: 'Concrete' },
+  { id: 'steel', title: 'Steel' },
+  { id: 'timber', title: 'Timber' },
+  { id: 'aluminium', title: 'Aluminium' },
+  { id: 'retaining', title: 'Retaining structures' },
+  { id: 'foundations', title: 'Ground & foundations' },
+] as const;
+
 export interface ToolDef {
+  series: (typeof TOOL_SERIES)[number]['id'];
   id: string;
   title: string;
   description: string;
@@ -17,6 +29,7 @@ export interface ToolDef {
 export const TOOLS: ToolDef[] = [
   {
     id: 'section-properties',
+    series: 'analysis',
     title: 'Section properties',
     description: 'Area, centroid, I, Z, S, r, Q for standard, composite and polygon sections',
     icon: Sigma,
@@ -26,6 +39,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     id: 'beam-fea',
+    series: 'analysis',
     title: '1D beam FEA',
     description:
       'Continuous beams with cantilevers: timber, concrete and steel sections, NZ load combinations, V / M / deflection and code checks',
@@ -34,6 +48,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     id: 'portal-frame',
+    series: 'analysis',
     title: '2D portal frame',
     description:
       'Portal frame with pinned or fixed bases: steel sections, point and trapezoidal member loads, load combinations, reactions, M / V / N and deflected shape',
@@ -42,6 +57,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     id: 'seismic-distribution',
+    series: 'loads',
     title: 'Seismic load distribution',
     description:
       'AS/NZS 1170.4 equivalent static base shear, storey forces, rigid-diaphragm shear distribution to walls, frames, braces and columns with accidental eccentricity, drift, end loads and level plans',
@@ -50,6 +66,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     id: 'plywood-shear-wall',
+    series: 'timber',
     title: 'Plywood shear wall',
     description:
       'BRANZ capacity-designed (PDE / CPE) check of a light timber plywood shear wall: overstrength shear flow, chord, plate and connector checks, deformation components D1-D6, fastener slip, drift and ductility, equivalent stick model',
@@ -58,6 +75,7 @@ export const TOOLS: ToolDef[] = [
   },
   {
     id: 'nzs1170-loads',
+    series: 'loads',
     title: 'NZS 1170 loads',
     description: 'Gravity, wind, snow and earthquake loads, load combinations and component forces',
     icon: Wind,

@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useLocation } from "wouter";
-import { FileText, FolderOpen, Plus, Trash2, LogOut, Pencil, RefreshCw } from "lucide-react";
+import { FileText, FolderOpen, Plus, Trash2, LogOut, Pencil, Printer, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
@@ -70,7 +70,7 @@ export default function Projects() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="h-16 border-b border-border bg-card flex items-center justify-between px-6">
+      <header className="h-16 border-b border-border bg-card flex items-center justify-between px-4 sm:px-6">
         <div className="flex items-center gap-3">
           <div className="w-8 h-8 bg-primary rounded flex items-center justify-center text-primary-foreground font-bold">PDF</div>
           <div>
@@ -86,67 +86,86 @@ export default function Projects() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-8">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <h1 className="text-2xl font-semibold">My Projects</h1>
-            <p className="text-sm text-muted-foreground mt-1">Manage your PDF drawings and annotation projects</p>
-          </div>
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <h1 className="text-2xl font-semibold tracking-tight">My Projects</h1>
+          <nav aria-label="Page sections" className="flex flex-wrap gap-3 text-sm">
+            <a className="text-primary underline-offset-4 hover:underline" href="#toolbox">Browse Toolbox</a>
+            <a className="text-primary underline-offset-4 hover:underline" href="#calculation-reports">Calculation reports</a>
+          </nav>
         </div>
 
-        <Toolbox />
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+          <section aria-labelledby="project-list-heading" className="min-w-0">
+            <div className="bg-card border border-border rounded-xl p-5 mb-6">
+              <div className="flex items-center gap-2 mb-3">
+                <Plus className="w-4 h-4 text-primary" />
+                <h2 className="font-medium">New Project</h2>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row">
+                <Input
+                  value={newProjectName}
+                  onChange={(e) => setNewProjectName(e.target.value)}
+                  aria-label="Project name"
+                  placeholder="e.g. Auckland Warehouse - PDF Markup"
+                  onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); }}
+                />
+                <Button onClick={handleCreate} disabled={creating}>
+                  {creating ? "Creating..." : "Create Project"}
+                </Button>
+              </div>
+            </div>
 
-        <div className="bg-card border border-border rounded-xl p-5 mb-8">
-          <div className="flex items-center gap-2 mb-3">
-            <Plus className="w-4 h-4 text-primary" />
-            <h2 className="font-medium">New Project</h2>
-          </div>
-          <div className="flex gap-3">
-            <Input
-              value={newProjectName}
-              onChange={(e) => setNewProjectName(e.target.value)}
-              placeholder="e.g. Auckland Warehouse - PDF Markup"
-              onKeyDown={(e) => { if (e.key === "Enter") handleCreate(); }}
-            />
-            <Button onClick={handleCreate} disabled={creating}>
-              {creating ? "Creating..." : "Create Project"}
-            </Button>
-          </div>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 id="project-list-heading" className="font-medium">Projects</h2>
+              <div className="flex items-center gap-3">
+                <span role="status" className="text-xs text-muted-foreground">{snapshot.refreshing && snapshot.projects !== null ? 'Updating projects…' : `${projects.length} projects`}</span>
+                <Button variant="outline" size="sm" disabled={snapshot.refreshing} onClick={() => { if (user) void projectListCache.load(projectProvider, user.id, true); }} className="gap-2">
+                  <RefreshCw className="h-4 w-4" />Refresh projects
+                </Button>
+              </div>
+            </div>
+
+            {snapshot.error && <div role="alert" className="mb-4 break-words text-sm text-destructive">{snapshot.projects !== null ? 'Could not update projects. Showing the previously loaded list. ' : 'Could not load projects. '}{snapshot.error} · Use Refresh projects to retry.</div>}
+
+            {loading ? (
+              <div role="status" className="text-sm text-muted-foreground py-12 text-center">Loading projects...</div>
+            ) : snapshot.projects === null ? null : projects.length === 0 ? (
+              <div className="border border-dashed border-border rounded-xl py-20 text-center">
+                <FolderOpen className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
+                <p className="font-medium">No projects yet</p>
+                <p className="text-sm text-muted-foreground mt-1">Create a project to get started with PDF Editor</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-4">
+                {projects.map((project) => (
+                  <ProjectCard
+                    key={project.id}
+                    project={project}
+                    onOpen={() => navigate(`/editor/${project.id}`)}
+                    onDelete={() => handleDelete(project)}
+                    onRename={() => handleRename(project)}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+          <Toolbox />
         </div>
 
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-medium">Projects</h2>
-          <div className="flex items-center gap-3">
-            <span role="status" className="text-xs text-muted-foreground">{snapshot.refreshing && snapshot.projects !== null ? 'Updating projects…' : `${projects.length} projects`}</span>
-            <Button variant="outline" size="sm" disabled={snapshot.refreshing} onClick={() => { if (user) void projectListCache.load(projectProvider, user.id, true); }} className="gap-2">
-              <RefreshCw className="h-4 w-4" />Refresh projects
-            </Button>
+        <section id="calculation-reports" aria-labelledby="calculation-reports-heading" className="mt-6 rounded-xl border border-border bg-card p-5">
+          <h2 id="calculation-reports-heading" className="flex items-center gap-2 font-semibold">
+            <Printer className="h-4 w-4 text-primary" aria-hidden="true" />
+            Calculation reports
+          </h2>
+          <p id="calculation-reports-description" className="mt-1 text-sm text-muted-foreground">
+            Coming later. Print one completed online calculation or select multiple completed cases to print together.
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label="Report printing" aria-describedby="calculation-reports-description">
+            <Button type="button" variant="outline" size="sm" disabled>Print single report</Button>
+            <Button type="button" variant="outline" size="sm" disabled>Print selected cases</Button>
           </div>
-        </div>
-
-        {snapshot.error && <div role="alert" className="mb-4 break-words text-sm text-destructive">{snapshot.projects !== null ? 'Could not update projects. Showing the previously loaded list. ' : 'Could not load projects. '}{snapshot.error} · Use Refresh projects to retry.</div>}
-
-        {loading ? (
-          <div role="status" className="text-sm text-muted-foreground py-12 text-center">Loading projects...</div>
-        ) : snapshot.projects === null ? null : projects.length === 0 ? (
-          <div className="border border-dashed border-border rounded-xl py-20 text-center">
-            <FolderOpen className="w-10 h-10 mx-auto text-muted-foreground mb-3" />
-            <p className="font-medium">No projects yet</p>
-            <p className="text-sm text-muted-foreground mt-1">Create a project to get started with PDF Editor</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {projects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                onOpen={() => navigate(`/editor/${project.id}`)}
-                onDelete={() => handleDelete(project)}
-                onRename={() => handleRename(project)}
-              />
-            ))}
-          </div>
-        )}
+        </section>
       </main>
     </div>
   );
