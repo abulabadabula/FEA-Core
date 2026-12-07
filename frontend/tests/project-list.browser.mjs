@@ -126,6 +126,14 @@ try {
   await page.getByRole('heading', { name: 'Concrete beam (NZS 3101)', exact: true }).waitFor();
   await page.getByRole('status').filter({ hasText: /Units: mm, MPa, kN/ }).waitFor();
   await page.getByRole('link', { name: 'Back to Projects', exact: true }).click();
+  await series.getByRole('button', { name: 'Ground & foundations', exact: true }).click();
+  const settlement = page.getByRole('link', { name: /Differential settlement/ });
+  assert.equal(await settlement.getAttribute('href'), '/tools/differential-settlement');
+  await settlement.click();
+  await page.getByRole('heading', { name: 'Differential settlement', exact: true }).waitFor();
+  await page.getByRole('heading', { name: /Settlement and differential settlement/ }).waitFor();
+  await page.getByText('Maximum settlement (mm)', { exact: true }).first().waitFor();
+  await page.getByRole('link', { name: 'Back to Projects', exact: true }).click();
   await series.getByRole('button', { name: 'Aluminium', exact: true }).click();
   await page.getByText('No tools are available in this series yet.').waitFor();
   assert.equal(await page.getByRole('link', { name: /Plywood shear wall/ }).count(), 0);

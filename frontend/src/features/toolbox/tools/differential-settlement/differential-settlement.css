@@ -1,0 +1,63 @@
+/* Differential settlement tool: inputs on the left, plan and settlement map on the right.
+   Built on the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.ds-top {
+  display: grid;
+  grid-template-columns: minmax(0, 700px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.ds-top > * {
+  min-width: 0;
+}
+
+/* the diagrams stay in view while the long input tables are edited */
+.ds-sticky {
+  position: sticky;
+  top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .ds-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ds-sticky {
+    position: static;
+  }
+}
+
+.ds-table td.ds-on {
+  width: 28px;
+  text-align: center;
+}
+
+.ds-table td.ds-on input {
+  margin: 0;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.ds-table td.ds-del {
+  width: 26px;
+  padding: 0 2px;
+  text-align: center;
+}
+
+.ds-table input.sx-cell {
+  min-width: 44px;
+}
+
+.ds-table select.sx-cell {
+  min-width: 96px;
+}
+
+.ds-table th {
+  white-space: nowrap;
+}
+
+.ds-piles input.sx-cell {
+  min-width: 40px;
+}

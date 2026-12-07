@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BrickWall, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowDownToLine, BrickWall, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -90,6 +90,15 @@ export const TOOLS: ToolDef[] = [
       'Reinforced concrete column to NZS 3101:2006: section diagram with corner and face bars, stirrup legs, cover and spacing, uniaxial and biaxial N-M capacity with a 3D N-M interaction diagram, and a check of N*, Mx*, My*',
     icon: Landmark,
     component: lazy(() => import('./tools/concrete-column/ConcreteColumnTool')),
+  },
+  {
+    id: 'differential-settlement',
+    series: 'foundations',
+    title: 'Differential settlement',
+    description:
+      'Polygon foundation on layered ground: raft, edge beams, wall strips, pads and bridge piles, settlement contour map, tilt and angular distortion',
+    icon: ArrowDownToLine,
+    component: lazy(() => import('./tools/differential-settlement/DifferentialSettlementTool')),
   },
   {
     id: 'nzs1170-loads',
