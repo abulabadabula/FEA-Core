@@ -236,3 +236,52 @@ test('toolbox concrete beam flags failing checks, switches to a cantilever and r
   assert.ok(solveConcreteBeam({ ...base, kP: 2 }).error);
   assert.ok(solveConcreteBeam({ ...base, beamType: 'Frame' }).error);
 });
+
+test('toolbox concrete column reproduces the reference N-M curves (GB parameters, no displaced-concrete deduction)', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { buildBars, computeUniaxial } = await import('../src/features/toolbox/tools/concrete-column/concreteColumnCalc.ts');
+  const fx = JSON.parse(await readFile(new URL('./fixtures/concrete-column-reference.json', import.meta.url), 'utf8'));
+  const bars = buildBars(400, 600, 30, 8, 20, 2, 18, 2, 18);
+  assert.equal(bars.length, fx.bars);
+  const sec = {
+    b: 400, h: 600, bars, fc: fx.concrete.fc, alpha1: fx.concrete.alpha1, beta1: fx.concrete.beta1,
+    ecu: fx.concrete.epsCu, fy: fx.fy, Es: fx.Es,
+  };
+  const rel = (actual, expected) => near(actual / Math.max(1, Math.abs(expected)), expected / Math.max(1, Math.abs(expected)), 1e-9);
+  for (const axis of ['x', 'y']) {
+    const ref = fx[axis];
+    const u = computeUniaxial(sec, axis, false);
+    assert.equal(u.points.length, ref.n);
+    rel(u.N0, ref.N0);
+    rel(u.balanced.xn, ref.bal.xn); rel(u.balanced.N, ref.bal.N); rel(u.balanced.M, ref.bal.M);
+    rel(u.pureBending.M, ref.pure); rel(u.maxMoment.M, ref.maxM);
+    [0, 40, 80].forEach((idx, k) => { rel(u.points[idx].N, ref.samples[k].N); rel(u.points[idx].M, ref.samples[k].M); });
+  }
+});
+
+test('toolbox concrete column default example is self-consistent and checks the design action', async () => {
+  const { solveColumn } = await import('../src/features/toolbox/tools/concrete-column/concreteColumnCalc.ts');
+  const { defaultInput } = await import('../src/features/toolbox/tools/concrete-column/concreteColumnFields.ts');
+  const input = defaultInput();
+  const r = solveColumn(input);
+  assert.equal(r.error, undefined);
+  const Ast = 4 * Math.PI * 20 ** 2 / 4 + 8 * Math.PI * 16 ** 2 / 4;
+  near(r.v.Ast, Ast, 1e-6);
+  near(r.v.N0 * 1000, 0.85 * 30 * (400 * 600 - Ast) + 500 * Ast, 1e-3);
+  near(r.v.Nt * 1000, -500 * Ast, 1e-6);
+  near(r.v.phiNnMax, 0.85 * 0.85 * r.v.N0, 1e-6);
+  // The curves end at N0, and the design surface stops at the axial cap.
+  near(r.nominalX.at(-1).N, r.v.N0, 1e-6);
+  near(r.designX.at(-1).N, r.v.phiNnMax, 1e-6);
+  // The extreme tension bar yields exactly at the balanced point (εy = fy/Es).
+  assert.ok(r.v.NbX > 0 && r.v.MbX > 0 && r.v.NbY > 0 && r.v.MbY > 0);
+  assert.ok(r.v.M0X > 0 && r.v.M0X < r.v.MbX * 1.05);
+  // A demand on the surface passes; scaling the moments well past capacity fails.
+  assert.equal(r.allOk, true);
+  assert.ok(r.design.ratio < 1);
+  const over = solveColumn({ ...input, Mxstar: input.Mxstar * 4, Mystar: input.Mystar * 4 });
+  assert.equal(over.allOk, false);
+  assert.ok(over.design.ratio > 1);
+  assert.equal(solveColumn({ ...input, Nstar: r.v.phiNnMax + 1 }).allOk, false);
+  assert.match(solveColumn({ ...input, b: 50 }).error, /too small/);
+});

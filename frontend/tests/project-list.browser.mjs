@@ -121,6 +121,7 @@ try {
   await series.getByRole('button', { name: 'Concrete', exact: true }).click();
   const concrete = page.getByRole('link', { name: /Concrete beam \(NZS 3101\)/ });
   assert.equal(await concrete.getAttribute('href'), '/tools/concrete-beam');
+  assert.equal(await page.getByRole('link', { name: /Concrete column \(NZS 3101\)/ }).getAttribute('href'), '/tools/concrete-column');
   await concrete.click();
   await page.getByRole('heading', { name: 'Concrete beam (NZS 3101)', exact: true }).waitFor();
   await page.getByRole('status').filter({ hasText: /Units: mm, MPa, kN/ }).waitFor();

@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, BrickWall, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Activity, BrickWall, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -81,6 +81,15 @@ export const TOOLS: ToolDef[] = [
       'Reinforced concrete beam to NZS 3101:2006: section diagram with bars, stirrups, cover and spacing, flexure, shear, torsion, deflection, crack width and development length with ULS / SLS load combinations',
     icon: RectangleHorizontal,
     component: lazy(() => import('./tools/concrete-beam/ConcreteBeamTool')),
+  },
+  {
+    id: 'concrete-column',
+    series: 'concrete',
+    title: 'Concrete column (NZS 3101)',
+    description:
+      'Reinforced concrete column to NZS 3101:2006: section diagram with corner and face bars, stirrup legs, cover and spacing, uniaxial and biaxial N-M capacity with a 3D N-M interaction diagram, and a check of N*, Mx*, My*',
+    icon: Landmark,
+    component: lazy(() => import('./tools/concrete-column/ConcreteColumnTool')),
   },
   {
     id: 'nzs1170-loads',
