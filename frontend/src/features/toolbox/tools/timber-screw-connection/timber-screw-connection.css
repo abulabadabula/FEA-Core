@@ -1,0 +1,105 @@
+/* Timber screw connection tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.ts-top {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.ts-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .ts-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Input tables: descriptions wrap instead of being cut, value cells stay a readable width. */
+.ts-inputs td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.ts-inputs td.bf-calc {
+  min-width: 64px;
+}
+
+.ts-inputs input.sx-cell,
+.ts-inputs select.sx-cell {
+  min-width: 64px;
+}
+
+.ts-inputs td.bf-note {
+  min-width: 170px;
+}
+
+/* Select cells (grade, duration, moisture) hold long text: let them take the room. */
+.ts-inputs select.sx-cell {
+  min-width: 150px;
+}
+
+/* Step tables: equation and live substitution wrap, mono for the substitution. */
+.ts-steps td.bf-label {
+  max-width: 260px;
+  white-space: normal;
+}
+
+.ts-steps td.ts-eq {
+  min-width: 150px;
+  max-width: 340px;
+  white-space: normal;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.ts-steps td.ts-sub {
+  min-width: 200px;
+  max-width: 420px;
+  white-space: normal;
+  word-break: break-word;
+  color: var(--sx-fg-muted);
+  font-family: var(--sx-font-mono);
+  font-size: var(--sx-font-size-small);
+}
+
+.ts-steps tr.ts-check td.bf-label {
+  font-weight: 600;
+}
+
+.ts-ref {
+  width: 50px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.ts-summary td.bf-label {
+  max-width: 230px;
+  white-space: normal;
+}
+
+.ts-summary td.bf-note {
+  min-width: 90px;
+}
+
+.ts-modes tr.ts-governs td {
+  font-weight: 600;
+}
+
+.ts-tables td.bf-label {
+  white-space: normal;
+}
+
+.ts-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.ts-notes li {
+  margin: 2px 0;
+}

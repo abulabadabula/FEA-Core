@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, ArrowDownToLine, BrickWall, Grid3x3, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Bolt, Link2, Wrench, Activity, ArrowDownToLine, BrickWall, Grid3x3, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -47,6 +47,24 @@ export const TOOLS: ToolDef[] = [
     component: lazy(() => import('./tools/beam-fea/BeamFeaTool')),
   },
   {
+    id: 'fin-plate-connection',
+    series: 'steel',
+    title: 'Fin plate connection',
+    description:
+      'Bolted fin plate shear connection to NZS 3404: bolt shear, bearing and tear-out, block shear, plate checks, detailing limits, longitudinal and cross-section drawings',
+    icon: Bolt,
+    component: lazy(() => import('./tools/bolt-connection/FinPlateTool')),
+  },
+  {
+    id: 'beam-splice-connection',
+    series: 'steel',
+    title: 'Beam splice connection',
+    description:
+      'Bolted flange and web plate beam splice to NZS 3404: bolt group, bearing and tear-out, block shear, splice plate checks, detailing limits, longitudinal and cross-section drawings',
+    icon: Link2,
+    component: lazy(() => import('./tools/bolt-connection/BeamSpliceTool')),
+  },
+  {
     id: 'portal-frame',
     series: 'analysis',
     title: '2D portal frame',
@@ -72,6 +90,15 @@ export const TOOLS: ToolDef[] = [
       'BRANZ capacity-designed (PDE / CPE) check of a light timber plywood shear wall: overstrength shear flow, chord, plate and connector checks, deformation components D1-D6, fastener slip, drift and ductility, equivalent stick model',
     icon: BrickWall,
     component: lazy(() => import('./tools/plywood-shear-wall/PlywoodShearWallTool')),
+  },
+  {
+    id: 'timber-screw-connection',
+    series: 'timber',
+    title: 'Timber screw connection (NZS AS 1720.1)',
+    description:
+      'Single-shear timber-to-timber screwed lap splice to the NZS AS 1720.1:2022 format: Johansen yield-model capacity per screw (six modes), group capacity N_d with effective screw number, spacing / end / edge / penetration checks, net-section tension of both members, plan, elevation and section drawings, editable lookup tables',
+    icon: Wrench,
+    component: lazy(() => import('./tools/timber-screw-connection/TimberScrewConnectionTool')),
   },
   {
     id: 'concrete-beam',
