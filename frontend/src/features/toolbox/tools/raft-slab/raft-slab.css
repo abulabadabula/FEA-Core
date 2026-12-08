@@ -1,0 +1,117 @@
+/* Raft slab tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.rs-top {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.rs-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .rs-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Input tables: descriptions wrap instead of being cut, value cells stay a readable width. */
+.rs-inputs td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.rs-inputs td.bf-calc {
+  min-width: 64px;
+}
+
+.rs-inputs input.sx-cell,
+.rs-inputs select.sx-cell {
+  min-width: 64px;
+}
+
+.rs-inputs td.bf-note {
+  min-width: 170px;
+}
+
+/* Result tables */
+.rs-results td.bf-label,
+.rs-summary td.bf-label {
+  max-width: 260px;
+  white-space: normal;
+}
+
+.rs-results td.bf-note {
+  min-width: 150px;
+}
+
+.rs-over {
+  color: var(--sx-error);
+  font-weight: 600;
+}
+
+.rs-info {
+  color: var(--sx-fg-muted);
+}
+
+.rs-subhead td {
+  font-weight: 600;
+  background: var(--sx-bg-alt);
+}
+
+/* Strip diagrams: one band per case, three or four charts side by side. */
+.rs-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-top: 1px solid var(--sx-grid);
+}
+
+.rs-band:first-of-type {
+  border-top: 0;
+}
+
+.rs-band > * {
+  min-width: 0;
+}
+
+.rs-sens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.rs-sens > * {
+  min-width: 0;
+}
+
+@media (max-width: 960px) {
+  .rs-sens {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.rs-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.rs-notes li {
+  margin: 2px 0;
+}
+
+.rs-title-field {
+  min-width: 120px;
+}
+
+.rs-points td.bf-label {
+  text-align: center;
+}

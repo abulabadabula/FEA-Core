@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Activity, ArrowDownToLine, BrickWall, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Activity, ArrowDownToLine, BrickWall, Grid3x3, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -99,6 +99,15 @@ export const TOOLS: ToolDef[] = [
       'Polygon foundation on layered ground: raft, edge beams, wall strips, pads and bridge piles, settlement contour map, tilt and angular distortion',
     icon: ArrowDownToLine,
     component: lazy(() => import('./tools/differential-settlement/DifferentialSettlementTool')),
+  },
+  {
+    id: 'raft-slab',
+    series: 'foundations',
+    title: 'Raft slab on expansive soil',
+    description:
+      'Waffle raft slab to AS 2870 / NZBC B1/AS1 with NZS 3101 sections: rib strips as T-section beams on compression-only springs under centre and edge heave, hogging / sagging / rib shear / differential deflection checks, bearing checks, plan and rib section, M / V / deflection diagrams and stiffness sensitivity',
+    icon: Grid3x3,
+    component: lazy(() => import('./tools/raft-slab/RaftSlabTool')),
   },
   {
     id: 'nzs1170-loads',

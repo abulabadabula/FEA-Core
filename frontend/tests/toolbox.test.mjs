@@ -8,6 +8,8 @@ import { defaultInput as defaultPlywoodInput } from '../src/features/toolbox/too
 import { solvePlywood } from '../src/features/toolbox/tools/plywood-shear-wall/plywoodCalc.ts';
 import { defaultInput as defaultBeamInput } from '../src/features/toolbox/tools/concrete-beam/concreteBeamFields.ts';
 import { solveBeam as solveConcreteBeam } from '../src/features/toolbox/tools/concrete-beam/concreteBeamCalc.ts';
+import { defaultInput as defaultRaftInput } from '../src/features/toolbox/tools/raft-slab/raftSlabFields.ts';
+import { solveRaft } from '../src/features/toolbox/tools/raft-slab/raftSlabCalc.ts';
 import { computeSection } from '../src/features/toolbox/tools/section-properties/sectionCalc.ts';
 
 const near = (actual, expected, tolerance = 1e-6) =>
@@ -284,4 +286,82 @@ test('toolbox concrete column default example is self-consistent and checks the 
   assert.ok(over.design.ratio > 1);
   assert.equal(solveColumn({ ...input, Nstar: r.v.phiNnMax + 1 }).allOk, false);
   assert.match(solveColumn({ ...input, b: 50 }).error, /too small/);
+});
+
+test('toolbox raft slab reproduces the Excel workbook Raft_Slab_Calc_18_Madison_Place_RevC', () => {
+  const r = solveRaft(defaultRaftInput());
+  assert.equal(r.error, undefined);
+  const tol = 1e-6;
+  const d = r.derived;
+  near(d.B, 85 / 19, tol); near(d.Ec, 23500, tol); near(d.meshArea, 192.42255003237483, tol);
+  near(d.selfW, 3.6, tol); near(d.EI, 15098.75, tol); near(d.Gb, 3.84, tol);
+  near(d.GwL, 4.925, tol); near(d.QwL, 4.175, tol);
+  near(r.totalLoad, 1046.6449648147163, tol); near(d.q, 12.31347017429078, tol); near(d.k, 1231.347017429078, tol);
+  r.bearing.forEach((b, k) => near(b.dc, [0.279675, 0.279675, 0.5842666666666667, 0.36835510204081634, 0.5445428571428572][k], tol));
+
+  const expect = {
+    Mneg: [-23.792279323509895, 0, -22.786522826529765, 0],
+    Mpos: [0.5975748215129078, 19.342075450209165, 0, 10.358425712111814],
+    Vrib: [16.054867380706483, 10.660887276889326, 16.276924390357152, 7.923789465729254],
+    Vall: [16.054867380706483, 14.739623474668832, 16.276924390357152, 16.118677731148487],
+    dy: [23.78024590552517, 24.133745281532708, 2.878428620460033, 1.4184467541372476],
+    pmax: [158.4774963426403, 207.07526781535407, 184.3819646663919, 289.9621134769184],
+    utilHog: [0.44507462029693196, 0, 0.42626025262252926, 0],
+    utilSag: [0.02219848053654788, 0.7185120088073094, 0, 0.3847908300042464],
+    utilShear: [0.6376967111671855, 0.6721416452259655, 0.6465167793364202, 0.4995746366688391],
+    utilDefl: [0.7926748635175057, 0.8044581760510903, 0.25736538253525004, 0.12682582742874215],
+    utilSoil: [1.0565166422842687, 1.3805017854356938, 1.229213097775946, 1.9330807565127892],
+    avs: [0.07, 0.07, 0.07, 0],
+    spacing: [170, 150, 170, 0],
+  };
+  Object.entries(expect).forEach(([key, values]) => {
+    values.forEach((value, k) => near(r.cases[k][key], value, tol));
+  });
+  r.cases.forEach((c) => { assert.equal(c.status, 'OK'); assert.equal(c.solverOk, true); });
+  near(r.capCentre.phiMn, 53.45683226699571, tol); near(r.capEdge.phiMn, 26.91962724786737, tol);
+  near(r.capCentre.phiVn, 25.176337120072372, tol); near(r.capEdge.phiVn, 15.861072368615504, tol);
+  [0.7827580820914893, 1.1117936687648196, 0.7827580820914893, 0.006467211356502793]
+    .forEach((v, k) => near(r.cases[k].bound.flexUtil, v, tol));
+  [1.150723390055905, 1.4634744655870628, 1.150723390055905, 0.2566160090921757]
+    .forEach((v, k) => near(r.cases[k].bound.shearUtil, v, tol));
+  assert.equal(r.overall, 'RESULT: ALL CHECKS SATISFIED - PILES NOT REQUIRED');
+
+  // stiffness sensitivity (macro RunSensitivity): hogging at 0.25 ks and 4 ks, pressure at 4 ks
+  [19.52561396434749, 0, 15.0937475715587, 0].forEach((v, k) => near(r.sens[0][0][k], v, 1e-5));
+  [24.23348855609675, 1.408753182624469, 26.20344922478374, 0].forEach((v, k) => near(r.sens[0][4][k], v, 1e-5));
+  [247.3209597188292, 383.2930501907378, 241.7594220583602, 601.595556584633].forEach((v, k) => near(r.sens[3][4][k], v, 1e-4));
+});
+
+test('toolbox raft slab strips are in equilibrium and respond to internal loads, soil capacity and bad input', () => {
+  const input = defaultRaftInput();
+  const withLoad = { ...input, lx1: 9.5, lG1: 20, lQ1: 10, sx1: 2.2, sG1: 8, sQ1: 4 };
+  const r = solveRaft(withLoad);
+  assert.equal(r.error, undefined);
+  const base = solveRaft(input);
+  assert.ok(r.cases[0].Mpos > base.cases[0].Mpos, 'an internal load must raise the sagging moment of the long centre strip');
+  assert.equal(r.cases[0].internal.length, 1);
+  assert.equal(r.cases[2].internal.length, 1);
+
+  // spring forces balance the applied loads (compression-only solution, every case)
+  r.cases.forEach((c) => {
+    const { x, p } = c.out;
+    const dx = c.len / c.nEl;
+    let spring = 0;
+    x.forEach((xi, k) => {
+      const bm = xi < 0.4 || xi > c.len - 0.4 ? 0.4 : 0.1;
+      spring += p[k] * bm * (k === 0 || k === c.nEl ? dx / 2 : dx);
+    });
+    const applied = 2 * c.Pend + c.wUdl * c.len + c.internal.reduce((a, [, force]) => a + force, 0);
+    near(spring / applied, 1, 1e-6);
+  });
+
+  const weak = solveRaft({ ...input, qa: 20 });
+  assert.equal(weak.allOk, false);
+  assert.match(weak.overall, /FAIL/);
+  assert.ok(weak.bearing.some((b) => b.status === 'FAIL'));
+
+  assert.match(solveRaft({ ...input, D: 90 }).error, /depth/);
+  assert.match(solveRaft({ ...input, mesh: 70 }).error, /Mesh/);
+  assert.match(solveRaft({ ...input, nLong: 10 }).error, /Elements/);
+  near(solveRaft({ ...input, Bov: 6 }).derived.B, 6);
 });
