@@ -31,6 +31,8 @@ import { setModelingMode, toggleLeftPanel, toggleRightPanel, toggleToolbar } fro
 import type { SectionType } from '@/core/section/sectionGeometry';
 import type { Material } from '@/app/store/slices/propertiesSlice';
 import type { StructuralElement } from '@/features/drawing/elements/elementTypes';
+import { useStructuralAgent } from '@/features/structural-agent/AgentDock';
+import { structuralAgentMenuItem } from '@/features/fea/shared/menuConfig';
 
 const SECTION_MENU_ITEMS: Array<{ value: SectionType; label: string }> = [
   { value: 'Rectangular', label: 'Rectangular' },
@@ -50,6 +52,7 @@ const MATERIAL_MENU_ITEMS: Array<{ value: Material['type']; label: string }> = [
 ];
 
 export function AppHeader() {
+  const agent = useStructuralAgent();
   const dispatch = useAppDispatch();
   const leftPanelOpen = useAppSelector((state) => state.ui.leftPanelOpen);
   const rightPanelOpen = useAppSelector((state) => state.ui.rightPanelOpen);
@@ -91,6 +94,14 @@ export function AppHeader() {
     setIsLoadMenuOpen(false);
   };
 
+  const agentMenu = agent && (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild><Button variant="ghost" size="sm">Tools</Button></DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        <DropdownMenuItem onSelect={agent.openAgent}>{structuralAgentMenuItem.label}</DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   if (mode === 'start' && !hasPdf) return (
     <header className="h-12 flex items-center gap-2 px-4 bg-editor-toolbar border-b border-border shrink-0 font-semibold">
       <BackToProjectsButton />
@@ -98,6 +109,7 @@ export function AppHeader() {
         <FileText className="w-4 h-4" />
       </div>
       <span>PDF Canvas</span>
+      {agentMenu}
     </header>
   );
 
@@ -117,7 +129,7 @@ export function AppHeader() {
           </div>
 
           <nav className="flex items-center gap-1 text-sm text-muted-foreground">
-            {['File', 'Edit', 'View', 'Tools'].map((item) => (
+            {['File', 'Edit', 'View'].map((item) => (
               <button
                 key={item}
                 className="px-3 py-1.5 rounded hover:bg-editor-hover hover:text-foreground transition-colors"
@@ -125,6 +137,7 @@ export function AppHeader() {
                 {item}
               </button>
             ))}
+            {agentMenu}
 
             <DropdownMenu open={isMaterialMenuOpen} onOpenChange={setIsMaterialMenuOpen}>
               <DropdownMenuTrigger asChild>

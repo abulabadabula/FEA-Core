@@ -9,11 +9,13 @@ import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { setModelingMode } from '@/app/store/slices/uiSlice';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRoute } from 'wouter';
+import { AgentProvider } from '@/features/structural-agent/AgentDock';
+import { apiOrigin } from '@/lib/backend/config';
 
 export function EditorShell() {
   const { user, tenantId, profile } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
-  const scope = `${profile}:${tenantId}:${user?.id}:${params?.projectId}`;
+  const scope = JSON.stringify([profile, apiOrigin, tenantId, user?.id, params?.projectId]);
   return <ProjectEditor key={scope} />;
 }
 
@@ -37,13 +39,15 @@ function ProjectEditor() {
       {/* 包裹整个应用，确保 Sidebar 和 PdfViewer 共享同一个 document 实例 */}
       <PdfProvider>
         <div className="flex flex-col h-screen w-screen overflow-hidden bg-editor-background text-foreground font-sans">
-          <AppHeader />
-          {!toolbarCollapsed && mode === 'start' && hasPdf && <EditorToolbar />}
-          <EditorWorkspace viewerRef={pdfViewerRef} />
-          {mode === 'start' && hasPdf && <EditorStatusBar 
-            onFitWidth={() => pdfViewerRef.current?.handleFitWidth()} 
-            onFitPage={() => pdfViewerRef.current?.handleFitPage()} 
-          />}
+          <AgentProvider>
+            <AppHeader />
+            {!toolbarCollapsed && mode === 'start' && hasPdf && <EditorToolbar />}
+            <EditorWorkspace viewerRef={pdfViewerRef} />
+            {mode === 'start' && hasPdf && <EditorStatusBar
+              onFitWidth={() => pdfViewerRef.current?.handleFitWidth()}
+              onFitPage={() => pdfViewerRef.current?.handleFitPage()}
+            />}
+          </AgentProvider>
         </div>
       </PdfProvider>
     </TooltipProvider>

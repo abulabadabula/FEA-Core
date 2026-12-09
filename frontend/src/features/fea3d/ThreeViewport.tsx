@@ -2,7 +2,7 @@ import type { PDeltaMemberScene } from '../fea/shared/pdeltaMember';
 import type { PDeltaDeformationScene } from '../fea/shared/pdeltaDeformation';
 import { addDirectObjects } from './directObjects';
 import type { DirectMotionScene } from '../fea/shared/directMotion';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MutableRefObject } from 'react';
 import * as THREE from 'three';
 import { Line2 } from 'three/addons/lines/Line2.js';
 import { LineGeometry } from 'three/addons/lines/LineGeometry.js';
@@ -39,7 +39,9 @@ function disposeTree(root: THREE.Object3D) {
     });
   });
 }
-export function ThreeViewport({ postprocessing=false, model, selected, onPick, fitVersion, view, showLabels, showAssignments, showGrid=true, onDrawingContextMenu, nodePickingOnly=false, drawingKind, drawingNodes=[], resultScene: staticScene=null, resultProbe: staticProbe=null, onResultProbe, oldResult=false, modalViewer: savedModalViewer, directMotion: historyMotion=null, pdeltaDeformation=null, pdeltaMember=null, spectrumMap: savedSpectrumMap=null, spectrumProbe=null, onSpectrumProbe }: {
+export type FocusViewport = (points: readonly { x: number; y: number; z: number }[]) => boolean;
+
+export function ThreeViewport({ postprocessing=false, model, selected, onPick, fitVersion, focusRef, view, showLabels, showAssignments, showGrid=true, onDrawingContextMenu, nodePickingOnly=false, drawingKind, drawingNodes=[], resultScene: staticScene=null, resultProbe: staticProbe=null, onResultProbe, oldResult=false, modalViewer: savedModalViewer, directMotion: historyMotion=null, pdeltaDeformation=null, pdeltaMember=null, spectrumMap: savedSpectrumMap=null, spectrumProbe=null, onSpectrumProbe }: {
   postprocessing?:boolean;
   spectrumMap?: SpectrumMap | null; spectrumProbe?: string | null; onSpectrumProbe?: (id: string) => void;
   modalViewer?: ModalViewer;
@@ -49,6 +51,7 @@ export function ThreeViewport({ postprocessing=false, model, selected, onPick, f
   nodePickingOnly?: boolean;
   showGrid?: boolean; onDrawingContextMenu?: () => void;
   model: Model; selected: string[]; onPick: (key: ObjectKey | null, multi: boolean) => void; fitVersion: number;
+  focusRef?: MutableRefObject<FocusViewport | null>;
   view: 'ISO' | 'XY' | 'XZ' | 'YZ'; showLabels: boolean; showAssignments: boolean;
 }) {
   const directMotion = pdeltaMember ? null : pdeltaDeformation ?? historyMotion;
@@ -100,24 +103,37 @@ export function ThreeViewport({ postprocessing=false, model, selected, onPick, f
     const grid = new THREE.GridHelper(100,100,'#94a3b8','#d4dce6'); grid.rotation.x = Math.PI/2;
     gridRef.current=grid;grid.visible=showGrid;
     scene.add(grid,new THREE.AxesHelper(5));
-    fit.current = () => {
+    const fitBounds = (target?: THREE.Box3) => {
       const direct = directRef.current;
       if (direct && directGPU.current?.geometry === direct.geometry) directGPU.current.update(direct.frame, direct.scale);
       const modal = modalRef.current, geometry = modal?.geometry;
       const result = resultRef.current;
-      const bounds = result && !direct && !spectrumRef.current && !geometry ? new THREE.Box3().setFromPoints(result.bounds.map(p=>new THREE.Vector3(...p))) : direct ? new THREE.Box3().setFromObject(objects) : spectrumRef.current ? new THREE.Box3().setFromPoints(spectrumRef.current.nodes.map(n => new THREE.Vector3(...n.position))) : geometry && modal ? new THREE.Box3().setFromPoints(geometry.nodes.flatMap(n => {
+      const bounds = target ?? (result && !direct && !spectrumRef.current && !geometry ? new THREE.Box3().setFromPoints(result.bounds.map(p=>new THREE.Vector3(...p))) : direct ? new THREE.Box3().setFromObject(objects) : spectrumRef.current ? new THREE.Box3().setFromPoints(spectrumRef.current.nodes.map(n => new THREE.Vector3(...n.position))) : geometry && modal ? new THREE.Box3().setFromPoints(geometry.nodes.flatMap(n => {
         const amplitude = geometry.span * modal.motion.current.amplitude / 100;
         return [-1, 1].map(sign => new THREE.Vector3(...n.origin.map((v, i) => v + sign * amplitude * Math.abs(n.translation[i])) as [number,number,number]));
-      })) : new THREE.Box3().setFromObject(objects);
+      })) : new THREE.Box3().setFromObject(objects));
       const center = bounds.isEmpty() ? new THREE.Vector3() : bounds.getCenter(new THREE.Vector3());
       const extent = bounds.isEmpty() ? 0 : bounds.getSize(new THREE.Vector3()).length();
-      const resultFitting = !!result && !direct && !spectrumRef.current && !geometry;
-      const size = bounds.isEmpty() ? 12 : resultFitting ? extent || 1 : Math.max(extent, 4);
+      const resultFitting = !target && !!result && !direct && !spectrumRef.current && !geometry;
+      const size = bounds.isEmpty() ? 12 : resultFitting ? extent || 1 : Math.max(extent, target ? 0.05 : 4);
       const vector = direction.current === 'XY' ? new THREE.Vector3(0,0,1) : direction.current === 'XZ' ? new THREE.Vector3(0,-1,0) : direction.current === 'YZ' ? new THREE.Vector3(1,0,0) : new THREE.Vector3(1,-1,1).normalize();
       camera.up.set(0,direction.current === 'XY' ? 1 : 0,direction.current === 'XY' ? 0 : 1);
       camera.position.copy(center).addScaledVector(vector,size*1.8/Math.min(1,camera.aspect));
       camera.near = resultFitting ? Math.max(Number.MIN_VALUE,size/10000) : Math.max(0.001,size/10000); camera.far = resultFitting ? size*100 : Math.max(10000,size*100); camera.updateProjectionMatrix();
       controls.target.copy(center); controls.update();
+    };
+    fit.current = () => fitBounds();
+    if (focusRef) focusRef.current = points => {
+      if (!points.length || points.some(({ x, y, z }) => ![x, y, z].every(Number.isFinite))) return false;
+      const { width, height } = container.getBoundingClientRect();
+      if (width <= 0 || height <= 0) return false;
+      camera.aspect = width / height;
+      const damping = controls.enableDamping;
+      controls.enableDamping = false;
+      controls.update();
+      fitBounds(new THREE.Box3().setFromPoints(points.map(({ x, y, z }) => new THREE.Vector3(x, y, z))));
+      controls.enableDamping = damping;
+      return true;
     };
     const resize = new ResizeObserver(() => {
       const {width,height} = container.getBoundingClientRect();
@@ -208,7 +224,7 @@ export function ThreeViewport({ postprocessing=false, model, selected, onPick, f
       const signature=JSON.stringify(next);
       if(signature!==feedbackSignature){feedbackSignature=signature;setFeedback(next);}
     });
-    return () => { renderer.setAnimationLoop(null); resize.disconnect(); controls.dispose(); renderer.domElement.removeEventListener('pointermove',move); renderer.domElement.removeEventListener('pointerleave',leave); renderer.domElement.removeEventListener('pointercancel',leave); renderer.domElement.removeEventListener('contextmenu',context); renderer.domElement.removeEventListener('pointerdown',down); renderer.domElement.removeEventListener('pointerup',up); disposeTree(scene); group.current = undefined; renderer.dispose(); renderer.domElement.remove(); };
+    return () => { if (focusRef) focusRef.current = null; renderer.setAnimationLoop(null); resize.disconnect(); controls.dispose(); renderer.domElement.removeEventListener('pointermove',move); renderer.domElement.removeEventListener('pointerleave',leave); renderer.domElement.removeEventListener('pointercancel',leave); renderer.domElement.removeEventListener('contextmenu',context); renderer.domElement.removeEventListener('pointerdown',down); renderer.domElement.removeEventListener('pointerup',up); disposeTree(scene); group.current = undefined; renderer.dispose(); renderer.domElement.remove(); };
   }, []);
 
   useEffect(()=>{if(gridRef.current)gridRef.current.visible=showGrid;},[showGrid]);

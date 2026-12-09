@@ -10,6 +10,7 @@ from urllib.parse import urlsplit
 from pydantic import Field, PrivateAttr, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from fea_backend.application.agent.gemini import DEFAULT_MODEL
 from fea_backend.domain.jobs import QueuePolicy
 from fea_backend.runtime.mode import ExecutionMode, RuntimeMode, resolve_mode
 
@@ -50,6 +51,8 @@ class Settings(BaseSettings):
     allowed_hosts: tuple[str, ...] = ("127.0.0.1", "localhost", "[::1]")
     cookie_auth: bool = False
     local_token: SecretStr | None = None
+    gemini_api_key: SecretStr | None = Field(default=None, validation_alias="GEMINI_API_KEY")
+    gemini_model: str = Field(default=DEFAULT_MODEL, validation_alias="GEMINI_MODEL")
     worker_processes: int = Field(default=1, ge=1, le=32)
     api_max_requests: int = Field(default=64, ge=1, le=256)
     api_database_pool_size: int = Field(default=5, ge=1, le=32)

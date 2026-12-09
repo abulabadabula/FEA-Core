@@ -22,22 +22,24 @@ import { InspectorPanel } from '@/components/editor/InspectorPanel';
 import { StructureTree, type StructureBranch } from '@/components/structure/StructureTree';
 import { PreprocessorPanel, type DrawTool, type Workflow } from './PreprocessorPanel';
 import { ObjectInspector } from './ObjectInspector';
-import { ThreeViewport } from './ThreeViewport';
+import { ThreeViewport, type FocusViewport } from './ThreeViewport';
 import { checkModel, deleteObjects, emptyModel, hasObject, type Model, type ObjectKey } from './model';
 import { pickExistingNode } from '@/features/fea/shared/drawingEvents';
 import { useDrawingCommandMemory } from '@/features/fea/shared/useDrawingCommandMemory';
 import { useDrawingKeys } from '@/features/fea/shared/useDrawingKeys';
 import { FEAChrome } from '@/features/fea/shared/FEAChrome';
-import type { FEACommands } from '@/features/fea/shared/menuConfig';
+import { structuralAgentMenuItem, type FEACommands } from '@/features/fea/shared/menuConfig';
 import { LoadCombinationsDialog } from '@/features/fea/shared/LoadCombinationsDialog';
 import { parseProject, readProject } from './projectStorage';
 import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
 import { ModelEditScope } from '@/features/fea/shared/ModelEditScope';
 import { backupLocalWorkspace } from '@/lib/backend/serverModels';
+import { useWorkspaceAgent } from '@/features/structural-agent/useWorkspaceAgent';
 
 export function ThreeWorkspace() { return <InspectionNavigation><ThreeProject key={window.location.pathname} storageKey={`test-pdf:fea3d:${window.location.pathname}`}/></InspectionNavigation>; }
 function ThreeProject({ storageKey }: { storageKey: string }) {
   const {navigate}=useInspectionNavigation();
+  const focusViewport = useRef<FocusViewport | null>(null);
   const dispatch = useAppDispatch();
   const leftPanelOpen = useAppSelector(s=>s.ui.leftPanelOpen);
   const rightPanelOpen = useAppSelector(s=>s.ui.rightPanelOpen);
@@ -122,6 +124,37 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
     if(keys.length&&!leftPanelOpen)dispatch(toggleLeftPanel());
     setSelection(previous=>multi?keys.reduce((result,key)=>result.includes(key)?result.filter(k=>k!==key):[...result,key],previous):keys);
   }
+  const openAgent = useWorkspaceAgent({
+    workspace: 'fea3d', analysis, source: analysisSource, selected: selection,
+    readFrame(id) {
+      const frame = model.frames.find(value => id === `frame:${value.id}`);
+      if (!frame) return;
+      const section = library.sections.find(value => value.id === frame.sectionId);
+      return {
+        id, name: `F${frame.id}`, endpoints: frame.nodes.map(node => `N${node}`),
+        sectionId: frame.sectionId || null, sectionName: section?.name ?? null,
+        properties: section && {
+          A: section.area / 1e6, Iy: section.Ix / 1e12, Iz: section.Iy / 1e12,
+          J: section.torsion ? section.torsion.J / 1e12 : undefined,
+          Ay: section.shear ? section.shear.Ay / 1e6 : undefined,
+          Az: section.shear ? section.shear.Az / 1e6 : undefined,
+        },
+      };
+    },
+    focusFrame(ref) {
+      const frame = model.frames.find(value => ref === `frame:${value.id}`);
+      const points = frame?.nodes.map(id => model.nodes.find(node => node.id === id));
+      if (!frame || !points || !points.every(point => point !== undefined)) {
+        return { status: 'stale', message: `${ref} or one of its endpoints is missing.` };
+      }
+      if (!focusViewport.current?.(points)) return { status: 'unsupported', message: 'The 3D view is unavailable.' };
+      enterInspection();
+      setInspectionReturn([]);
+      setActiveTab('structure');
+      select([ref]);
+      return { status: 'shown', message: `Located F${frame.id} in the 3D view.` };
+    },
+  });
   function selectFromTree(keys:string[],multi:boolean){navigate(()=>selectTargets(keys,multi));}
   function selectTargets(keys:string[],multi:boolean) {
     if(post)return;
@@ -210,6 +243,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
     ...Object.fromEntries((['restraints','constraints','frames','releases','areas','jointLoads','frameLoads','areaLoads'] as const).map(key=>[`assign.${key}`,{run:()=>sendCommand(`assign.${key}`),disabled:!sameKind(key==='restraints'||key==='constraints'||key==='jointLoads'?'node':key==='frames'||key==='releases'||key==='frameLoads'?'frame':'shell')}])),
     'assign.groups':{run:()=>sendCommand('assign.groups'),disabled:!selection.length||!selection.every(key=>hasObject(model,key))},
     'tools.check':{run:()=>{chooseTool('select');analysis.openAnalysis('check');}},
+    ...(openAgent && { [structuralAgentMenuItem.action]: { run: openAgent } }),
   };
   const currentCommands=useRef<FEACommands>({});
   const displayedModel=useMemo(()=>({...model,loads:model.loads.filter(load=>String(load.patternId)===displayPattern)}),[model,displayPattern]);
@@ -223,7 +257,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
       setModel(restored.model); if (restored.library) dispatch(replacePropertyLibrary(restored.library)); setHistory([]); setFuture([]);
       setReadError(''); setStorageError(''); setSelection([]); setEditing(null); setWorkflow('Draw'); setTool('select'); setDisplayPattern(''); setFitVersion(v => v + 1);
     }}/>
-    <FEAChrome mode="3d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
+    <FEAChrome mode="3d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentMenuItem.action)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={model.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>analysis.exitResults())} onResults={()=>navigate(()=>{setEditing(null);setWorkflow('Draw');setTool('select');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
     {buildingOpen&&<BuildingDefinitionDialog model={model} onApply={commit} onClose={()=>setBuildingOpen(false)}/>}
@@ -245,7 +279,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
           </div>
         </div>
       </ResizablePanel>
-      <ThreeViewport postprocessing={post} drawingKind={!post&&workflow==='Draw'&&tool==='frame'?'frame':workflow==='Draw'&&tool==='shell'?'area':undefined} drawingNodes={selection.filter(key=>key.startsWith('node:')).map(key=>Number(key.split(':')[1]))} nodePickingOnly={!post&&workflow==='Draw'&&(tool==='frame'||tool==='shell')} showGrid={showGrid} onDrawingContextMenu={post || locked?undefined:repeatDrawing} model={displayedModel} selected={visualSelection} onPick={(key,multi)=>{if(post)return;if(workflow==='Draw'&&(tool==='frame'||tool==='shell')){if(key?.startsWith('node:'))selectFromTree([key],multi);return;}if(key)selectFromTree([key],multi);else if(!multi)select([]);}} fitVersion={fitVersion} view={view} showLabels={showLabels} showAssignments={showAssignments} spectrumMap={post?(analysis.spectrum.map ?? null):null} spectrumProbe={analysis.spectrum.mapProbe?.channel.entity_id ?? null} onSpectrumProbe={id=>{void analysis.spectrum.probeMap(id);}} pdeltaMember={post?(analysis.pdelta.memberScene):null} pdeltaDeformation={post?(analysis.pdelta.deformationScene):null} directMotion={post?(analysis.directHistory.motionScene):null} modalViewer={post?analysis.modalViewer:undefined} resultScene={post?(analysis.viewer.scene):null} resultProbe={analysis.viewer.probe} oldResult={analysis.oldResult} onResultProbe={row=>{void analysis.viewer.select(row);if(!leftPanelOpen)dispatch(toggleLeftPanel());}}/>
+      <ThreeViewport focusRef={focusViewport} postprocessing={post} drawingKind={!post&&workflow==='Draw'&&tool==='frame'?'frame':workflow==='Draw'&&tool==='shell'?'area':undefined} drawingNodes={selection.filter(key=>key.startsWith('node:')).map(key=>Number(key.split(':')[1]))} nodePickingOnly={!post&&workflow==='Draw'&&(tool==='frame'||tool==='shell')} showGrid={showGrid} onDrawingContextMenu={post || locked?undefined:repeatDrawing} model={displayedModel} selected={visualSelection} onPick={(key,multi)=>{if(post)return;if(workflow==='Draw'&&(tool==='frame'||tool==='shell')){if(key?.startsWith('node:'))selectFromTree([key],multi);return;}if(key)selectFromTree([key],multi);else if(!multi)select([]);}} fitVersion={fitVersion} view={view} showLabels={showLabels} showAssignments={showAssignments} spectrumMap={post?(analysis.spectrum.map ?? null):null} spectrumProbe={analysis.spectrum.mapProbe?.channel.entity_id ?? null} onSpectrumProbe={id=>{void analysis.spectrum.probeMap(id);}} pdeltaMember={post?(analysis.pdelta.memberScene):null} pdeltaDeformation={post?(analysis.pdelta.deformationScene):null} directMotion={post?(analysis.directHistory.motionScene):null} modalViewer={post?analysis.modalViewer:undefined} resultScene={post?(analysis.viewer.scene):null} resultProbe={analysis.viewer.probe} oldResult={analysis.oldResult} onResultProbe={row=>{void analysis.viewer.select(row);if(!leftPanelOpen)dispatch(toggleLeftPanel());}}/>
       <ResizablePanel keepMounted isOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)} defaultWidth={300} minWidth={220} maxWidth={480} side="right" storageKey="test-pdf:3d-right-panel-width" onCollapse={()=>{if(rightPanelOpen)dispatch(toggleRightPanel());}} onExpand={()=>{if(narrow&&leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());}}>
         <div ref={setResultRight} hidden={!post} className="h-full overflow-y-auto"/><div hidden={post} className="h-full"><InspectorPanel definitionUsage={(kind,id)=>({snapshots:0,live:model.frames.filter(frame=>kind==='section'?frame.sectionId===id:library.sections.find(section=>section.id===frame.sectionId)?.materialId===id).length+(kind==='material'?model.shells.filter(shell=>model.shellSections.find(section=>String(section.id)===shell.sectionId)?.materialId===id).length:0)})} propertiesContent={<StructureTree branches={[{id:'shell-sections',label:'Shell Sections',items:model.shellSections.map(section=>({id:String(section.id),label:section.name,detail:`${section.thickness} m`}))}]} selected={[]} onSelect={()=>sendCommand('define.areas')} onInspect={()=>sendCommand('define.areas')}/>} showStorey={false} requestedTab={activeTab} onTabChange={setActiveTab} structureContent={<>
           <h2 className="mb-2 text-sm font-semibold">Structural Model</h2>

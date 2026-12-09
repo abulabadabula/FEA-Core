@@ -32,7 +32,8 @@ import { pickExistingNode } from '@/features/fea/shared/drawingEvents';
 import { useDrawingCommandMemory } from '@/features/fea/shared/useDrawingCommandMemory';
 import { useDrawingKeys } from '@/features/fea/shared/useDrawingKeys';
 import { FEAChrome } from '@/features/fea/shared/FEAChrome';
-import type { FEACommands } from '@/features/fea/shared/menuConfig';
+import { structuralAgentMenuItem, type FEACommands } from '@/features/fea/shared/menuConfig';
+import { useWorkspaceAgent } from '@/features/structural-agent/useWorkspaceAgent';
 import { LoadCombinationsDialog } from '@/features/fea/shared/LoadCombinationsDialog';
 import { AnalysisDefinitionDialog, type AnalysisCategory } from '@/features/fea3d/AnalysisDefinitionDialog';
 import { emptyModel as emptySpatialModel } from '@/features/fea3d/model';
@@ -176,10 +177,10 @@ function TwoProject({storageKey}:{storageKey:string}) {
   useDrawingKeys({tool,onFinishArea:finishArea,onCancel:stopDrawing});
   function undo(){if(lockedRef.current || !history.length)return;setEditing(null);setFuture(f=>[model,...f]);setModel(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
   function redo(){if(lockedRef.current || !future.length)return;setEditing(null);setHistory(h=>[...h,model]);setModel(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
-  function fit(widthOnly=false){
+  function fit(widthOnly=false, target?: { x: number; y: number }[]){
     const modal=post?analysis.modalViewer.geometry:null;
     const padding=modal?modal.span*analysis.modalViewer.settings.amplitude/100:0;
-    const points=modal?modal.nodes.flatMap(n=>[-1,1].map(sign=>modelToCanvas(n.origin[0]+sign*padding,n.origin[1]+sign*padding))):(post?analysis.viewer.scene:null)?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y));
+    const points=target??(modal?modal.nodes.flatMap(n=>[-1,1].map(sign=>modelToCanvas(n.origin[0]+sign*padding,n.origin[1]+sign*padding))):(post?analysis.viewer.scene:null)?.bounds.map(p=>modelToCanvas(p[0],p[1]))??model.nodes.map(n=>modelToCanvas(n.x,n.y)));
     if(!points.length){setView({x:0,y:0,width:1000,height:650});return;}
     const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
     const box=svgRef.current?.getBoundingClientRect();
@@ -210,6 +211,34 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const gridPreview=gridTarget?modelToCanvas(gridTarget.x,gridTarget.y):null;
   const selected=(type:Selection2D['type'],id:number)=>selections.some(s=>s.type===type&&s.id===id);
   const selectedKeys=selections.map(s=>`${s.type}:${s.id}`);
+  const openAgent = useWorkspaceAgent({
+    workspace: 'fea2d', analysis, source: analysisSource, selected: selectedKeys,
+    readFrame(ref) {
+      const frame = model.frames.find(value => ref === `frame:${value.id}`);
+      if (!frame) return;
+      return {
+        id: ref, name: `F${frame.id}`, endpoints: frame.nodes.map(node => `N${node}`),
+        sectionId: frame.sectionSource?.id ?? null,
+        sectionName: frame.sectionSource?.name ?? 'Custom (saved values)',
+        properties: { A: frame.A, Iz: frame.I },
+      };
+    },
+    focusFrame(ref) {
+      const frame = model.frames.find(value => ref === `frame:${value.id}`);
+      const nodes = frame?.nodes.map(id => model.nodes.find(node => node.id === id));
+      if (!frame || !nodes || !nodes.every(node => node !== undefined)) {
+        return { status: 'stale', message: `${ref} or one of its endpoints is missing.` };
+      }
+      if (!svgRef.current) return { status: 'unsupported', message: 'The 2D view is unavailable.' };
+      setTool('select');
+      setPending([]);
+      setOriginMode(false);
+      setTab('structure');
+      selectTargets([ref], false);
+      fit(false, nodes.map(node => modelToCanvas(node.x, node.y)));
+      return { status: 'shown', message: `Located F${frame.id} in the 2D view.` };
+    },
+  });
   const branches:StructureBranch[]=[
     {id:'nodes',label:'Nodes',items:model.nodes.map(n=>({id:`node:${n.id}`,label:`N${n.id}`,detail:`(${n.x*unitFactor}, ${n.y*unitFactor}) ${unit}`}))},
     {id:'frames',label:'Frame Members',items:model.frames.map(f=>({id:`frame:${f.id}`,label:`F${f.id}`,detail:`N${f.nodes[0]} → N${f.nodes[1]}`}))},
@@ -258,6 +287,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
     'define.cases':{run:()=>setAnalysisCategory('loadCases')},'define.mass':{run:()=>{switchTool('select');openModalDefinition('mass');}},'define.spectrum':{run:()=>setAnalysisCategory('spectrum')},'define.history':{run:()=>setAnalysisCategory('history')},'define.combinations':{run:()=>setCombinationsOpen(true)},
     ...Object.fromEntries((['restraints','frames','areas','jointLoads','frameLoads','areaLoads'] as const).map(kind=>[`assign.${kind}`,{run:()=>openAssignment(kind),disabled:!selections.length||!selections.every(item=>item.type===(kind==='restraints'||kind==='jointLoads'?'node':kind==='frames'||kind==='frameLoads'?'frame':'area'))}])),
     'tools.check':{run:()=>{switchTool('select');analysis.openAnalysis('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
+    ...(openAgent && { [structuralAgentMenuItem.action]: { run: openAgent } }),
   };
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
   currentCommands.current=viewCommands(commands,post,locked);
@@ -268,7 +298,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
       setModel(next); setHistory([]); setFuture([]); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
       setMessage('Server revision loaded. Further edits stay local until Save revision succeeds.');
     }}/>
-    <FEAChrome mode="2d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.'))currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
+    <FEAChrome mode="2d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentMenuItem.action)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={definitions.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>{setView(modelView.current);analysis.exitResults();})} onResults={()=>navigate(()=>{setTool('select');setPending([]);setEditing(null);setPanelMode('properties');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
       <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseModel2D(await file.text());setEditing(null);commit(next);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>

@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from fea_backend import __version__
+from fea_backend.api.agent import router as agent_router
 from fea_backend.api.analysis_plans import router as analysis_plan_router
 from fea_backend.api.artifacts import router as artifact_router
 from fea_backend.api.body_limit import RequestBodyLimit
@@ -210,6 +211,20 @@ def create_app(
     app.state.identity_provider = identity_provider
     app.state.authorization = authorization
     app.state.models, app.state.projects = model_service, project_service
+    app.state.agent = None
+    if config.profile == "local" and config.execution_mode != "vercel" and authorization and model_service:
+        from fea_backend.application.agent.gemini import Gemini
+        from fea_backend.application.agent.service import StructuralAgent
+        from fea_backend.application.agent.store import AgentJournal
+
+        gemini = Gemini(
+            config.gemini_api_key.get_secret_value() if config.gemini_api_key else None,
+            config.gemini_model,
+        )
+        app.state.agent = StructuralAgent(
+            authorization, model_service, AgentJournal(config.data_dir / "agent-sessions.sqlite3"),
+            gemini.classify,
+        )
     app.state.proposals = ProposalService(model_service) if model_service is not None else None
     app.state.meshing = (
         RevisionMesher(revision_preprocessor, artifact_service)
@@ -260,6 +275,8 @@ def create_app(
     app.include_router(direct_history_router)
     app.include_router(artifact_router)
     app.include_router(proposal_router)
+    if config.execution_mode != "vercel":
+        app.include_router(agent_router)
     app.add_middleware(ArtifactReadScope)
     app.add_middleware(RequestBodyLimit, max_bytes=config.http_body_limit_bytes)
     app.add_middleware(OriginBoundary, allowed_origins=config.allowed_origins)
