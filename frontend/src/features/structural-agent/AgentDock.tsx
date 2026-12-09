@@ -1,7 +1,6 @@
 import { createContext, useContext, useMemo, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRoute } from 'wouter';
-import { useAuth } from '@/contexts/AuthContext';
 import { AgentConversation } from './AgentConversation';
 import type { FocusReceipt, SelectionReference, WorkspaceAgentPort } from './WorkspaceAgentPort';
 
@@ -34,7 +33,6 @@ function AgentDock({ expanded, port, toggle }: {
 }) {
   const [reference, setReference] = useState<SelectionReference | null>(null);
   const [receipt, setReceipt] = useState<FocusReceipt | null>(null);
-  const { profile } = useAuth();
   const [, route] = useRoute('/editor/:projectId');
   return (
     <section aria-label="Structural Agent" className="shrink-0 border-t border-border bg-background">
@@ -75,7 +73,7 @@ function AgentDock({ expanded, port, toggle }: {
           </div>
         )}
         <div role="status" className="text-xs text-muted-foreground">{receipt?.message}</div>
-        {profile === 'local' && route?.projectId && <AgentConversation project={route.projectId} port={port} />}
+        {route?.projectId && <AgentConversation project={route.projectId} port={port} />}
       </div>
     </section>
   );

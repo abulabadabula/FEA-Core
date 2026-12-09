@@ -34,14 +34,18 @@ class StructuralAgent:
         models: ModelService,
         journal: AgentJournal,
         classify: Callable[[str, str, int, int], AgentIntent],
+        *,
+        hosted: bool = False,
     ) -> None:
         self.authorization = authorization
         self.models = models
         self.journal = journal
         self.classify = classify
+        self.hosted = hosted
 
     def scope(self, identity: AuthenticatedIdentity, project: UUID) -> ProjectScope:
-        return self.authorization.require(identity, project, "model:read")[1]
+        action = "project:manage" if self.hosted else "model:read"
+        return self.authorization.require(identity, project, action)[1]
 
     def send(
         self,
@@ -58,8 +62,11 @@ class StructuralAgent:
             raise BackendError(
                 "RESOURCE_NOT_FOUND", "Agent workspace is unavailable in this project"
             )
-        with self.journal.connect(write=True) as db:
+        if self.hosted and len(turn.model_dump_json().encode()) > 8192:
+            raise BackendError("AGENT_TURN_TOO_LARGE", "Select fewer objects for this Agent turn")
+        with self.journal.transaction(scope, write=True) as db:
             self.journal.require(db, scope, session)
+            self.journal.lock(db, session)
             new = self.journal.reserve(
                 db,
                 session,
@@ -74,10 +81,7 @@ class StructuralAgent:
                     original = self.journal.message(db, session, question.turnId)
                     if original.providerAllowed:
                         prior_prompt = original.text
-                    if db.execute(
-                        "SELECT 1 FROM events WHERE session=? AND json_extract(body,'$.replyTo')=?",
-                        (str(session), str(decision.actionId)),
-                    ).fetchone():
+                    if self.journal.has_reply(db, session, decision.actionId):
                         raise BackendError(
                             "IDEMPOTENCY_CONFLICT", "This Agent question was already answered"
                         )
@@ -108,7 +112,7 @@ class StructuralAgent:
                     errorCode=exc.code,
                 )
             scope = self.scope(identity, project)
-            with self.journal.connect(write=True) as db:
+            with self.journal.transaction(scope, write=True) as db:
                 self.journal.require(db, scope, session)
                 self.journal.append(db, session, result)
         return self.journal.timeline(scope, session, 0, turn=turn.clientTurnId)
@@ -348,8 +352,9 @@ class StructuralAgent:
         body: AgentReceipt,
     ) -> AgentTimeline:
         scope = self.scope(identity, project)
-        with self.journal.connect(write=True) as db:
+        with self.journal.transaction(scope, write=True) as db:
             self.journal.require(db, scope, session)
+            self.journal.lock(db, session)
             action = self.journal.action(db, session, body.actionId, "frames")
             if body.targetId not in {frame.id for frame in action.frames}:
                 raise BackendError("RESOURCE_NOT_FOUND", "Agent frame reference is unavailable")

@@ -212,18 +212,28 @@ def create_app(
     app.state.authorization = authorization
     app.state.models, app.state.projects = model_service, project_service
     app.state.agent = None
-    if config.profile == "local" and config.execution_mode != "vercel" and authorization and model_service:
+    hosted_agent = config.execution_mode == "vercel"
+    local_agent = config.profile == "local" and not hosted_agent
+    if authorization and model_service and (
+        local_agent or (hosted_agent and owned_engine is not None and config.gemini_api_key)
+    ):
         from fea_backend.application.agent.gemini import Gemini
         from fea_backend.application.agent.service import StructuralAgent
         from fea_backend.application.agent.store import AgentJournal
 
+        if hosted_agent:
+            from fea_backend.infrastructure.db.agent import PostgresAgentJournal
+
+            assert owned_engine is not None
+            journal: AgentJournal = PostgresAgentJournal(owned_engine)
+        else:
+            journal = AgentJournal(config.data_dir / "agent-sessions.sqlite3")
         gemini = Gemini(
             config.gemini_api_key.get_secret_value() if config.gemini_api_key else None,
             config.gemini_model,
         )
         app.state.agent = StructuralAgent(
-            authorization, model_service, AgentJournal(config.data_dir / "agent-sessions.sqlite3"),
-            gemini.classify,
+            authorization, model_service, journal, gemini.classify, hosted=hosted_agent,
         )
     app.state.proposals = ProposalService(model_service) if model_service is not None else None
     app.state.meshing = (
@@ -275,8 +285,7 @@ def create_app(
     app.include_router(direct_history_router)
     app.include_router(artifact_router)
     app.include_router(proposal_router)
-    if config.execution_mode != "vercel":
-        app.include_router(agent_router)
+    app.include_router(agent_router)
     app.add_middleware(ArtifactReadScope)
     app.add_middleware(RequestBodyLimit, max_bytes=config.http_body_limit_bytes)
     app.add_middleware(OriginBoundary, allowed_origins=config.allowed_origins)

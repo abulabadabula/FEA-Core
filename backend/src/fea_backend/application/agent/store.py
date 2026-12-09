@@ -6,6 +6,7 @@ import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
+from typing import Any, Protocol
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel
@@ -38,7 +39,37 @@ CREATE INDEX IF NOT EXISTS events_session ON events(session, cursor);
 """
 
 
+class JournalConnection(Protocol):
+    def execute(self, query: str, values: tuple[Any, ...]) -> Any: ...
+
+
 class AgentJournal:
+    body_sql = "body"
+    request_limit = 200
+
+    @contextmanager
+    def transaction(
+        self,
+        scope: ProjectScope,
+        *,
+        write: bool = False,
+    ) -> Iterator[JournalConnection]:
+        with self.connect(write=write) as db:
+            yield db
+
+    def lock(self, db: JournalConnection, session: UUID) -> None:
+        """SQLite already locks writes when the transaction begins."""
+
+    def admit_session(self, db: JournalConnection, scope: ProjectScope, request: UUID) -> None:
+        """SQLite sessions are bounded per conversation."""
+
+    def has_reply(self, db: JournalConnection, session: UUID, action: UUID) -> bool:
+        row = db.execute(
+            f"SELECT 1 FROM events WHERE session=? AND {self.body_sql} ->> 'replyTo'=?",
+            (str(session), str(action)),
+        ).fetchone()
+        return row is not None
+
     def __init__(self, path: Path) -> None:
         self.path = path
 
@@ -66,7 +97,8 @@ class AgentJournal:
         return str(scope.tenant_id), str(scope.project_id), str(scope.principal_id)
 
     def create(self, scope: ProjectScope, request: UUID) -> AgentSession:
-        with self.connect(write=True) as db:
+        with self.transaction(scope, write=True) as db:
+            self.admit_session(db, scope, request)
             values = (*self.scope(scope), str(request))
             db.execute(
                 """INSERT INTO sessions(id,tenant,project,owner,request)
@@ -81,7 +113,7 @@ class AgentJournal:
             return AgentSession(sessionId=UUID(row[0]), cursor=row[1])
 
     def list(self, scope: ProjectScope, before: int) -> AgentSessionPage:
-        with self.connect() as db:
+        with self.transaction(scope) as db:
             rows = db.execute(
                 """SELECT id,cursor FROM sessions WHERE tenant=? AND project=? AND owner=?
                    AND cursor<? ORDER BY cursor DESC LIMIT 26""",
@@ -92,7 +124,7 @@ class AgentJournal:
             items=items, nextCursor=items[-1].cursor if len(rows) > 25 else None
         )
 
-    def require(self, db: sqlite3.Connection, scope: ProjectScope, session: UUID) -> None:
+    def require(self, db: JournalConnection, scope: ProjectScope, session: UUID) -> None:
         if not db.execute(
             "SELECT 1 FROM sessions WHERE tenant=? AND project=? AND owner=? AND id=?",
             (*self.scope(scope), str(session)),
@@ -108,20 +140,19 @@ class AgentJournal:
         turn: UUID | None = None,
         receipt: UUID | None = None,
     ) -> AgentTimeline:
-        with self.connect() as db:
+        with self.transaction(scope) as db:
             self.require(db, scope, session)
             query = "SELECT cursor,body FROM events WHERE session=? AND cursor>?"
             params: list[str | int] = [str(session), after]
             if turn:
                 query += (
-                    " AND json_extract(body,'$.turnId')=?"
-                    " AND json_extract(body,'$.kind')<>'receipt'"
+                    f" AND {self.body_sql} ->> 'turnId'=? AND {self.body_sql} ->> 'kind'<>'receipt'"
                 )
                 params.append(str(turn))
             if receipt:
-                query += " AND json_extract(body,'$.clientRequestId')=?"
+                query += f" AND {self.body_sql} ->> 'clientRequestId'=?"
                 params.append(str(receipt))
-            rows = db.execute(query + " ORDER BY cursor LIMIT 21", params).fetchall()
+            rows = db.execute(query + " ORDER BY cursor LIMIT 21", tuple(params)).fetchall()
         events = tuple(
             AgentEvent.model_validate({**json.loads(body), "cursor": cursor})
             for cursor, body in rows[:20]
@@ -134,45 +165,42 @@ class AgentJournal:
         )
 
     @staticmethod
-    def append(db: sqlite3.Connection, session: UUID, event: AgentEvent) -> None:
+    def append(db: JournalConnection, session: UUID, event: AgentEvent) -> None:
         db.execute(
             "INSERT INTO events(session,body) VALUES(?,?)", (str(session), event.model_dump_json())
         )
 
-    @staticmethod
-    def action(db: sqlite3.Connection, session: UUID, action: UUID, kind: str) -> AgentEvent:
+    def action(self, db: JournalConnection, session: UUID, action: UUID, kind: str) -> AgentEvent:
         row = db.execute(
-            """SELECT body FROM events WHERE session=? AND json_extract(body,'$.actionId')=?
-               AND json_extract(body,'$.kind')=?""",
+            f"""SELECT body FROM events WHERE session=? AND {self.body_sql} ->> 'actionId'=?
+               AND {self.body_sql} ->> 'kind'=?""",
             (str(session), str(action), kind),
         ).fetchone()
         if row is None:
             raise BackendError("RESOURCE_NOT_FOUND", "Agent action is unavailable")
         return AgentEvent.model_validate_json(row[0])
 
-    @staticmethod
-    def message(db: sqlite3.Connection, session: UUID, turn: UUID) -> AgentEvent:
+    def message(self, db: JournalConnection, session: UUID, turn: UUID) -> AgentEvent:
         row = db.execute(
-            """SELECT body FROM events WHERE session=? AND json_extract(body,'$.turnId')=?
-               AND json_extract(body,'$.kind')='message'""",
+            f"""SELECT body FROM events WHERE session=? AND {self.body_sql} ->> 'turnId'=?
+               AND {self.body_sql} ->> 'kind'='message'""",
             (str(session), str(turn)),
         ).fetchone()
         if row is None:
             raise BackendError("RESOURCE_NOT_FOUND", "Original Agent message is unavailable")
         return AgentEvent.model_validate_json(row[0])
 
-    @staticmethod
-    def latest_frames(db: sqlite3.Connection, session: UUID) -> AgentEvent | None:
+    def latest_frames(self, db: JournalConnection, session: UUID) -> AgentEvent | None:
         row = db.execute(
-            """SELECT body FROM events WHERE session=? AND json_extract(body,'$.kind')='frames'
-               AND json_array_length(body,'$.frames')>0 ORDER BY cursor DESC LIMIT 1""",
+            f"""SELECT body FROM events WHERE session=? AND {self.body_sql} ->> 'kind'='frames'
+               AND {self.body_sql} ->> 'frames'<>'[]' ORDER BY cursor DESC LIMIT 1""",
             (str(session),),
         ).fetchone()
         return AgentEvent.model_validate_json(row[0]) if row else None
 
-    @staticmethod
     def reserve(
-        db: sqlite3.Connection,
+        self,
+        db: JournalConnection,
         session: UUID,
         request: UUID,
         body: BaseModel,
@@ -194,7 +222,7 @@ class AgentJournal:
             db.execute("SELECT count(*) FROM requests WHERE session=?", (str(session),)).fetchone()[
                 0
             ]
-            >= 200
+            >= self.request_limit
         ):
             raise BackendError("AGENT_SESSION_LIMIT", "Start a new Agent session to continue")
         db.execute(

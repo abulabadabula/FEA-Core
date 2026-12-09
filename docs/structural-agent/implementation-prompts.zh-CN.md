@@ -36,6 +36,12 @@
 
 **验收**：两根截面不同的梁分别从 2D、3D 示例查询，用检查器核对返回值。同一条消息重发只有一个轮次。空选区时要求点选，跨项目访问按现有错误语义拒绝。断线后按游标取回同一张卡。自动测试用本地替身检查请求格式、结构化输出校验、限流和降级。具备 Free Tier 密钥时，用合成模型在本地应用手动验证一次“中文提问 → Gemini 返回工具意图 → FEA-Core 查询真实属性 → 画布定位”。缺少密钥或额度时，将实际 Gemini 调用标为待验证，单独报告本地测试结果。
 
+### P2 Production 试点
+
+所有者指定在现有 Production 项目手工验收。后端沿用现有 FEA API 鉴权及免费请求准入，Agent 会话仅开放给有项目管理权限的用户。会话持久化到独立的 `fea_agent` PostgreSQL schema。先在隔离库验证 [安装脚本](../../backend/deploy/structural-agent.sql)，应用时只授予现有受限 HTTP 运行角色所需权限。Agent 操作只读取工程属性或在浏览器定位。
+
+`fea-core-backend` 的 Production 环境设置 `GEMINI_API_KEY` 为 Secret。Google 请求继续限于用户确认的合成或脱敏问题及最少上下文。线上验收由所有者手工进行。关闭试点可撤掉密钥并重新部署，已保存的会话仍保留。
+
 ## P3 · 只预览修改，在原画布上审阅差异
 
 **开发指令**：对已保存模型实现“把选中两个节点沿全局 X 移动 300 mm，先预览”。复用现有提案服务，使用 `MoveNode` 的节点 ID、原坐标前置条件和 SI 目标坐标，绑定 base revision 与强 ETag。卡列出每个节点旧／新坐标、单位及相连构件。2D 用临时 SVG 层，3D 用独立可清除的预览组，支持 Preview、Locate、Discard。更改为 250 mm 后创建新提案，旧卡只供回看。此阶段开放预览和放弃，正式发布由 P4 交付。[命令契约](../../backend/src/fea_backend/domain/proposals.py) · [提案 API](../../backend/src/fea_backend/api/proposals.py)

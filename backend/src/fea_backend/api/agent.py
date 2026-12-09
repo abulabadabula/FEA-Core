@@ -28,7 +28,7 @@ def service(request: Request, response: Response) -> StructuralAgent:
     agent = request.app.state.agent
     if not isinstance(agent, StructuralAgent):
         raise BackendError(
-            "AGENT_UNAVAILABLE", "Agent conversations require the local authenticated backend"
+            "AGENT_UNAVAILABLE", "Agent conversations are unavailable for this installation"
         )
     response.headers["Cache-Control"] = "private, no-store"
     return agent

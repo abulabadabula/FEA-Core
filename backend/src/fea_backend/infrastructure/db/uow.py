@@ -3,7 +3,7 @@
 from types import TracebackType
 from typing import Self
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Connection, Engine, text
 from sqlalchemy.exc import DBAPIError
 from sqlalchemy.orm import Session
 
@@ -98,6 +98,9 @@ class PostgresUnitOfWork:
         if self._session is None or self._finished:
             raise BackendError("TRANSACTION_CLOSED", "Unit of work is not active")
         return self._session
+
+    def agent_connection(self) -> Connection:
+        return self._active().connection()
 
     @property
     def runs(self) -> PostgresRunRepository:
