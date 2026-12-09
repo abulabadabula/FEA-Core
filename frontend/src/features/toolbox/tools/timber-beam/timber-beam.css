@@ -1,0 +1,83 @@
+/* Timber beam tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.tb-top {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.tb-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .tb-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tb-inputs td.bf-label {
+  max-width: 220px;
+  white-space: normal;
+}
+
+.tb-inputs input.sx-cell {
+  min-width: 70px;
+}
+
+.tb-inputs select.sx-cell {
+  min-width: 140px;
+}
+
+.tb-inputs td.bf-note,
+.tb-summary td.bf-note {
+  min-width: 110px;
+}
+
+.tb-summary td.bf-label {
+  max-width: 200px;
+  white-space: normal;
+}
+
+.tb-section {
+  max-width: 420px;
+  margin: 0 auto;
+}
+
+.tb-steps td.bf-label {
+  max-width: 300px;
+  white-space: normal;
+}
+
+.tb-steps td.tb-eq,
+.tb-steps td.tb-sub {
+  min-width: 180px;
+  max-width: 440px;
+  white-space: normal;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.tb-steps td.tb-sub {
+  font-family: var(--sx-font-mono);
+  word-break: break-word;
+}
+
+.tb-ref {
+  width: 50px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.tb-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.tb-notes li {
+  margin: 2px 0;
+}

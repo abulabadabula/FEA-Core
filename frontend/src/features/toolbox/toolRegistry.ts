@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Bolt, Link2, Wrench, Activity, ArrowDownToLine, BrickWall, Grid3x3, Landmark, RectangleHorizontal, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Bolt, Link2, Wrench, Activity, ArrowDownToLine, BrickWall, Grid3x3, Landmark, PanelBottom, RectangleHorizontal, Ruler, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -143,6 +143,24 @@ export const TOOLS: ToolDef[] = [
     description: 'Gravity, wind, snow and earthquake loads, load combinations and component forces',
     icon: Wind,
     component: lazy(() => import('./tools/nzs1170-loads/NzsLoadsTool')),
+  },
+  {
+    id: 'timber-beam',
+    series: 'timber',
+    title: 'Timber beam (NZS AS 1720.1)',
+    description:
+      'Simple, continuous and cantilever timber beams with bending, shear, bearing, notch and deflection checks, plus force and deflection diagrams',
+    icon: Ruler,
+    component: lazy(() => import('./tools/timber-beam/TimberBeamTool')),
+  },
+  {
+    id: 'pad-footing',
+    series: 'foundations',
+    title: 'Pad footing (NZBC B1)',
+    description:
+      'Reinforced concrete pad footings under biaxial column loads, with bearing, sliding, settlement, flexure and shear checks, plus plan and section drawings',
+    icon: PanelBottom,
+    component: lazy(() => import('./tools/pad-footing/PadFootingTool')),
   },
 ];
 
