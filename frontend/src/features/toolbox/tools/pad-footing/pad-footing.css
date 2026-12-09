@@ -1,0 +1,97 @@
+/* Pad footing tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.pf-top {
+  display: grid;
+  grid-template-columns: minmax(0, 640px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.pf-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .pf-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.pf-inputs td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.pf-inputs input.sx-cell,
+.pf-inputs select.sx-cell {
+  min-width: 64px;
+}
+
+.pf-inputs td.bf-note {
+  min-width: 170px;
+}
+
+.pf-results td.bf-label,
+.pf-summary td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.pf-results td.bf-note {
+  min-width: 150px;
+}
+
+.pf-over {
+  color: var(--sx-error);
+  font-weight: 600;
+}
+
+.pf-info {
+  color: var(--sx-fg-muted);
+}
+
+.pf-subhead td {
+  font-weight: 600;
+  background: var(--sx-bg-alt);
+}
+
+.pf-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-top: 1px solid var(--sx-grid);
+}
+
+.pf-band:first-of-type {
+  border-top: 0;
+}
+
+.pf-band > * {
+  min-width: 0;
+}
+
+.pf-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.pf-notes li {
+  margin: 2px 0;
+}
+
+.pf-title-field {
+  min-width: 120px;
+}
+
+.pf-actions td.bf-label {
+  text-align: left;
+}
+
+.pf-banner {
+  border: 1px solid var(--sx-grid);
+  border-top: 0;
+}
