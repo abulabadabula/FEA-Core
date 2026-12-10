@@ -33,6 +33,14 @@ interface State { header: Header; values: FieldValues }
 
 const defaultState = (): State => ({ header: defaultHeader(), values: defaultValues() });
 
+function blankActions(): State {
+  const state = defaultState();
+  for (const row of ACTION_ROWS) {
+    ACTION_COLS.forEach((_, index) => { state.values[`${row.key}${index}`] = ''; });
+  }
+  return state;
+}
+
 const BASES: CodeBasis[] = ['B1/VM2', 'B1/VM4'];
 
 function loadState(storageKey: string): State {
@@ -199,9 +207,11 @@ function ComboTable({ lines, withSls = false }: { lines: ComboLine[]; withSls?: 
 // The tool
 // ---------------------------------------------------------------------------
 
-export default function PadFootingTool({ storageKey }: ToolProps) {
-  const [state, setState] = useToolState(storageKey, loadState);
+export default function PadFootingTool({ storageKey, agentReaction }: ToolProps) {
+  const initialState = agentReaction ? blankActions : loadState;
+  const [state, setState] = useToolState(storageKey, initialState, !agentReaction);
   const [copied, setCopied] = useState(false);
+  const [loadCategory, setLoadCategory] = useState('');
 
   const setValue = (key: string, v: string) =>
     setState((s) => ({ ...s, values: { ...s.values, [key]: v } }));
@@ -217,7 +227,7 @@ export default function PadFootingTool({ storageKey }: ToolProps) {
   const result: PadResult | null = isPadError(outcome) ? null : outcome;
   const errText = isPadError(outcome) ? outcome.error : '';
 
-  const reset = () => setState(defaultState());
+  const reset = () => setState(agentReaction ? blankActions() : defaultState());
   const h = state.header;
   const vm4 = h.basis === 'B1/VM4';
 
@@ -244,6 +254,24 @@ export default function PadFootingTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
+      {agentReaction && <section className="space-y-2 rounded border p-3" aria-label="Imported reaction">
+        <p>{agentReaction.nodeId} · {agentReaction.caseId} · {agentReaction.component} = {agentReaction.forceN} N</p>
+        {agentReaction.quality === 'warning' && <p>Review the analysis quality warning before using this result.</p>}
+        <p>Positive vertical reactions become positive compression in the footing input. Review the soil and geometry, and enter the remaining column actions explicitly.</p>
+        <label>
+          Load category
+          <select className="mx-2 rounded border px-2" value={loadCategory}
+            onChange={event => setLoadCategory(event.target.value)}>
+            <option value="">Choose a category</option>
+            <option value="N0">Permanent (G)</option>
+            <option value="N1">Imposed (Q)</option>
+            <option value="N2">Wind</option>
+            <option value="N3">Earthquake</option>
+          </select>
+        </label>
+        <button type="button" className="sx-btn" disabled={!loadCategory}
+          onClick={() => setValue(loadCategory, String(agentReaction.forceN / 1000))}>Use reaction</button>
+      </section>}
       <div className="sx-toolbar">
         <label className="sx-field">
           Project

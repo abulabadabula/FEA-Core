@@ -2,10 +2,21 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAppSelector } from '@/app/store/hooks';
-import type { AgentEvent, AgentSectionProperties, AgentSession, AgentSessionPage, AgentTimeline, AgentTurn } from '@/lib/backend/contracts';
+import type { AgentEgressPolicy, AgentEvent, AgentSectionProperties, AgentSession, AgentSessionPage, AgentTimeline, AgentTurn } from '@/lib/backend/contracts';
+import { AgentCards } from './AgentCards';
 import type { FocusReceipt, WorkspaceAgentPort } from './WorkspaceAgentPort';
 
 type PendingTurn = { turn: AgentTurn; replyTo?: string };
+type TurnMode = NonNullable<AgentTurn['mode']>;
+const workflowPrompts = {
+  sections: 'Query selected frame sections',
+  beam: 'Inspect selected beam',
+  footing: 'Review footing reaction',
+  checks: 'Check saved model',
+  task: 'Review current analysis task',
+  analysis: 'Review analysis settings',
+  restore: 'Review revision restore',
+} satisfies Record<Exclude<TurnMode, 'conversation'>, string>;
 
 const sectionFields = [
   ['A', 'm²'], ['Iy', 'm⁴'], ['Iz', 'm⁴'], ['J', 'm⁴'], ['Ay', 'm²'], ['Az', 'm²'],
@@ -24,6 +35,27 @@ function SectionProperties({ values }: { values?: AgentSectionProperties | null 
   </dl>;
 }
 
+function AnswerEvidence({ event }: { event: AgentEvent }) {
+  const notes = [
+    ['Assumptions', event.assumptions],
+    ['Missing inputs', event.missingInputs],
+    ['AI suggestions (unverified)', event.suggestions],
+  ] as const;
+  return <>
+    {event.evidence?.map(item => <details className="text-xs" key={item.id}>
+      <summary>{item.label} · {item.tool.replace(/_/g, ' ')}</summary>
+      {item.reference && <p className="break-all">{item.source} {item.reference}</p>}
+      <pre className="max-h-44 overflow-auto whitespace-pre-wrap break-all">
+        {JSON.stringify(item.values, null, 2)}
+      </pre>
+    </details>)}
+    {notes.map(([label, items]) => items?.length ? <div key={label} className="text-xs">
+      <p className="font-medium">{label}</p>
+      <ul className="ml-4 list-disc">{items.map((item, index) => <li key={index}>{item}</li>)}</ul>
+    </div> : null)}
+  </>;
+}
+
 export function AgentConversation({ project, port }: { project: string; port: WorkspaceAgentPort | null }) {
   const { api } = useAuth();
   const pdfPage = useAppSelector(state => state.ui.modelingMode === 'start' &&
@@ -37,6 +69,9 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
   const [hasMore, setHasMore] = useState(false);
   const [prompt, setPrompt] = useState('');
   const [providerAllowed, setProviderAllowed] = useState(false);
+  const [policy, setPolicy] = useState<AgentEgressPolicy>();
+  const [policyError, setPolicyError] = useState(false);
+  const [policyAttempt, setPolicyAttempt] = useState(0);
   const [replyTo, setReplyTo] = useState<string>();
   const [pending, setPending] = useState<PendingTurn | null>(null);
   const [notice, setNotice] = useState('');
@@ -48,6 +83,19 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
     mounted.current = true;
     return () => { mounted.current = false; active.current?.abort(); };
   }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setPolicy(undefined);
+    setPolicyError(false);
+    void api.json<AgentEgressPolicy>(api.root(project) + '/agent/egress', { signal: controller.signal })
+      .then(value => {
+        if (!controller.signal.aborted) setPolicy(value);
+      }).catch(() => {
+        if (!controller.signal.aborted) setPolicyError(true);
+      });
+    return () => controller.abort();
+  }, [api, project, policyAttempt]);
+  const canSend = policy?.level === 'L0' && providerAllowed;
 
   function merge(value: AgentTimeline) {
     setEvents(previous => [...new Map([...previous, ...value.events].map(event =>
@@ -107,21 +155,22 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
       const value = next.replyTo
         ? await api.post<AgentTimeline>(path + 'decisions', {
             clientRequestId: next.turn.clientTurnId, actionId: next.replyTo, turn: next.turn,
-          }, { signal })
-        : await api.post<AgentTimeline>(path + 'turns', next.turn, { signal });
+          }, { signal }, 30000)
+        : await api.post<AgentTimeline>(path + 'turns', next.turn, { signal }, 30000);
       signal.throwIfAborted();
       merge(value);
       setPending(null);
       setPrompt('');
       setReplyTo(undefined);
       setProviderAllowed(false);
-      if (!value.events.some(event => event.kind !== 'message')) {
+      if (!value.events.some(event => event.kind !== 'message' && event.kind !== 'step')) {
         setNotice('This turn is still processing. Refresh the session to check for its response.');
       }
     });
   }
 
-  function submit(mode: 'conversation' | 'sections') {
+  function submit(mode: TurnMode) {
+    if (mode === 'conversation' && (!canSend || !prompt.trim())) return;
     const current = port?.readContext();
     const context = current?.context;
     if (context && context.selected.length > 20) {
@@ -130,7 +179,7 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
     }
     const turn: AgentTurn = {
       clientTurnId: crypto.randomUUID(),
-      prompt: mode === 'sections' ? '查询所选梁的截面' : prompt.trim(),
+      prompt: mode === 'conversation' ? prompt.trim() : workflowPrompts[mode],
       context: context ? { ...context, projectId: project, selected: [...context.selected],
         supportedUiActions: [...context.supportedUiActions] } : null,
       localFrames: context?.dirty ? (current?.frames ?? []).map(frame => ({
@@ -177,11 +226,13 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
         }}>New conversation</Button>}
       </div>
       {events.length > 0 && <ol aria-label="Conversation" className="space-y-2">
-        {events.filter(event => event.kind !== 'receipt').map(event => (
+        {events.filter(event => event.kind !== 'receipt' && event.kind !== 'step').map(event => (
           <li key={event.cursor} className="rounded border p-2">
             <p>{event.text}</p>
             {event.attachmentRefs?.length ? <p className="text-xs">{event.attachmentRefs.join(', ')}</p> : null}
             {event.kind === 'error' && <p className="text-xs">{event.errorCode}</p>}
+            <AnswerEvidence event={event} />
+            <AgentCards project={project} event={event} port={port} notify={setNotice} />
             {event.kind === 'ask' && event.actionId && !events.some(item => item.replyTo === event.actionId) &&
               <Button size="sm" variant="ghost" disabled={busy || !!pending}
                 aria-pressed={replyTo === event.actionId} onClick={() => setReplyTo(event.actionId ?? undefined)}>Reply</Button>}
@@ -205,20 +256,35 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
       </ol>}
       <form className="space-y-2" onSubmit={event => { event.preventDefault(); submit('conversation'); }}>
         <label className="block">
-          <span>{replyTo ? 'Reply to clarification' : 'Ask about the selected frames'}</span>
-          <textarea value={prompt} maxLength={1000} rows={2} disabled={busy || !!pending}
+          <span>{replyTo ? 'Reply to clarification' : 'Ask about the structure'}</span>
+          <textarea value={prompt} maxLength={2400} rows={2} disabled={busy || !!pending}
             onChange={event => setPrompt(event.target.value)} className="block w-full rounded border bg-background p-1" />
         </label>
         {pdfPage !== null && <p className="text-xs">PDF page {pdfPage} reference</p>}
-        <label className="flex items-center gap-2 text-xs">
+        {policy?.level === 'L0' && <label className="flex items-center gap-2 text-xs">
           <input type="checkbox" checked={providerAllowed} disabled={busy || !!pending}
             onChange={event => setProviderAllowed(event.target.checked)} />
-          Send this synthetic or de-identified prompt to Gemini
-        </label>
+          Send this de-identified prompt, workspace type, counts and evidence placeholders to Gemini
+        </label>}
+        {policy?.level === 'off' && <p className="text-xs">Gemini is disabled for this project.</p>}
+        {!policy && !policyError && <p className="text-xs">Loading Gemini policy…</p>}
+        {policyError && <Button size="sm" type="button" variant="outline"
+          onClick={() => setPolicyAttempt(value => value + 1)}>Retry loading Gemini policy</Button>}
         {replyTo && <p className="text-xs text-muted-foreground">A reply can include the previously approved question.</p>}
         <div className="flex flex-wrap gap-2">
-          <Button size="sm" type="submit" disabled={busy || !!pending || !prompt.trim() || !providerAllowed}>Send</Button>
+          <Button size="sm" type="submit" disabled={busy || !!pending || !prompt.trim() || !canSend}>Send</Button>
           <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('sections')}>Query sections</Button>
+          {port && <details className="w-full text-sm">
+            <summary>Workflows</summary>
+            <div className="mt-1 flex flex-wrap gap-2">
+              <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('beam')}>Inspect beam</Button>
+              <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('checks')}>Check saved model</Button>
+              <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('footing')}>Review footing reaction</Button>
+              <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('task')}>Review current task</Button>
+              <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('analysis')}>Review analysis settings</Button>
+              <Button size="sm" type="button" variant="outline" disabled={busy || !!pending} onClick={() => submit('restore')}>Review revision restore</Button>
+            </div>
+          </details>}
           {pending && !busy && <>
             <Button size="sm" type="button" onClick={() => void send(pending)}>Recover last request</Button>
             <Button size="sm" type="button" variant="ghost" onClick={() => {

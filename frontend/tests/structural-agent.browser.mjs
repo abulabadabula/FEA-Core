@@ -84,7 +84,7 @@ server = await createServer({
   });
   await page.route('**/*', async route => {
     const url = new URL(route.request().url());
-    if (url.origin === origin && /^\/api\/v1\/projects\/[^/]+\/agent\/sessions(?:\/|$)/.test(url.pathname)) {
+    if (url.origin === origin && /^\/api\/v1\/projects\/[^/]+\/agent\/(?:sessions(?:\/|$)|egress$)/.test(url.pathname)) {
       if (loseResponse && url.pathname.endsWith('/turns') && route.request().method() === 'POST') {
         loseResponse = false;
         assert.equal((await route.fetch()).status(), 200);
@@ -152,8 +152,8 @@ server = await createServer({
 
   const question = '这两根梁用的是什么截面？';
   const ask = async (prompt = question) => {
-    await dock.getByLabel('Ask about the selected frames').fill(prompt);
-    await dock.getByRole('checkbox', { name: 'Send this synthetic or de-identified prompt to Gemini' }).check();
+    await dock.getByLabel('Ask about the structure').fill(prompt);
+    await dock.getByRole('checkbox', { name: /^Send this de-identified prompt/ }).check();
     await dock.getByRole('button', { name: 'Send', exact: true }).click();
   };
   await second.click({ modifiers: ['Control'] });
@@ -166,7 +166,7 @@ server = await createServer({
   await conversation.getByRole('button', { name: 'Locate F2 from conversation' }).click();
   await expectFrame(2);
   await ask('what are their properties?');
-  const spatialProperties = conversation.getByRole('listitem').filter({ hasText: 'Here are the frame section properties.' }).first();
+  const spatialProperties = conversation.getByRole('listitem').filter({ hasText: 'First frame area:' }).first();
   await spatialProperties.getByText('0.06 m²', { exact: true }).waitFor();
   await spatialProperties.getByText('0.0081 m²', { exact: true }).waitFor();
   await dock.getByRole('button', { name: 'Collapse' }).click();
@@ -184,10 +184,14 @@ server = await createServer({
   const viewBox = (await svg.getAttribute('viewBox')).split(' ').map(Number);
   assert.ok(Math.abs(viewBox[0] + viewBox[2] / 2 - (40 - 10 * 50)) < 1e-6);
   await ask('what are their properties?');
-  const planarProperties = conversation.getByRole('listitem').filter({ hasText: 'Here are the frame section properties.' }).nth(1);
+  const planarProperties = conversation.getByRole('listitem').filter({ hasText: 'First frame area:' }).nth(1);
   await planarProperties.getByText('0.00045 m⁴', { exact: true }).last().waitFor();
   assert.equal(await planarProperties.getByText('Iy', { exact: true }).count(), 0);
   console.log('2D and 3D read-only conversations passed through local FastAPI. Recovery reused the original turn after a lost response.');
+  await ask('Calculate an 80 by 120 mm rectangular section');
+  await conversation.getByRole('button', { name: 'Calculate section properties' }).click();
+  await conversation.getByLabel('Calculated section properties').getByText('9,600 mm²', { exact: true }).waitFor();
+  console.log('The Agent calculator card ran the existing section-properties engine in the browser.');
 
   await page.getByRole('button', { name: 'Back to Start', exact: true }).click();
   await locateFirst.click();

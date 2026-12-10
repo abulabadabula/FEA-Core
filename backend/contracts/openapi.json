@@ -24106,6 +24106,184 @@
           }
         }
       }
+    },
+    "/api/v1/projects/{project_id}/agent/egress": {
+      "get": {
+        "tags": [
+          "structural-agent"
+        ],
+        "summary": "Read Agent Egress",
+        "operationId": "read_agent_egress_api_v1_projects__project_id__agent_egress_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentEgressPolicy"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          },
+          "412": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Failed"
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Request Entity Too Large"
+          },
+          "416": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Requested Range Not Satisfiable"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "428": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Precondition Required"
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Too Many Requests"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "501": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Implemented"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Service Unavailable"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -24195,6 +24373,30 @@
             ],
             "title": "Caseid"
           },
+          "resultId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resultid"
+          },
+          "jobId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Jobid"
+          },
           "dirty": {
             "type": "boolean",
             "title": "Dirty"
@@ -24279,7 +24481,8 @@
               "ask",
               "frames",
               "receipt",
-              "error"
+              "error",
+              "step"
             ],
             "title": "Kind"
           },
@@ -24415,6 +24618,88 @@
               }
             ],
             "title": "Status"
+          },
+          "evidence": {
+            "items": {
+              "$ref": "#/components/schemas/AgentEvidence"
+            },
+            "type": "array",
+            "title": "Evidence",
+            "default": []
+          },
+          "assumptions": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Assumptions",
+            "default": []
+          },
+          "missingInputs": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Missinginputs",
+            "default": []
+          },
+          "suggestions": {
+            "items": {
+              "type": "string",
+              "maxLength": 256,
+              "minLength": 1
+            },
+            "type": "array",
+            "maxItems": 5,
+            "title": "Suggestions",
+            "default": []
+          },
+          "step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Step"
+          },
+          "cards": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/CalculatorCard"
+                },
+                {
+                  "$ref": "#/components/schemas/AnalysisCard"
+                },
+                {
+                  "$ref": "#/components/schemas/TaskCard"
+                },
+                {
+                  "$ref": "#/components/schemas/ProposalCard"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "analysis": "#/components/schemas/AnalysisCard",
+                  "calculator": "#/components/schemas/CalculatorCard",
+                  "proposal": "#/components/schemas/ProposalCard",
+                  "task": "#/components/schemas/TaskCard"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Cards",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -24426,6 +24711,67 @@
           "text"
         ],
         "title": "AgentEvent"
+      },
+      "AgentEvidence": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "tool": {
+            "type": "string",
+            "title": "Tool"
+          },
+          "label": {
+            "type": "string",
+            "enum": [
+              "Model data",
+              "Calculated",
+              "Model check",
+              "Code ref"
+            ],
+            "title": "Label"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "revision",
+              "local",
+              "result",
+              "guidance"
+            ],
+            "title": "Source"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "values": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/JsonValue"
+            },
+            "type": "object",
+            "title": "Values"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "tool",
+          "label",
+          "source",
+          "values"
+        ],
+        "title": "AgentEvidence"
       },
       "AgentFrame": {
         "properties": {
@@ -24712,7 +25058,7 @@
           },
           "prompt": {
             "type": "string",
-            "maxLength": 1000,
+            "maxLength": 2400,
             "minLength": 1,
             "title": "Prompt"
           },
@@ -24755,7 +25101,13 @@
             "type": "string",
             "enum": [
               "conversation",
-              "sections"
+              "sections",
+              "beam",
+              "footing",
+              "checks",
+              "task",
+              "analysis",
+              "restore"
             ],
             "title": "Mode",
             "default": "conversation"
@@ -46980,6 +47332,328 @@
         ],
         "title": "VerifiedSpectrumResult",
         "description": "Local verification receipt, not production publication authority."
+      },
+      "AnalysisCard": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "analysis",
+            "title": "Kind",
+            "default": "analysis"
+          },
+          "caseId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 256,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Caseid"
+          },
+          "analysis": {
+            "type": "string",
+            "enum": [
+              "linear_static",
+              "modal"
+            ],
+            "title": "Analysis",
+            "default": "linear_static"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AnalysisCard"
+      },
+      "CalculatorCard": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "calculator",
+            "title": "Kind",
+            "default": "calculator"
+          },
+          "toolId": {
+            "type": "string",
+            "enum": [
+              "section-properties",
+              "beam-fea",
+              "fin-plate-connection",
+              "beam-splice-connection",
+              "portal-frame",
+              "seismic-distribution",
+              "plywood-shear-wall",
+              "timber-screw-connection",
+              "concrete-beam",
+              "concrete-column",
+              "differential-settlement",
+              "raft-slab",
+              "nzs1170-loads",
+              "timber-beam",
+              "pad-footing"
+            ],
+            "title": "Toolid"
+          },
+          "reaction": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupportReaction"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sectionInput": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/RectangularSectionInput"
+                  },
+                  {
+                    "$ref": "#/components/schemas/CircularSectionInput"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "shape",
+                  "mapping": {
+                    "circle": "#/components/schemas/CircularSectionInput",
+                    "rectangle": "#/components/schemas/RectangularSectionInput"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectioninput"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "toolId"
+        ],
+        "title": "CalculatorCard"
+      },
+      "ProposalCard": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "proposal",
+            "title": "Kind",
+            "default": "proposal"
+          },
+          "modelId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Modelid"
+          },
+          "branchId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Branchid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revisionid"
+          },
+          "etag": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Etag"
+          },
+          "sourceProfile": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Sourceprofile"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "modelId",
+          "branchId",
+          "revisionId",
+          "etag",
+          "sourceProfile"
+        ],
+        "title": "ProposalCard"
+      },
+      "SupportReaction": {
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Resultid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revisionid"
+          },
+          "caseId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Caseid"
+          },
+          "nodeId": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Nodeid"
+          },
+          "component": {
+            "type": "string",
+            "enum": [
+              "FY",
+              "FZ"
+            ],
+            "title": "Component"
+          },
+          "forceN": {
+            "type": "number",
+            "title": "Forcen"
+          },
+          "quality": {
+            "type": "string",
+            "enum": [
+              "passed",
+              "warning"
+            ],
+            "title": "Quality"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "resultId",
+          "revisionId",
+          "caseId",
+          "nodeId",
+          "component",
+          "forceN",
+          "quality"
+        ],
+        "title": "SupportReaction"
+      },
+      "TaskCard": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "task",
+            "title": "Kind",
+            "default": "task"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Jobid"
+          },
+          "revisionId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Revisionid"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "queued",
+              "running",
+              "retry_wait",
+              "cancel_requested",
+              "cancelled",
+              "failed",
+              "succeeded"
+            ],
+            "title": "State"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "jobId",
+          "revisionId",
+          "state"
+        ],
+        "title": "TaskCard"
+      },
+      "AgentEgressPolicy": {
+        "properties": {
+          "level": {
+            "type": "string",
+            "enum": [
+              "off",
+              "L0"
+            ],
+            "title": "Level"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "level"
+        ],
+        "title": "AgentEgressPolicy"
+      },
+      "CircularSectionInput": {
+        "properties": {
+          "shape": {
+            "type": "string",
+            "const": "circle",
+            "title": "Shape"
+          },
+          "diameterMm": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Diametermm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shape",
+          "diameterMm"
+        ],
+        "title": "CircularSectionInput"
+      },
+      "RectangularSectionInput": {
+        "properties": {
+          "shape": {
+            "type": "string",
+            "const": "rectangle",
+            "title": "Shape"
+          },
+          "widthMm": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Widthmm"
+          },
+          "depthMm": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "exclusiveMinimum": 0.0,
+            "title": "Depthmm"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "shape",
+          "widthMm",
+          "depthMm"
+        ],
+        "title": "RectangularSectionInput"
       }
     },
     "securitySchemes": {

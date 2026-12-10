@@ -218,6 +218,7 @@ def create_app(
         local_agent or (hosted_agent and owned_engine is not None and config.gemini_api_key)
     ):
         from fea_backend.application.agent.gemini import Gemini
+        from fea_backend.application.agent.provider import RoutingProvider
         from fea_backend.application.agent.service import StructuralAgent
         from fea_backend.application.agent.store import AgentJournal
 
@@ -233,7 +234,9 @@ def create_app(
             config.gemini_model,
         )
         app.state.agent = StructuralAgent(
-            authorization, model_service, journal, gemini.classify, hosted=hosted_agent,
+            authorization, model_service, journal, RoutingProvider(gemini), hosted=hosted_agent,
+            results=result_queries, jobs=job_service,
+            project_egress=config.agent_project_egress,
         )
     app.state.proposals = ProposalService(model_service) if model_service is not None else None
     app.state.meshing = (

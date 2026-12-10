@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from fea_backend.api.dependencies.security import current_identity
 from fea_backend.application.agent.contracts import (
     AgentDecision,
+    AgentEgressPolicy,
     AgentReceipt,
     AgentSession,
     AgentSessionCreate,
@@ -37,6 +38,11 @@ def service(request: Request, response: Response) -> StructuralAgent:
 Agent = Annotated[StructuralAgent, Depends(service)]
 
 
+@router.get("/egress")
+def read_agent_egress(project_id: UUID, identity: Identity, agent: Agent) -> AgentEgressPolicy:
+    return agent.egress(identity, project_id)
+
+
 @router.post("/sessions", status_code=201)
 def create_agent_session(
     project_id: UUID, body: AgentSessionCreate, identity: Identity, agent: Agent
@@ -55,7 +61,7 @@ def list_agent_sessions(
 def read_agent_session(
     project_id: UUID, session_id: UUID, identity: Identity, agent: Agent, after: Cursor = 0
 ) -> AgentTimeline:
-    return agent.journal.timeline(agent.scope(identity, project_id), session_id, after)
+    return agent.timeline(identity, project_id, session_id, after)
 
 
 @router.post("/sessions/{session_id}/turns")

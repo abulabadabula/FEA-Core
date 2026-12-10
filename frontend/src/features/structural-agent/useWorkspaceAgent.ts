@@ -34,11 +34,25 @@ export function useWorkspaceAgent({
 
   const post = analysis.postprocessing;
   useLayoutEffect(() => {
+    const staticResult = analysis.overview?.revision_id === revisionId ? analysis.overview : null;
+    const modalResult = analysis.modalOverview?.revision_id === revisionId ? analysis.modalOverview : null;
+    const resultId = modalResult && analysis.modalViewer.geometry?.resultId === modalResult.result_id
+      ? modalResult.result_id
+      : staticResult?.result_id ?? modalResult?.result_id;
+    const currentStatic = post && staticResult?.result_id === resultId ? staticResult : null;
+    const { settings, probe } = analysis.viewer;
+    const resultEntity = currentStatic ? probe?.entity_id || settings.entity : '';
+    const targets = resultEntity
+      ? (/^[a-z][a-z-]*:[A-Za-z0-9_.:-]{1,100}$/.test(resultEntity) ? [resultEntity] : [])
+      : [...selected];
     const context: WorkspaceAgentContext = {
       projectId: route?.projectId ?? null,
       workspace, viewInstance, modelId, branchId, revisionId, editGeneration: editGeneration.current,
-      selected: [...selected],
-      caseId: post ? analysis.viewer.scene?.settings.caseId ?? null : null,
+      selected: targets,
+      caseId: currentStatic?.summary.case_ids.includes(settings.caseId) ? settings.caseId
+        : (currentStatic?.summary.case_ids.length === 1 ? currentStatic.summary.case_ids[0] : null),
+      resultId: post ? resultId ?? null : null,
+      jobId: analysis.job && analysis.job.revision_id === revisionId ? analysis.job.job_id : null,
       dirty: !revisionId || analysis.dirty,
       stage: post ? 'postprocessing' : 'preprocessing',
       supportedUiActions: post ? [] : ['focus'],
@@ -49,6 +63,10 @@ export function useWorkspaceAgent({
         !reference.dirty && !context.dirty && !!revisionId && reference.revisionId === revisionId &&
           reference.modelId === modelId && reference.branchId === branchId
       );
+    const sameSavedHead = (reference: WorkspaceAgentContext) =>
+      !context.dirty && !reference.dirty && !!revisionId && context.projectId === reference.projectId &&
+      workspace === reference.workspace && revisionId === reference.revisionId &&
+      modelId === reference.modelId && branchId === reference.branchId;
     latest.current = {
       readContext() {
         const frames: FrameReference[] = [];
@@ -67,6 +85,29 @@ export function useWorkspaceAgent({
         if (post) return report({ status: 'unsupported', message: 'Switch to Preprocessing to locate this frame.' });
         report(focusFrame(ref));
       },
+      openAnalysis(reference, card, notify) {
+        if (!sameSavedHead(reference) || analysis.busy || analysis.modelLock.unresolved) {
+          notify('Open the referenced saved model when its workspace is ready.');
+          return;
+        }
+        if (revisionId) analysis.openAgentReview(revisionId, card);
+      },
+      openTaskResults(reference, card, notify) {
+        if (!sameSavedHead(reference) || card.revisionId !== revisionId ||
+            analysis.busy || analysis.modelLock.unresolved) {
+          notify('Open the referenced revision and resolve pending analysis work first.');
+          return;
+        }
+        if (card.state !== 'succeeded') {
+          notify('Refresh the task after it completes to open its results.');
+          return;
+        }
+        void analysis.selectJob(card.jobId, true);
+      },
+      canRestore(reference, etag) {
+        return sameSavedHead(reference) && !post && !analysis.busy && !analysis.modelLock.locked &&
+          !analysis.modelLock.checking && analysis.session.binding?.etag === etag;
+      },
     };
   });
 
@@ -84,6 +125,15 @@ export function useWorkspaceAgent({
         navigate(() => latest.current?.focus(reference, ref, report),
           () => report({ status: 'dismissed', message: 'Location cancelled.' }));
       },
+      openAnalysis: (reference, card, notify) => navigate(
+        () => latest.current?.openAnalysis?.(reference, card, notify),
+        () => notify('Analysis review cancelled.'),
+      ),
+      openTaskResults: (reference, card, notify) => navigate(
+        () => latest.current?.openTaskResults?.(reference, card, notify),
+        () => notify('Opening task results was cancelled.'),
+      ),
+      canRestore: (reference, etag) => latest.current?.canRestore?.(reference, etag) ?? false,
     });
     return () => { latest.current = null; register(null); };
   }, [navigate, register, viewInstance]);

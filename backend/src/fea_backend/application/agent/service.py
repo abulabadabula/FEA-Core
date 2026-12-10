@@ -4,21 +4,26 @@ from typing import Literal
 from uuid import UUID, uuid4
 
 from fea_backend.application.agent.contracts import (
-    AgentAsk,
     AgentContext,
     AgentDecision,
+    AgentEgressPolicy,
     AgentEvent,
     AgentFrame,
-    AgentIntent,
     AgentReceipt,
     AgentSectionProperties,
     AgentTimeline,
-    AgentTool,
     AgentToolArgs,
     AgentTurn,
+    EgressLevel,
 )
+from fea_backend.application.agent.orchestrator import run
+from fea_backend.application.agent.playbooks import PLAYBOOKS, execute
+from fea_backend.application.agent.provider import LLMProvider
 from fea_backend.application.agent.store import AgentJournal
+from fea_backend.application.agent.tools import TOOLS, FrameObservation, Workspace
+from fea_backend.application.jobs.service import JobService
 from fea_backend.application.models.service import ModelService
+from fea_backend.application.result_queries.service import ResultQueries
 from fea_backend.application.security.service import AuthorizationService
 from fea_backend.domain.contracts import ProjectScope
 from fea_backend.domain.models import Frame2DSection, Frame3DSection
@@ -33,19 +38,29 @@ class StructuralAgent:
         authorization: AuthorizationService,
         models: ModelService,
         journal: AgentJournal,
-        classify: Callable[[str, str, int, int], AgentIntent],
+        provider: LLMProvider,
         *,
         hosted: bool = False,
+        results: ResultQueries | None = None,
+        jobs: JobService | None = None,
+        project_egress: dict[UUID, EgressLevel] | None = None,
     ) -> None:
         self.authorization = authorization
         self.models = models
         self.journal = journal
-        self.classify = classify
+        self.provider = provider
+        self.results = results
+        self.jobs = jobs
+        self.project_egress = dict(project_egress or {})
         self.hosted = hosted
 
     def scope(self, identity: AuthenticatedIdentity, project: UUID) -> ProjectScope:
         action = "project:manage" if self.hosted else "model:read"
         return self.authorization.require(identity, project, action)[1]
+
+    def egress(self, identity: AuthenticatedIdentity, project: UUID) -> AgentEgressPolicy:
+        self.scope(identity, project)
+        return AgentEgressPolicy(level=self.project_egress.get(project, "L0"))
 
     def send(
         self,
@@ -57,13 +72,17 @@ class StructuralAgent:
     ) -> AgentTimeline:
         scope = self.scope(identity, project)
         context = turn.context
-        prior_prompt = None
+        policy = self.egress(identity, project)
+        original = None
         if context and context.projectId != project:
             raise BackendError(
                 "RESOURCE_NOT_FOUND", "Agent workspace is unavailable in this project"
             )
         if self.hosted and len(turn.model_dump_json().encode()) > 8192:
-            raise BackendError("AGENT_TURN_TOO_LARGE", "Select fewer objects for this Agent turn")
+            raise BackendError(
+                "AGENT_TURN_TOO_LARGE",
+                "Shorten the question or select fewer objects for this turn.",
+            )
         with self.journal.transaction(scope, write=True) as db:
             self.journal.require(db, scope, session)
             self.journal.lock(db, session)
@@ -79,8 +98,6 @@ class StructuralAgent:
                 if decision:
                     question = self.journal.action(db, session, decision.actionId, "ask")
                     original = self.journal.message(db, session, question.turnId)
-                    if original.providerAllowed:
-                        prior_prompt = original.text
                     if self.journal.has_reply(db, session, decision.actionId):
                         raise BackendError(
                             "IDEMPOTENCY_CONFLICT", "This Agent question was already answered"
@@ -94,15 +111,27 @@ class StructuralAgent:
                         kind="message",
                         text=turn.prompt,
                         replyTo=decision.actionId if decision else None,
-                        providerAllowed=turn.providerAllowed,
+                        providerAllowed=turn.mode == "conversation"
+                        and policy.level == "L0"
+                        and turn.providerAllowed,
                         attachmentRefs=turn.attachmentRefs,
                     ),
                 )
         if new:
+
+            def persist(event: AgentEvent) -> None:
+                current = self.scope(identity, project)
+                if len(event.model_dump_json().encode()) > 30_000:
+                    raise BackendError(
+                        "AGENT_TURN_TOO_LARGE", "The Agent response exceeded the journal limit."
+                    )
+                with self.journal.transaction(current, write=True) as db:
+                    self.journal.require(db, current, session)
+                    self.journal.append(db, session, event)
+
             try:
-                result = self.resolve(
-                    identity, project, turn, prior_prompt=prior_prompt, previous=previous
-                )
+                result = self.resolve(identity, project, turn, original, previous, persist)
+                persist(result)
             except BackendError as exc:
                 result = AgentEvent(
                     cursor=0,
@@ -111,20 +140,58 @@ class StructuralAgent:
                     text=exc.message,
                     errorCode=exc.code,
                 )
-            scope = self.scope(identity, project)
-            with self.journal.transaction(scope, write=True) as db:
-                self.journal.require(db, scope, session)
-                self.journal.append(db, session, result)
-        return self.journal.timeline(scope, session, 0, turn=turn.clientTurnId)
+                persist(result)
+        return self.timeline(identity, project, session, 0, turn=turn.clientTurnId)
+
+    def timeline(
+        self,
+        identity: AuthenticatedIdentity,
+        project: UUID,
+        session: UUID,
+        after: int,
+        *,
+        turn: UUID | None = None,
+    ) -> AgentTimeline:
+        timeline = self.journal.timeline(self.scope(identity, project), session, after, turn=turn)
+        restricted = {
+            event.cursor
+            for event in timeline.events
+            if any(item.source == "result" for item in event.evidence)
+            or any(
+                card.kind == "task" or (card.kind == "calculator" and card.reaction is not None)
+                for card in event.cards
+            )
+        }
+        if not restricted:
+            return timeline
+        try:
+            self.authorization.require(identity, project, "results:read")
+        except BackendError as exc:
+            if exc.code != "ACTION_FORBIDDEN":
+                raise
+            events = tuple(
+                AgentEvent(
+                    cursor=event.cursor,
+                    turnId=event.turnId,
+                    kind="step" if event.kind == "step" else "error",
+                    text="Result evidence is unavailable with the current permissions.",
+                    errorCode="ACTION_FORBIDDEN",
+                )
+                if event.cursor in restricted
+                else event
+                for event in timeline.events
+            )
+            return timeline.model_copy(update={"events": events})
+        return timeline
 
     def resolve(
         self,
         identity: AuthenticatedIdentity,
         project: UUID,
         turn: AgentTurn,
-        *,
-        prior_prompt: str | None = None,
-        previous: AgentEvent | None = None,
+        original: AgentEvent | None,
+        previous: AgentEvent | None,
+        persist: Callable[[AgentEvent], None],
     ) -> AgentEvent:
         context = turn.context
         revision = None
@@ -144,67 +211,48 @@ class StructuralAgent:
             if context
             else []
         )
-        if not context or context.workspace == "pdf" or context.stage != "preprocessing":
-            intent: AgentIntent = AgentAsk(
-                kind="ask", text="请打开 2D 或 3D FEA 的前处理工作区，再选择要查看的梁。"
-            )
-        elif not targets and (turn.mode == "sections" or not previous):
-            intent = AgentAsk(kind="ask", text="请在结构树或画布选择要查询的梁，再回复。")
-        elif turn.mode == "sections":
-            intent = AgentTool(kind="call_tool", name="query_frame_sections", args=AgentToolArgs())
-        elif not turn.providerAllowed:
-            raise BackendError(
-                "GEMINI_CONTEXT_REQUIRED",
-                "Confirm synthetic or de-identified text, or use Query sections",
-            )
-        else:
-            prompt = (
-                f"原问题：{prior_prompt}\n用户澄清：{turn.prompt}" if prior_prompt else turn.prompt
-            )
-            intent = self.classify(
-                prompt,
-                context.workspace,
-                len(targets),
-                len(previous.frames) if previous else 0,
-            )
+        previous_valid = (
+            previous
+            if context
+            and previous
+            and previous.context
+            and self.same_model(context, previous.context)
+            else None
+        )
 
-        if isinstance(intent, AgentTool):
-            assert context is not None
-            if intent.args.scope == "previous":
-                if (
-                    not previous
-                    or not previous.context
-                    or not self.same_model(context, previous.context)
-                ):
-                    return AgentEvent(
-                        cursor=0,
-                        turnId=turn.clientTurnId,
-                        kind="ask",
-                        actionId=uuid4(),
-                        text="The previous model state has changed. Select the frames again.",
-                    )
-                targets = [frame.id for frame in previous.frames]
-            if not targets:
-                return AgentEvent(
-                    cursor=0,
-                    turnId=turn.clientTurnId,
-                    kind="ask",
-                    actionId=uuid4(),
-                    text="Select the frames you want to inspect.",
-                )
-            requested = intent.args.targets
-            if any(index > len(targets) for index in requested):
+        def read_frames(args: AgentToolArgs, properties: bool) -> FrameObservation:
+            if not context or context.workspace == "pdf" or context.stage != "preprocessing":
                 raise BackendError(
-                    "GEMINI_OUTPUT_INVALID", "Gemini referenced a frame outside the selection"
+                    "AGENT_SELECTION_REQUIRED",
+                    "Open the preprocessing workspace to inspect frames.",
+                )
+            if args.scope == "previous" and previous_valid is None:
+                raise BackendError(
+                    "AGENT_SELECTION_REQUIRED",
+                    "The previous model state changed. Select the frames again.",
+                )
+            candidates = (
+                [frame.id for frame in previous_valid.frames]
+                if args.scope == "previous" and previous_valid
+                else targets
+            )
+            if not candidates:
+                raise BackendError(
+                    "AGENT_SELECTION_REQUIRED", "Select the frames you want to inspect."
+                )
+            if any(index > len(candidates) for index in args.targets):
+                raise BackendError(
+                    "AGENT_TOOL_INPUT_INVALID", "Frame index is outside the selection."
                 )
             chosen = (
-                [targets[index - 1] for index in dict.fromkeys(requested)] if requested else targets
+                [candidates[index - 1] for index in dict.fromkeys(args.targets)]
+                if args.targets
+                else candidates
             )
-            self.scope(identity, project)
             source: Literal["local", "revision"]
             if context.dirty:
                 prior_frames = (
-                    previous.frames if previous and intent.args.scope == "previous" else ()
+                    previous_valid.frames if previous_valid and args.scope == "previous" else ()
                 )
                 available = {frame.id: frame for frame in (*prior_frames, *turn.localFrames)}
                 frames = tuple(available[ref] for ref in chosen if ref in available)
@@ -212,49 +260,99 @@ class StructuralAgent:
             else:
                 if revision is None:
                     raise BackendError(
-                        "PRECONDITION_FAILED", "A saved workspace must supply its revision"
+                        "PRECONDITION_FAILED", "A saved workspace must supply its revision."
                     )
                 frames = self.saved_frames(revision, chosen)
                 source = "revision"
-            missing = [ref for ref in chosen if ref not in {frame.id for frame in frames}]
-            show_properties = intent.name == "query_frame_section_properties"
-            chinese = any("一" <= char <= "鿿" for char in turn.prompt)
-            messages = {
-                "query_frame_sections": (
-                    "梁的截面如下。",
-                    "Here are the frame section assignments.",
-                ),
-                "query_frame_section_properties": (
-                    "梁的截面属性如下。",
-                    "Here are the frame section properties.",
-                ),
-                "locate_frames": (
-                    "点击 Locate 在当前画布定位。",
-                    "Select Locate to focus a frame.",
-                ),
-            }
-            message = messages[intent.name][0 if chinese else 1]
-            if missing:
-                message += (" 缺少引用：" if chinese else " Missing references: ") + ", ".join(
-                    missing
+            found = {frame.id for frame in frames}
+            counts = {"frame_count": len(frames), "missing_count": len(chosen) - len(found)}
+            fields = {"id", "name", "sectionId", "sectionName"}
+            if properties:
+                fields.add("properties")
+            return FrameObservation(
+                source=source,
+                reference=context.revisionId if source == "revision" else None,
+                counts=counts,
+                values={
+                    **counts,
+                    "frames": [
+                        frame.model_dump(mode="json", include=fields, exclude_none=True)
+                        for frame in frames[:6]
+                    ],
+                    "missing": [ref for ref in chosen if ref not in found],
+                },
+                frames=frames,
+                show_properties=properties,
+            )
+
+        def authorize(permission: str | None) -> None:
+            self.scope(identity, project)
+            if permission and (self.hosted or permission != "model:read"):
+                self.authorization.require(identity, project, permission)
+
+        if turn.mode == "sections":
+            authorize("model:read")
+            try:
+                observation = read_frames(AgentToolArgs(), False)
+            except BackendError as exc:
+                if exc.code != "AGENT_SELECTION_REQUIRED":
+                    raise
+                return AgentEvent(
+                    cursor=0,
+                    turnId=turn.clientTurnId,
+                    kind="ask",
+                    text=exc.message,
+                    actionId=uuid4(),
                 )
+            missing = observation.values["missing"]
+            assert isinstance(missing, list)
+            missing_refs = ", ".join(str(ref) for ref in missing)
+            text = "Frame section assignments"
+            if missing_refs:
+                text += f" · Missing references: {missing_refs}"
             return AgentEvent(
                 cursor=0,
                 turnId=turn.clientTurnId,
                 kind="frames",
-                text=message,
+                text=text,
                 actionId=uuid4(),
-                frames=frames,
-                source=source,
-                showProperties=show_properties,
                 context=context,
+                frames=observation.frames,
+                source="local" if observation.source == "local" else "revision",
             )
-        return AgentEvent(
-            cursor=0,
-            turnId=turn.clientTurnId,
-            kind=intent.kind,
-            text=intent.text,
-            actionId=uuid4() if isinstance(intent, AgentAsk) else None,
+
+        workspace = Workspace(
+            identity,
+            project,
+            context,
+            revision,
+            self.results,
+            read_frames,
+            self.models,
+            self.jobs,
+        )
+        if turn.mode in PLAYBOOKS:
+            return execute(workspace, turn, authorize, persist)
+        tools = {
+            name: tool
+            for name, tool in TOOLS.items()
+            if (
+                self.jobs is not None
+                if name == "inspect_analysis_task"
+                else tool.permission != "results:read" or self.results is not None
+            )
+        }
+        return run(
+            self.provider,
+            workspace,
+            tools,
+            turn,
+            original,
+            len(targets),
+            len(previous_valid.frames) if previous_valid else 0,
+            authorize,
+            persist,
+            self.egress(identity, project),
         )
 
     @staticmethod

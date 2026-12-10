@@ -132,6 +132,9 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   const [watchEpoch, setWatchEpoch] = useState(0);
   const { dialog, open, openAnalysis, openTasks, openResults: showResults, postprocessing, exitResults, setOpen } = useAnalysisDialog(!!session.submissionKey);
   const [requestedKind, setRequestedKind] = useState<'modal' | null>(null);
+  const [agentReview, setAgentReview] = useState<{
+    revisionId: string; card: import('@/lib/backend/contracts').AnalysisCard;
+  } | null>(null);
   const caseResults = useStaticCaseResults(api, project, analysisScope, identityReady ? jobRevision : null, identityReady ? job : null, identityReady ? overview ?? modalOverview : null, identityReady ? manifest : null, postprocessing && identityReady, profile === 'cloud');
   const modalViewer = useModalViewer(api, project, analysisScope, session.jobId, modalOverview, jobRevision, dialog?.view === 'results', caseResults.modalPool);
   const modalMass = useModalMass(api, project, key, session.jobId, modalOverview, source, modalViewer.hide);
@@ -799,8 +802,12 @@ export function useFEAAnalysis(dimension: 2 | 3, source: string, sourceProfile: 
   }, [api, dimension, dialog, freeBudget, identityReady, profile, project]);
 
   const openBatchAnalysis = useCallback((step?: AnalysisStep) => openAnalysis(step ?? (batch.batch ? 'submit' : undefined)), [openAnalysis, batch.batch?.id]);
+  const openAgentReview = (revisionId: string, card: import('@/lib/backend/contracts').AnalysisCard) => {
+    setAgentReview({ revisionId, card });
+    openAnalysis('configure');
+  };
   return { batch, resultData, profile, freeBudget, refreshFreeBudget, redeliver, directHistory, materialStatic, axial, pdelta, modalHistory, open, setOpen, dialog, openAnalysis: openBatchAnalysis, openTasks, openResults, postprocessing, exitResults, requestedKind, setRequestedKind, openModalInputs: () => { setRequestedKind('modal'); openAnalysis('configure'); }, modalMass, spectrum, session, revision, plan, job, signal, jobRevision, overview, modalOverview, modalPage, manifest, slice, history, busy: busy || batch.active || modelLock.busy || runActive, error, issues, capabilities, reviewChoice, viewer, modalViewer, loadModalView: (modeId: string) => { spectrum.hideMap(); setModalPage(null); viewer.hide(); return modalViewer.load(modeId); }, meshPreview, publishedMesh, previewMesh, approveMesh,
-    modelLock, runAnalysis, runActive, runStage, analysisLog:logState.scope===analysisScope?logState.entries:[], inputKey:source, caseResults, selectCaseResult: (jobId: string, caseId: string) => {
+    agentReview, setAgentReview, openAgentReview, modelLock, runAnalysis, runActive, runStage, analysisLog:logState.scope===analysisScope?logState.entries:[], inputKey:source, caseResults, selectCaseResult: (jobId: string, caseId: string) => {
       const cached = caseResults.cached(jobId);
       if (!cached || !('summary' in cached.overview) || !cached.overview.summary.case_ids.includes(caseId)) { report(new APIError('RESULT_CASE_NOT_CACHED')); return; }
       setCaseSelection({ jobId, caseId }); void selectJob(jobId, true);

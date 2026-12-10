@@ -73,7 +73,7 @@ function AgentDock({ expanded, port, toggle }: {
           </div>
         )}
         <div role="status" className="text-xs text-muted-foreground">{receipt?.message}</div>
-        {route?.projectId && <AgentConversation project={route.projectId} port={port} />}
+        {route?.projectId && <AgentConversation key={route.projectId} project={route.projectId} port={port} />}
       </div>
     </section>
   );

@@ -138,9 +138,9 @@ export class FEAApi {
       return await readJSON(response) as T;
     } finally { clearTimeout(timer); options.signal?.removeEventListener('abort', aborted); }
   }
-  post<T>(path: string, body: unknown, options: RequestInit = {}): Promise<T> {
+  post<T>(path: string, body: unknown, options: RequestInit = {}, timeoutMs?: number): Promise<T> {
     const headers = new Headers(options.headers); headers.set('Content-Type', 'application/json');
-    return this.json<T>(path, { ...options, method: 'POST', headers, body: JSON.stringify(body) });
+    return this.json<T>(path, { ...options, method: 'POST', headers, body: JSON.stringify(body) }, timeoutMs);
   }
   async identity(): Promise<Pick<AuthenticatedIdentity, 'principal_id' | 'kind' | 'expires_at'>> {
     const value = await this.json<Pick<AuthenticatedIdentity, 'principal_id' | 'kind' | 'expires_at'>>('/api/v1/auth/me');

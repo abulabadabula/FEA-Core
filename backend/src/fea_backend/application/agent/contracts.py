@@ -1,14 +1,103 @@
-from typing import Annotated, Literal, Self, cast
+from typing import Annotated, Literal, Self
 from uuid import UUID
 
-from pydantic import Field, TypeAdapter, model_validator
+from pydantic import Field, JsonValue, model_validator
 
-from fea_backend.domain.models import Contract
+from fea_backend.domain.jobs import JobState
+from fea_backend.domain.models import Contract, Scalar
 
 ShortText = Annotated[str, Field(min_length=1, max_length=256)]
-Prompt = Annotated[str, Field(min_length=1, max_length=1000)]
+Prompt = Annotated[str, Field(min_length=1, max_length=2400)]
 ObjectRef = Annotated[str, Field(pattern=r"^[a-z][a-z-]*:[A-Za-z0-9_.:-]{1,100}$")]
 FrameRef = Annotated[str, Field(pattern=r"^frame:[0-9]{1,16}$")]
+Notes = Annotated[tuple[ShortText, ...], Field(max_length=5)]
+EgressLevel = Literal["off", "L0"]
+
+
+class AgentEgressPolicy(Contract):
+    level: EgressLevel
+
+
+CalculatorId = Literal[
+    "section-properties",
+    "beam-fea",
+    "fin-plate-connection",
+    "beam-splice-connection",
+    "portal-frame",
+    "seismic-distribution",
+    "plywood-shear-wall",
+    "timber-screw-connection",
+    "concrete-beam",
+    "concrete-column",
+    "differential-settlement",
+    "raft-slab",
+    "nzs1170-loads",
+    "timber-beam",
+    "pad-footing",
+]
+
+
+class SupportReaction(Contract):
+    resultId: UUID
+    revisionId: UUID
+    caseId: ShortText
+    nodeId: ShortText
+    component: Literal["FY", "FZ"]
+    forceN: Scalar
+    quality: Literal["passed", "warning"]
+
+
+DimensionMM = Annotated[float, Field(strict=True, gt=0, le=1_000_000)]
+
+
+class RectangularSectionInput(Contract):
+    shape: Literal["rectangle"]
+    widthMm: DimensionMM
+    depthMm: DimensionMM
+
+
+class CircularSectionInput(Contract):
+    shape: Literal["circle"]
+    diameterMm: DimensionMM
+
+
+SectionCalculatorInput = Annotated[
+    RectangularSectionInput | CircularSectionInput, Field(discriminator="shape")
+]
+
+
+class CalculatorCard(Contract):
+    kind: Literal["calculator"] = "calculator"
+    toolId: CalculatorId
+    reaction: SupportReaction | None = None
+    sectionInput: SectionCalculatorInput | None = None
+
+
+class AnalysisCard(Contract):
+    kind: Literal["analysis"] = "analysis"
+    caseId: ShortText | None = None
+    analysis: Literal["linear_static", "modal"] = "linear_static"
+
+
+class TaskCard(Contract):
+    kind: Literal["task"] = "task"
+    jobId: UUID
+    revisionId: UUID
+    state: JobState
+
+
+class ProposalCard(Contract):
+    kind: Literal["proposal"] = "proposal"
+    modelId: UUID
+    branchId: UUID
+    revisionId: UUID
+    etag: ShortText
+    sourceProfile: ShortText
+
+
+AgentCard = Annotated[
+    CalculatorCard | AnalysisCard | TaskCard | ProposalCard, Field(discriminator="kind")
+]
 
 
 class AgentContext(Contract):
@@ -21,6 +110,8 @@ class AgentContext(Contract):
     editGeneration: Annotated[int, Field(ge=0)]
     selected: Annotated[tuple[ObjectRef, ...], Field(max_length=20)]
     caseId: ShortText | None
+    resultId: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
+    jobId: UUID | None = Field(default=None, exclude_if=lambda v: v is None)
     dirty: bool
     stage: Literal["preprocessing", "postprocessing"]
     supportedUiActions: Annotated[tuple[Literal["focus"], ...], Field(max_length=1)]
@@ -76,7 +167,9 @@ class AgentTurn(Contract):
     localFrames: Annotated[tuple[AgentFrame, ...], Field(max_length=20)] = ()
     attachmentRefs: Annotated[tuple[ShortText, ...], Field(max_length=8)] = ()
     providerAllowed: bool = False
-    mode: Literal["conversation", "sections"] = "conversation"
+    mode: Literal[
+        "conversation", "sections", "beam", "footing", "checks", "task", "analysis", "restore"
+    ] = "conversation"
 
 
 class AgentDecision(Contract):
@@ -95,10 +188,19 @@ class AgentReceipt(Contract):
     status: FocusStatus
 
 
+class AgentEvidence(Contract):
+    id: str
+    tool: str
+    label: Literal["Model data", "Calculated", "Model check", "Code ref"]
+    source: Literal["revision", "local", "result", "guidance"]
+    reference: UUID | None = None
+    values: dict[str, JsonValue]
+
+
 class AgentEvent(Contract):
     cursor: int
     turnId: UUID
-    kind: Literal["message", "answer", "ask", "frames", "receipt", "error"]
+    kind: Literal["message", "answer", "ask", "frames", "receipt", "error", "step"]
     text: str
     actionId: UUID | None = None
     replyTo: UUID | None = None
@@ -112,6 +214,12 @@ class AgentEvent(Contract):
     errorCode: str | None = None
     targetId: FrameRef | None = None
     status: FocusStatus | None = None
+    evidence: tuple[AgentEvidence, ...] = Field(default=(), exclude_if=lambda v: not v)
+    assumptions: Notes = Field(default=(), exclude_if=lambda v: not v)
+    missingInputs: Notes = Field(default=(), exclude_if=lambda v: not v)
+    suggestions: Notes = Field(default=(), exclude_if=lambda v: not v)
+    step: int | None = Field(default=None, exclude_if=lambda v: v is None)
+    cards: tuple[AgentCard, ...] = Field(default=(), exclude_if=lambda v: not v)
 
 
 class AgentTimeline(Contract):
@@ -122,13 +230,12 @@ class AgentTimeline(Contract):
 
 
 class AgentAnswer(Contract):
-    kind: Literal["answer"]
-    text: Prompt
-
-
-class AgentAsk(Contract):
-    kind: Literal["ask"]
-    text: Prompt
+    kind: Literal["answer", "ask"]
+    answer: Prompt
+    evidence: Annotated[tuple[ShortText, ...], Field(max_length=5)] = ()
+    assumptions: Notes = ()
+    missing_inputs: Notes = ()
+    suggestions: Notes = ()
 
 
 class AgentToolArgs(Contract):
@@ -140,9 +247,5 @@ class AgentToolArgs(Contract):
 
 class AgentTool(Contract):
     kind: Literal["call_tool"]
-    name: Literal["query_frame_sections", "query_frame_section_properties", "locate_frames"]
-    args: AgentToolArgs
-
-
-AgentIntent = Annotated[AgentAnswer | AgentAsk | AgentTool, Field(discriminator="kind")]
-INTENT: TypeAdapter[AgentIntent] = TypeAdapter(cast(type[AgentIntent], AgentIntent))
+    name: ShortText
+    args: dict[str, JsonValue]

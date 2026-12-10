@@ -7,22 +7,25 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
-
 from fea_backend.api.app import create_app
 from fea_backend.api.dependencies.security import current_identity
 from fea_backend.application.agent import gemini
-from fea_backend.application.agent.contracts import AgentTool, AgentToolArgs
+from fea_backend.application.agent.contracts import AgentContext, AgentTurn
+from fea_backend.application.agent.orchestrator import MAX_STEPS, run
+from fea_backend.application.agent.provider import response_schema
 from fea_backend.application.agent.service import StructuralAgent
+from fea_backend.application.agent.tools import TOOLS, Workspace
 from fea_backend.config import Settings
 from fea_backend.domain.contracts import ProjectScope
+from fea_backend.domain.execution import PublishedResult
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.domain.publication import RevisionDetail, RevisionMetadata
+from fea_backend.domain.results import ResultSummary
 from fea_backend.domain.security import AuthenticatedIdentity
 from fea_backend.errors import BackendError
 
 
-@pytest.mark.parametrize("dimension", [2, 3])
-def test_saved_frame_references_follow_published_sections(dimension):
+def saved_revision(dimension):
     spatial = dimension == 3
     kind = f"frame{dimension}d"
     section = "section:sec-1" if spatial else "section:frame:1"
@@ -55,7 +58,7 @@ def test_saved_frame_references_follow_published_sections(dimension):
             ],
         }
     )
-    revision = RevisionDetail(
+    return RevisionDetail(
         metadata=RevisionMetadata(
             revision_id=uuid4(),
             model_id=uuid4(),
@@ -73,7 +76,12 @@ def test_saved_frame_references_follow_published_sections(dimension):
         canonical_model=model,
         library_snapshot={"sections": [{"id": "sec-1", "name": "I-section"}]} if spatial else {},
     )
-    (frame,) = StructuralAgent.saved_frames(revision, ["frame:1", "frame:99"])
+
+
+@pytest.mark.parametrize("dimension", [2, 3])
+def test_saved_frame_references_follow_published_sections(dimension):
+    spatial = dimension == 3
+    (frame,) = StructuralAgent.saved_frames(saved_revision(dimension), ["frame:1", "frame:99"])
     assert frame.endpoints == ("N1", "N2")
     assert frame.sectionName == ("I-section" if spatial else "Custom (saved values)")
     assert frame.sectionId == ("sec-1" if spatial else None)
@@ -114,19 +122,55 @@ def test_local_agent_session_and_replay(tmp_path):
     calls = []
     entered, finish = Event(), Event()
 
-    def classify(prompt, workspace, count, previous_count):
-        calls.append((prompt, workspace, count, previous_count))
-        if prompt == "what are their properties?":
-            return AgentTool(
-                kind="call_tool",
-                name="query_frame_section_properties",
-                args=AgentToolArgs(scope="previous"),
-            )
-        entered.set()
-        assert finish.wait(10)
-        return AgentTool(kind="call_tool", name="query_frame_sections", args=AgentToolArgs())
+    class RecordedProvider:
+        def generate(self, messages, tools, schema, *, timeout, max_output_tokens):
+            request = messages[1]
+            calls.append(json.loads(json.dumps(messages)))
+            assert 0 < timeout <= 6 and max_output_tokens == 640
+            assert all(tool["name"] in TOOLS for tool in tools)
+            if messages[-1]["role"] == "tool":
+                assert "Section " not in json.dumps(messages)
+                assert "0.06" not in json.dumps(messages)
+                assert "sec-" not in json.dumps(messages)
+                if request["prompt"] == "what are their properties?":
+                    assert "[[A.frames.0.properties.A]]" in messages[-1]["references"]
+                    return json.dumps(
+                        {
+                            "kind": "answer",
+                            "answer": "Area: [[A.frames.0.properties.A]] m². "
+                            "Unsupported: 912.3 m².",
+                            "evidence": ["A"],
+                            "suggestions": ["Check the member design."],
+                        }
+                    )
+                return json.dumps(
+                    {
+                        "kind": "answer",
+                        "answer": "The first section is [[A.frames.0.sectionName]].",
+                        "evidence": ["A"],
+                    }
+                )
+            if request["prompt"] == "what are their properties?" and request["previousFrameCount"]:
+                return json.dumps(
+                    {
+                        "kind": "call_tool",
+                        "name": "query_frame_section_properties",
+                        "args": {"scope": "previous"},
+                    }
+                )
+            if not request["selectedFrameCount"]:
+                return json.dumps(
+                    {
+                        "kind": "ask",
+                        "answer": "Select the frames to inspect.",
+                        "missing_inputs": ["Frame selection"],
+                    }
+                )
+            entered.set()
+            assert finish.wait(10)
+            return json.dumps({"kind": "call_tool", "name": "query_frame_sections", "args": {}})
 
-    app.state.agent.classify = classify
+    app.state.agent.provider = RecordedProvider()
     app.state.agent.journal.path = tmp_path / "agent-test.sqlite"
     with TestClient(app, base_url="http://127.0.0.1") as client:
         create = {"clientRequestId": str(uuid4())}
@@ -162,7 +206,7 @@ def test_local_agent_session_and_replay(tmp_path):
         response = client.post(path + "/turns", json=turn)
         assert response.status_code == 200, response.text
         ask = response.json()["events"][-1]
-        assert ask["kind"] == "ask" and calls == []
+        assert ask["kind"] == "ask" and len(calls) == 1
         cursor = ask["cursor"]
 
         local_frames = [
@@ -211,7 +255,11 @@ def test_local_agent_session_and_replay(tmp_path):
         assert client.post(path + "/decisions", json=decision).json() == result
         conflict = {**decision, "turn": {**reply, "prompt": "different"}}
         assert client.post(path + "/decisions", json=conflict).status_code == 409
-        assert calls == [(f"原问题：{prompt}\n用户澄清：我已选中两根梁。", "fea3d", 2, 0)]
+        assert calls[-1][1]["prior_question"] == prompt
+        assert calls[-1][1]["selectedFrameCount"] == 2
+        assert [event["kind"] for event in result["events"]] == ["message", "step", "frames"]
+        assert card["text"] == "The first section is Section 2."
+        assert card["evidence"][0]["source"] == "local"
 
         body = {
             "clientRequestId": str(uuid4()),
@@ -231,9 +279,14 @@ def test_local_agent_session_and_replay(tmp_path):
     restarted.state.agent.journal.path = tmp_path / "agent-test.sqlite"
     with TestClient(restarted, base_url="http://127.0.0.1") as client:
         history = client.get(path + f"?after={cursor}").json()
-        assert [event["kind"] for event in history["events"]] == ["message", "frames", "receipt"]
+        assert [event["kind"] for event in history["events"]] == [
+            "message",
+            "step",
+            "frames",
+            "receipt",
+        ]
         assert client.get(path + f"?after={history['cursor']}").json()["events"] == []
-        restarted.state.agent.classify = classify
+        restarted.state.agent.provider = RecordedProvider()
         follow_up = {
             **turn,
             "clientTurnId": str(uuid4()),
@@ -241,7 +294,9 @@ def test_local_agent_session_and_replay(tmp_path):
             "context": {**context, "selected": []},
         }
         card = client.post(path + "/turns", json=follow_up).json()["events"][-1]
-        assert calls[-1] == ("what are their properties?", "fea3d", 0, 2)
+        assert calls[-1][1]["previousFrameCount"] == 2
+        assert card["text"] == "Area: 0.12 m². Unsupported: — m²."
+        assert card["suggestions"] == ["Check the member design."]
         assert card["showProperties"] is True
         assert [frame["properties"]["A"] for frame in card["frames"]] == [0.12, 0.06]
         stale = {
@@ -252,7 +307,11 @@ def test_local_agent_session_and_replay(tmp_path):
         result = client.post(path + "/turns", json=stale).json()["events"][-1]
         assert result["kind"] == "ask" and not result["frames"]
         no_config = {**reply, "clientTurnId": str(uuid4())}
-        restarted.state.agent.classify = gemini.Gemini(None).classify
+        before_disabled = len(calls)
+        disabled = {**reply, "clientTurnId": str(uuid4()), "providerAllowed": False}
+        denied = client.post(path + "/turns", json=disabled).json()["events"][-1]
+        assert denied["errorCode"] == "GEMINI_CONTEXT_REQUIRED" and len(calls) == before_disabled
+        restarted.state.agent.provider = gemini.Gemini(None)
         error = client.post(path + "/turns", json=no_config).json()["events"][-1]
         assert error["errorCode"] == "GEMINI_NOT_CONFIGURED"
         manual = {
@@ -275,12 +334,6 @@ def test_local_agent_session_and_replay(tmp_path):
             {"kind": "call_tool", "name": "query_frame_sections", "args": {"targets": [2, 1]}},
             None,
         ),
-        (200, {"kind": "call_tool", "name": "run_analysis", "args": {}}, "GEMINI_OUTPUT_INVALID"),
-        (
-            200,
-            {"kind": "call_tool", "name": "query_frame_sections", "args": {"targets": [True]}},
-            "GEMINI_OUTPUT_INVALID",
-        ),
         (403, {}, "GEMINI_ACCESS_DENIED"),
         (429, {}, "GEMINI_RATE_LIMITED"),
         (0, {}, "GEMINI_TIMEOUT"),
@@ -292,7 +345,7 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
     class Connection:
         def __init__(self, host, timeout):
             assert host == "generativelanguage.googleapis.com"
-            assert timeout == 8
+            assert timeout == 6
 
         def request(self, method, url, body, headers):
             sent.append((method, url, json.loads(body), headers))
@@ -317,21 +370,148 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
 
     monkeypatch.setattr(gemini, "HTTPSConnection", Connection)
     model = gemini.Gemini("fixture-key")
+    messages = [
+        {"role": "system", "content": "Fixture instructions"},
+        {
+            "role": "user",
+            "prompt": "De-identified test",
+            "workspace": "fea2d",
+            "selectedFrameCount": 2,
+        },
+    ]
+    tools = [TOOLS["query_frame_sections"].declaration()]
+    schema = response_schema(["query_frame_sections"])
+
+    def generate():
+        return model.generate(messages, tools, schema, timeout=6, max_output_tokens=640)
+
     if error:
         with pytest.raises(BackendError) as exc:
-            model.classify("这两根梁用的是什么截面？", "fea2d", 2)
+            generate()
         assert exc.value.code == error
     else:
-        assert model.classify("这两根梁用的是什么截面？", "fea2d", 2).args.targets == (2, 1)
+        assert json.loads(generate()) == response_body
     assert len(sent) == 1
     method, url, body, headers = sent[0]
-    assert method == "POST" and url == "/v1beta/models/gemini-3.5-flash-lite:generateContent"
+    assert method == "POST" and url == f"/v1beta/models/{gemini.DEFAULT_MODEL}:generateContent"
     assert headers["x-goog-api-key"] == "fixture-key"
     assert "fixture-key" not in json.dumps(body)
-    assert body["generationConfig"]["responseMimeType"] == "application/json"
+    assert body["generationConfig"]["responseJsonSchema"] == schema
+    assert body["generationConfig"]["maxOutputTokens"] == 640
     assert json.loads(body["contents"][0]["parts"][0]["text"]) == {
-        "prompt": "这两根梁用的是什么截面？",
-        "workspace": "fea2d",
-        "selectedFrameCount": 2,
-        "previousFrameCount": 0,
+        "available_tools": tools,
+        "conversation": messages[1:],
     }
+
+
+def test_verified_result_summary_uses_only_the_current_revision_and_keeps_ids_local():
+    revision = saved_revision(2)
+    project, result_id = uuid4(), uuid4()
+    context = AgentContext(
+        projectId=project,
+        workspace="fea2d",
+        viewInstance="fixture-view",
+        modelId=revision.metadata.model_id,
+        branchId=revision.metadata.branch_id,
+        revisionId=revision.metadata.revision_id,
+        editGeneration=3,
+        selected=(),
+        caseId="private_case",
+        resultId=result_id,
+        dirty=False,
+        stage="postprocessing",
+        supportedUiActions=(),
+    )
+    summary = ResultSummary(field_rows=17, case_ids=("private_case",), extrema=())
+    result = PublishedResult.model_construct(
+        result_id=result_id,
+        revision_id=revision.metadata.revision_id,
+        header=SimpleNamespace(normalization=SimpleNamespace(summary=summary)),
+        quality="passed",
+    )
+
+    def get_any(user, scope, ref):
+        assert (scope, ref) == (project, result_id)
+        return result
+
+    def generate(messages, tools, schema, **options):
+        payload = json.dumps(messages)
+        assert all(
+            secret not in payload for secret in ("private_case", str(result_id), str(project))
+        )
+        if messages[-1]["role"] == "user":
+            return json.dumps({"kind": "call_tool", "name": "read_model_summary", "args": {}})
+        if messages[-1]["tool"] == "read_model_summary":
+            return json.dumps({"kind": "call_tool", "name": "read_result_summary", "args": {}})
+        return json.dumps(
+            {
+                "kind": "answer",
+                "answer": "Case [[B.case_ids.0]] has [[B.field_rows]] field rows.",
+                "evidence": ["B", "E"],
+            }
+        )
+
+    workspace = Workspace(
+        None,
+        project,
+        context,
+        revision,
+        SimpleNamespace(results=SimpleNamespace(get_any=get_any)),
+        None,
+    )
+    turn = AgentTurn(clientTurnId=uuid4(), prompt="List result cases", providerAllowed=True)
+    steps, permissions = [], []
+    answer = run(
+        SimpleNamespace(generate=generate),
+        workspace,
+        TOOLS,
+        turn,
+        None,
+        0,
+        0,
+        permissions.append,
+        steps.append,
+    )
+    assert [step.text for step in steps] == ["read_model_summary", "read_result_summary"]
+    assert permissions == [None, "model:read", None, "results:read", None]
+    assert answer.text == "Case private_case has 17 field rows."
+    assert len(answer.evidence) == 1
+    assert answer.evidence[0].reference == result_id
+    assert answer.evidence[0].label == "Calculated"
+    workspace.revision = saved_revision(2)
+    with pytest.raises(BackendError, match="does not match"):
+        workspace.result()
+
+
+@pytest.mark.parametrize(
+    ("tool", "code", "calls"),
+    [
+        ("run_analysis", "GEMINI_OUTPUT_INVALID", 1),
+        ("read_model_summary", "AGENT_BUDGET_EXHAUSTED", MAX_STEPS),
+    ],
+)
+def test_agent_rejects_unknown_tools_and_caps_repeated_calls(tool, code, calls):
+    steps = []
+    requests = []
+    turn = AgentTurn(clientTurnId=uuid4(), prompt="Fixture question", providerAllowed=True)
+
+    def generate(messages, tools, schema, **options):
+        requests.append(tools)
+        return json.dumps({"kind": "call_tool", "name": tool, "args": {}})
+
+    with pytest.raises(BackendError) as error:
+        run(
+            SimpleNamespace(generate=generate),
+            Workspace(None, uuid4(), None, None, None, None),
+            TOOLS,
+            turn,
+            None,
+            0,
+            0,
+            lambda _: None,
+            steps.append,
+        )
+    assert error.value.code == code
+    assert len(requests) == calls
+    if calls > 1:
+        assert requests[-1] == [] and len(steps) == MAX_STEPS - 1

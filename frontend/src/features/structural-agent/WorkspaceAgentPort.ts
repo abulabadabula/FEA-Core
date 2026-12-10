@@ -1,4 +1,4 @@
-import type { AgentSectionProperties } from '@/lib/backend/contracts';
+import type { AnalysisCard, AgentSectionProperties, TaskCard } from '@/lib/backend/contracts';
 
 export type WorkspaceAgentContext = {
   projectId: string | null;
@@ -10,6 +10,8 @@ export type WorkspaceAgentContext = {
   editGeneration: number;
   selected: readonly string[];
   caseId: string | null;
+  resultId?: string | null;
+  jobId?: string | null;
   dirty: boolean;
   stage: 'preprocessing' | 'postprocessing';
   supportedUiActions: readonly 'focus'[];
@@ -38,4 +40,7 @@ export type FocusReceipt = {
 export interface WorkspaceAgentPort {
   readContext(): SelectionReference | null;
   focus(context: WorkspaceAgentContext, ref: string, report: (receipt: FocusReceipt) => void): void;
+  openAnalysis?(context: WorkspaceAgentContext, card: AnalysisCard, notify: (text: string) => void): void;
+  openTaskResults?(context: WorkspaceAgentContext, card: TaskCard, notify: (text: string) => void): void;
+  canRestore?(context: WorkspaceAgentContext, etag: string): boolean;
 }

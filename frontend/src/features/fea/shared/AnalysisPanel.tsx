@@ -107,6 +107,22 @@ export function AnalysisPanel({ analysis: a, locateIssue, dimension, gravity, ap
   const batchMode=staticEnabled;
   const batchIds = (batchSelection ? batchSelection.ids : a.batch?.batch?.revisionId === revisionId ? a.batch.batch.entries.map(e => e.caseId) : caseId ? [caseId] : []).filter(id => cases.some(c => c.id === id && (!c.kind || c.kind === 'linear_static' || c.kind === 'linear_add')));
   const setBatchCases = (ids: string[], enabled = batchMode) => setBatchSelection({ revision: selectionKey, ids, enabled });
+  const agentReview = a.agentReview;
+  const consumeAgentReview = a.setAgentReview;
+  useEffect(() => {
+    if (!agentReview) return;
+    consumeAgentReview(null);
+    if (agentReview.revisionId !== revisionId) return;
+    const { card } = agentReview;
+    const modalRequested = card.analysis === 'modal';
+    setNonlinearMode(false);
+    setEngine('');
+    setModal(modalRequested);
+    setStaticEnabled(!modalRequested);
+    if (card.caseId && !modalRequested && cases.some(item => item.id === card.caseId && item.kind === 'linear_static')) {
+      setBatchSelection({ revision: selectionKey, ids: [card.caseId], enabled: true });
+    }
+  }, [agentReview, consumeAgentReview, revisionId, selectionKey, cases]);
   const restoredBatch=useRef('');
   useEffect(()=>{
     const saved=a.batch?.batch;
