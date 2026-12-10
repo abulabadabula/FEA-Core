@@ -193,6 +193,23 @@ class StructuralAgent:
         previous: AgentEvent | None,
         persist: Callable[[AgentEvent], None],
     ) -> AgentEvent:
+        if turn.mode == "conversation" and original is None:
+            question = " ".join(turn.prompt.casefold().split()).rstrip("?？。!！ ").strip()
+            identity_answers = {
+                "who are you": (
+                    "I’m the FEA-Core Structural Agent. I can inspect model data and published "
+                    "results, and help you review calculations and proposals."
+                ),
+                "你是谁": (
+                    "我是 FEA-Core 结构助手。我可以查看模型数据和已发布的分析结果，"
+                    "并协助你复核计算和模型提案。"
+                ),
+            }
+            if question in identity_answers:
+                return AgentEvent(
+                    cursor=0, turnId=turn.clientTurnId, kind="answer",
+                    text=identity_answers[question],
+                )
         context = turn.context
         revision = None
         if context and context.revisionId:

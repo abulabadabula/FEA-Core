@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
+
 from fea_backend.application.agent.contracts import AgentContext, AgentEgressPolicy, AgentTurn
 from fea_backend.application.agent.orchestrator import run
 from fea_backend.application.agent.playbooks import execute
@@ -415,3 +416,34 @@ def test_injected_provider_routing_has_no_fallback_or_extra_call():
     assert routing.generate([{"role": "user"}], [], {}, **limits) == "first"
     assert routing.generate([{"role": "tool"}], [], {}, **limits) == "reasoning"
     assert called == [("first", limits), ("reasoning", limits)]
+
+
+@pytest.mark.parametrize("recovers", [True, False])
+def test_temporary_gemini_error_retries_once(workspace, monkeypatch, recovers):
+    calls = []
+    monkeypatch.setattr("fea_backend.application.agent.orchestrator.time.sleep", lambda _: None)
+
+    def generate(messages, tools, schema, **options):
+        calls.append(messages)
+        if len(calls) == 1 or not recovers:
+            raise BackendError("GEMINI_UPSTREAM_TEMPORARY", "Temporarily unavailable")
+        return json.dumps({"kind": "answer", "answer": "Recovered."})
+
+    turn = AgentTurn(clientTurnId=uuid4(), prompt="What does a support do?", providerAllowed=True)
+    args = (
+        SimpleNamespace(generate=generate),
+        workspace,
+        TOOLS,
+        turn,
+        None,
+        0,
+        0,
+        lambda _: None,
+        lambda _: None,
+    )
+    if recovers:
+        assert run(*args).text == "Recovered."
+    else:
+        with pytest.raises(BackendError, match="Temporarily unavailable"):
+            run(*args)
+    assert len(calls) == 2

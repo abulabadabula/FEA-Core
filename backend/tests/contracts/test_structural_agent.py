@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 import pytest
 from fastapi import Request
 from fastapi.testclient import TestClient
+
 from fea_backend.api.app import create_app
 from fea_backend.api.dependencies.security import current_identity
 from fea_backend.application.agent import gemini
@@ -182,6 +183,17 @@ def test_local_agent_session_and_replay(tmp_path):
         assert client.get(path, headers={"x-fixture-user": str(uuid4())}).status_code == 404
         assert client.get(path.replace(str(project), str(uuid4()))).status_code == 404
 
+        for question in ("  WHO are you?  ", "你是谁？"):
+            identity_answer = client.post(
+                path + "/turns",
+                json={"clientTurnId": str(uuid4()), "prompt": question},
+            )
+            assert identity_answer.status_code == 200
+            event = identity_answer.json()["events"][-1]
+            assert event["kind"] == "answer"
+            assert "FEA-Core" in event["text"]
+        assert not calls
+
         context = {
             "projectId": str(project),
             "workspace": "fea3d",
@@ -336,6 +348,7 @@ def test_local_agent_session_and_replay(tmp_path):
         ),
         (403, {}, "GEMINI_ACCESS_DENIED"),
         (429, {}, "GEMINI_RATE_LIMITED"),
+        (503, {}, "GEMINI_UPSTREAM_TEMPORARY"),
         (0, {}, "GEMINI_TIMEOUT"),
     ],
 )
@@ -363,7 +376,11 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
                     ]
                 }
             ).encode()
-            return SimpleNamespace(status=status, read=lambda size: raw[:size])
+            return SimpleNamespace(
+                status=status,
+                read=lambda size: raw[:size],
+                getheader=lambda _: None,
+            )
 
         def close(self):
             pass

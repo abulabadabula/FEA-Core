@@ -91,6 +91,7 @@ def run(
     show_properties = False
     attempted: set[tuple[str, str]] = set()
     deadline = time.monotonic() + MAX_SECONDS
+    retried = False
 
     for step in range(1, MAX_STEPS + 1):
         available = tools if step < MAX_STEPS else {}
@@ -98,13 +99,25 @@ def run(
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             break
-        raw = provider.generate(
-            messages,
-            [item.declaration() for item in available.values()],
-            response_schema(list(available)),
-            timeout=min(6.0, remaining),
-            max_output_tokens=640,
-        )
+        try:
+            raw = provider.generate(
+                messages,
+                [item.declaration() for item in available.values()],
+                response_schema(list(available)),
+                timeout=min(6.0, remaining),
+                max_output_tokens=640,
+            )
+        except BackendError as exc:
+            if (
+                exc.code != "GEMINI_UPSTREAM_TEMPORARY"
+                or retried
+                or step == MAX_STEPS
+                or deadline - time.monotonic() <= 1
+            ):
+                raise
+            retried = True
+            time.sleep(0.5)
+            continue
         if time.monotonic() >= deadline:
             break
         try:
