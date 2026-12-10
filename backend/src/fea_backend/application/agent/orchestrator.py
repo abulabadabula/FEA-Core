@@ -25,7 +25,9 @@ from fea_backend.application.agent.tools import FrameObservation, Tool, Workspac
 from fea_backend.errors import BackendError
 
 MAX_STEPS = 6
-MAX_SECONDS = 18
+MAX_SECONDS = 25
+MAX_PROVIDER_REQUEST_SECONDS = 12.0
+MIN_TIMEOUT_RETRY_SECONDS = 6.0
 MAX_EVIDENCE_BYTES = 3500
 DEFAULT_EGRESS_POLICY = AgentEgressPolicy(level="L0")
 SYSTEM = (
@@ -104,15 +106,18 @@ def run(
                 messages,
                 [item.declaration() for item in available.values()],
                 response_schema(list(available)),
-                timeout=min(6.0, remaining),
+                timeout=min(MAX_PROVIDER_REQUEST_SECONDS, remaining),
                 max_output_tokens=640,
             )
         except BackendError as exc:
+            retry_window = (
+                MIN_TIMEOUT_RETRY_SECONDS if exc.code == "GEMINI_TIMEOUT" else 1.0
+            )
             if (
-                exc.code != "GEMINI_UPSTREAM_TEMPORARY"
+                exc.code not in {"GEMINI_UPSTREAM_TEMPORARY", "GEMINI_TIMEOUT"}
                 or retried
                 or step == MAX_STEPS
-                or deadline - time.monotonic() <= 1
+                or deadline - time.monotonic() <= retry_window
             ):
                 raise
             retried = True

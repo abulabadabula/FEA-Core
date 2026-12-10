@@ -419,14 +419,21 @@ def test_injected_provider_routing_has_no_fallback_or_extra_call():
 
 
 @pytest.mark.parametrize("recovers", [True, False])
-def test_temporary_gemini_error_retries_once(workspace, monkeypatch, recovers):
+@pytest.mark.parametrize("code", ["GEMINI_UPSTREAM_TEMPORARY", "GEMINI_TIMEOUT"])
+def test_temporary_gemini_error_retries_once(workspace, monkeypatch, recovers, code):
     calls = []
+    elapsed = 0.0
+    monkeypatch.setattr(
+        "fea_backend.application.agent.orchestrator.time.monotonic", lambda: elapsed
+    )
     monkeypatch.setattr("fea_backend.application.agent.orchestrator.time.sleep", lambda _: None)
 
     def generate(messages, tools, schema, **options):
-        calls.append(messages)
+        nonlocal elapsed
+        calls.append(options["timeout"])
         if len(calls) == 1 or not recovers:
-            raise BackendError("GEMINI_UPSTREAM_TEMPORARY", "Temporarily unavailable")
+            elapsed += options["timeout"]
+            raise BackendError(code, "Temporarily unavailable")
         return json.dumps({"kind": "answer", "answer": "Recovered."})
 
     turn = AgentTurn(clientTurnId=uuid4(), prompt="What does a support do?", providerAllowed=True)
@@ -446,4 +453,4 @@ def test_temporary_gemini_error_retries_once(workspace, monkeypatch, recovers):
     else:
         with pytest.raises(BackendError, match="Temporarily unavailable"):
             run(*args)
-    assert len(calls) == 2
+    assert calls == [12.0, 12.0]

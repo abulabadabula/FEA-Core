@@ -3,14 +3,16 @@
 import json
 import logging
 import re
+import time
 from http.client import HTTPException, HTTPSConnection
 from typing import Any
+from uuid import uuid4
 
 from pydantic import JsonValue
 
 from fea_backend.errors import BackendError
 
-DEFAULT_MODEL = "gemini-3.8-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 HOST = "generativelanguage.googleapis.com"
 logger = logging.getLogger(__name__)
 
@@ -59,14 +61,42 @@ class Gemini:
             ],
         }
         conn = HTTPSConnection(HOST, timeout=timeout)
+        call_id = uuid4().hex
+        started = time.monotonic()
+
+        def diagnostic(stage: str, **fields: str | int) -> None:
+            # Vercel captures stdout even when the application logger filters INFO.
+            print(
+                json.dumps(
+                    {
+                        "event": "fea_gemini",
+                        "stage": stage,
+                        "call_id": call_id,
+                        "model": self.model,
+                        "endpoint": "google_openai_compatible",
+                        "elapsed_ms": int((time.monotonic() - started) * 1000),
+                        **fields,
+                    }
+                ),
+                flush=True,
+            )
+
+        diagnostic("start", timeout_ms=int(timeout * 1000), max_tokens=max_output_tokens)
+        phase = "connect"
         try:
+            conn.connect()
+            diagnostic("connected")
+            phase = "send_request"
             conn.request(
                 "POST",
                 "/v1beta/openai/chat/completions",
                 json.dumps(payload),
                 {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
             )
+            phase = "response_headers"
+            diagnostic("request_sent")
             response = conn.getresponse()
+            diagnostic("upstream_response", http_status=response.status)
             if response.status != 200:
                 logger.warning(
                     "Gemini compatible API HTTP status=%d model=%s",
@@ -81,11 +111,14 @@ class Gemini:
                 raise BackendError("GEMINI_UPSTREAM_TEMPORARY", "Gemini is temporarily unavailable")
             if response.status != 200:
                 raise BackendError("GEMINI_UNAVAILABLE", "Gemini service is unavailable")
+            phase = "response_body"
             raw = response.read(65_537)
         except TimeoutError:
+            diagnostic("timeout", phase=phase)
             logger.warning("Gemini request timed out model=%s", self.model)
             raise BackendError("GEMINI_TIMEOUT", "Gemini request timed out") from None
         except (OSError, HTTPException) as exc:
+            diagnostic("transport_error", phase=phase, error_type=type(exc).__name__)
             logger.warning(
                 "Gemini transport failed type=%s model=%s", type(exc).__name__, self.model
             )
@@ -102,8 +135,10 @@ class Gemini:
             content = candidate["message"]["content"]
             if not isinstance(content, str) or not content.strip():
                 raise ValueError("missing response")
+            diagnostic("completion_received")
             return content
         except (ValueError, KeyError, TypeError, IndexError, AttributeError):
+            diagnostic("invalid_completion")
             raise BackendError(
                 "GEMINI_OUTPUT_INVALID", "Gemini returned an invalid response"
             ) from None

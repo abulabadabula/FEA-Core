@@ -127,7 +127,7 @@ def test_local_agent_session_and_replay(tmp_path):
         def generate(self, messages, tools, schema, *, timeout, max_output_tokens):
             request = messages[1]
             calls.append(json.loads(json.dumps(messages)))
-            assert 0 < timeout <= 6 and max_output_tokens == 640
+            assert 0 < timeout <= 12 and max_output_tokens == 640
             assert all(tool["name"] in TOOLS for tool in tools)
             if messages[-1]["role"] == "tool":
                 assert "Section " not in json.dumps(messages)
@@ -360,6 +360,9 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
             assert host == "generativelanguage.googleapis.com"
             assert timeout == 6
 
+        def connect(self):
+            pass
+
         def request(self, method, url, body, headers):
             sent.append((method, url, json.loads(body), headers))
 
@@ -413,7 +416,7 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
     assert method == "POST" and url == "/v1beta/openai/chat/completions"
     assert headers["Authorization"] == "Bearer fixture-key"
     assert "fixture-key" not in json.dumps(body)
-    assert body["model"] == "gemini-3.8-flash"
+    assert body["model"] == "gemini-3.5-flash-lite"
     assert body["response_format"] == {"type": "json_object"}
     assert body["reasoning_effort"] == "low"
     assert body["max_tokens"] == 640
