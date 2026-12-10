@@ -368,10 +368,10 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
                 raise TimeoutError
             raw = json.dumps(
                 {
-                    "candidates": [
+                    "choices": [
                         {
-                            "finishReason": "STOP",
-                            "content": {"parts": [{"text": json.dumps(response_body)}]},
+                            "finish_reason": "stop",
+                            "message": {"content": json.dumps(response_body)},
                         }
                     ]
                 }
@@ -410,12 +410,14 @@ def test_gemini_structured_request(monkeypatch, status, response_body, error):
         assert json.loads(generate()) == response_body
     assert len(sent) == 1
     method, url, body, headers = sent[0]
-    assert method == "POST" and url == f"/v1beta/models/{gemini.DEFAULT_MODEL}:generateContent"
-    assert headers["x-goog-api-key"] == "fixture-key"
+    assert method == "POST" and url == "/v1beta/openai/chat/completions"
+    assert headers["Authorization"] == "Bearer fixture-key"
     assert "fixture-key" not in json.dumps(body)
-    assert body["generationConfig"]["responseJsonSchema"] == schema
-    assert body["generationConfig"]["maxOutputTokens"] == 640
-    assert json.loads(body["contents"][0]["parts"][0]["text"]) == {
+    assert body["model"] == "gemini-3.8-flash"
+    assert body["response_format"] == {"type": "json_object"}
+    assert body["reasoning_effort"] == "low"
+    assert body["max_tokens"] == 640
+    assert json.loads(body["messages"][1]["content"]) == {
         "available_tools": tools,
         "conversation": messages[1:],
     }

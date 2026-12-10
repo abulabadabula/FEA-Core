@@ -1,4 +1,4 @@
-"""Gemini Developer API transport for the Structural Agent."""
+"""Google's OpenAI-compatible Gemini transport for the Structural Agent."""
 
 import json
 import logging
@@ -10,7 +10,7 @@ from pydantic import JsonValue
 
 from fea_backend.errors import BackendError
 
-DEFAULT_MODEL = "gemini-3.5-flash-lite"
+DEFAULT_MODEL = "gemini-3.8-flash"
 HOST = "generativelanguage.googleapis.com"
 logger = logging.getLogger(__name__)
 
@@ -36,40 +36,42 @@ class Gemini:
         # The orchestrator checks the user's per-turn approval before invoking Gemini.
         # Its messages contain opted-in text, workspace counts and opaque evidence
         # placeholders. The actual model and result values are resolved locally.
+        instructions = (
+            f"{messages[0]['content']}\nReturn exactly one JSON object. For a tool call use "
+            'kind "call_tool", name and args. Otherwise use kind "answer" or "ask", '
+            "answer text, and optional evidence, assumptions, missing_inputs and suggestions."
+        )
         payload = {
-            "systemInstruction": {"parts": [{"text": messages[0]["content"]}]},
-            "contents": [
+            "model": self.model,
+            "reasoning_effort": "low",
+            "max_tokens": max_output_tokens,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": instructions},
                 {
                     "role": "user",
-                    "parts": [
-                        {
-                            "text": json.dumps(
-                                {"available_tools": tools, "conversation": messages[1:]},
-                                ensure_ascii=False,
-                                allow_nan=False,
-                            )
-                        }
-                    ],
+                    "content": json.dumps(
+                        {"available_tools": tools, "conversation": messages[1:]},
+                        ensure_ascii=False,
+                        allow_nan=False,
+                    ),
                 },
             ],
-            "generationConfig": {
-                "responseMimeType": "application/json",
-                "responseJsonSchema": schema,
-                "maxOutputTokens": max_output_tokens,
-            },
         }
         conn = HTTPSConnection(HOST, timeout=timeout)
         try:
             conn.request(
                 "POST",
-                f"/v1beta/models/{self.model}:generateContent",
+                "/v1beta/openai/chat/completions",
                 json.dumps(payload),
-                {"x-goog-api-key": self._key, "Content-Type": "application/json"},
+                {"Authorization": f"Bearer {self._key}", "Content-Type": "application/json"},
             )
             response = conn.getresponse()
             if response.status != 200:
                 logger.warning(
-                    "Gemini upstream HTTP status=%d model=%s", response.status, self.model
+                    "Gemini compatible API HTTP status=%d model=%s",
+                    response.status,
+                    self.model,
                 )
             if response.status in {400, 401, 403, 404}:
                 raise BackendError("GEMINI_ACCESS_DENIED", "Gemini rejected the request")
@@ -94,13 +96,13 @@ class Gemini:
             if len(raw) > 65_536:
                 raise ValueError("response size")
             value: Any = json.loads(raw)
-            candidate = value["candidates"][0]
-            if candidate["finishReason"] != "STOP":
+            candidate = value["choices"][0]
+            if candidate["finish_reason"] != "stop":
                 raise ValueError("incomplete response")
-            parts = candidate["content"]["parts"]
-            return "".join(
-                part["text"] for part in parts if not part.get("thought") and "text" in part
-            )
+            content = candidate["message"]["content"]
+            if not isinstance(content, str) or not content.strip():
+                raise ValueError("missing response")
+            return content
         except (ValueError, KeyError, TypeError, IndexError, AttributeError):
             raise BackendError(
                 "GEMINI_OUTPUT_INVALID", "Gemini returned an invalid response"
