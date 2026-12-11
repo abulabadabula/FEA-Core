@@ -13,8 +13,19 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
       { label: 'New Model', action: 'file.new' },
       { label: 'Open Server Model…', action: 'file.server' },
       { label: 'Save Model', action: 'file.save' },
-      { label: 'Import JSON', action: 'file.import' },
-      { label: 'Export JSON', action: 'file.export' },
+      ...(mode === '3d' ? [
+        { label: 'Import', children: [
+          { label: 'JSON…', action: 'file.import' },
+          { label: 'SAP2000 S2K…', action: 'file.importS2k' },
+        ] },
+        { label: 'Export', children: [
+          { label: 'JSON', action: 'file.export' },
+          { label: 'SAP2000 S2K', action: 'file.exportS2k' },
+        ] },
+      ] : [
+        { label: 'Import JSON', action: 'file.import' },
+        { label: 'Export JSON', action: 'file.export' },
+      ]),
       { label: 'Back to Start', action: 'file.back' },
     ] },
     { label: 'Edit', items: [

@@ -1,3 +1,5 @@
+import { nanoid } from 'nanoid';
+import { importS2k, exportS2k, MAX_S2K_BYTES } from './s2k';
 import { ModalDefinitionDialog, type ModalDefinitionKind } from '@/features/fea/shared/ModalDefinitionDialog';
 import { InspectionNavigation, useInspectionNavigation } from '@/features/fea/shared/InspectionNavigation';
 import { WorkspaceViews, viewCommands, useNarrowWorkspace } from '@/features/fea/shared/WorkspaceViews';
@@ -93,6 +95,11 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const [combinationsOpen,setCombinationsOpen]=useState(false);
   useEffect(()=>{if(locked){setCombinationsOpen(false);setBuildingOpen(false);setCommand(undefined);}},[locked]);
   const importInput = useRef<HTMLInputElement>(null);
+  const s2kInput = useRef<HTMLInputElement>(null);
+  const s2kBlocked = useRef(false);
+  s2kBlocked.current = locked || post || analysis.busy;
+  const s2kRead = useRef(0);
+  useEffect(() => () => { s2kRead.current++; }, []);
   useEffect(()=>{ if(initial.library) dispatch(replacePropertyLibrary(initial.library)); setLibraryReady(true); },[dispatch,initial]);
   useEffect(()=>{
     if(!libraryReady||readError) return;
@@ -193,9 +200,62 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
     next.patterns=next.patterns.filter(p=>!deletedPatterns.includes(p.id));next.loads=next.loads.filter(l=>!deletedPatterns.includes(l.patternId));
     commit(next);setSelection([]);
   }
+  async function importS2kFile(file: File) {
+    const request = ++s2kRead.current;
+    const previous = snapshot.current;
+    if (s2kBlocked.current) return;
+    try {
+      if (file.size > MAX_S2K_BYTES) throw new Error('The S2K file exceeds 16 MiB.');
+      const bytes = await file.arrayBuffer();
+      if (request !== s2kRead.current || s2kBlocked.current || previous !== snapshot.current) return;
+      let text: string;
+      const bom = new Uint8Array(bytes, 0, Math.min(2, bytes.byteLength));
+      try {
+        const encoding = bom[0] === 0xff && bom[1] === 0xfe ? 'utf-16le'
+          : bom[0] === 0xfe && bom[1] === 0xff ? 'utf-16be' : 'utf-8';
+        text = new TextDecoder(encoding, { fatal: true }).decode(bytes);
+      } catch {
+        text = new TextDecoder('windows-1252').decode(bytes);
+      }
+      const project = importS2k(text, 's2k-' + nanoid());
+      const omissions = project.warnings.length ? '\n\nReview data that could not be fully converted:\n' + project.warnings.join('\n') : '';
+      if ((previous.model.nodes.length || omissions) &&
+        !window.confirm('Import ' + file.name + ' into this 3D workspace? You can undo the import.' + omissions)) return;
+      enterInspection();
+      commit(project.model, mergeProjectLibrary(previous.library, project.library));
+      setReadError('');
+      setStorageError('');
+      setSelection([]);
+      setFitVersion(v => v + 1);
+    } catch (error) {
+      if (request === s2kRead.current) setStorageError('S2K import failed: ' + (error as Error).message);
+    }
+  }
+
+  function exportS2kFile() {
+    try {
+      const current = snapshot.current;
+      const result = exportS2k(current.model, current.library);
+      if (result.warnings.length && !window.confirm('Export S2K with these conversion limits?\n\n' + result.warnings.join('\n'))) return;
+      downloadModel(result.text, 'structural-model-3d.s2k', 'text/plain;charset=utf-8');
+      setStorageError('');
+    } catch (error) {
+      setStorageError('S2K export failed: ' + (error as Error).message);
+    }
+  }
+
+  function downloadModel(text: string, filename: string, mime: string) {
+    const url = URL.createObjectURL(new Blob([text], { type: mime }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   function exportModel() {
-    const blob=new Blob([JSON.stringify({format:'Test-PDF 3D Preprocessor',units:{force:'kN',length:'m'},model,library},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='structural-model-3d.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    const text = JSON.stringify({ format: 'Test-PDF 3D Preprocessor', units: { force: 'kN', length: 'm' }, model, library }, null, 2);
+    downloadModel(text, 'structural-model-3d.json', 'application/json');
   }
   const branches:StructureBranch[]=[
     {id:'nodes',label:'Nodes',items:model.nodes.map(n=>({id:`node:${n.id}`,label:`N${n.id}`,detail:`(${n.x*unitFactor}, ${n.y*unitFactor}, ${n.z*unitFactor}) ${unit}`}))},
@@ -222,6 +282,8 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   const canEdit=geometricSelection(model,selection),frameOnly=canEdit&&selection.every(key=>key.startsWith('frame:'));
   const commands:FEACommands={
     'file.server': { run: () => setServerOpen(true), disabled: analysis.busy },
+    'file.importS2k': { run: () => { if (!s2kBlocked.current) s2kInput.current?.click(); }, disabled: s2kBlocked.current },
+    'file.exportS2k': { run: exportS2kFile },
     'file.save': { run: () => { void navigate(analysis.save); }, disabled: analysis.busy || locked },
     'define.modal':{run:()=>{chooseTool('select');openModalDefinition('modes');}},
     'define.mass':{run:()=>{chooseTool('select');openModalDefinition('mass');}},
@@ -261,6 +323,11 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
       <WorkspaceViews patterns={model.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>analysis.exitResults())} onResults={()=>navigate(()=>{setEditing(null);setWorkflow('Draw');setTool('select');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
     {buildingOpen&&<BuildingDefinitionDialog model={model} onApply={commit} onClose={()=>setBuildingOpen(false)}/>}
+      <input ref={s2kInput} aria-label="Import SAP2000 S2K" type="file" accept=".s2k,.$2k" className="hidden" onChange={event => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = '';
+        if (file) void importS2kFile(file);
+      }}/>
       <input ref={importInput} aria-label="Import 3D model JSON" type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const project=parseProject(await file.text());setEditing(null);commit(project.model,project.library?mergeProjectLibrary(library,project.library):library);setReadError('');setStorageError('');setSelection([]);setFitVersion(v=>v+1);}catch(error){setStorageError(`Import failed: ${(error as Error).message}`);}}}/>
     {modalDefinition&&<ModalDefinitionDialog key={modalDefinition} kind={modalDefinition} value={model.modalAnalysis} nodes={model.nodes.map(n=>`node:${n.id}`)} patterns={model.patterns.map(p=>({id:`pattern:${p.id}`,name:p.name}))} dimension={3} freeCloud={analysis.profile==='cloud'} disabled={analysis.busy||locked||post} staticCases={[...pDeltaCaseIds(model)]} onApply={value=>commit({...model,modalAnalysis:value})} onClose={()=>setModalDefinition(null)} onMass={()=>setModalDefinition('mass')}/>}
     <AnalysisPanel inputSupports={model.nodes.map(n=>({node_id:`node:${n.id}`,fixed_dofs:n.restraints}))} inputCases={[...pDeltaCaseIds(model)].map(id=>({id,kind:id.startsWith('combination:')?'linear_add':'linear_static'}))} modelCheckItems={checkItems.map(issue=>({message:issue.text,severity:issue.severity}))} modelCheckErrors={checkItems.some(issue=>issue.severity==='error')} selfWeightPatterns={model.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom,onSelect:()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}} modelChecks={<ModelCheckSummary issues={checkItems.map(issue => ({ message: issue.text, severity: issue.severity, inspect: issue.objects.length ? () => { enterInspection(); select(issue.objects); } : undefined }))}/>} analysis={analysis} dimension={3} nonlinearCases={nonlinearCases} openLoadCases={()=>sendCommand('define.cases')} sourceShells={model.shells.map(shell=>{const section=model.shellSections.find(s=>String(s.id)===shell.sectionId);return {id:`shell:${shell.id}`,thickness:section?.thickness??NaN,formulation:section?.behavior??'',nodeCount:shell.nodes.length,modified:!!shell.stiffnessModifiers,openings:!!shell.openings?.length};})} directHistory={model.directHistory} applyDirectHistory={value=>commit({...model,directHistory:value})} materialStaticPath={model.materialStaticPath} applyMaterialStaticPath={value=>commit({...model,materialStaticPath:value})} unilateralAnalysis={model.unilateralAnalysis} applyUnilateralAnalysis={value=>commit({...model,unilateralAnalysis:value})} sourceFrames={model.frames.map(f=>`frame:${f.id}`)} historyDefinitions={model.historyDefinitions} applyHistoryDefinitions={value=>commit({...model,historyDefinitions:value})} spectrumDefinitions={model.spectrumDefinitions} applySpectrumDefinitions={value=>commit({...model,spectrumDefinitions:value})} modalInput={model.modalAnalysis} modalNodes={model.nodes.map(n=>`node:${n.id}`)} modalPatterns={model.patterns.map(p=>`pattern:${p.id}`)} meshEditor={<MeshPanel key={analysisSource} model={model} onApply={commit} analysis={analysis} onLocate={id=>{enterInspection();select([id]);}}/>} gravity={model.gravity} applyGravity={value=>commit({...model,gravity:value})} locateIssue={issue=>{const key=issueEntity(issue,analysis.revision?.canonical_model,analysisSource);if(key){enterInspection();select([key]);}}}/>
