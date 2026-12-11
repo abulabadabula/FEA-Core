@@ -108,7 +108,7 @@ server = await createServer({
   await page.getByRole('button', { name: '3D FEA', exact: true }).click();
   const canvas = page.getByLabel('3D Structural Model View');
   await canvas.waitFor();
-  await openAgent();
+  await page.getByRole('toolbar', { name: '3D FEA toolbar' }).getByRole('button', { name: 'Agent', exact: true }).click();
   const readSelection = dock.getByRole('button', { name: 'Reference current selection' });
   await readSelection.click();
   await dock.getByText('Select a frame', { exact: false }).waitFor();
@@ -153,7 +153,6 @@ server = await createServer({
   const question = '这两根梁用的是什么截面？';
   const ask = async (prompt = question) => {
     await dock.getByLabel('Ask about the structure').fill(prompt);
-    await dock.getByRole('checkbox', { name: /^Send this de-identified prompt/ }).check();
     await dock.getByRole('button', { name: 'Send', exact: true }).click();
   };
   await second.click({ modifiers: ['Control'] });

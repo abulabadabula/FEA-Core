@@ -220,8 +220,6 @@ try{
    }
  });
  await page.reload({waitUntil:'domcontentloaded'});
- await page.getByLabel('Server model',{exact:true}).selectOption({index:1});
- await page.getByRole('checkbox',{name:/Replace this workspace/}).check();
  await page.getByRole('button',{name:'Load saved revision',exact:true}).click();
  await page.getByRole('button',{name:'Postprocessing',exact:true}).click();
  await page.waitForFunction(expectedShapes => {

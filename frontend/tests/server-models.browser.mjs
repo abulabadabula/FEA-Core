@@ -35,10 +35,12 @@ try {
   await page.goto(origin + '/projects', { waitUntil: 'domcontentloaded', timeout: 60000 });
   const openProject = async name => { await page.getByRole('button', { name: `Open Project ${name}`, exact: true }).click(); await page.getByRole('button', { name: '2D FEA', exact: true }).waitFor(); };
   const selectModel = async dimension => {
-    await page.getByLabel('Server model', { exact: true }).selectOption(`00000000-0000-4000-8000-${String(10 + dimension).padStart(12, '0')}`);
-    await page.waitForFunction(() => !!document.querySelector('select[aria-label="Saved model branch"]')?.value && !document.querySelector('select[aria-label="Server model"]').disabled);
+    const modelId = `00000000-0000-4000-8000-${String(10 + dimension).padStart(12, '0')}`;
+    await page.waitForFunction(id => document.querySelector('select[aria-label="Server model"]')?.value === id
+      && !document.querySelector('select[aria-label="Server model"]').disabled
+      && document.querySelector('select[aria-label="Saved model branch"]')?.selectedOptions[0]?.text.startsWith('main ·'), modelId);
   };
-  const confirmLoad = async () => { await page.getByRole('checkbox').check(); await page.getByRole('button', { name: 'Load saved revision', exact: true }).click(); };
+  const confirmLoad = async () => { await page.getByRole('button', { name: 'Load saved revision', exact: true }).click(); };
   const reopen = async () => { await page.getByRole('button', { name: 'File', exact: true }).click(); await page.getByRole('menuitem', { name: 'Open Server Model…', exact: true }).click(); await page.getByLabel('Server model', { exact: true }).waitFor(); };
   const key = dimension => `test-pdf:fea${dimension}d:/editor/${project}`;
   await openProject('A');
@@ -47,7 +49,8 @@ try {
   checks.push('project entry resets a stale 3D mode before any workspace mounts');
   await page.getByRole('button', { name: '2D FEA', exact: true }).click();
   await selectModel(2);
-  assert.equal(await page.getByRole('button', { name: 'Load saved revision', exact: true }).isDisabled(), true);
+  assert.equal(await page.getByRole('button', { name: 'Load saved revision', exact: true }).isEnabled(), true);
+  assert.equal(await page.evaluate(() => window.__calls.reads.filter(([name]) => name === 'revision').length), 0);
   const initial = await page.evaluate(k => localStorage.getItem(k), key(2));
   await confirmLoad(); await page.getByRole('dialog').waitFor({ state: 'hidden' });
   let source = JSON.parse(await page.evaluate(k => localStorage.getItem(k), key(2)));

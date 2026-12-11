@@ -68,7 +68,6 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
   const [cursor, setCursor] = useState(0);
   const [hasMore, setHasMore] = useState(false);
   const [prompt, setPrompt] = useState('');
-  const [providerAllowed, setProviderAllowed] = useState(false);
   const [policy, setPolicy] = useState<AgentEgressPolicy>();
   const [policyError, setPolicyError] = useState(false);
   const [policyAttempt, setPolicyAttempt] = useState(0);
@@ -95,7 +94,7 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
       });
     return () => controller.abort();
   }, [api, project, policyAttempt]);
-  const canSend = policy?.level === 'L0' && providerAllowed;
+  const canSend = policy?.level === 'L0';
 
   function merge(value: AgentTimeline) {
     setEvents(previous => [...new Map([...previous, ...value.events].map(event =>
@@ -162,7 +161,6 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
       setPending(null);
       setPrompt('');
       setReplyTo(undefined);
-      setProviderAllowed(false);
       if (!value.events.some(event => event.kind !== 'message' && event.kind !== 'step')) {
         setNotice('This turn is still processing. Refresh the session to check for its response.');
       }
@@ -186,7 +184,7 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
         ...frame, endpoints: [...frame.endpoints],
       })) : [],
       attachmentRefs: pdfPage === null ? [] : [`pdf-page:${pdfPage}`],
-      providerAllowed: mode === 'conversation' && providerAllowed,
+      providerAllowed: mode === 'conversation' && canSend,
       mode,
     };
     void send({ turn, replyTo });
@@ -261,11 +259,7 @@ export function AgentConversation({ project, port }: { project: string; port: Wo
             onChange={event => setPrompt(event.target.value)} className="block w-full rounded border bg-background p-1" />
         </label>
         {pdfPage !== null && <p className="text-xs">PDF page {pdfPage} reference</p>}
-        {policy?.level === 'L0' && <label className="flex items-center gap-2 text-xs">
-          <input type="checkbox" checked={providerAllowed} disabled={busy || !!pending}
-            onChange={event => setProviderAllowed(event.target.checked)} />
-          Send this de-identified prompt, workspace type, counts and evidence placeholders to Gemini
-        </label>}
+        {policy?.level === 'L0' && <p className="text-xs text-muted-foreground">Send shares the de-identified prompt, workspace type, counts and evidence placeholders with Gemini.</p>}
         {policy?.level === 'off' && <p className="text-xs">Gemini is disabled for this project.</p>}
         {!policy && !policyError && <p className="text-xs">Loading Gemini policy…</p>}
         {policyError && <Button size="sm" type="button" variant="outline"

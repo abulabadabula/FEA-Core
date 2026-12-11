@@ -42,7 +42,7 @@ function AgentDock({ expanded, port, toggle }: {
           {expanded ? 'Collapse' : 'Expand'}
         </Button>
       </div>
-      <div id="structural-agent-selection" hidden={!expanded} className="max-h-[28dvh] overflow-auto px-4 pb-3 text-sm">
+      <div id="structural-agent-selection" hidden={!expanded} className="max-h-[60dvh] overflow-auto px-4 pb-3 text-sm">
         {port ? <Button size="sm" variant="outline" onClick={() => {
           setReference(port.readContext());
           setReceipt(null);

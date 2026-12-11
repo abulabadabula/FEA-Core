@@ -251,7 +251,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   useDrawingKeys({tool:workflow==='Draw'?tool:'select',onFinishArea:finishDrawing,onCancel:stopDrawing});
   currentCommands.current=viewCommands(commands,post,locked);
   return <ModelEditScope readOnly={locked || post}><div className="flex flex-1 min-h-0 min-w-0 flex-col">
-    <ServerModelDialog dimension={3} storageKey={storageKey} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async (loaded, signal) => {
+    <ServerModelDialog dimension={3} storageKey={storageKey} boundModel={analysis.session.binding?.model} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async (loaded, signal) => {
       const restored = parseProject(loaded.revision.source_document);
       await analysis.restoreServerModel(loaded, signal, () => backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource));
       setModel(restored.model); if (restored.library) dispatch(replacePropertyLibrary(restored.library)); setHistory([]); setFuture([]);
