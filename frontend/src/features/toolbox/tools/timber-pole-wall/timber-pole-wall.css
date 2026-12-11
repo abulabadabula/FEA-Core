@@ -1,0 +1,96 @@
+/* Timber pole retaining wall tool: layout on top of the beam tool's bf-* classes and the sx-* sheet styles. */
+
+.tp-top {
+  display: grid;
+  grid-template-columns: minmax(0, 660px) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.tp-top > * {
+  min-width: 0;
+}
+
+@media (max-width: 1100px) {
+  .tp-top {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tp-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+  align-items: start;
+}
+
+.tp-two > * {
+  min-width: 0;
+}
+
+.tp-inputs td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.tp-inputs input.sx-cell,
+.tp-inputs select.sx-cell {
+  min-width: 64px;
+}
+
+.tp-inputs td.bf-note {
+  min-width: 170px;
+}
+
+.tp-results td.bf-label,
+.tp-summary td.bf-label {
+  max-width: 280px;
+  white-space: normal;
+}
+
+.tp-results td.bf-note {
+  min-width: 150px;
+}
+
+.tp-results th {
+  white-space: normal;
+}
+
+.tp-over {
+  color: var(--sx-error);
+  font-weight: 600;
+}
+
+.tp-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 6px;
+  padding: 6px;
+  border-top: 1px solid var(--sx-grid);
+}
+
+.tp-band > * {
+  min-width: 0;
+}
+
+.tp-notes {
+  margin: 0;
+  padding: 4px 8px 6px 26px;
+  color: var(--sx-fg-muted);
+  font-size: var(--sx-font-size-small);
+}
+
+.tp-notes li {
+  margin: 3px 0;
+}
+
+.tp-title-field {
+  min-width: 120px;
+}
+
+.tp-banner {
+  border: 1px solid var(--sx-grid);
+  border-top: 0;
+}

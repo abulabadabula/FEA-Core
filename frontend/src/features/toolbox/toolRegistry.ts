@@ -3,7 +3,7 @@
 // route /tools/<id>. Tool pages are loaded on demand.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
-import { Bolt, Link2, Wrench, Activity, ArrowDownToLine, BrickWall, Grid3x3, Landmark, PanelBottom, RectangleHorizontal, Ruler, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
+import { Bolt, Link2, Wrench, Activity, ArrowDownToLine, BrickWall, Fence, Grid3x3, Landmark, PanelBottom, RectangleHorizontal, Ruler, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
 
 export const TOOL_SERIES = [
@@ -152,6 +152,15 @@ export const TOOLS: ToolDef[] = [
       'Simple, continuous and cantilever timber beams with bending, shear, bearing, notch and deflection checks, plus force and deflection diagrams',
     icon: Ruler,
     component: lazy(() => import('./tools/timber-beam/TimberBeamTool')),
+  },
+  {
+    id: 'timber-pole-wall',
+    series: 'retaining',
+    title: 'Timber pole retaining wall (SESOC)',
+    description:
+      'Cantilever concrete-encased timber pole retaining wall to the SESOC Design Guide v1.2 and NZS 1720.1:2022: for each retained height up to 3.0 m the minimum pole Ø, concrete hole Ø, hole depth and rails, static and seismic pressure-block equilibrium (rotation depth, embedment, maximum moment), scope checks, section / elevation / plan drawings and shear and moment diagrams',
+    icon: Fence,
+    component: lazy(() => import('./tools/timber-pole-wall/TimberPoleWallTool')),
   },
   {
     id: 'pad-footing',
