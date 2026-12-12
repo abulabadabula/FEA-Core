@@ -20,12 +20,20 @@ from fea_backend.application.agent.contracts import (
     SupportReaction,
     TaskCard,
 )
+from fea_backend.application.agent.load_resultant import calculate_load_resultant
+from fea_backend.application.agent.query_scope import (
+    Axis,
+    QueryContext,
+    ResolvedScope,
+    ScopeSpec,
+    resolve_scope,
+)
 from fea_backend.application.jobs.service import JobService
 from fea_backend.application.models.service import ModelService, etag
 from fea_backend.application.result_queries.service import ResultQueries
 from fea_backend.domain.contracts import ResultField
 from fea_backend.domain.execution import PublishedModalResult, PublishedResult
-from fea_backend.domain.models import Contract, StaticCase
+from fea_backend.domain.models import Contract, Identifier, StaticCase
 from fea_backend.domain.publication import RevisionDetail
 from fea_backend.domain.queries import ResultQuery
 from fea_backend.domain.security import AuthenticatedIdentity
@@ -43,6 +51,7 @@ class Observation(Contract):
     values: dict[str, JsonValue]
     counts: dict[str, JsonValue]
     cards: tuple[AgentCard, ...] = ()
+    query_context: QueryContext | None = None
 
 
 class FrameObservation(Observation):
@@ -60,6 +69,17 @@ class Workspace:
     frames: Callable[[AgentToolArgs, bool], FrameObservation]
     models: ModelService | None = None
     jobs: JobService | None = None
+
+    previous_query: QueryContext | None = None
+
+    def has_previous_query(self) -> bool:
+        return bool(
+            self.context
+            and not self.context.dirty
+            and self.revision
+            and self.previous_query
+            and self.previous_query.applies(self.project, self.revision.metadata.revision_id)
+        )
 
     def saved(self) -> RevisionDetail:
         if self.context is None or self.context.dirty or self.revision is None:
@@ -127,6 +147,13 @@ class Empty(Contract):
 class ModelDataArgs(Contract):
     category: Literal["elements", "sections", "materials", "loads", "supports", "cases"]
     offset: Annotated[int, Field(ge=0, le=10000, strict=True)] = 0
+
+
+class LoadResultantArgs(Contract):
+    scope: ScopeSpec | Literal["previous"]
+    direction: Axis
+    case_id: Identifier | None = None
+    offset: Annotated[int, Field(ge=0, strict=True)] = 0
 
 
 class StaticFieldArgs(Contract):
@@ -221,6 +248,87 @@ def model_data(workspace: Workspace, args: ModelDataArgs) -> Observation:
             **data,
             "rows": [row.model_dump(mode="json", include=fields | identifiers) for row in rows],
         },
+    )
+
+
+def _scoped_query_context(
+    workspace: Workspace,
+    revision: RevisionDetail,
+    requested_scope: ScopeSpec | Literal["previous"],
+    case_id: str | None,
+    direction: Axis,
+) -> tuple[QueryContext, ResolvedScope]:
+    assert workspace.context is not None
+    previous = workspace.previous_query if requested_scope == "previous" else None
+    if requested_scope == "previous":
+        if previous is None or not workspace.has_previous_query():
+            raise BackendError(
+                "AGENT_SCOPE_REFRESH_REQUIRED",
+                "Specify the scope again for the current saved revision.",
+            )
+        spec = previous.scope
+        selection = previous.selection
+    else:
+        spec = requested_scope
+        selection = workspace.context.selected if spec.use_selection else ()
+    case_id = case_id or (previous.case_id if previous else workspace.context.caseId)
+    if case_id is None:
+        static_cases = [
+            case.id for case in revision.canonical_model.load_cases if isinstance(case, StaticCase)
+        ]
+        if len(static_cases) != 1:
+            raise BackendError("PRECONDITION_FAILED", "Choose a saved linear static case.")
+        (case_id,) = static_cases
+    scope = resolve_scope(workspace.project, revision, spec, selected=selection)
+    return (
+        QueryContext(
+            project_id=workspace.project,
+            revision_id=scope.revision_id,
+            case_id=case_id,
+            direction=direction,
+            scope=spec,
+            selection=selection,
+        ),
+        scope,
+    )
+
+
+def query_load_resultant(workspace: Workspace, args: LoadResultantArgs) -> Observation:
+    revision = workspace.saved()
+    context, scope = _scoped_query_context(
+        workspace, revision, args.scope, args.case_id, args.direction
+    )
+    result = calculate_load_resultant(
+        workspace.project, revision, scope, context.case_id, args.direction
+    )
+    end = args.offset + PAGE_SIZE
+    counts: dict[str, JsonValue] = {
+        "matched_load_count": result.matched_load_count,
+        "clipped_load_count": result.clipped_load_count,
+        "contributing_load_count": len(result.contributions) - result.uncovered_count,
+        "uncovered_count": result.uncovered_count,
+        "detail_count": len(result.contributions),
+    }
+    complete = result.uncovered_count == 0
+    return Observation(
+        source="revision",
+        reference=scope.revision_id,
+        counts=counts,
+        values={
+            **counts,
+            "coverage": "complete" if complete else "incomplete",
+            "resultant_N" if complete else "known_subtotal_N": result.subtotal_N,
+            "case_id": context.case_id,
+            "direction": args.direction,
+            "scope": scope.summary(),
+            "offset": args.offset,
+            "next_offset": end if end < len(result.contributions) else None,
+            "details": [
+                row.model_dump(mode="json", exclude_none=True)
+                for row in result.contributions[args.offset : end]
+            ],
+        },
+        query_context=context,
     )
 
 
@@ -637,6 +745,24 @@ TOOLS = {
             "model:read",
             "Model data",
             model_data,
+        ),
+        tool(
+            "query_load_resultant",
+            "Sum signed applied forces along positive global X, Y or Z for one saved linear "
+            "static case. If case_id is omitted, uses the current or only saved static case. "
+            "Specify scope explicitly: "
+            "{} for the whole model, entity_ids or use_selection for target membership, "
+            "and/or closed global bounds in metres; stories uses saved story IDs or 1-based "
+            "story numbers (closed interval between elevations), group is a saved name or ID, "
+            'and "previous" reuses the last resolved scope and case. Integrates clipped member '
+            "loads. Report "
+            "resultant_N when available; known_subtotal_N indicates incomplete coverage and "
+            "must be described as partial. Detail pagination does not limit the calculation.",
+            LoadResultantArgs,
+            Observation,
+            "model:read",
+            "Calculated",
+            query_load_resultant,
         ),
         tool(
             "check_model_topology",

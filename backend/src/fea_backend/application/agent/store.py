@@ -17,6 +17,7 @@ from fea_backend.application.agent.contracts import (
     AgentSessionPage,
     AgentTimeline,
 )
+from fea_backend.application.agent.query_scope import QueryContext
 from fea_backend.domain.contracts import ProjectScope
 from fea_backend.errors import BackendError
 
@@ -166,9 +167,28 @@ class AgentJournal:
 
     @staticmethod
     def append(db: JournalConnection, session: UUID, event: AgentEvent) -> None:
+        body = event.model_dump(mode="json")
+        if event.queryContext is not None:
+            body["queryContext"] = event.queryContext.model_dump(mode="json")
         db.execute(
-            "INSERT INTO events(session,body) VALUES(?,?)", (str(session), event.model_dump_json())
+            "INSERT INTO events(session,body) VALUES(?,?)",
+            (str(session), json.dumps(body, ensure_ascii=False, separators=(",", ":"))),
         )
+
+    def latest_query(self, db: JournalConnection, session: UUID) -> QueryContext | None:
+        answer = self.body_sql.replace("body", "answer.body")
+        message = self.body_sql.replace("body", "message.body")
+        row = db.execute(
+            f"""SELECT {answer} ->> 'queryContext'
+                FROM events AS answer JOIN events AS message
+                  ON message.session=answer.session
+                 AND {message} ->> 'kind'='message'
+                 AND {message} ->> 'turnId'={answer} ->> 'turnId'
+                WHERE answer.session=? AND {answer} ->> 'queryContext' IS NOT NULL
+                ORDER BY message.cursor DESC LIMIT 1""",
+            (str(session),),
+        ).fetchone()
+        return QueryContext.model_validate_json(row[0]) if row else None
 
     def action(self, db: JournalConnection, session: UUID, action: UUID, kind: str) -> AgentEvent:
         row = db.execute(

@@ -19,6 +19,7 @@ from fea_backend.application.agent.contracts import (
 from fea_backend.application.agent.orchestrator import run
 from fea_backend.application.agent.playbooks import PLAYBOOKS, execute
 from fea_backend.application.agent.provider import LLMProvider
+from fea_backend.application.agent.query_scope import QueryContext
 from fea_backend.application.agent.store import AgentJournal
 from fea_backend.application.agent.tools import TOOLS, FrameObservation, Workspace
 from fea_backend.application.jobs.service import JobService
@@ -95,6 +96,7 @@ class StructuralAgent:
             )
             if new:
                 previous = self.journal.latest_frames(db, session)
+                previous_query = self.journal.latest_query(db, session)
                 if decision:
                     question = self.journal.action(db, session, decision.actionId, "ask")
                     original = self.journal.message(db, session, question.turnId)
@@ -130,7 +132,9 @@ class StructuralAgent:
                     self.journal.append(db, session, event)
 
             try:
-                result = self.resolve(identity, project, turn, original, previous, persist)
+                result = self.resolve(
+                    identity, project, turn, original, previous, persist, previous_query
+                )
                 persist(result)
             except BackendError as exc:
                 result = AgentEvent(
@@ -192,6 +196,7 @@ class StructuralAgent:
         original: AgentEvent | None,
         previous: AgentEvent | None,
         persist: Callable[[AgentEvent], None],
+        previous_query: QueryContext | None = None,
     ) -> AgentEvent:
         if turn.mode == "conversation" and original is None:
             question = " ".join(turn.prompt.casefold().split()).rstrip("?？。!！ ").strip()
@@ -347,6 +352,7 @@ class StructuralAgent:
             read_frames,
             self.models,
             self.jobs,
+            previous_query,
         )
         if turn.mode in PLAYBOOKS:
             return execute(workspace, turn, authorize, persist)

@@ -3,6 +3,7 @@ from uuid import UUID
 
 from pydantic import Field, JsonValue, model_validator
 
+from fea_backend.application.agent.query_scope import QueryContext
 from fea_backend.domain.jobs import JobState
 from fea_backend.domain.models import Contract, Scalar
 
@@ -220,6 +221,7 @@ class AgentEvent(Contract):
     suggestions: Notes = Field(default=(), exclude_if=lambda v: not v)
     step: int | None = Field(default=None, exclude_if=lambda v: v is None)
     cards: tuple[AgentCard, ...] = Field(default=(), exclude_if=lambda v: not v)
+    queryContext: QueryContext | None = Field(default=None, exclude=True)
 
 
 class AgentTimeline(Contract):
