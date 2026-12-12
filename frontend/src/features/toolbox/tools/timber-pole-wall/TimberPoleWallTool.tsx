@@ -9,6 +9,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
@@ -219,11 +220,13 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
     [state.values, problem],
   );
   const result: TimberPoleResult | null = isTimberPoleError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
   useToolCheckInputs(state, result !== null);
   const errText = isTimberPoleError(outcome) ? outcome.error : '';
   const guide = useMemo(() => guideCheck(defaultInput()), []);
 
   const h = state.header;
+  const checkTitle = check ? check.targetReference || check.projectName : h.project;
   const reset = () => setState(defaultState());
   const sel = result?.selected;
 
@@ -231,7 +234,7 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
     if (!result) return;
     const inp = result.input;
     const lines = [
-      `Timber pole retaining wall - ${h.project}${h.jobNo ? `, job ${h.jobNo}` : ''}, ${h.date}, Rev ${h.rev} (SESOC guide v1.2, NZS 1720.1:2022)`,
+      `Timber pole retaining wall${checkTitle ? ` - ${checkTitle}` : ''}${h.jobNo ? `, job ${h.jobNo}` : ''}, ${h.date}, Rev ${h.rev} (SESOC guide v1.2, NZS 1720.1:2022)`,
       `Sp ${f(inp.Sp)} m c/c; ${inp.soil} founding soil; kh ${f(inp.kh)}; scope check ${result.scope.overall}; ${result.badHeights} height(s) NG or CHECK`,
       'H (m) | pole (mm) | hole (mm) | Le (m) | length (m) | rails | governing utilisation | status',
       ...result.rows.map((r) => `${f(r.H)} | ${r.poleMin ?? 'NG'} | ${r.holeMin} | ${f(r.Le)} | ${f(r.poleLength)} | ${r.rails.label} | ${f(r.uGov)} | ${r.status}`),
@@ -250,12 +253,16 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
-        <label className="sx-field">
-          Project
-          <input className="sx-select tp-title-field" style={{ minWidth: 150 }} value={h.project} spellCheck={false}
-            onChange={(e) => setHeader('project', e.target.value)} />
-        </label>
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the result table as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the workbook values">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <label className="sx-field">
           Job no.
           <input className="sx-select tp-title-field" value={h.jobNo} spellCheck={false}
@@ -271,17 +278,7 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
           <input className="sx-select" style={{ width: 48 }} value={h.rev} spellCheck={false}
             onChange={(e) => setHeader('rev', e.target.value)} />
         </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the result table as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the workbook values">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p className={`sx-note tp-banner ${result ? '' : 'sx-error'}`} role="status">
         {result
           ? `Scope check: ${result.scope.overall}${result.badHeights ? ` - ${result.badHeights} of 15 heights NG or CHECK` : ' - all 15 heights OK'}. Units: kN, m, kPa, mm, MPa. SESOC Design Guide v1.2 (Jul 2025); timber to NZS 1720.1:2022; actions per NZBC B1/VM1 (AS/NZS 1170.0 / 1170.5), good ground (B1/VM4).`
@@ -356,14 +353,14 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
             ) : <p className="sx-note sx-error">{errText}</p>}
           </Panel>
 
-          <Panel title={<>Section through a pole<span className="bf-chart-title">{h.project}</span></>}>
+          <Panel title={<>Section through a pole<span className="bf-chart-title">{checkTitle}</span></>}>
             {result ? <SectionChart result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={sectionLegend()} />}
           </Panel>
-          <Panel title={<>Elevation along the wall<span className="bf-chart-title">{h.project}</span></>}>
+          <Panel title={<>Elevation along the wall<span className="bf-chart-title">{checkTitle}</span></>}>
             {result ? <ElevationChart result={result} /> : <p className="sx-note sx-error">{errText}</p>}
           </Panel>
-          <Panel title={<>Plan<span className="bf-chart-title">{h.project}</span></>}>
+          <Panel title={<>Plan<span className="bf-chart-title">{checkTitle}</span></>}>
             {result ? <PlanChart result={result} /> : <p className="sx-note sx-error">{errText}</p>}
           </Panel>
           <Panel title="Factored shear and moment along the pole">

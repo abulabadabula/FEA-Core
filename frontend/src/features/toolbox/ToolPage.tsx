@@ -58,7 +58,7 @@ function ProjectToolPage({ projectId, toolId, checkNumber }: Props) {
         : !loaded ? <p role="status">Opening project tool…</p>
         : !tool ? <p role="alert">The calculator for this saved check is unavailable.</p>
         : !loaded.canCreate && !loaded.check ? <p role="alert">You can view this project's saved checks.</p>
-        : <ProjectToolRun projectId={projectId} tool={tool} previous={loaded.check} canCreate={loaded.canCreate} />}
+        : <ProjectToolRun projectId={projectId} projectName={loaded.name} tool={tool} previous={loaded.check} canCreate={loaded.canCreate} />}
     </main>
   </div>;
 }

@@ -3,9 +3,10 @@ import { Link } from 'wouter';
 import { useAuth } from '@/contexts/AuthContext';
 import { APIError } from '@/lib/backend/api';
 import {
-  formatCheckNumber, saveCheck, targetKinds, toolboxPath, type CheckInput,
+  formatCheckNumber, saveCheck, toolboxPath, type CheckInput,
   type SavedCheck, type TargetKind, type ToolInputs,
 } from './projectChecks';
+import { ToolCheckControlsContext } from './ToolCheckToolbar';
 import type { ToolDef } from './toolRegistry';
 import { ToolCheckContext, type ToolProps } from './useToolState';
 import '@/styles/spreadsheet-ui/index.css';
@@ -21,8 +22,9 @@ class ToolInputBoundary extends Component<{ children: ReactNode; onFailure: () =
   }
 }
 
-export function ProjectToolRun({ projectId, tool, previous, canCreate = true, agentReaction, agentSection }: {
+export function ProjectToolRun({ projectId, projectName, tool, previous, canCreate = true, agentReaction, agentSection }: {
   projectId: string;
+  projectName?: string;
   tool: ToolDef;
   previous?: SavedCheck;
   canCreate?: boolean;
@@ -77,46 +79,30 @@ export function ProjectToolRun({ projectId, tool, previous, canCreate = true, ag
     }
   }
 
+  const payloadChanged = receipt && JSON.stringify(current) !== receipt.payload;
+  const feedback = <>
+    {previous && <p className="sx-note sx-check-feedback">
+      Inputs from {formatCheckNumber(previous.number)}
+    </p>}
+    {error && <p className="sx-note sx-error sx-check-feedback" role="alert">{error}</p>}
+    {receipt && <p className="sx-note sx-check-feedback" role="status">
+      Saved <Link className="underline" href={`${toolPath}/checks/${receipt.number}`}>{formatCheckNumber(receipt.number)}</Link>.
+      {payloadChanged && ' Current edits are pending a new check.'}
+    </p>}
+  </>;
+
   return <ToolCheckContext.Provider value={context}>
-    <div className="mb-4 rounded-lg border border-border bg-card p-3">
-      {previous && <p className="mb-2 text-sm">
-        {canCreate ? 'Inputs from ' : 'Saved inputs for '}{formatCheckNumber(previous.number)}
-        {canCreate && '. Running a check assigns a new number.'}
-        {!canCreate && ` · ${previous.target_reference}`}
-      </p>}
-      {canCreate && <>
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="text-sm">Check target
-            <select aria-label="Check target" className="block rounded border border-border bg-background p-1.5" value={kind}
-              onChange={event => setKind(event.target.value as TargetKind)} disabled={saving}>
-              {targetKinds.map(option => <option key={option.id} value={option.id}>{option.label}</option>)}
-            </select>
-          </label>
-          <label className="text-sm">Target reference
-            <input className="block w-64 max-w-full rounded border border-border bg-background p-1.5"
-              maxLength={160} value={reference} onChange={event => setReference(event.target.value)}
-              placeholder={kind === 'project' ? 'Whole project' : 'e.g. B-12 or North frame'} disabled={saving} />
-          </label>
-          <button type="button" className="sx-btn" disabled={!current || saving} onClick={() => void record()}>
-            {saving ? 'Saving…' : 'Run & save check'}
-          </button>
-        </div>
-        {!receipt && <p className="mt-2 text-xs text-muted-foreground">
-          Results below are a live preview. Enter a target and run a check to save its inputs and assign a number.
-        </p>}
-      </>}
-      {error && <p className="mt-2 text-sm text-destructive" role="alert">{error}</p>}
-      {receipt && <p className="mt-2 text-sm" role="status">
-        Saved <Link className="underline" href={`${toolPath}/checks/${receipt.number}`}>{formatCheckNumber(receipt.number)}</Link>.
-        {JSON.stringify(current) !== receipt.payload && ' Current edits are pending a new check.'}
-      </p>}
-    </div>
-    <ToolInputBoundary onFailure={() => setInputs(null)}>
-      <Suspense fallback={<p className="sx-note" role="status">Loading calculator…</p>}>
-        <fieldset disabled={saving || !canCreate} className="min-w-0">
-          <tool.component storageKey={storageKey} agentReaction={agentReaction} agentSection={agentSection} />
-        </fieldset>
-      </Suspense>
-    </ToolInputBoundary>
+    <ToolCheckControlsContext.Provider value={{
+      projectName, kind, reference, targetReference, canCreate, saving, canSave: current !== null,
+      setKind, setReference, save: record, feedback,
+    }}>
+      <ToolInputBoundary onFailure={() => setInputs(null)}>
+        <Suspense fallback={<p className="sx-note" role="status">Loading calculator…</p>}>
+          <fieldset disabled={saving || !canCreate} className="min-w-0">
+            <tool.component storageKey={storageKey} agentReaction={agentReaction} agentSection={agentSection} />
+          </fieldset>
+        </Suspense>
+      </ToolInputBoundary>
+    </ToolCheckControlsContext.Provider>
   </ToolCheckContext.Provider>;
 }

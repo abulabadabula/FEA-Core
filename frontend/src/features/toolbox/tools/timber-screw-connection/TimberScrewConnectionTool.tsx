@@ -10,6 +10,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import '../beam-fea/beam-fea.css';
@@ -259,6 +260,10 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
     [input, resolved],
   );
   const result: ScrewResult | null = isScrewError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
+  const reference = check ? check.targetReference : state.ref;
+  const projectName = check ? check.projectName : state.project;
+  const checkTitle = [reference, projectName].filter(Boolean).join(' · ');
   useToolCheckInputs(state, result !== null);
   const errText = isScrewError(outcome) ? outcome.error : '';
 
@@ -267,7 +272,7 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
   const copy = async () => {
     if (!result || !input) return;
     const lines = [
-      `Timber screw connection - ${state.ref} (${state.project}), NZS AS 1720.1:2022 format`,
+      `Timber screw connection${checkTitle ? ` - ${checkTitle}` : ''}, NZS AS 1720.1:2022 format`,
       `Overall: ${result.overall}`,
       ...result.summary.map((x) => `${x.no}. ${x.label}: util ${f(x.util)} ${x.status}  [${x.clause}]`),
       `Action: N* = ${f(input.N)} kN; screws ${input.nx} x ${input.ny} d${f(input.d)} x ${f(input.L)} mm @ ${f(input.sx)} / ${f(input.sy)} mm, n_ef = ${f(result.nEf)}`,
@@ -289,38 +294,16 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
-        <label className="sx-field">
-          Project
-          <input
-            className="sx-select"
-            style={{ minWidth: 220 }}
-            value={state.project}
-            spellCheck={false}
-            onChange={(e) => setState((s) => ({ ...s, project: e.target.value }))}
-          />
-        </label>
-        <label className="sx-field">
-          Connection ref
-          <input
-            className="sx-select"
-            style={{ minWidth: 100 }}
-            value={state.ref}
-            spellCheck={false}
-            onChange={(e) => setState((s) => ({ ...s, ref: e.target.value }))}
-          />
-        </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example connection and default tables">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example connection and default tables">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>} />
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result
           ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: kN, mm, MPa. Single-shear timber screw lap splice, NZS AS 1720.1:2022 design format; Q_k from the Johansen yield model. Phi, k-factors, grades and detailing limits are indicative placeholders: verify against the Standard.`
@@ -386,7 +369,7 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Plan of the lap splice
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result && input ? <PlanChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && input && <Legend items={planLegend(input, result)} />}
@@ -395,7 +378,7 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Elevation: headside member B, pointside member A
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result && input ? <ElevChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
           </section>
@@ -403,7 +386,7 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Section across the grain
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result && input ? <SectionChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
           </section>

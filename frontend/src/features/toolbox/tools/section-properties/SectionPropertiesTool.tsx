@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import {
   LENGTH_UNITS,
@@ -466,7 +467,12 @@ export default function SectionPropertiesTool({ storageKey, agentSection }: Tool
 
   return (
     <>
-      <div className="sx-toolbar">
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" disabled={!result} onClick={copyResults}>
+          {copied ? <Check size={12} /> : <Copy size={12} />}
+          {copied ? 'Copied' : 'Copy to spreadsheet'}
+        </button>
+      </>}>
         <label className="sx-field">
           Shape
           <select
@@ -514,7 +520,7 @@ export default function SectionPropertiesTool({ storageKey, agentSection }: Tool
             ))}
           </select>
         </label>
-      </div>
+      </ToolCheckToolbar>
 
       <div className="sx-layout">
         <div className="sx-stack">
@@ -741,12 +747,6 @@ export default function SectionPropertiesTool({ storageKey, agentSection }: Tool
         <section className="sx-panel">
           <h3 className="sx-panel-title">
             Results
-            <span className="sx-panel-actions">
-              <button type="button" className="sx-btn" disabled={!result} onClick={copyResults}>
-                {copied ? <Check size={12} /> : <Copy size={12} />}
-                {copied ? 'Copied' : 'Copy to spreadsheet'}
-              </button>
-            </span>
           </h3>
 
           <div className="sx-scroll">

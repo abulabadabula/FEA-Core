@@ -8,6 +8,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
@@ -218,6 +219,8 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
     [input, problem],
   );
   const result: ColumnResult | null = isColumnError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
+  const reference = check ? check.targetReference : state.ref;
   useToolCheckInputs(state, result !== null);
   const errText = isColumnError(outcome) ? outcome.error : '';
 
@@ -239,7 +242,7 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
     if (!result) return;
     const v = result.v;
     const lines = [
-      `Concrete column - ${state.ref} (NZS 3101:Part 1:2006)`,
+      `Concrete column${reference ? ` - ${reference}` : ''} (NZS 3101:Part 1:2006)`,
       `Overall: ${result.overall}`,
       ...result.summary.map((x) => `${x.no}. ${x.label}: ${x.value === null ? 'N/A' : typeof x.value === 'number' ? f(x.value) : x.value} ${x.unit} ${x.check}  [${x.clause}]`),
       `Section: b = ${f(input.b)} mm, h = ${f(input.h)} mm, cover c = ${f(input.c)} mm, ${result.bars.length} bars, Ast = ${f(v.Ast)} mm², ρ = ${f(v.rho)} %`,
@@ -260,17 +263,16 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
-        <label className="sx-field">
-          Column ref
-          <input
-            className="sx-select"
-            style={{ minWidth: 220 }}
-            value={state.ref}
-            spellCheck={false}
-            onChange={(e) => setState((s) => ({ ...s, ref: e.target.value }))}
-          />
-        </label>
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example column">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <label className="sx-field">
           3D surface
           <select
@@ -282,17 +284,7 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
             <option value="nominal">Nominal</option>
           </select>
         </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example column">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result
           ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: mm, MPa, kN, kN·m. NZBC B1, NZS 3101:Part 1:2006 (incl. A1-A3), AS/NZS 1170.0`
@@ -356,7 +348,7 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Section: reinforcement, stirrups, cover and bar spacing
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result ? <SectionChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={sectionLegend(input, result)} />}
@@ -372,7 +364,7 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
         title={(
           <>
             3D N-M interaction diagram ({state.surface === 'design' ? 'design' : 'nominal'})
-            <span className="bf-chart-title">{state.ref}</span>
+            <span className="bf-chart-title">{reference}</span>
           </>
         )}
       >

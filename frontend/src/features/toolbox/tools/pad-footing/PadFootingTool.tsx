@@ -10,6 +10,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
@@ -225,17 +226,19 @@ export default function PadFootingTool({ storageKey, agentReaction }: ToolProps)
     [input, problem],
   );
   const result: PadResult | null = isPadError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
   useToolCheckInputs(state, result !== null);
   const errText = isPadError(outcome) ? outcome.error : '';
 
   const reset = () => setState(agentReaction ? blankActions() : defaultState());
   const h = state.header;
+  const checkTitle = check ? check.targetReference || check.projectName : h.project;
   const vm4 = h.basis === 'B1/VM4';
 
   const copy = async () => {
     if (!result) return;
     const lines = [
-      `Pad footing - ${h.project}${h.jobNo ? `, job ${h.jobNo}` : ''}, ${h.date}, Rev ${h.rev} (${h.basis}, NZS 3101)`,
+      `Pad footing${checkTitle ? ` - ${checkTitle}` : ''}${h.jobNo ? `, job ${h.jobNo}` : ''}, ${h.date}, Rev ${h.rev} (${h.basis}, NZS 3101)`,
       result.overall,
       `Pad ${f(input.B)} x ${f(input.L)} x ${f(input.h)} m; X bars HD${f(input.dbx)}@${f(input.sx)}, Y bars HD${f(input.dby)}@${f(input.sy)}; drawings show combination ${result.plotIndex + 1}`,
       ...result.summary.map((r) => `${r.check}: ${r.demand === null ? '' : `${f(r.demand)} / ${f(r.capacity)} ${r.unit}, `}utilisation ${f(r.util)} ${r.status}`),
@@ -273,12 +276,16 @@ export default function PadFootingTool({ storageKey, agentReaction }: ToolProps)
         <button type="button" className="sx-btn" disabled={!loadCategory}
           onClick={() => setValue(loadCategory, String(agentReaction.forceN / 1000))}>Use reaction</button>
       </section>}
-      <div className="sx-toolbar">
-        <label className="sx-field">
-          Project
-          <input className="sx-select pf-title-field" style={{ minWidth: 150 }} value={h.project} spellCheck={false}
-            onChange={(e) => setHeader('project', e.target.value)} />
-        </label>
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the workbook values">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <label className="sx-field">
           Job no.
           <input className="sx-select pf-title-field" value={h.jobNo} spellCheck={false}
@@ -301,17 +308,7 @@ export default function PadFootingTool({ storageKey, agentReaction }: ToolProps)
             <option value="B1/VM4">B1/VM4 1st ed. Amd 21 (archived)</option>
           </select>
         </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the workbook values">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p className={`sx-note pf-banner ${result ? '' : 'sx-error'}`} role="status">
         {result
           ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: kN, m, kPa, mm, MPa. Actions to AS/NZS 1170.0 (B1/VM1); geotechnical strength to ${h.basis}; concrete to NZS 3101:2006.`
@@ -450,20 +447,20 @@ export default function PadFootingTool({ storageKey, agentReaction }: ToolProps)
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Plan
-              <span className="bf-chart-title">{h.project}</span>
+              <span className="bf-chart-title">{checkTitle}</span>
             </h3>
             {result ? <PlanChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={planLegend(input, result)} />}
           </section>
 
           <section className="sx-panel">
-            <h3 className="sx-panel-title">Section X-X<span className="bf-chart-title">{h.project}</span></h3>
+            <h3 className="sx-panel-title">Section X-X<span className="bf-chart-title">{checkTitle}</span></h3>
             {result ? <SectionChart input={input} result={result} dir="X" /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={sectionLegend(input, 'X')} />}
           </section>
 
           <section className="sx-panel">
-            <h3 className="sx-panel-title">Section Y-Y<span className="bf-chart-title">{h.project}</span></h3>
+            <h3 className="sx-panel-title">Section Y-Y<span className="bf-chart-title">{checkTitle}</span></h3>
             {result ? <SectionChart input={input} result={result} dir="Y" /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={sectionLegend(input, 'Y')} />}
           </section>

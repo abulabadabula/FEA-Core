@@ -4,11 +4,13 @@ import { FieldGrid, SelCell } from '../../sheetCells';
 import { f } from '../../sheetCells';
 import { BuildingSketch } from './LoadDiagrams';
 import { OCCUPANCY_OPTIONS, ROOF_USE_OPTIONS } from './nzsTables';
+import { useToolCheckControls } from '../../ToolCheckToolbar';
 import { Panel, TextCell, calcField, numField, type TabProps } from './ui';
 
 const ROOF_TYPES = ['Flat', 'Monopitch', 'Gable', 'Hip', 'Other'];
 
 export default function SiteTab({ state, set, input, result }: TabProps) {
+  const check = useToolCheckControls();
   const nf = (k: Parameters<typeof numField>[2], label: string, title?: string, ph?: string) =>
     numField(state, set, k, label, title, ph);
   const crit = result?.criteria;
@@ -18,17 +20,19 @@ export default function SiteTab({ state, set, input, result }: TabProps) {
     <div className="nl-top">
       <div className="sx-stack">
         <Panel title="1  Project and site">
-          <div className="sx-scroll">
-            <table className="sx-table bf-table bf-fixed">
-              <colgroup><col style={{ width: '30%' }} /><col style={{ width: '70%' }} /></colgroup>
-              <tbody>
-                <tr>
-                  <td className="bf-label">Project</td>
-                  <TextCell value={state.project} onChange={(v) => set({ project: v })} />
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          {!check && (
+            <div className="sx-scroll">
+              <table className="sx-table bf-table bf-fixed">
+                <colgroup><col style={{ width: '30%' }} /><col style={{ width: '70%' }} /></colgroup>
+                <tbody>
+                  <tr>
+                    <td className="bf-label">Project</td>
+                    <TextCell value={state.project} onChange={(v) => set({ project: v })} />
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          )}
           <FieldGrid fields={[nf('altitude', 'Site altitude E (m)', 'Used for snow and the wind altitude factor')]} />
         </Panel>
 

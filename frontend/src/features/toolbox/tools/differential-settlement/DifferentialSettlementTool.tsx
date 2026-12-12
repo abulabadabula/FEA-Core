@@ -8,6 +8,7 @@
 // while the tables on the left are edited.
 
 import { useDeferredValue, useMemo, useState } from 'react';
+import { ToolCheckToolbar } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Check, Copy, Download, Plus, RotateCcw, Trash2 } from 'lucide-react';
 
@@ -288,25 +289,24 @@ export default function DifferentialSettlementTool({ storageKey }: ToolProps) {
 
   return (
     <>
-      <div className="sx-toolbar">
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the summary as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={download} disabled={!result} title="Download every result point as CSV">
+          <Download size={13} />
+          Points CSV
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example house">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <span className="sx-note" style={{ border: 0, padding: 0 }}>
           Preliminary elastic settlement of the main-house foundation: raft, edge beams, wall strips, pads and bridge piles.
         </span>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={download} disabled={!result} title="Download every result point as CSV">
-            <Download size={13} />
-            Points CSV
-          </button>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the summary as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example house">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {status}
       </p>

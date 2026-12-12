@@ -10,6 +10,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
@@ -234,6 +235,8 @@ export default function PlywoodShearWallTool({ storageKey }: ToolProps) {
     [input, problem],
   );
   const result: PlywoodResult | null = isPlywoodError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
+  const reference = check ? check.targetReference : state.ref;
   useToolCheckInputs(state, result !== null);
   const errText = isPlywoodError(outcome) ? outcome.error : '';
 
@@ -243,7 +246,7 @@ export default function PlywoodShearWallTool({ storageKey }: ToolProps) {
     if (!result) return;
     const v = result.v;
     const lines = [
-      `Plywood shear wall - ${state.ref} (BRANZ capacity-designed PDE / CPE check)`,
+      `Plywood shear wall${reference ? ` - ${reference}` : ''} (BRANZ capacity-designed PDE / CPE check)`,
       `Overall: ${result.overall}`,
       ...result.summary.map((x) => `${x.no}. ${x.label}: util ${f(x.util)} ${x.status}  [${x.clause}, ${x.step}]`),
       `Demand: V* = ${f(input.V)} kN, v* = ${f(v.vstar)} kN/m, M_i = ${f(v.Mi)} kNm, T* = ${f(v.Tstar)} kN, C* = ${f(v.Cstar)} kN`,
@@ -264,28 +267,16 @@ export default function PlywoodShearWallTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
-        <label className="sx-field">
-          Wall ref
-          <input
-            className="sx-select"
-            style={{ minWidth: 200 }}
-            value={state.ref}
-            spellCheck={false}
-            onChange={(e) => setState((s) => ({ ...s, ref: e.target.value }))}
-          />
-        </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example wall">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example wall">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>} />
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result
           ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: kN, mm, MPa. Capacity-designed to BRANZ Multi-Storey LTF Engineering Design 3.3.1.2 - 3.3.2.3; all material and connector data are placeholders to replace.`
@@ -343,7 +334,7 @@ export default function PlywoodShearWallTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Wall frame, mid-studs and applied loads
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result ? <WallChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={wallLegend(input, result)} />}
@@ -352,7 +343,7 @@ export default function PlywoodShearWallTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Deformed shape: D1 to D6 and overall (ULS)
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result ? <DeformChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && <Legend items={deformLegend(input, result)} />}

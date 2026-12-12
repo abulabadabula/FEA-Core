@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Plus, RotateCcw, X } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { FieldGrid, Label, NumCell, SelCell, f, isBad, type Field } from '../../sheetCells';
 import { parseNumber } from '../../units';
@@ -210,6 +211,8 @@ export default function SeismicDistributionTool({ storageKey }: ToolProps) {
   const hasBad = useMemo(() => numericStrings(state).some(isBad), [state]);
   const input = useMemo(() => buildInput(state), [state]);
   const result: SeismicResult | null = useMemo(() => (hasBad ? null : solveSeismic(input)), [input, hasBad]);
+  const check = useToolCheckControls();
+  const checkTitle = check ? check.targetReference || check.projectName : state.project;
   useToolCheckInputs(state, result !== null);
 
   const typeNames = useMemo(() => state.library.map((r) => r.name).filter((n) => n.trim() !== ''), [state.library]);
@@ -226,7 +229,7 @@ export default function SeismicDistributionTool({ storageKey }: ToolProps) {
   const copy = async () => {
     if (!result) return;
     const text = [
-      `Seismic load distribution - ${state.project}`,
+      `Seismic load distribution${checkTitle ? ` - ${checkTitle}` : ''}`,
       `Wt = ${f(result.Wt)} kN, T1 = ${f(result.X.T1)} / ${f(result.Y.T1)} s, V = ${f(result.X.V)} / ${f(result.Y.V)} kN (X / Y)`,
       ...activeLevels.map((l) =>
         `${l.name}: Fx ${f(l.Fx)} kN, Fy ${f(l.Fy)} kN, Vx ${f(l.Vx)} kN, Vy ${f(l.Vy)} kN, CR (${f(l.xR)}, ${f(l.yR)}) m, ULS drift ${f(Math.max(l.uX, l.uY) * 100)} % ${l.check}`),
@@ -258,7 +261,16 @@ export default function SeismicDistributionTool({ storageKey }: ToolProps) {
 
   return (
     <>
-      <div className="sx-toolbar">
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example building">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <label className="sx-field">
           Level shown in plan and lists
           <select className="sx-select" value={sel} onChange={(e) => set({ selected: Number(e.target.value) })}>
@@ -267,17 +279,7 @@ export default function SeismicDistributionTool({ storageKey }: ToolProps) {
             ))}
           </select>
         </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example building">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p
         className={`sx-note ${result && !result.warnings.length ? '' : 'sx-error'}`}
         role="status"
@@ -295,7 +297,7 @@ export default function SeismicDistributionTool({ storageKey }: ToolProps) {
             <h3 className="sx-panel-title">1  General and site</h3>
             <FieldGrid
               fields={[
-                text('project', 'Project / description'),
+                ...(!check ? [text('project', 'Project / description')] : []),
                 num('Z', 'Hazard factor Z', 'AS 1170.4 Table 3.2 - enter the value for your site'),
                 num('kp', 'Probability factor kp', 'Table 3.1 (1/500 yr = 1.0)'),
                 { label: 'Site sub-soil class', cell: <SelCell value={state.siteClass} options={[...SITE_CLASSES]} onChange={(v) => set({ siteClass: v })} /> },

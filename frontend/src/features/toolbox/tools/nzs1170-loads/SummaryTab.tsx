@@ -1,16 +1,19 @@
 // Summary tab: the headline design actions from every load case, plus the model validity checks.
 
 import { f } from '../../sheetCells';
+import { useToolCheckControls } from '../../ToolCheckToolbar';
 import { DataTable, Panel, okClass, type TabProps } from './ui';
 
 export default function SummaryTab({ result, state }: TabProps) {
+  const check = useToolCheckControls();
+  const checkTitle = check ? check.targetReference || check.projectName : state.project;
   if (!result) return <p className="sx-note sx-error">Fix the inputs to see the summary.</p>;
   const { criteria: c, wind: w, snow: s, seismic: q, gravity: g, combos: k } = result;
 
   return (
     <>
       <div className="bf-two">
-        <Panel title="1  Design criteria" aside={state.project}>
+        <Panel title="1  Design criteria" aside={checkTitle}>
           <DataTable
             head={['Item', 'Value']}
             rows={[

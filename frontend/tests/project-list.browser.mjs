@@ -184,7 +184,7 @@ try {
   await page.getByRole('link', { name: 'CHK-0002', exact: true }).waitFor();
   await page.getByRole('link', { name: 'Back to Project' }).click();
   await page.getByRole('link', { name: /CHK-0001.*B-12/ }).click();
-  await page.getByText('Inputs from CHK-0001. Running a check assigns a new number.').waitFor();
+  await page.getByText('Inputs from CHK-0001').waitFor();
   assert.equal(await page.getByLabel('Shape', { exact: true }).inputValue(), 'rectangle');
   assert.equal(await page.getByRole('textbox', { name: 'Target reference' }).inputValue(), 'B-12');
   await page.getByRole('link', { name: 'Back to Project' }).click();
@@ -200,6 +200,54 @@ try {
   await tools.getByRole('heading', { name: 'Check history' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(output, 'project-toolbox-mobile.png'), fullPage: true });
   checks.push('Project workspace and Toolbox stack and scroll on mobile');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const toolHrefs = new Set();
+  for (const category of await series.getByRole('button').all()) {
+    await category.click();
+    for (const link of await catalogue.getByRole('link').all()) toolHrefs.add(await link.getAttribute('href'));
+  }
+  assert.equal(toolHrefs.size, 16);
+  for (const href of toolHrefs) {
+    await page.goto(origin + href, { waitUntil: 'domcontentloaded' });
+    const toolbar = page.locator('.sx-toolbar').first();
+    const kind = toolbar.getByLabel('Check target', { exact: true });
+    const reference = toolbar.getByRole('textbox', { name: 'Target reference', exact: true });
+    const save = toolbar.getByRole('button', { name: 'Run & save check', exact: true });
+    const copy = toolbar.getByRole('button', { name: /^Copy (results|to spreadsheet)$/ });
+    await save.waitFor();
+    assert.equal(await page.getByLabel('Check target', { exact: true }).count(), 1, href);
+    assert.equal(await page.getByLabel('Target reference', { exact: true }).count(), 1, href);
+    assert.equal(await page.getByText('Results below are a live preview.', { exact: false }).count(), 0, href);
+    assert.equal(await kind.getAttribute('class'), 'sx-select', href);
+    assert.match(await reference.getAttribute('class'), /sx-select/, href);
+    const [kindBox, referenceBox, saveBox, copyBox] = await Promise.all(
+      [kind, reference, save, copy].map(control => control.boundingBox())
+    );
+    assert.equal(kindBox.height, referenceBox.height, href);
+    assert.equal(saveBox.height, copyBox.height, href);
+    assert.ok(saveBox.x + saveBox.width <= copyBox.x && Math.abs(saveBox.y - copyBox.y) < 2, href);
+    for (const label of ['Project', 'Connection ref', 'Beam ref', 'Column ref', 'Wall ref']) {
+      assert.equal(await toolbar.getByLabel(label, { exact: true }).count(), 0, href);
+    }
+
+    if (href.endsWith('/timber-screw-connection')) {
+      assert.ok(referenceBox.x + referenceBox.width < saveBox.x);
+      assert.equal(await save.isDisabled(), true);
+      await reference.fill('C-27');
+      await page.getByRole('heading', { name: /Plan of the lap splice.*C-27/ }).waitFor();
+      await save.click();
+      const check = page.getByRole('link', { name: 'CHK-0001', exact: true });
+      await check.waitFor();
+      await toolbar.screenshot({ path: path.join(output, 'timber-screw-check-toolbar.png') });
+      await check.click();
+      await page.getByText('Inputs from CHK-0001', { exact: true }).waitFor();
+      assert.equal(await page.getByLabel('Target reference', { exact: true }).inputValue(), 'C-27');
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.equal(await toolbar.evaluate(node => node.scrollWidth <= node.clientWidth), true);
+      await page.setViewportSize({ width: 1280, height: 900 });
+    }
+  }
+  checks.push('All 16 tool pages share the integrated check controls, with Timber screw drawing reference, save, history restore and mobile layout verified');
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
   await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ localOnly: true, checks, errors, blocked, calls: await calls() }, null, 2));
   console.log(`PASS: ${checks.length} local project-cache browser groups; zero hosted requests`);

@@ -7,6 +7,7 @@ import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
 import { f, isBad } from '../../sheetCells';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import '../beam-fea/beam-fea.css';
 import './nzs1170-loads.css';
@@ -61,6 +62,8 @@ export default function NzsLoadsTool({ storageKey }: ToolProps) {
     [input, hasBad],
   );
   const result: NzsResult | null = isNzsError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
+  const checkTitle = check ? check.targetReference || check.projectName : state.project;
   useToolCheckInputs(state, result !== null);
   const errText = isNzsError(outcome) ? outcome.error : '';
 
@@ -70,7 +73,7 @@ export default function NzsLoadsTool({ storageKey }: ToolProps) {
     if (!result) return;
     const { wind: w, snow: s, seismic: q, combos: k } = result;
     const lines = [
-      `NZS 1170 loads - ${state.project}`,
+      `NZS 1170 loads${checkTitle ? ` - ${checkTitle}` : ''}`,
       `Criteria: ${result.criteria.windUlsText}; snow ${result.criteria.snowText}; ${result.criteria.eqText}`,
       `Wind: VR ${f(w.vrUls)} m/s, Vdes ${f(w.vdesUls)} m/s, q ${f(w.qUls)} kPa, force ${f(w.forceUls)} kN, roof suction ${f(w.roofSuction)} kPa, roof pressure ${f(w.roofPressure)} kPa`,
       `Snow: sg ${f(s.sgUls)} kPa, s ${f(s.sUls)} kPa ULS / ${f(s.sSls)} kPa SLS`,
@@ -103,19 +106,18 @@ export default function NzsLoadsTool({ storageKey }: ToolProps) {
 
   return (
     <div className="nl-root" onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example building">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <span className="sx-field">Units: kPa, kN, m, s</span>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example building">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result ? 'Yellow cells are inputs; a blank cell uses the default shown in grey.' : errText}
       </p>

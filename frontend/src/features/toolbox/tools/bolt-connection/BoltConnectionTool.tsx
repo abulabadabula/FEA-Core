@@ -5,6 +5,7 @@
 // in the lower part of the page.
 
 import { useMemo, useState } from 'react';
+import { ToolCheckToolbar } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
@@ -252,19 +253,18 @@ export default function BoltConnectionTool({ connType, storageKey }: ToolProps &
 
   return (
     <>
-      <div className="sx-toolbar">
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the example connection">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <strong className="bc-title">{isFin ? 'Fin plate shear connection' : 'Beam splice connection'}</strong>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the example connection">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p
         className={`sx-note ${result ? '' : 'sx-error'}`} role="status"
         style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}

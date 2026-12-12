@@ -203,6 +203,9 @@ server = await createServer({
   await section.getByLabel('Shape', { exact: true }).waitFor();
   assert.equal(await section.getByLabel('Shape', { exact: true }).inputValue(), 'rectangle');
   await section.getByText('9600', { exact: true }).first().waitFor();
+  const checkToolbar = section.locator('.sx-toolbar').first();
+  await checkToolbar.getByLabel('Target reference', { exact: true }).fill('Agent section');
+  assert.equal(await checkToolbar.getByRole('button', { name: 'Run & save check' }).isEnabled(), true);
   await page.keyboard.press('Escape');
   console.log('The Agent calculator card opened the project check with the proposed section inputs.');
 

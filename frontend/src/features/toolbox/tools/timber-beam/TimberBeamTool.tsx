@@ -8,6 +8,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar, useToolCheckControls } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import '../beam-fea/beam-fea.css';
@@ -212,6 +213,10 @@ export default function TimberBeamTool({ storageKey }: ToolProps) {
     [resolved],
   );
   const result = isBeamError(outcome) ? null : outcome;
+  const check = useToolCheckControls();
+  const reference = check ? check.targetReference : state.ref;
+  const projectName = check ? check.projectName : state.project;
+  const checkTitle = [reference, projectName].filter(Boolean).join(' · ');
   useToolCheckInputs(state, result !== null);
   const input = result ? resolved.input ?? null : null;
   const errText = isBeamError(outcome) ? outcome.error : '';
@@ -220,7 +225,7 @@ export default function TimberBeamTool({ storageKey }: ToolProps) {
   const copy = async () => {
     if (!result || !input) return;
     const lines = [
-      `Timber beam ${state.ref} (${state.project}), NZS AS 1720.1:2022`,
+      `Timber beam${checkTitle ? ` - ${checkTitle}` : ''}, NZS AS 1720.1:2022`,
       `${input.ncom} x ${f(input.b)} x ${f(input.d)} ${input.gradeName}; effective spans ${result.segments.map((s) => f(s.L)).join(', ')} m`,
       `Overall: ${result.overall}`,
       ...result.summary.map((x) => `${x.no}. ${x.label}: ${f(x.demand)} / ${f(x.capacity)} ${x.unit} = ${f(x.util)} ${x.status} (${x.where})`),
@@ -237,28 +242,16 @@ export default function TimberBeamTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
-        <label className="sx-field">
-          Project
-          <input className="sx-select" style={{ minWidth: 220 }} value={state.project} spellCheck={false}
-            onChange={(e) => setState((s) => ({ ...s, project: e.target.value }))} />
-        </label>
-        <label className="sx-field">
-          Beam ref
-          <input className="sx-select" style={{ minWidth: 100 }} value={state.ref} spellCheck={false}
-            onChange={(e) => setState((s) => ({ ...s, ref: e.target.value }))} />
-        </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={() => setState(defaultState())} title="Back to the example beam and default grades">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={() => setState(defaultState())} title="Back to the example beam and default grades">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>} />
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result
           ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: kN, m, mm, MPa. NZS AS 1720.1:2022 with New Zealand grades. A calculation aid: verify properties and factors against the Standard.`
@@ -294,7 +287,7 @@ export default function TimberBeamTool({ storageKey }: ToolProps) {
           <section className="sx-panel">
             <h3 className="sx-panel-title">
               Geometry, spans and forces
-              <span className="bf-chart-title">{state.ref}</span>
+              <span className="bf-chart-title">{reference}</span>
             </h3>
             {result && input ? <ElevationChart input={input} result={result} /> : <p className="sx-note sx-error">{errText}</p>}
             {result && (

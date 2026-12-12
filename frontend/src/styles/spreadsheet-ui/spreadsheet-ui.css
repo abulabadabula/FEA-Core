@@ -126,6 +126,31 @@
   outline-offset: -1px;
 }
 
+.sx-check-field,
+.sx-check-field .sx-select {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.sx-check-reference {
+  width: clamp(9rem, 26vw, 13rem);
+}
+
+.sx-check-actions {
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.sx-note.sx-check-feedback {
+  border: 1px solid var(--sx-grid);
+  border-top: 0;
+}
+
+.sx-check-feedback + .sx-note {
+  border-top: 0;
+}
+
 /* ---- layout -------------------------------------------------------------- */
 
 .sx-layout {

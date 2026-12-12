@@ -11,6 +11,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
+import { ToolCheckToolbar } from '../../ToolCheckToolbar';
 import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
@@ -262,7 +263,16 @@ export default function RaftSlabTool({ storageKey }: ToolProps) {
 
   return (
     <div onKeyDown={gridKeyDown}>
-      <div className="sx-toolbar">
+      <ToolCheckToolbar actions={<>
+        <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
+          {copied ? <Check size={13} /> : <Copy size={13} />}
+          {copied ? 'Copied' : 'Copy results'}
+        </button>
+        <button type="button" className="sx-btn" onClick={reset} title="Back to the workbook values">
+          <RotateCcw size={13} />
+          Reset
+        </button>
+      </>}>
         <label className="sx-field">
           Location
           <input className="sx-select rs-title-field" style={{ minWidth: 150 }} value={h.location} spellCheck={false}
@@ -288,17 +298,7 @@ export default function RaftSlabTool({ storageKey }: ToolProps) {
           <input className="sx-select" style={{ width: 56 }} value={h.siteClass} spellCheck={false}
             onChange={(e) => setHeader('siteClass', e.target.value)} />
         </label>
-        <span className="sx-panel-actions" style={{ marginLeft: 'auto' }}>
-          <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
-            {copied ? <Check size={13} /> : <Copy size={13} />}
-            {copied ? 'Copied' : 'Copy results'}
-          </button>
-          <button type="button" className="sx-btn" onClick={reset} title="Back to the workbook values">
-            <RotateCcw size={13} />
-            Reset
-          </button>
-        </span>
-      </div>
+      </ToolCheckToolbar>
       <p className={`sx-note ${result ? '' : 'sx-error'}`} role="status" style={{ border: '1px solid var(--sx-grid)', borderTop: 0 }}>
         {result
           ? `${result.overall}${failing ? ` - ${failing} check${failing === 1 ? '' : 's'} not met` : ''}. Units: kN, m, kPa, mm, MPa. Design to AS 2870 (heave / mound approach) and NZBC B1/AS1; concrete to NZS 3101; loads to AS/NZS 1170.0 and 1170.1. Each rib strip is a T-section beam on compression-only springs.`
