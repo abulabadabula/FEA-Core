@@ -5,7 +5,8 @@
 //
 // Yellow cells are inputs, everything else is calculated.
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { WallReportButton } from './WallReportButton';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
@@ -206,6 +207,7 @@ function PairTable({ lines, cols = ['Static', 'Seismic'] }: { lines: PairLine[];
 // ---------------------------------------------------------------------------
 
 export default function TimberPoleWallTool({ storageKey }: ToolProps) {
+  const wall = useRef<HTMLDivElement>(null);
   const [state, setState] = useToolState(storageKey, loadState, true);
   const [copied, setCopied] = useState(false);
 
@@ -252,8 +254,11 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
   const detail = result?.detail;
 
   return (
-    <div onKeyDown={gridKeyDown}>
+    <div ref={wall} onKeyDown={gridKeyDown}>
       <ToolCheckToolbar actions={<>
+        <WallReportButton root={wall} result={result} header={{ ...h, project: check
+          ? [check.projectName, check.targetReference].filter(Boolean).join(' · ')
+          : h.project }} />
         <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the result table as text">
           {copied ? <Check size={13} /> : <Copy size={13} />}
           {copied ? 'Copied' : 'Copy results'}

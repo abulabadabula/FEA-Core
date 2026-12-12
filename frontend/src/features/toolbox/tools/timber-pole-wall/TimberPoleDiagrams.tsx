@@ -122,7 +122,7 @@ export function SectionChart({ result }: { result: TimberPoleResult }) {
   const rx = cx + wc / 2 + 18;
 
   return (
-    <svg className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Section through a pole">
+    <svg data-wall-figure="section" className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Section through a pole">
       <Hatch id="tp-soil" />
       {/* retained soil above GL and soil both sides below GL */}
       <rect x={40} y={top} width={leftEdge - 40} height={H * sc} fill="url(#tp-soil)" stroke={COLOR.soil} strokeWidth={0.8} />
@@ -197,7 +197,7 @@ export function ElevationChart({ result }: { result: TimberPoleResult }) {
   const H = row.H;
   const Le = row.Le;
   const round = inp.roundRails === 'Yes';
-  const railDepth = round ? Number(row.rails.label.replace(/\D/g, '')) || inp.railRoundFirst : inp.railH;
+  const railDepth = round ? result.capacities.roundRails[row.rails.n - 1].size : inp.railH;
   const pitch = (inp.railTrib > 0 ? inp.railTrib : railDepth) / 1000;
   const levels = Math.min(60, Math.max(1, Math.ceil(H / pitch - 1e-9)));
   const W = 640;
@@ -216,7 +216,7 @@ export function ElevationChart({ result }: { result: TimberPoleResult }) {
   const railH = Math.max(pitch * sc, 2);
 
   return (
-    <svg className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Elevation along the wall">
+    <svg data-wall-figure="elevation" className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Elevation along the wall">
       <Hatch id="tp-soil2" />
       <rect x={x0 - 90} y={gl} width={spPx + 180} height={Le * sc + 10} fill="url(#tp-soil2)" stroke={COLOR.soil} strokeWidth={0.8} />
       {[x0, x0 + spPx].map((x, i) => (
@@ -262,14 +262,14 @@ export function PlanChart({ result }: { result: TimberPoleResult }) {
   const cy = 120;
   const xA = (W - Sp * sc) / 2;
   const xB = xA + Sp * sc;
-  const t = (d.square ? inp.railT : inp.roundRails === 'Yes' ? Number(row.rails.label.replace(/\D/g, '')) : inp.railT) / 1000;
+  const t = (inp.roundRails === 'Yes' ? result.capacities.roundRails[row.rails.n - 1].size : inp.railT) / 1000;
   const rail = Math.max(t * sc, 3);
   const n = inp.roundRails === 'Yes' ? 1 : row.rails.n;
   const pole = (x: number) => (d.square
     ? <rect x={x - (D * sc) / 2} y={cy - (D * sc) / 2} width={D * sc} height={D * sc} fill={COLOR.timber} stroke={COLOR.timberLine} strokeWidth={1.3} />
     : <circle cx={x} cy={cy} r={(D * sc) / 2} fill={COLOR.timber} stroke={COLOR.timberLine} strokeWidth={1.3} />);
   return (
-    <svg className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Plan of the wall">
+    <svg data-wall-figure="plan" className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Plan of the wall">
       <Hatch id="tp-soil3" />
       {[xA, xB].map((x, i) => (
         <g key={i}>
@@ -355,7 +355,7 @@ export function ActionsChart({ result }: { result: TimberPoleResult }) {
     );
   };
   return (
-    <svg className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Shear and moment along the pole">
+    <svg data-wall-figure="actions" className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Shear and moment along the pole">
       {panel(20, 'V', 'Shear V*', 'kN')}
       {panel(330, 'M', 'Moment M*', 'kNm')}
       <Txt x={W / 2} y={Hs - 16} size={10} color={COLOR.dim}>{`M*p at GL ${num(a.S.Mgl, 1)} / ${num(a.E.Mgl, 1)} kNm, M*pz (dots) ${num(a.S.Mpz, 1)} / ${num(a.E.Mpz, 1)} kNm (static / seismic)`}</Txt>
@@ -395,13 +395,13 @@ export function HeightChart({ result }: { result: TimberPoleResult }) {
   const line = (pts: [number, number][]) => pts.map(([x, y]) => `${x},${y}`).join(' ');
   const ok = rows.filter((r) => r.poleMin !== null);
   return (
-    <svg className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Minimum sizes by retained height">
+    <svg data-wall-figure="sizes" className="bf-svg" viewBox={`0 0 ${W} ${Hs}`} role="img" aria-label="Minimum sizes by retained height">
       {[topA, topB].map((t, i) => (
         <g key={i}>
           <rect x={x0} y={t} width={x1 - x0} height={i === 0 ? hA : hB} fill="none" stroke={COLOR.dim} strokeWidth={0.8} />
         </g>
       ))}
-      <Txt x={x0} y={topA - 10} anchor="start" size={11} bold>Minimum pole Ø and concrete hole Ø (mm)</Txt>
+      <Txt x={x0} y={topA - 10} anchor="start" size={11} bold>{result.derived.square ? 'Minimum post width and concrete hole Ø (mm)' : 'Minimum pole Ø and concrete hole Ø (mm)'}</Txt>
       <polyline points={line(rows.map((r) => [xs(r.H), ya(r.holeMin)]))} fill="none" stroke={COLOR.dim} strokeWidth={1.6} />
       <polyline points={line(ok.map((r) => [xs(r.H), ya(r.poleMin as number)]))} fill="none" stroke={COLOR.timberLine} strokeWidth={2} />
       {rows.map((r) => (
