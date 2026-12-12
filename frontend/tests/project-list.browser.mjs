@@ -115,8 +115,19 @@ try {
   assert.equal(await page.getByRole('group', { name: 'Toolbox series' }).count(), 0);
   assert.equal(await page.getByRole('button', { name: 'Print single report' }).isDisabled(), true);
   await page.getByRole('button', { name: 'Open Project', exact: true }).first().click();
-  await page.getByRole('link', { name: 'Project Toolbox' }).click();
-  const series = page.getByRole('group', { name: 'Toolbox series' });
+  const workspace = page.getByRole('region', { name: 'Workspace', exact: true });
+  const tools = page.getByRole('complementary', { name: 'Project tools and check history' });
+  await tools.getByRole('heading', { name: 'Project Toolbox' }).waitFor();
+  await tools.getByRole('heading', { name: 'Check history' }).waitFor();
+  await workspace.getByRole('button', { name: '2D FEA', exact: true }).waitFor();
+  await workspace.getByRole('button', { name: '3D FEA', exact: true }).waitFor();
+  const left = await workspace.boundingBox(), right = await tools.boundingBox();
+  assert.ok(left.x + left.width <= right.x && Math.abs(left.y - right.y) < 2);
+  const upload = workspace.getByRole('button', { name: 'Upload PDF' });
+  await upload.focus();
+  await Promise.all([page.waitForEvent('filechooser'), upload.press('Enter')]);
+  checks.push('Project entry shows PDF and both FEA modes on the left, with tools and history on the right');
+  const series = tools.getByRole('group', { name: 'Toolbox series' });
   await series.getByRole('button', { name: 'Timber', exact: true }).click();
   assert.equal(await page.getByRole('link', { name: /Plywood shear wall/ }).getAttribute('href'),
     '/editor/one/toolbox/tools/plywood-shear-wall');
@@ -124,11 +135,11 @@ try {
   await page.getByRole('link', { name: /Concrete beam \(NZS 3101\)/ }).click();
   await page.getByRole('heading', { name: 'Concrete beam (NZS 3101)', exact: true }).waitFor();
   await page.getByRole('status').filter({ hasText: /Units: mm, MPa, kN/ }).waitFor();
-  await page.getByRole('link', { name: 'Project Toolbox' }).click();
+  await page.getByRole('link', { name: 'Back to Project' }).click();
   await series.getByRole('button', { name: 'Ground & foundations', exact: true }).click();
   await page.getByRole('link', { name: /Differential settlement/ }).click();
   await page.getByText('Maximum settlement (mm)', { exact: true }).first().waitFor();
-  await page.getByRole('link', { name: 'Project Toolbox' }).click();
+  await page.getByRole('link', { name: 'Back to Project' }).click();
   await series.getByRole('button', { name: 'Structural analysis & sections', exact: true }).click();
   await page.getByRole('link', { name: /Section properties/ }).click();
 
@@ -144,20 +155,24 @@ try {
   await page.getByRole('textbox', { name: 'Target reference' }).fill('North frame');
   await run.click();
   await page.getByRole('link', { name: 'CHK-0002', exact: true }).waitFor();
-  await page.getByRole('link', { name: 'Project Toolbox' }).click();
+  await page.getByRole('link', { name: 'Back to Project' }).click();
   await page.getByRole('link', { name: /CHK-0001.*B-12/ }).click();
   await page.getByText('Inputs from CHK-0001. Running a check assigns a new number.').waitFor();
   assert.equal(await page.getByLabel('Shape', { exact: true }).inputValue(), 'rectangle');
   assert.equal(await page.getByRole('textbox', { name: 'Target reference' }).inputValue(), 'B-12');
-  await page.getByRole('link', { name: 'Project Toolbox' }).click();
-  assert.equal(await page.getByRole('link', { name: /CHK-0002.*North frame/ }).count(), 1);
+  await page.getByRole('link', { name: 'Back to Project' }).click();
+  await tools.getByRole('link', { name: /CHK-0002.*North frame/ }).waitFor();
   assert.equal((await calls()).lists, 6);
   checks.push('Project tools save isolated numbered snapshots and recover a lost response without duplicating a check');
+  await page.screenshot({ path: path.join(output, 'project-workspace-desktop.png') });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+  const mobileWorkspace = await workspace.boundingBox(), mobileTools = await tools.boundingBox();
+  assert.ok(mobileWorkspace.y + mobileWorkspace.height <= mobileTools.y);
+  assert.equal(await page.getByRole('main').evaluate(node => node.scrollWidth <= node.clientWidth), true);
+  await tools.getByRole('heading', { name: 'Check history' }).scrollIntoViewIfNeeded();
   await page.screenshot({ path: path.join(output, 'project-toolbox-mobile.png'), fullPage: true });
-  checks.push('Project Toolbox history fits on mobile');
+  checks.push('Project workspace and Toolbox stack and scroll on mobile');
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
   await writeFile(path.join(output, 'receipt.json'), JSON.stringify({ localOnly: true, checks, errors, blocked, calls: await calls() }, null, 2));
   console.log(`PASS: ${checks.length} local project-cache browser groups; zero hosted requests`);

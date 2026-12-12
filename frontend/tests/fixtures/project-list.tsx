@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { Route, Switch, useLocation } from 'wouter';
 import { Provider } from 'react-redux';
 import { store } from '../../src/app/store';
-import { AppHeader } from '../../src/components/editor/AppHeader';
+import { EditorShell } from '../../src/components/editor/EditorShell';
 import { AuthProvider, useAuth } from '../../src/contexts/AuthContext';
 import Projects from '../../src/pages/Projects';
 import ToolPage from '../../src/features/toolbox/ToolPage';
@@ -101,7 +101,7 @@ function Fixture() {
     <Route path="/editor/:projectId/toolbox/tools/:toolId">{params => <ToolPage {...params} />}</Route>
     <Route path="/editor/:projectId/toolbox/checks/:checkNumber">{params => <ToolPage {...params} />}</Route>
     <Route path="/editor/:projectId/toolbox">{params => <ProjectToolbox {...params} />}</Route>
-    <Route path="/editor/:projectId"><AppHeader /></Route>
+    <Route path="/editor/:projectId"><EditorShell /></Route>
     <Route><Projects /></Route>
   </Switch>;
 }

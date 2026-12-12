@@ -15,9 +15,8 @@ export function Toolbox({ projectId }: { projectId: string }) {
       <div className="mb-4">
         <h2 id="toolbox-heading" className="flex items-center gap-2 font-semibold">
           <Wrench className="h-4 w-4 text-primary" aria-hidden="true" />
-          Toolbox
+          Project Toolbox
         </h2>
-        <p className="mt-1 text-sm text-muted-foreground">Browse browser-based engineering tools by series.</p>
       </div>
 
       <div role="group" aria-label="Toolbox series" className="grid grid-cols-1 gap-2 min-[420px]:grid-cols-2">

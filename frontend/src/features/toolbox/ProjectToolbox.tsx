@@ -4,17 +4,19 @@ import { Link } from 'wouter';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiProjects } from '@/lib/backend/config';
-import { formatCheckNumber, listChecks, targetKinds, toolboxPath, type CheckSummary } from './projectChecks';
+import { formatCheckNumber, listChecks, projectPath, targetKinds, toolboxPath, type CheckSummary } from './projectChecks';
 import { getTool } from './toolRegistry';
 import { Toolbox } from './Toolbox';
 
-export function ProjectToolbox({ projectId }: { projectId: string }) {
+interface ProjectToolboxProps { projectId: string; embedded?: boolean }
+
+export function ProjectToolbox({ projectId, embedded }: ProjectToolboxProps) {
   const { user, tenantId, profile } = useAuth();
   const scope = JSON.stringify([profile, tenantId, user?.id, projectId]);
-  return <ProjectToolboxContent key={scope} projectId={projectId} />;
+  return <ProjectToolboxContent key={scope} projectId={projectId} embedded={embedded} />;
 }
 
-function ProjectToolboxContent({ projectId }: { projectId: string }) {
+function ProjectToolboxContent({ projectId, embedded }: ProjectToolboxProps) {
   const { api } = useAuth();
   const [page, setPage] = useState<Awaited<ReturnType<typeof listChecks>>>();
   const [busy, setBusy] = useState(false);
@@ -44,32 +46,42 @@ function ProjectToolboxContent({ projectId }: { projectId: string }) {
     return () => request.current?.abort();
   }, [load]);
 
+  const nextBefore = page?.next_before;
+  const columns = embedded
+    ? 'xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'
+    : 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]';
+  const panels = !apiProjects ? (
+    <p role="alert">This project must use the FEA project API to save checks.</p>
+  ) : (
+    <div className={page?.can_create ? `grid items-start gap-5 ${columns}` : ''}>
+      {page?.can_create && <Toolbox projectId={projectId} />}
+      <section aria-labelledby="check-history" className="min-w-0 rounded-xl border border-border bg-card p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 id="check-history" className="font-semibold">Check history</h2>
+          <Button variant="outline" size="sm" disabled={busy} onClick={() => void load()}>Refresh history</Button>
+        </div>
+        {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}
+        {busy && <p role="status" className="mb-2 text-sm text-muted-foreground">Loading checks…</p>}
+        {page && !page.items.length && <p className="text-sm text-muted-foreground">No checks saved for this project yet.</p>}
+        {!!page?.items.length && <CheckHistory projectId={projectId} items={page.items} />}
+        {nextBefore != null && <Button className="mt-3" variant="outline" size="sm"
+          disabled={busy} onClick={() => void load(nextBefore)}>
+          Load older checks
+        </Button>}
+      </section>
+    </div>
+  );
+
+  if (embedded) return panels;
+
   return <main className="mx-auto grid max-w-7xl gap-5 px-4 py-6 sm:px-6">
     <header className="grid gap-2">
-      <Link href={`/editor/${encodeURIComponent(projectId)}`} className="flex w-fit items-center gap-2 text-sm text-muted-foreground hover:underline">
+      <Link href={projectPath(projectId)} className="flex w-fit items-center gap-2 text-sm text-muted-foreground hover:underline">
         <ArrowLeft className="h-4 w-4" aria-hidden="true" />Back to Project
       </Link>
       <h1 className="text-2xl font-semibold">{page ? `${page.project_name} · Toolbox` : 'Project Toolbox'}</h1>
     </header>
-    {!apiProjects ? <p role="alert">This project must use the FEA project API to save checks.</p> : (
-      <div className={page?.can_create ? 'grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]' : ''}>
-        {page?.can_create && <Toolbox projectId={projectId} />}
-        <section aria-labelledby="check-history" className="min-w-0 rounded-xl border border-border bg-card p-5">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <h2 id="check-history" className="font-semibold">Check history</h2>
-            <Button variant="outline" size="sm" disabled={busy} onClick={() => void load()}>Refresh history</Button>
-          </div>
-          {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}
-          {busy && <p role="status" className="mb-2 text-sm text-muted-foreground">Loading checks…</p>}
-          {page && !page.items.length && <p className="text-sm text-muted-foreground">No checks saved for this project yet.</p>}
-          {!!page?.items.length && <CheckHistory projectId={projectId} items={page.items} />}
-          {page?.next_before != null && <Button className="mt-3" variant="outline" size="sm"
-            disabled={busy} onClick={() => void load(page.next_before!)}>
-            Load older checks
-          </Button>}
-        </section>
-      </div>
-    )}
+    {panels}
   </main>;
 }
 

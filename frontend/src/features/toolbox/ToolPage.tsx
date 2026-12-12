@@ -5,7 +5,7 @@ import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiProjects } from '@/lib/backend/config';
 import { ProjectToolRun } from './ProjectToolRun';
-import { formatCheckNumber, getCheck, listChecks, toolboxPath, type SavedCheck } from './projectChecks';
+import { formatCheckNumber, getCheck, listChecks, projectPath, type SavedCheck } from './projectChecks';
 import { getTool } from './toolRegistry';
 
 interface Props { projectId: string; toolId?: string; checkNumber?: string }
@@ -45,7 +45,7 @@ function ProjectToolPage({ projectId, toolId, checkNumber }: Props) {
 
   return <div className="sx-page">
     <header className="sx-page-header h-auto min-h-10 flex-wrap py-2">
-      <Link href={toolboxPath(projectId)} className="sx-btn"><ArrowLeft size={13} aria-hidden="true" />Project Toolbox</Link>
+      <Link href={projectPath(projectId)} className="sx-btn"><ArrowLeft size={13} aria-hidden="true" />Back to Project</Link>
       <h1 className="sx-page-title">{tool?.title ?? 'Project check'}</h1>
       {loaded && <span className="sx-page-subtitle">{loaded.name}
         {loaded.check && ` · ${formatCheckNumber(loaded.check.number)}`}

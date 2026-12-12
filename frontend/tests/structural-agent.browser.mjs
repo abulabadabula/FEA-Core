@@ -92,6 +92,13 @@ server = await createServer({
       }
       return route.continue();
     }
+    const checkHistory = /^\/api\/v1\/projects\/(00000000-0000-4000-8000-00000000010[12])\/tool-checks$/.exec(url.pathname);
+    if (url.origin === origin && checkHistory && route.request().method() === 'GET') {
+      return route.fulfill({ json: {
+        project_id: checkHistory[1], project_name: checkHistory[1].endsWith('1') ? 'Alpha' : 'Beta',
+        can_create: true, next_before: null, items: [],
+      } });
+    }
     if (url.origin === origin && !url.pathname.startsWith('/api/')) return route.continue();
     blocked.push(url.origin + url.pathname);
     return route.abort();

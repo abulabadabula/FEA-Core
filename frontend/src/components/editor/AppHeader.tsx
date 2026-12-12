@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Link, useRoute } from 'wouter';
 import {
   FileText,
   ArrowLeft,
@@ -34,7 +33,6 @@ import type { Material } from '@/app/store/slices/propertiesSlice';
 import type { StructuralElement } from '@/features/drawing/elements/elementTypes';
 import { useStructuralAgent } from '@/features/structural-agent/AgentDock';
 import { structuralAgentMenuItem } from '@/features/fea/shared/menuConfig';
-import { toolboxPath } from '@/features/toolbox/projectChecks';
 
 const SECTION_MENU_ITEMS: Array<{ value: SectionType; label: string }> = [
   { value: 'Rectangular', label: 'Rectangular' },
@@ -54,7 +52,6 @@ const MATERIAL_MENU_ITEMS: Array<{ value: Material['type']; label: string }> = [
 ];
 
 export function AppHeader() {
-  const [, project] = useRoute('/editor/:projectId');
   const agent = useStructuralAgent();
   const dispatch = useAppDispatch();
   const leftPanelOpen = useAppSelector((state) => state.ui.leftPanelOpen);
@@ -108,13 +105,6 @@ export function AppHeader() {
   if (mode === 'start' && !hasPdf) return (
     <header className="h-12 flex items-center gap-2 px-4 bg-editor-toolbar border-b border-border shrink-0 font-semibold">
       <BackToProjectsButton />
-      <div className="w-6 h-6 bg-accent rounded flex items-center justify-center text-accent-foreground">
-        <FileText className="w-4 h-4" />
-      </div>
-      <span>PDF Canvas</span>
-      {project && <Button asChild size="sm" variant="outline">
-        <Link href={toolboxPath(project.projectId)}><Wrench className="h-4 w-4" aria-hidden="true" />Project Toolbox</Link>
-      </Button>}
       {agentMenu}
     </header>
   );

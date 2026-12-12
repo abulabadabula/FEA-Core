@@ -1,7 +1,8 @@
 import type { FEAApi } from '@/lib/backend/api';
 import type { ToolCheck, ToolCheckInput, ToolCheckPage, ToolCheckSummary } from '@/lib/backend/contracts';
 
-export const toolboxPath = (projectId: string) => `/editor/${encodeURIComponent(projectId)}/toolbox`;
+export const projectPath = (projectId: string) => `/editor/${encodeURIComponent(projectId)}`;
+export const toolboxPath = (projectId: string) => `${projectPath(projectId)}/toolbox`;
 export const formatCheckNumber = (number: number) => `CHK-${String(number).padStart(4, '0')}`;
 
 export const targetKinds = [

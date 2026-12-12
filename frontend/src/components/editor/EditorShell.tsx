@@ -16,10 +16,10 @@ export function EditorShell() {
   const { user, tenantId, profile } = useAuth();
   const [, params] = useRoute('/editor/:projectId');
   const scope = JSON.stringify([profile, apiOrigin, tenantId, user?.id, params?.projectId]);
-  return <ProjectEditor key={scope} />;
+  return params ? <ProjectEditor key={scope} projectId={params.projectId} /> : null;
 }
 
-function ProjectEditor() {
+function ProjectEditor({ projectId }: { projectId: string }) {
   const dispatch = useAppDispatch();
   const [entered, setEntered] = useState(false);
   useLayoutEffect(() => {
@@ -42,7 +42,7 @@ function ProjectEditor() {
           <AgentProvider>
             <AppHeader />
             {!toolbarCollapsed && mode === 'start' && hasPdf && <EditorToolbar />}
-            <EditorWorkspace viewerRef={pdfViewerRef} />
+            <EditorWorkspace projectId={projectId} viewerRef={pdfViewerRef} />
             {mode === 'start' && hasPdf && <EditorStatusBar
               onFitWidth={() => pdfViewerRef.current?.handleFitWidth()}
               onFitPage={() => pdfViewerRef.current?.handleFitPage()}
