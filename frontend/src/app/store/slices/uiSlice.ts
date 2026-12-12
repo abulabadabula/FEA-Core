@@ -1,9 +1,21 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { RootState } from '../index';
+import { catalogRegionPreference, type CatalogRegion } from '../../../core/catalog/catalogTypes.ts';
+
+export const CATALOG_REGION_KEY = 'fea:catalog-region';
+
+function initialCatalogRegion(): CatalogRegion {
+  try {
+    return catalogRegionPreference(localStorage.getItem(CATALOG_REGION_KEY));
+  } catch {
+    return 'US';
+  }
+}
 
 export interface UiState {
   modelingMode: 'start' | '2d' | '3d';
   feaCoordinateUnit: 'm' | 'cm' | 'mm';
+  catalogRegion: CatalogRegion;
   pdfWorkspaceHidden: boolean;
   feaSnapToGrid: boolean;
   leftPanelOpen: boolean;
@@ -32,6 +44,7 @@ export interface UiState {
 const initialState: UiState = {
   modelingMode: 'start',
   feaCoordinateUnit: 'm',
+  catalogRegion: initialCatalogRegion(),
   pdfWorkspaceHidden: false,
   feaSnapToGrid: true,
   leftPanelOpen: true,
@@ -65,6 +78,7 @@ export const uiSlice = createSlice({
     showPdfWorkspace: (state) => { state.modelingMode='start';state.pdfWorkspaceHidden=false; },
     toggleFeaGridSnap: (state) => { state.feaSnapToGrid=!state.feaSnapToGrid; },
     setFeaCoordinateUnit: (state, action: PayloadAction<UiState['feaCoordinateUnit']>) => { state.feaCoordinateUnit = action.payload; },
+    setCatalogRegion: (state, action: PayloadAction<CatalogRegion>) => { state.catalogRegion = action.payload; },
     toggleLeftPanel: (state) => { state.leftPanelOpen = !state.leftPanelOpen; },
     toggleRightPanel: (state) => { state.rightPanelOpen = !state.rightPanelOpen; },
     toggleToolbar: (state) => { state.toolbarCollapsed = !state.toolbarCollapsed; },
@@ -95,6 +109,7 @@ export const {
   showPdfWorkspace,
   toggleFeaGridSnap,
   setFeaCoordinateUnit,
+  setCatalogRegion,
   toggleLeftPanel,
   toggleRightPanel,
   toggleToolbar,

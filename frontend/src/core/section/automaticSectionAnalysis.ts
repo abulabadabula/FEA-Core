@@ -88,10 +88,18 @@ export function completeSectionAnalysis<T extends SectionAnalysis & { type?: Sec
   const automatic = automaticSectionAnalysis(section.type, section.dimensions, nu);
   const torsion = section.torsion && section.torsion.version !== AUTOMATIC_SECTION_VERSION ? section.torsion : automatic.torsion;
   const shear = section.shear && section.shear.version !== AUTOMATIC_SECTION_VERSION ? section.shear : automatic.shear;
-  if (torsion === section.torsion && shear === section.shear) return section;
+  const originalTorsion = section.torsion, originalShear = section.shear;
+  const sameTorsion = torsion === originalTorsion || !!torsion && !!originalTorsion &&
+    torsion.J === originalTorsion.J && torsion.version === originalTorsion.version && torsion.source === originalTorsion.source;
+  const sameShear = shear === originalShear || !!shear && !!originalShear &&
+    shear.Ay === originalShear.Ay && shear.Az === originalShear.Az &&
+    shear.version === originalShear.version && shear.source === originalShear.source;
+  if (sameTorsion && sameShear) return section;
   return { ...section, torsion, shear };
 }
 
 export function completeSectionLibrary<T extends { materials: { id: string; poissonRatio: number }[]; sections: (SectionAnalysis & { materialId: string; type?: SectionType; dimensions: SectionDimensions })[] }>(library: T): T {
-  return { ...library, sections: library.sections.map(section => completeSectionAnalysis(section, library.materials.find(m => m.id === section.materialId)?.poissonRatio)) };
+  const ratios = new Map(library.materials.map(material => [material.id, material.poissonRatio]));
+  const sections = library.sections.map(section => completeSectionAnalysis(section, ratios.get(section.materialId)));
+  return sections.every((section, index) => section === library.sections[index]) ? library : { ...library, sections };
 }

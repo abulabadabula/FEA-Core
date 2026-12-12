@@ -43,6 +43,26 @@ def imported(value):
     return import_document(json.dumps(value).encode(), "frontend-fea3d-workspace-v1")
 
 
+def test_regional_catalog_provenance_round_trips_without_changing_solver_properties():
+    reference = dict(id="us:material:ASTM A992", region="US", standard="ASTM A992", edition="A992")
+    value = document()
+    baseline = imported(value).canonical_model
+    value["library"]["materials"][0]["catalog"] = reference
+    value["library"]["sections"][0]["catalog"] = dict(reference, id="us:section:W:W12X26")
+    result = imported(value)
+    assert result.canonical_model is not None and result.canonical_model == baseline
+    assert json.loads(result.source_json) == value
+
+    planar = json.loads((ROOT / "examples/source/fea2d-frame.json").read_bytes())
+    baseline = import_document(json.dumps(planar).encode(), "frontend-fea2d-v1").canonical_model
+    planar["library"] = value["library"]
+    planar["frames"][0]["materialSource"] = dict(id="imported-material", name="ASTM A992")
+    planar["frames"][0]["sectionSource"] = dict(id="imported-section", name="W12X26")
+    result = import_document(json.dumps(planar).encode(), "frontend-fea2d-v1")
+    assert result.canonical_model is not None and result.canonical_model == baseline
+    assert json.loads(result.source_json) == planar
+
+
 def test_r03_units_provenance_and_lossless_source_roundtrip():
     value = document()
     result = imported(value)

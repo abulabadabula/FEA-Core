@@ -13,6 +13,9 @@ import { assignmentSelection, type Assignment } from './assignmentSelection';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { AnalysisDefinitionDialog, type AnalysisCategory } from './AnalysisDefinitionDialog';
 import { SurfaceLoadOptions } from './SurfaceLoadOptions';
+import { SurfaceCatalogSelect } from '@/components/editor/SurfaceCatalogSelect';
+import { catalogReference, type CatalogReference } from '@/core/catalog/catalogTypes';
+import { surfaceCatalogFamily } from '@/core/catalog/sectionCatalog';
 
 const inputStyle = 'w-full min-w-0 rounded border bg-background px-2 py-1.5 text-xs';
 export { PropertyField as Field } from '@/features/fea/shared/EntityProperties';
@@ -50,6 +53,9 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
   const [sectionDialog,setSectionDialog] = useState(false);
   const [definition,setDefinition] = useState('shell');
   const [definitionOpen,setDefinitionOpen] = useState(false);
+  const [shellCatalog, setShellCatalog] = useState<CatalogReference>();
+  const shellFamily = surfaceCatalogFamily(shellCatalog);
+  const shellMaterials = shellFamily ? materials.filter(material => material.type === shellFamily) : materials;
   const readOnly = useModelReadOnly();
   const [analysisCategory,setAnalysisCategory] = useState<AnalysisCategory | null>(null);
   useEffect(() => { if (readOnly) { setMaterialDialog(false); setSectionDialog(false); setDefinitionOpen(false); setAnalysisCategory(null); } }, [readOnly]);
@@ -131,8 +137,8 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
     const savedId = id || nextId(model[key]);
     if (model[key].some(item=>item.name.toLowerCase()===name.trim().toLowerCase()&&item.id!==id)) throw new Error('A definition with this name already exists.');
     if (definition==='shell') {
-      if (!materials.some(m=>m.id===materialId) || !Number.isFinite(Number(thickness)) || Number(thickness)<=0) throw new Error('Choose a material and a positive shell thickness.');
-      const value = {id:savedId,name:name.trim(),materialId,thickness:Number(thickness),behavior};
+      if (!shellMaterials.some(m=>m.id===materialId) || !Number.isFinite(Number(thickness)) || Number(thickness)<=0) throw new Error('Choose a material and a positive shell thickness.');
+      const value = {id:savedId,name:name.trim(),materialId,thickness:Number(thickness),behavior,catalog:shellCatalog};
       onCommit({...model,shellSections:id?model.shellSections.map(s=>s.id===id?value:s):[...model.shellSections,value]});
     } else if (definition==='constraint') {
       const nodes = model.constraints.find(c=>c.id===id)?.nodes ?? [];
@@ -155,6 +161,7 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
     setEditingId(id); setMessage('');
     const item = (definition==='shell'?model.shellSections:definition==='constraint'?model.constraints:definition==='pattern'?model.patterns:model.groups).find(i=>String(i.id)===id);
     setName(item?.name??'');
+    setShellCatalog(item && 'thickness' in item ? item.catalog : undefined);
     if (item&&'thickness'in item) { setMaterialId(item.materialId);setThickness(String(item.thickness));setBehavior(item.behavior); }
     if (item&&'dofs'in item) { setConstraintType(item.type);setConstraintDofs(item.dofs);setReferenceNodeId(item.referenceNodeId===undefined?'':String(item.referenceNodeId)); }
     if (item&&'selfWeight'in item) {setPatternType(item.type);setWeight(String(item.selfWeight));}
@@ -166,7 +173,7 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
     if(id==='define.materials')setMaterialDialog(true);
     if(id==='define.frames')setSectionDialog(true);
     const definitionKey:Record<string,string>={'define.areas':'shell','define.constraints':'constraint','define.patterns':'pattern','define.groups':'group','assign.groups':'group'};
-    if(definitionKey[id]){setDefinition(definitionKey[id]);setEditingId('');setName('');setDefinitionOpen(true);}
+    if(definitionKey[id]){setDefinition(definitionKey[id]);setEditingId('');setName('');setShellCatalog(undefined);setDefinitionOpen(true);}
     const category:Record<string,AnalysisCategory>={'define.cases':'loadCases','define.mass':'massSources','define.spectrum':'spectrum','define.history':'history'};
     if(category[id])setAnalysisCategory(category[id]);
     const assignmentKey:Record<string,Assignment>={'assign.restraints':'restraints','assign.constraints':'constraint','assign.frames':'frame','assign.areas':'shell','assign.releases':'releases','assign.jointLoads':'load','assign.frameLoads':'load','assign.areaLoads':'load'};
@@ -197,14 +204,28 @@ export function PreprocessorPanel({ model, selection, workflow, tool, onTool, on
     </>}
     {workflow==='Define'&&<>
       <div className="grid gap-2"><Button variant="outline" onClick={()=>setMaterialDialog(true)}>Materials...</Button><Button variant="outline" onClick={()=>setSectionDialog(true)}>Frame Sections...</Button></div>
-      <div className="grid gap-2">{['shell','constraint','pattern','group'].map(key=><Button key={key} variant="outline" onClick={()=>{setDefinition(key);setEditingId('');setName('');setMessage('');setDefinitionOpen(true);}}>{definitionTitles[key]}...</Button>)}</div>
+      <div className="grid gap-2">{['shell','constraint','pattern','group'].map(key=><Button key={key} variant="outline" onClick={()=>{setDefinition(key);setEditingId('');setName('');setShellCatalog(undefined);setMessage('');setDefinitionOpen(true);}}>{definitionTitles[key]}...</Button>)}</div>
       <div className="grid gap-2 border-t pt-4">{([{key:'loadCases',label:'Load Cases'},{key:'massSources',label:'Mass Sources'},{key:'spectrum',label:'Response Spectrum Functions'},{key:'history',label:'Time History Functions'}] as const).map(item=><Button className="h-auto whitespace-normal py-2" key={item.key} variant="outline" onClick={()=>item.key==='massSources'&&onModalDefinition?onModalDefinition('mass'):setAnalysisCategory(item.key)}>{item.label}...</Button>)}</div>
     </>}
-    <Dialog open={definitionOpen} onOpenChange={setDefinitionOpen}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogTitle>{definitionTitles[definition]}</DialogTitle><DialogDescription>Create or edit a named definition, then assign it to model objects.</DialogDescription>
+    <Dialog open={definitionOpen && !readOnly} onOpenChange={setDefinitionOpen}><DialogContent className="max-h-[85vh] overflow-y-auto"><DialogTitle>{definitionTitles[definition]}</DialogTitle><DialogDescription>Create or edit a named definition, then assign it to model objects.</DialogDescription>
       <Field label="Definition"><select aria-label="Definition" className={inputStyle} value={editingId} onChange={e=>editDefinition(e.target.value)}><option value="">New definition</option>{(definition==='shell'?model.shellSections:definition==='constraint'?model.constraints:definition==='pattern'?model.patterns:model.groups).map(item=><option key={item.id} value={item.id}>{item.name}</option>)}</select></Field>
       {editingId&&<div className="space-y-2 text-xs">{definition==='shell'&&<p>{model.shells.filter(shell=>shell.sectionId===editingId).length} shells in this model use this section. Saving edits updates their shared definition.</p>}<Button type="button" size="sm" variant="outline" onClick={()=>{setEditingId('');setName(name+' copy');}}>Copy as new definition</Button></div>}
       <Field label="Name"><input aria-label="Definition name" className={inputStyle} value={name} onChange={e=>setName(e.target.value)}/></Field>
-      {definition==='shell'&&<><Field label="Material"><select aria-label="Shell material" className={inputStyle} value={materialId} onChange={e=>setMaterialId(e.target.value)}>{materials.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select></Field><Field label="Thickness (m)"><input aria-label="Shell thickness" type="number" step="any" className={inputStyle} value={thickness} onChange={e=>setThickness(e.target.value)}/></Field><Field label="Behavior"><select aria-label="Shell behavior" className={inputStyle} value={behavior} onChange={e=>setBehavior(e.target.value as ShellSection['behavior'])}>{['Shell-Thin','Shell-Thick','Membrane','Plate-Thin'].map(type=><option key={type}>{type}</option>)}</select></Field></>}
+      {definition==='shell'&&<>
+        <SurfaceCatalogSelect key={editingId} onChoose={section => {
+          setShellCatalog(catalogReference(section));
+          setThickness(String(section.thicknessMm / 1000));
+          if (!editingId) setName(section.name);
+          if (!materials.some(material => material.id === materialId && material.type === section.family)) setMaterialId('');
+        }} />
+        <Field label="Material"><select aria-label="Shell material" className={inputStyle} value={materialId} onChange={e=>setMaterialId(e.target.value)}>
+          <option value="">Choose a material</option>
+          {shellMaterials.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}
+        </select></Field>
+        {shellMaterials.length === 0 && <p className="text-xs text-muted-foreground">Add a {shellFamily?.toLowerCase()} material under Define → Materials.</p>}
+        <Field label="Thickness (m)"><input aria-label="Shell thickness" type="number" step="any" className={inputStyle} value={thickness} onChange={e=>{setThickness(e.target.value);setShellCatalog(undefined);}}/></Field>
+        <Field label="Behavior"><select aria-label="Shell behavior" className={inputStyle} value={behavior} onChange={e=>setBehavior(e.target.value as ShellSection['behavior'])}>{['Shell-Thin','Shell-Thick','Membrane','Plate-Thin'].map(type=><option key={type}>{type}</option>)}</select></Field>
+      </>}
       {definition==='constraint'&&<>
         <Field label="Constraint type"><select aria-label="Constraint type" className={inputStyle} value={constraintType} onChange={e=>setConstraintType(e.target.value as Constraint3D['type'])}>{['Equal','Diaphragm','Body'].map(type=><option key={type}>{type}</option>)}</select></Field>
         {constraintType!=='Equal'&&<Field label="Physical reference node"><select aria-label="Constraint reference node" className={inputStyle} value={referenceNodeId} onChange={e=>setReferenceNodeId(e.target.value)}><option value="">Choose explicitly</option>{model.nodes.map(n=><option key={n.id} value={n.id}>N{n.id}</option>)}</select></Field>}

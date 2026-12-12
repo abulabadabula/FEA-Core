@@ -26,7 +26,8 @@ export type Dof = typeof DOFS[number];
 export type Node3D = { id: number; x: number; y: number; z: number; restraints: Dof[] };
 export type Frame3D = { id: number; nodes: [number, number]; sectionId: string; rotation: number; releasesI: Dof[]; releasesJ: Dof[]; formulation?: 'euler_bernoulli' | 'timoshenko'; endGeometry?: FrameEndGeometry; stiffnessModifiers?: FrameStiffnessModifiers };
 export type Shell3D = { id: number; nodes: number[]; sectionId: string; stiffnessModifiers?: SurfaceStiffnessModifiers; openings?: RectangularOpening[] };
-export type ShellSection = { id: number; name: string; materialId: string; thickness: number; behavior: 'Shell-Thin' | 'Shell-Thick' | 'Membrane' | 'Plate-Thin' };
+import { validateCatalogReference, type CatalogReference } from '../../core/catalog/catalogTypes.ts';
+export type ShellSection = { id: number; name: string; materialId: string; thickness: number; behavior: 'Shell-Thin' | 'Shell-Thick' | 'Membrane' | 'Plate-Thin'; catalog?: CatalogReference };
 export type Constraint3D = { id: number; name: string; type: 'Equal' | 'Diaphragm' | 'Body'; nodes: number[]; dofs: Dof[]; referenceNodeId?: number };
 export type ObjectKey = `node:${number}` | `frame:${number}` | `shell:${number}`;
 export type Group3D = { id: number; name: string; objects: ObjectKey[] };
@@ -69,6 +70,7 @@ export function normalizeModel(raw: unknown): Model {
   if (model.frames.some(f => !validNodes(f.nodes, 2) || f.nodes.length !== 2 || !Number.isFinite(f.rotation) || typeof f.sectionId !== 'string' || !validDofs(f.releasesI) || !validDofs(f.releasesJ))) throw new Error('Invalid frame connectivity or assignments.');
   if (model.shells.some(s => !validNodes(s.nodes, 3) || typeof s.sectionId !== 'string')) throw new Error('Invalid shell connectivity.');
   if (model.shellSections.some(s => typeof s.name !== 'string' || !s.name.trim() || typeof s.materialId !== 'string' || !Number.isFinite(s.thickness) || s.thickness <= 0 || !['Shell-Thin','Shell-Thick','Membrane','Plate-Thin'].includes(s.behavior))) throw new Error('Invalid shell section.');
+  model.shellSections.forEach(section => validateCatalogReference(section.catalog));
   if (model.constraints.some(c => typeof c.name !== 'string' || !Array.isArray(c.nodes) || (c.nodes.length !== 0 && !validNodes(c.nodes, 2)) || !['Equal','Diaphragm','Body'].includes(c.type) || !validDofs(c.dofs) || !c.dofs.length)) throw new Error('Invalid joint constraint.');
   if (model.groups.some(g => typeof g.name !== 'string' || !Array.isArray(g.objects) || g.objects.some(k => typeof k !== 'string' || !hasObject(model,k)))) throw new Error('Invalid group membership.');
   if (model.patterns.some(p => typeof p.name !== 'string' || !p.name.trim() || !['Dead','Live','Wind','Other'].includes(p.type) || !Number.isFinite(p.selfWeight))) throw new Error('Invalid load pattern.');

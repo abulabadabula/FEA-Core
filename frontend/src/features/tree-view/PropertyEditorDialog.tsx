@@ -299,6 +299,8 @@ export function PropertyEditorDialog({
                     <SelectItem value="Steel">Steel</SelectItem>
                     <SelectItem value="Concrete">Concrete</SelectItem>
                     <SelectItem value="Timber">Timber</SelectItem>
+                    <SelectItem value="Aluminum">Aluminum</SelectItem>
+                    <SelectItem value="Glass">Glass</SelectItem>
                     <SelectItem value="Custom">Custom</SelectItem>
                   </SelectContent>
                 </Select>

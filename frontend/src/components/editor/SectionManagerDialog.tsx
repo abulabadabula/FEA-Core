@@ -4,11 +4,14 @@ import { emptySectionAnalysis, parseSectionAnalysis, sectionAnalysisDraft, withA
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { addSection } from '@/app/store/slices/propertiesSlice';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import type { Material, Section } from '@/app/store/slices/propertiesSlice';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { FrameCatalogPanel } from './DefinitionCatalogs';
+import { useModelReadOnly } from '@/features/fea/shared/ModelEditScope';
 import {
   calculateSectionProperties,
   getSectionDimensionFields,
@@ -44,10 +47,13 @@ function getDefaultDimensionDraft(type: SectionType): Record<string, string> {
 export function SectionManagerDialog({
   open,
   onOpenChange,
-  initialType = 'Rectangular',
+  initialType: requestedType,
   initialSnapshot,
 }: SectionManagerDialogProps) {
   const dispatch = useAppDispatch();
+  const readOnly = useModelReadOnly();
+  const initialType = requestedType ?? 'Rectangular';
+  const defaultTab = requestedType || initialSnapshot ? 'custom' : 'catalog';
   const materials = useAppSelector((s) => s.properties.materials);
   const sections = useAppSelector((s) => s.properties.sections);
 
@@ -90,6 +96,7 @@ export function SectionManagerDialog({
   };
 
   const handleAddSection = () => {
+    if (readOnly) return;
     setError('');
 
     if (!secName.trim()) {
@@ -134,13 +141,16 @@ export function SectionManagerDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[88vh] overflow-y-auto">
+    <Dialog open={open && !readOnly} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-3xl max-h-[88vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Define Section Properties</DialogTitle>
+          <DialogDescription>Choose a catalog frame section or define a custom section for the model.</DialogDescription>
         </DialogHeader>
-
-        <div className="space-y-4 mt-4">
+        <Tabs defaultValue={defaultTab}>
+          <TabsList aria-label="Section library views"><TabsTrigger value="catalog">Standards Catalog</TabsTrigger><TabsTrigger value="custom">Custom</TabsTrigger><TabsTrigger value="model">In Model ({sections.length})</TabsTrigger></TabsList>
+          <TabsContent value="catalog"><FrameCatalogPanel /></TabsContent>
+          <TabsContent value="custom" className="space-y-4">
           <label className="block space-y-1 text-xs">Copy an existing section
             <select aria-label="Copy section definition" className="w-full rounded border bg-background p-2" value="" onChange={event=>{const section=sections.find(value=>value.id===event.target.value);if(!section)return;setSecName(section.name+' copy');setSecType(section.type);setSecMatId(section.materialId);setDimensions(Object.fromEntries(Object.entries(section.dimensions).map(([key,value])=>[key,String(value)])));setAnalysis(sectionAnalysisDraft(section));setError('');}}>
               <option value="">Choose a source…</option>{sections.map(section=><option key={section.id} value={section.id}>{section.name}</option>)}
@@ -222,7 +232,8 @@ export function SectionManagerDialog({
           <Button onClick={handleAddSection} className="w-full h-9">
             Add Section
           </Button>
-
+          </TabsContent>
+          <TabsContent value="model">
           <div className="border rounded-md">
             <div className="p-2 bg-muted font-medium text-xs">Existing Sections</div>
             <div className="max-h-48 overflow-y-auto">
@@ -236,7 +247,7 @@ export function SectionManagerDialog({
                     <div className="flex justify-between items-center gap-2">
                       <span className="truncate">
                         {s.name}{' '}
-                        <span className="text-muted-foreground">({sectionTypeLabel(s.type)})</span>
+                        <span className="text-muted-foreground">({s.catalog?.profile ?? sectionTypeLabel(s.type)})</span>
                       </span>
                       <span className="text-muted-foreground shrink-0">
                         {mat?.name || 'No Material'}
@@ -245,12 +256,14 @@ export function SectionManagerDialog({
                     <div className="mt-1 text-[10px] text-muted-foreground font-mono">
                       A={s.area.toFixed(1)} mm² · Ix={s.Ix.toExponential(3)} · Iy={s.Iy.toExponential(3)}
                     </div>
+                    {s.catalog && <p className="mt-1 text-muted-foreground">{s.catalog.standard} · {s.catalog.edition}</p>}
                   </div>
                 );
               })}
             </div>
           </div>
-        </div>
+          </TabsContent>
+        </Tabs>
       </DialogContent>
     </Dialog>
   );

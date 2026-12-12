@@ -13,7 +13,7 @@ await mkdir(output, { recursive: true });
 const server = await createServer({
   root, envDir: false,
   define: { 'import.meta.env.VITE_FEA_PROFILE': JSON.stringify('local'), 'import.meta.env.VITE_FEA_API_URL': 'undefined', 'import.meta.env.VITE_SUPABASE_URL': 'undefined' },
-  server: { host: '127.0.0.1', port: 0, open: false },
+  server: { host: '127.0.0.1', port: 0, open: false, hmr: false },
   plugins: [{ name: 'local-section-fixture', configureServer(vite) {
     vite.middlewares.use(async (request, response, next) => {
       if (request.url !== '/__section-ui') return next();
@@ -38,6 +38,7 @@ try {
   await page.goto(origin + '/__section-ui', { waitUntil: 'domcontentloaded' });
   await page.getByRole('button', { name: 'New section', exact: true }).click();
   const dialog = page.getByRole('dialog');
+  await dialog.getByRole('tab', { name: 'Custom' }).click();
   await dialog.getByLabel('Section property preview').waitFor();
   assert.match(await dialog.getByLabel('Section property preview').innerText(), /automatic/);
   await dialog.locator('input').first().fill('Auto rectangle');
@@ -78,6 +79,65 @@ try {
   const library = await page.evaluate(() => window.__sectionStore.getState().properties);
   assert.ok(library.sections.every(section => section.torsion?.J > 0));
   await writeFile(path.join(output, 'library.json'), JSON.stringify(library, null, 2));
+  await page.getByRole('button', { name: 'New section', exact: true }).click();
+  await dialog.getByLabel('Search catalog').fill('W12x26');
+  await dialog.getByRole('heading', { name: 'W12X26', exact: true }).waitFor();
+  await dialog.getByLabel('Section material').selectOption({ label: 'ASTM A992' });
+  await dialog.getByRole('button', { name: 'Add Section to Model' }).click();
+  const us = await read();
+  assert.equal(us.catalog.region, 'US');
+  assert.equal(us.Ix, 204 * 25.4 ** 4);
+  assert.equal(us.type, 'Custom');
+  await dialog.getByLabel('Standards region').selectOption('AU');
+  await dialog.getByLabel('Search catalog').fill('100x50x4 RHS');
+  await dialog.getByRole('heading', { name: '100x50x4 RHS', exact: true }).waitFor();
+  await dialog.getByLabel('Section material').selectOption({ label: 'AS/NZS 1163 C450L0' });
+  await dialog.getByRole('button', { name: 'Add Section to Model' }).click();
+  const anz = await read();
+  assert.equal(anz.catalog.region, 'ANZ');
+  assert.ok(anz.Ix > anz.Iy && anz.torsion.J > 0);
+  await dialog.getByLabel('Search catalog').fill('AU 90x35 MGP');
+  await dialog.getByRole('heading', { name: 'AU 90x35 MGP', exact: true }).waitFor();
+  await dialog.getByLabel('Section material').selectOption({ label: 'AU MGP10 pine' });
+  assert.equal(await dialog.getByLabel('Section material').getByRole('option', { name: /SG8/ }).count(), 0);
+  await dialog.getByRole('button', { name: 'Add Section to Model' }).click();
+  assert.equal((await read()).catalog.region, 'AU');
+  await dialog.getByLabel('Standards region').selectOption('NZ');
+  await dialog.getByLabel('Search catalog').fill('100x50x4 RHS');
+  await dialog.getByRole('heading', { name: '100x50x4 RHS', exact: true }).waitFor();
+  assert.equal(await dialog.getByLabel('Section material').getByRole('option', { name: 'AS/NZS 1163 C450L0', exact: true }).count(), 1);
+  await dialog.getByLabel('Search catalog').fill('AU 90x35 MGP');
+  await dialog.getByText('No matching definitions.', { exact: true }).waitFor();
+  await dialog.getByLabel('Search catalog').fill('NZ 90x45 dry dressed');
+  await dialog.getByRole('heading', { name: 'NZ 90x45 dry dressed', exact: true }).waitFor();
+  await dialog.getByLabel('Section material').selectOption({ label: 'NZ SG8 radiata pine' });
+  assert.equal(await dialog.locator('optgroup[label="Add from catalog"]').getByRole('option', { name: /MGP/ }).count(), 0);
+  await dialog.getByRole('button', { name: 'Add Section to Model' }).click();
+  assert.equal((await read()).catalog.region, 'NZ');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'New material', exact: true }).click();
+  assert.equal(await dialog.getByLabel('Standards region').inputValue(), 'NZ');
+  await dialog.getByLabel('Material family').selectOption('Timber');
+  await dialog.getByRole('heading', { name: 'NZ SG8 radiata pine', exact: true }).waitFor();
+  assert.equal(await dialog.getByRole('button', { name: /MGP/ }).count(), 0);
+  await dialog.getByLabel('Standards region').selectOption('AU');
+  await dialog.getByLabel('Material family').selectOption('Timber');
+  await dialog.getByRole('heading', { name: 'AU MGP10 pine', exact: true }).waitFor();
+  assert.equal(await dialog.getByRole('button', { name: /SG8/ }).count(), 0);
+  await dialog.getByLabel('Standards region').selectOption('NZ');
+  await dialog.getByLabel('Material family').selectOption('Glass');
+  await dialog.getByRole('button', { name: 'Fully tempered float glass', exact: false }).click();
+  await dialog.getByRole('button', { name: 'Add Material to Model' }).click();
+  assert.deepEqual(await page.evaluate(() => {
+    const { youngsModulus, density, catalog } = window.__sectionStore.getState().properties.materials.at(-1);
+    return [youngsModulus, density, catalog.region];
+  }), [72000, 2500, 'NZ']);
+  await dialog.getByRole('button', { name: 'In Model', exact: true }).waitFor();
+  await page.screenshot({ path: path.join(output, 'regional-material.png') });
   assert.deepEqual(errors, []); assert.deepEqual(blocked, []);
-  console.log('Local section UI passed: automatic create/edit, provenance validation, supplied-value preservation, restore automatic and legacy library migration; no hosted requests.');
+  console.log('Local property UI passed: three countries, split timber grades and sizes, shared steel, region preference, glass import and legacy custom sections. No hosted requests.');
+} catch (error) {
+  if (errors.length) console.error('Browser errors', errors);
+  if (blocked.length) console.error('Blocked requests', blocked);
+  throw error;
 } finally { await browser?.close(); await server.close(); }

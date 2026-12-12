@@ -19,5 +19,6 @@ export function assignAreaSection(target: Area2D, section: AreaSection2D) {
   Object.assign(target, { E: section.E, nu: section.nu, thickness: section.thickness, behavior: section.behavior });
   target.sectionSource = { id: String(section.id), name: section.name };
   delete target.materialSource;
-  delete target.massDensity;
+  if (section.massDensity === undefined) delete target.massDensity;
+  else target.massDensity = section.massDensity;
 }

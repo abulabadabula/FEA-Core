@@ -91,6 +91,6 @@ export function TwoObjectInspector({model,selection,onCommit,onDelete,onSelectNo
     footer={<Button size="sm" className="w-full" variant="destructive" onClick={()=>navigate(onDelete)}>Delete selected</Button>} message={message}/>
     {createDefinition==='material'&&element&&<MaterialManagerDialog open onOpenChange={open=>{if(!open)setCreateDefinition(null);}} initialSnapshot={{name:(frame?'F':'A')+id+' material',youngsModulus:element.E/1000,poissonRatio:area?.nu,density:element.massDensity}}/>}
     {createDefinition==='section'&&frame&&<SectionManagerDialog open onOpenChange={open=>{if(!open)setCreateDefinition(null);}} initialSnapshot={{name:'F'+id+' section',area:frame.A*1e6,Ix:frame.I*1e12}}/>}
-    {createDefinition==='section'&&area&&<TwoDefinitionDialog category="areaSections" model={model} onCommit={onCommit} onClose={()=>setCreateDefinition(null)} initialSection={{name:'A'+id+' section',E:area.E,nu:area.nu,thickness:area.thickness,behavior:area.behavior}}/>}
+    {createDefinition==='section'&&area&&<TwoDefinitionDialog category="areaSections" model={model} onCommit={onCommit} onClose={()=>setCreateDefinition(null)} initialSection={{name:'A'+id+' section',E:area.E,nu:area.nu,thickness:area.thickness,behavior:area.behavior,massDensity:area.massDensity}}/>}
   </>;
 }

@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { nanoid } from 'nanoid';
 import type { SectionAnalysis } from '@/core/section/sectionAnalysis';
+import type { CatalogReference, MaterialType } from '@/core/catalog/catalogTypes';
 import { completeSectionAnalysis, completeSectionLibrary } from '@/core/section/automaticSectionAnalysis';
 import {
   calculateSectionProperties,
@@ -13,12 +14,13 @@ export type { SectionType } from '@/core/section/sectionGeometry';
 export interface Material {
   id: string;
   name: string;
-  type: 'Steel' | 'Concrete' | 'Timber' | 'Custom';
+  type: MaterialType;
   youngsModulus: number;
   poissonRatio: number;
   density: number;
   source: 'default' | 'user';
   createdAt: string;
+  catalog?: CatalogReference;
 }
 
 export interface Section extends SectionAnalysis {
@@ -34,6 +36,7 @@ export interface Section extends SectionAnalysis {
   dimensions: SectionDimensions;
   source: 'default' | 'user';
   createdAt: string;
+  catalog?: CatalogReference & { profile?: string; dimensions?: SectionDimensions };
 }
 
 export interface PropertiesState {
@@ -123,14 +126,14 @@ const initialSections: Section[] = [
   }),
 ];
 
-const initialState: PropertiesState = completeSectionLibrary({
+export const defaultPropertyLibrary: PropertiesState = completeSectionLibrary({
   materials: initialMaterials,
   sections: initialSections,
 });
 
 export const propertiesSlice = createSlice({
   name: 'properties',
-  initialState,
+  initialState: defaultPropertyLibrary,
   reducers: {
     replacePropertyLibrary: (_state, action: PayloadAction<PropertiesState>) => completeSectionLibrary(action.payload),
     mergePropertyLibrary: (state, action: PayloadAction<PropertiesState>) => {
@@ -182,7 +185,15 @@ export const propertiesSlice = createSlice({
     ) => {
       const index = state.materials.findIndex((m) => m.id === action.payload.id);
       if (index !== -1) {
-        Object.assign(state.materials[index], action.payload.changes);
+        const material = state.materials[index];
+        const { changes } = action.payload;
+        if (changes.type !== undefined && changes.type !== material.type ||
+          changes.density !== undefined && changes.density !== material.density ||
+          changes.poissonRatio !== undefined && changes.poissonRatio !== material.poissonRatio ||
+          changes.youngsModulus !== undefined && changes.youngsModulus !== material.youngsModulus) {
+          delete material.catalog;
+        }
+        Object.assign(material, changes);
         state.sections = completeSectionLibrary(state).sections;
       }
     },
@@ -202,6 +213,9 @@ export const propertiesSlice = createSlice({
           if (!Object.prototype.hasOwnProperty.call(changes, 'torsion')) previous.torsion = undefined;
           if (!Object.prototype.hasOwnProperty.call(changes, 'shear')) previous.shear = undefined;
         }
+        if (geometryChanged ||
+          changes.torsion?.J !== undefined && changes.torsion.J !== previous.torsion?.J ||
+          'torsion' in changes && changes.torsion === undefined) delete previous.catalog;
         Object.assign(state.sections[index], action.payload.changes);
         state.sections[index] = completeSectionAnalysis(state.sections[index], state.materials.find(m => m.id === state.sections[index].materialId)?.poissonRatio);
       }

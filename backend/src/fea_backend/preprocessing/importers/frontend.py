@@ -246,7 +246,7 @@ def _convert(
                 r.issue("UNIT_PROFILE_MISMATCH", "/units", "Workspace profile requires kN and m")
     root = r.object(
         raw,
-        "version nodes frames areas definitions loads gravity meshSettings modalAnalysis"
+        "version nodes frames areas definitions loads gravity meshSettings modalAnalysis library"
         if planar
         else ("format units " if assigned_library else "")
         + "model library version nodes frames shells shellSections constraints groups "
@@ -258,7 +258,7 @@ def _convert(
     prefix = "" if planar or "model" not in root else "/model"
     value = r.object(
         value,
-        "version nodes frames areas definitions loads gravity meshSettings modalAnalysis"
+        "version nodes frames areas definitions loads gravity meshSettings modalAnalysis library"
         if planar
         else "version nodes frames shells shellSections constraints groups patterns loads "
         "combinations massSources functions loadCases gravity building meshSettings modalAnalysis "
@@ -523,7 +523,9 @@ def _planar_elements(r: Reader, value: dict[str, Any], result: dict[str, Any]) -
                 if kind == "frame"
                 else "id nodes E nu thickness behavior massDensity openings"
             )
-            row = r.object(item, allowed, p)
+            # The planar editor embeds assigned numerical properties on each element.
+            # These references and the project library are provenance for the editor.
+            row = r.object(item, allowed + " materialSource sectionSource", p)
             entity_id = r.identifier(row["id"], kind, p + "/id")
             mat_id, sec_id = f"material:{kind}:{row['id']}", f"section:{kind}:{row['id']}"
             material: dict[str, Any] = {"id": mat_id, "E": r.number(row["E"], p + "/E", 1000)}
@@ -586,16 +588,17 @@ def _planar_elements(r: Reader, value: dict[str, Any], result: dict[str, Any]) -
 def _area_definitions(r: Reader, rows: Any, result: dict[str, Any]) -> None:
     for i, item in enumerate(r.rows(rows, "/definitions/areaSections")):
         p = f"/definitions/areaSections/{i}"
-        row = r.object(item, "id name E nu thickness behavior", p)
+        row = r.object(item, "id name E nu thickness behavior massDensity catalog", p)
         sec = r.identifier(row["id"], "section:definition", p + "/id")
         mat = f"material:definition:{row['id']}"
-        result["materials"].append(
-            {
-                "id": mat,
-                "E": r.number(row["E"], p + "/E", 1000),
-                "nu": r.number(row["nu"], p + "/nu"),
-            }
-        )
+        material = {
+            "id": mat,
+            "E": r.number(row["E"], p + "/E", 1000),
+            "nu": r.number(row["nu"], p + "/nu"),
+        }
+        if "massDensity" in row:
+            material["mass_density"] = r.number(row["massDensity"], p + "/massDensity")
+        result["materials"].append(material)
         result["sections"].append(
             {
                 "id": sec,
@@ -617,7 +620,7 @@ def _library(
     for i, item in enumerate(r.rows(lib["materials"], "/library/materials")):
         p = f"/library/materials/{i}"
         row = r.object(
-            item, "id name type youngsModulus poissonRatio density source createdAt shearModulus", p
+            item, "id name type youngsModulus poissonRatio density source createdAt shearModulus catalog", p
         )
         result["materials"].append(
             {
@@ -636,7 +639,7 @@ def _library(
         row = r.object(
             item,
             "id name type materialId area Ix Iy width height dimensions "
-            "source createdAt torsion shear",
+            "source createdAt torsion shear catalog",
             p,
         )
         if assigned is not None and str(row["id"]) not in assigned:
@@ -821,7 +824,7 @@ def _spatial_elements(
                 )
     for i, item in enumerate(r.rows(value["shellSections"], prefix + "/shellSections")):
         p = f"{prefix}/shellSections/{i}"
-        row = r.object(item, "id name materialId thickness behavior", p)
+        row = r.object(item, "id name materialId thickness behavior catalog", p)
         result["sections"].append(
             {
                 "id": r.identifier(row["id"], "section:shell", p + "/id"),

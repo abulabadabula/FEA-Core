@@ -10,7 +10,7 @@ import { MeshPanel } from '@/features/fea/shared/MeshPanel';
 import { ResultCaption, ResultLayer } from '@/features/fea/shared/ResultLayer';
 import { GeometryEditPanel } from '@/features/fea/shared/GeometryEditPanel';
 import { editGeometry, geometricSelection, type GeometryEdit } from '@/features/fea/shared/geometryEditing';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFEAAnalysis } from '@/features/fea/shared/useFEAAnalysis';
 import { AnalysisPanel } from '@/features/fea/shared/AnalysisPanel';
 import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
@@ -18,6 +18,7 @@ import { ModelEditScope } from '@/features/fea/shared/ModelEditScope';
 import { backupLocalWorkspace } from '@/lib/backend/serverModels';
 import { issueEntity } from '@/lib/backend/staticPlan';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
+import { defaultPropertyLibrary, replacePropertyLibrary, type PropertiesState } from '@/app/store/slices/propertiesSlice';
 import { setModelingMode, setFeaCoordinateUnit, toggleRightPanel, toggleLeftPanel, toggleGrid, toggleFeaGridSnap } from '@/app/store/slices/uiSlice';
 import { ResizablePanel } from '@/components/layout/ResizablePanel';
 import { InspectorPanel } from '@/components/editor/InspectorPanel';
@@ -44,7 +45,7 @@ import { snapToGrid, canvasToModel, modelToCanvas, GRID_STEP, CANVAS_SCALE, CANV
 import { TwoObjectInspector } from './TwoObjectInspector';
 import { TwoDefinitionDialog } from './TwoDefinitionDialog';
 import { TwoAssignmentPanel, type Assignment2D } from './TwoAssignmentPanel';
-import { addArea, addFrame, checkModel2D, deleteSelection, emptyModel2D, ensureNode, parseModel2D, serializeModel2D, type Model2D, type Selection2D } from './model';
+import { addArea, addFrame, checkModel2D, deleteSelection, emptyModel2D, ensureNode, parseModel2D, parseProject2D, serializeModel2D, type Model2D, type Selection2D } from './model';
 
 type Tool = 'select' | 'node' | 'frame' | 'area';
 const tools: { id: Tool; label: string; hint: string }[] = [
@@ -53,9 +54,15 @@ const tools: { id: Tool; label: string; hint: string }[] = [
   { id:'frame',label:'Frame',hint:'Pick existing nodes. Each end node starts the next frame. Right-click exits Draw.' },
   { id:'area',label:'Area element',hint:'Pick 3 or 4 existing boundary nodes. Enter closes the area and exits Draw; right-click cancels.' },
 ];
-function readInitial(key: string) {
-  try { const value=localStorage.getItem(key); return { model:value?parseModel2D(value):emptyModel2D(),error:'' }; }
-  catch (e) { return { model:emptyModel2D(),error:`Saved 2D project could not be loaded: ${String(e)}. Import a valid project to replace it.` }; }
+type ProjectSnapshot2D = { model: Model2D; library: PropertiesState };
+function readInitial(key: string): ProjectSnapshot2D & { error: string } {
+  try {
+    const value = localStorage.getItem(key);
+    const loaded = value ? parseProject2D(value) : { model: emptyModel2D() };
+    return { model: loaded.model, library: loaded.library ?? defaultPropertyLibrary, error: '' };
+  } catch (e) {
+    return { model: emptyModel2D(), library: defaultPropertyLibrary, error: `Saved 2D project could not be loaded: ${String(e)}. Import a valid project to replace it.` };
+  }
 }
 export function TwoWorkspace() {
   return <InspectionNavigation><TwoProject key={window.location.pathname} storageKey={`test-pdf:fea2d:${window.location.pathname}`} /></InspectionNavigation>;
@@ -70,7 +77,11 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const rightPanelOpen=useAppSelector(s=>s.ui.rightPanelOpen);
   const [initial]=useState(()=>readInitial(storageKey));
   const [model,setModel]=useState(initial.model);
-  const analysisSource=useMemo(()=>serializeModel2D(model),[model]);
+  const [libraryReady, setLibraryReady] = useState(false);
+  const snapshot = useRef<ProjectSnapshot2D>(initial);
+  const savedLibrary = libraryReady ? library : initial.library;
+  const analysisSource = useMemo(() => serializeModel2D(model, undefined,
+    savedLibrary === defaultPropertyLibrary ? undefined : savedLibrary), [model, savedLibrary]);
   const analysis=useFEAAnalysis(2,analysisSource,'frontend-fea2d-v1');
   const locked = analysis.modelLock.locked;
   const lockedRef = useRef(locked); lockedRef.current = locked;
@@ -86,7 +97,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   useEffect(()=>{if(post || locked){setEditing(null);setTool('select');setPending([]);setPanelMode('properties');}},[post,locked]);
   const [readError,setReadError]=useState(initial.error);
   const [storageError,setStorageError]=useState('');
-  const [history,setHistory]=useState<Model2D[]>([]),[future,setFuture]=useState<Model2D[]>([]);
+  const [history,setHistory]=useState<ProjectSnapshot2D[]>([]),[future,setFuture]=useState<ProjectSnapshot2D[]>([]);
   const [editing,setEditing]=useState<GeometryEdit|null>(null);
   const [tool,setTool]=useState<Tool>('select');
   const [panelMode,setPanelMode]=useState<'properties'|'drawing'|'assignment'>('properties');
@@ -127,21 +138,39 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const modelView=useRef(view);
   useEffect(()=>{if(!post)modelView.current=view;},[post,view]);
   const svgRef=useRef<SVGSVGElement>(null),fileRef=useRef<HTMLInputElement>(null);
+  useLayoutEffect(() => {
+    dispatch(replacePropertyLibrary(initial.library));
+    setLibraryReady(true);
+  }, [dispatch, initial]);
+  useEffect(() => {
+    if (!libraryReady || snapshot.current.library === library) return;
+    const previous = snapshot.current;
+    snapshot.current = { model, library };
+    setHistory(items => [...items.slice(-49), previous]);
+    setFuture([]);
+  }, [library, libraryReady, model]);
   useEffect(()=>{
-    if(readError)return;
-    try {localStorage.setItem(storageKey,JSON.stringify(model));setStorageError('');}
+    if(readError || !libraryReady)return;
+    try {localStorage.setItem(storageKey,analysisSource);setStorageError('');}
     catch(e){setStorageError(`Unable to save locally: ${String(e)}`);}
-  },[model,storageKey,readError]);
+  },[analysisSource,libraryReady,storageKey,readError]);
   useEffect(()=>{
     const svg=svgRef.current;if(!svg)return;
     const observer=new ResizeObserver(()=>{if(post&&(analysis.viewer.scene||analysis.modalViewer.geometry)){fit();return;}const rect=svg.getBoundingClientRect();if(rect.width&&rect.height)setView(v=>({...v,height:v.width*rect.height/rect.width}));});
     observer.observe(svg);return()=>observer.disconnect();
   },[post,analysis.viewer.scene,analysis.modalViewer.geometry]);
-  function commit(next:Model2D) {
+  function replaceSnapshot(next: ProjectSnapshot2D) {
+    snapshot.current = next;
+    setModel(next.model);
+    if (next.library !== library) dispatch(replacePropertyLibrary(next.library));
+  }
+  function commit(next:Model2D, nextLibrary = library) {
     if (lockedRef.current) { setMessage('Model locked. Unlock before editing.'); return; }
     // Apply the same validation used by import before committing edits.
     parseModel2D(JSON.stringify(next));
-    setHistory(h=>[...h.slice(-49),model]);setFuture([]);setModel(next);setMessage('');
+    setHistory(h=>[...h.slice(-49),{ model, library }]);setFuture([]);
+    replaceSnapshot({ model: next, library: nextLibrary });
+    setMessage('');
   }
   function perform(action:()=>void) {try{action();}catch(e){setMessage(e instanceof Error?e.message:String(e));}}
   function inspect(value:Selection2D) {navigate(()=>{analysis.setOpen(false);setEditing(null);setSelection(value);if(panelMode!=='drawing')setPanelMode('properties');if(!leftPanelOpen)dispatch(toggleLeftPanel());});}
@@ -175,8 +204,8 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const currentCommands=useRef<FEACommands>({});
   const repeatDrawing=useDrawingCommandMemory({command:tool==='select'?null:tool,onCancel:stopDrawing,onRepeat:switchTool});
   useDrawingKeys({tool,onFinishArea:finishArea,onCancel:stopDrawing});
-  function undo(){if(lockedRef.current || !history.length)return;setEditing(null);setFuture(f=>[model,...f]);setModel(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
-  function redo(){if(lockedRef.current || !future.length)return;setEditing(null);setHistory(h=>[...h,model]);setModel(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
+  function undo(){if(lockedRef.current || !history.length)return;setEditing(null);setFuture(f=>[{model,library},...f]);replaceSnapshot(history[history.length-1]);setHistory(history.slice(0,-1));setPending([]);setSelection(null);}
+  function redo(){if(lockedRef.current || !future.length)return;setEditing(null);setHistory(h=>[...h,{model,library}]);replaceSnapshot(future[0]);setFuture(future.slice(1));setPending([]);setSelection(null);}
   function fit(widthOnly=false, target?: { x: number; y: number }[]){
     const modal=post?analysis.modalViewer.geometry:null;
     const padding=modal?modal.span*analysis.modalViewer.settings.amplitude/100:0;
@@ -262,7 +291,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
   const objectProperties=<TwoObjectInspector focusedLoad={focusedLoad} onAssignSection={()=>navigate(()=>openAssignment(selections[0]?.type==='frame'?'frames':'areas'))} onAssignLoads={()=>navigate(()=>openAssignment(selections[0]?.type==='node'?'jointLoads':selections[0]?.type==='frame'?'frameLoads':'areaLoads'))} model={model} selection={selections} onCommit={commit} onSelectNode={id=>navigate(()=>{selectTargets(['node:'+id],false);setInspectionReturn(selections);})} onDelete={()=>{let next=model;selections.forEach(item=>{next=deleteSelection(next,item);});commit(next);setSelection(null);setPending([]);}}/>;
   function screenPoint(clientX:number,clientY:number){const svg=svgRef.current,ctm=svg?.getScreenCTM();if(!svg||!ctm)return null;const p=svg.createSVGPoint();p.x=clientX;p.y=clientY;return p.matrixTransform(ctm.inverse());}
   function openAssignment(value:Assignment2D){analysis.setOpen(false);setEditing(null);setTool('select');setPending([]);setAssignment(value);setPanelMode('assignment');if(!leftPanelOpen)dispatch(toggleLeftPanel());}
-  function exportModel(){const url=URL.createObjectURL(new Blob([serializeModel2D(model,2)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='fea2d-project.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+  function exportModel(){const url=URL.createObjectURL(new Blob([serializeModel2D(model,2,savedLibrary===defaultPropertyLibrary?undefined:savedLibrary)],{type:'application/json'}));const link=document.createElement('a');link.href=url;link.download='fea2d-project.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   function clearModel(){if(!window.confirm('Replace the current 2D model with an empty model? Export JSON first if you need a backup.'))return;commit(emptyModel2D());setSelection(null);setPending([]);setReadError('');switchTool('select');}
   function openPanel(value:typeof panelMode){analysis.setOpen(false);setEditing(null);setPanelMode(value);if(!leftPanelOpen)dispatch(toggleLeftPanel());}
   const canEdit=geometricSelection(model,selectedKeys),frameOnly=canEdit&&selectedKeys.every(key=>key.startsWith('frame:'));
@@ -293,15 +322,15 @@ function TwoProject({storageKey}:{storageKey:string}) {
   currentCommands.current=viewCommands(commands,post,locked);
   return <ModelEditScope readOnly={locked || post}><div className="flex flex-col flex-1 min-h-0 min-w-0 bg-editor-workspace" data-fea2d-workspace>
     <ServerModelDialog dimension={2} storageKey={storageKey} boundModel={analysis.session.binding?.model} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async (loaded, signal) => {
-      const next = parseModel2D(loaded.revision.source_document);
+      const next = parseProject2D(loaded.revision.source_document);
       await analysis.restoreServerModel(loaded, signal, () => backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource));
-      setModel(next); setHistory([]); setFuture([]); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
+      replaceSnapshot({ model: next.model, library: next.library ?? defaultPropertyLibrary }); setHistory([]); setFuture([]); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
       setMessage('Server revision loaded. Further edits stay local until Save revision succeeds.');
     }}/>
     <FEAChrome mode="2d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentAction)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={definitions.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>{setView(modelView.current);analysis.exitResults();})} onResults={()=>navigate(()=>{setTool('select');setPending([]);setEditing(null);setPanelMode('properties');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
-      <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseModel2D(await file.text());setEditing(null);commit(next);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>
+      <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseProject2D(await file.text());if(lockedRef.current)return;setEditing(null);commit(next.model,next.library);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>
     {(readError||storageError||message)&&<div role="status" className="text-xs px-3 py-2 border-b bg-amber-50 text-amber-900">{[readError,storageError,message].filter(Boolean).join(' • ')}</div>}
     <AnalysisPanel inputSupports={model.nodes.map(n=>({node_id:`node:${n.id}`,fixed_dofs:(['ux','uy','rz'] as const).filter(dof=>n.restraints[dof]).map(dof=>({ux:'UX',uy:'UY',rz:'RZ'} as const)[dof])}))} inputCases={[...pDeltaCaseIds(definitions)].map(id=>({id,kind:id.startsWith('combination:')?'linear_add':'linear_static'}))} modelCheckItems={checkItems.map(message=>({message,severity:/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message)?'error' as const:'warning' as const}))} modelCheckErrors={checkItems.some(message=>/^(GRAVITY_REQUIRED|MASS_DENSITY_REQUIRED)/.test(message))} selfWeightPatterns={definitions.patterns} resultTargets={{left:resultLeft,right:resultRight,bottom:resultBottom,onSelect:()=>{if(!leftPanelOpen)dispatch(toggleLeftPanel());}}} modelChecks={<ModelCheckSummary issues={checkItems.map(message => {
       const node = message.match(/Node (\d+)/)?.[1];

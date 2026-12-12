@@ -17,7 +17,7 @@ import { issueEntity } from '@/lib/backend/staticPlan';
 import { Button } from '@/components/ui/button';
 import { useAppDispatch, useAppSelector } from '@/app/store/hooks';
 import { setModelingMode, setFeaCoordinateUnit, toggleLeftPanel, toggleRightPanel } from '@/app/store/slices/uiSlice';
-import { replacePropertyLibrary } from '@/app/store/slices/propertiesSlice';
+import { defaultPropertyLibrary, replacePropertyLibrary } from '@/app/store/slices/propertiesSlice';
 import { mergeProjectLibrary, type ProjectSnapshot } from './projectHistory';
 import { ResizablePanel } from '@/components/layout/ResizablePanel';
 import { InspectorPanel } from '@/components/editor/InspectorPanel';
@@ -100,7 +100,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
   s2kBlocked.current = locked || post || analysis.busy;
   const s2kRead = useRef(0);
   useEffect(() => () => { s2kRead.current++; }, []);
-  useEffect(()=>{ if(initial.library) dispatch(replacePropertyLibrary(initial.library)); setLibraryReady(true); },[dispatch,initial]);
+  useEffect(()=>{ dispatch(replacePropertyLibrary(initial.library ?? defaultPropertyLibrary)); setLibraryReady(true); },[dispatch,initial]);
   useEffect(()=>{
     if(!libraryReady||readError) return;
     try { localStorage.setItem(storageKey,JSON.stringify({model,library}));setStorageError(''); }
@@ -316,7 +316,9 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
     <ServerModelDialog dimension={3} storageKey={storageKey} boundModel={analysis.session.binding?.model} open={serverOpen} onOpenChange={setServerOpen} blocked={analysis.busy} onLoad={async (loaded, signal) => {
       const restored = parseProject(loaded.revision.source_document);
       await analysis.restoreServerModel(loaded, signal, () => backupLocalWorkspace(localStorage, storageKey, readError ? undefined : analysisSource));
-      setModel(restored.model); if (restored.library) dispatch(replacePropertyLibrary(restored.library)); setHistory([]); setFuture([]);
+      const restoredLibrary = restored.library ?? defaultPropertyLibrary;
+      snapshot.current = { model: restored.model, library: restoredLibrary };
+      setModel(restored.model); dispatch(replacePropertyLibrary(restoredLibrary)); setHistory([]); setFuture([]);
       setReadError(''); setStorageError(''); setSelection([]); setEditing(null); setWorkflow('Draw'); setTool('select'); setDisplayPattern(''); setFitVersion(v => v + 1);
     }}/>
     <FEAChrome mode="3d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentAction)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>

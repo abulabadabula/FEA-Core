@@ -4,6 +4,8 @@ import { validateMeshDefinition } from '../fea/shared/meshDefinition.ts';
 import type { MeshSettings, RectangularOpening } from '../../lib/backend/contracts';
 import { validateDefinitions2D, defaultDefinitions2D, type Definitions2D, type Load2D } from './definitions.ts';
 import { selfWeightGravityIssue, validateGravity, type Gravity } from '../fea/shared/gravity.ts';
+import type { PropertiesState } from '../../app/store/slices/propertiesSlice';
+import { parsePropertyLibrary } from '../../core/catalog/propertyLibraryStorage.ts';
 export type Restraints = { ux: boolean; uy: boolean; rz: boolean };
 export type Node2D = { id: number; x: number; y: number; restraints: Restraints };
 import type { PropertySource } from './assignProperties';
@@ -17,8 +19,15 @@ export const nextId = (items: { id: number }[]) => Math.max(0, ...items.map(item
 
 // Persist exactly the definitions used by the editor, including its visible defaults.
 // Explicit user definitions (including empty cases) remain authoritative.
-export function serializeModel2D(model: Model2D, space?: number): string {
-  return JSON.stringify({ ...model, definitions: model.definitions ?? defaultDefinitions2D() }, null, space);
+export function serializeModel2D(model: Model2D, space?: number, library?: PropertiesState): string {
+  return JSON.stringify({ ...model, definitions: model.definitions ?? defaultDefinitions2D(), library }, null, space);
+}
+
+export function parseProject2D(value: string): { model: Model2D; library?: PropertiesState } {
+  const document = JSON.parse(value);
+  const validated = validateModel2D(document);
+  const { library, ...model } = validated as Model2D & { library?: unknown };
+  return { model, library: parsePropertyLibrary(library) };
 }
 
 export function ensureNode(model: Model2D, x: number, y: number): Node2D {
@@ -79,7 +88,11 @@ export function deleteSelection(model: Model2D, selection: Selection2D): Model2D
   return result;
 }
 export function parseModel2D(value: string): Model2D {
-  const model = JSON.parse(value) as Model2D;
+  return validateModel2D(JSON.parse(value));
+}
+
+function validateModel2D(value: unknown): Model2D {
+  const model = value as Model2D;
   if (!model || model.version!==1 || !Array.isArray(model.nodes) || !Array.isArray(model.frames) || !Array.isArray(model.areas)) throw new Error('Invalid 2D FEA project.');
   for (const items of [model.nodes,model.frames,model.areas]) {
     if (items.some(item=>!item || !Number.isSafeInteger(item.id) || item.id<1) || new Set(items.map(item=>item.id)).size!==items.length) throw new Error('Invalid or duplicate object IDs.');
