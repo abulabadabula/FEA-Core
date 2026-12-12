@@ -10,7 +10,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
 import '../beam-fea/beam-fea.css';
@@ -214,6 +214,7 @@ export default function ConcreteBeamTool({ storageKey }: ToolProps) {
     [input, problem],
   );
   const result: BeamResult | null = isBeamError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const errText = isBeamError(outcome) ? outcome.error : '';
 
   const reset = () => setState(defaultState());

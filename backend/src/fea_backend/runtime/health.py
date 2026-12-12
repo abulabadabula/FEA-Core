@@ -15,7 +15,7 @@ from fea_backend.infrastructure.db.engine import ensure_runtime_role
 from fea_backend.runtime.services import registry_hash
 from fea_backend.solvers.registry import SolverRegistry, production_registry
 
-HEAD = "0028_analysis_runs"
+HEAD = "0029_project_tool_checks"
 
 
 def readiness(

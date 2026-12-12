@@ -22,6 +22,7 @@ from fea_backend.domain.persistence import Branch, Draft, Project, StoredModel
 from fea_backend.domain.proposals import ModelProposal
 from fea_backend.domain.publication import Publication, RevisionMetadata, RevisionPage
 from fea_backend.domain.queries import FrozenPlan, ResultDescriptor
+from fea_backend.domain.tool_checks import ToolCheck, ToolCheckInput, ToolCheckSummary
 
 
 class ProjectRepository(Protocol):
@@ -93,6 +94,8 @@ class RevisionRepository(Protocol):
 
 class UnitOfWork(Protocol):
     @property
+    def tool_checks(self) -> ToolCheckRepository: ...
+    @property
     def runs(self) -> "RunRepository": ...
     @property
     def proposals(self) -> ProposalRepository: ...
@@ -127,6 +130,12 @@ class UnitOfWork(Protocol):
 
 
 # Deferred adapters join the same UoW/session; these protocols create no empty runtime tables.
+class ToolCheckRepository(Protocol):
+    def list(self, limit: int, before: int | None) -> tuple[ToolCheckSummary, ...]: ...
+    def get(self, number: int) -> ToolCheck: ...
+    def create(self, value: ToolCheckInput, request_id: UUID) -> ToolCheck: ...
+
+
 class PlanRepository(Protocol):
     def get(self, scope: ProjectScope, plan_id: UUID) -> AnalysisPlan: ...
     def persist(self, plan: AnalysisPlan) -> FrozenPlan: ...

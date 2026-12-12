@@ -81,6 +81,42 @@ class ModelProposalRow(ProjectOwned, Base):
     )
 
 
+class ToolCheckRow(ProjectOwned, Base):
+    __tablename__ = "project_tool_checks"
+    tenant_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    project_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    number: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    created_by: Mapped[UUID] = mapped_column(Uuid)
+    request_id: Mapped[UUID] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    tool_id: Mapped[str] = mapped_column(String(64))
+    target_kind: Mapped[str] = mapped_column(String(16))
+    target_reference: Mapped[str] = mapped_column(String(160))
+    input_version: Mapped[int] = mapped_column(Integer)
+    inputs: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    __table_args__ = (
+        UniqueConstraint("tenant_id", "project_id", "created_by", "request_id",
+                         name="uq_tool_check_request"),
+        ForeignKeyConstraint(
+            ["tenant_id", "project_id"], ["fea.projects.tenant_id", "fea.projects.id"],
+            name="fk_tool_check_project",
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "created_by"], ["fea.memberships.tenant_id", "fea.memberships.user_id"],
+            name="fk_tool_check_creator",
+        ),
+        CheckConstraint("number > 0", name="number"),
+        CheckConstraint("target_kind IN ('component','substructure','project')", name="kind"),
+        CheckConstraint("btrim(target_reference) <> ''", name="reference"),
+        CheckConstraint("input_version > 0", name="version"),
+        CheckConstraint(
+            "jsonb_typeof(inputs) = 'object' AND inputs <> '{}'::jsonb "
+            "AND octet_length(inputs::text) <= 65536",
+            name="inputs",
+        ),
+    )
+
+
 class ProposalApplicationRow(ProjectOwned, Base):
     __tablename__ = "proposal_applications"
     proposal_id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)

@@ -10,7 +10,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import '../beam-fea/beam-fea.css';
 import { ElevChart, PlanChart, SectionChart, planLegend } from './ScrewDiagrams';
@@ -259,6 +259,7 @@ export default function TimberScrewConnectionTool({ storageKey }: ToolProps) {
     [input, resolved],
   );
   const result: ScrewResult | null = isScrewError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const errText = isScrewError(outcome) ? outcome.error : '';
 
   const reset = () => setState(defaultState());

@@ -6,7 +6,6 @@ import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import type { UIProject } from '@/lib/backend/projects';
-import { Toolbox } from "@/features/toolbox/Toolbox";
 
 export type Project = UIProject;
 
@@ -90,12 +89,11 @@ export default function Projects() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <h1 className="text-2xl font-semibold tracking-tight">My Projects</h1>
           <nav aria-label="Page sections" className="flex flex-wrap gap-3 text-sm">
-            <a className="text-primary underline-offset-4 hover:underline" href="#toolbox">Browse Toolbox</a>
             <a className="text-primary underline-offset-4 hover:underline" href="#calculation-reports">Calculation reports</a>
           </nav>
         </div>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+        <div>
           <section aria-labelledby="project-list-heading" className="min-w-0">
             <div className="bg-card border border-border rounded-xl p-5 mb-6">
               <div className="flex items-center gap-2 mb-3">
@@ -150,7 +148,6 @@ export default function Projects() {
               </div>
             )}
           </section>
-          <Toolbox />
         </div>
 
         <section id="calculation-reports" aria-labelledby="calculation-reports-heading" className="mt-6 rounded-xl border border-border bg-card p-5">

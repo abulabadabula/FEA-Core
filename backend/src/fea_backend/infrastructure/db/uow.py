@@ -23,6 +23,7 @@ from fea_backend.infrastructure.db.repositories import (
 )
 from fea_backend.infrastructure.db.results import PostgresResultRepository
 from fea_backend.infrastructure.db.analysis_runs import PostgresRunRepository
+from fea_backend.infrastructure.db.tool_checks import PostgresToolCheckRepository
 
 
 class PostgresUnitOfWork:
@@ -105,6 +106,10 @@ class PostgresUnitOfWork:
     @property
     def runs(self) -> PostgresRunRepository:
         return PostgresRunRepository(self._active(), self.scope)
+
+    @property
+    def tool_checks(self) -> PostgresToolCheckRepository:
+        return PostgresToolCheckRepository(self._active(), self.scope)
 
     @property
     def projects(self) -> PostgresProjectRepository:

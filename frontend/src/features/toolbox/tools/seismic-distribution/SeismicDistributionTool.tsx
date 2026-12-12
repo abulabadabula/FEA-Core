@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Plus, RotateCcw, X } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { FieldGrid, Label, NumCell, SelCell, f, isBad, type Field } from '../../sheetCells';
 import { parseNumber } from '../../units';
 import '../beam-fea/beam-fea.css';
@@ -210,6 +210,7 @@ export default function SeismicDistributionTool({ storageKey }: ToolProps) {
   const hasBad = useMemo(() => numericStrings(state).some(isBad), [state]);
   const input = useMemo(() => buildInput(state), [state]);
   const result: SeismicResult | null = useMemo(() => (hasBad ? null : solveSeismic(input)), [input, hasBad]);
+  useToolCheckInputs(state, result !== null);
 
   const typeNames = useMemo(() => state.library.map((r) => r.name).filter((n) => n.trim() !== ''), [state.library]);
   const activeLevels = result ? result.levels.filter((l) => l.active) : [];

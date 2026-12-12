@@ -51,7 +51,8 @@ class BackupManifest(Contract):
         "0026_axial_diagnostics",
         "0027_material_static_diagnostics",
         "0028_analysis_runs",
-    ] = "0028_analysis_runs"
+        "0029_project_tool_checks",
+    ] = "0029_project_tool_checks"
     created_at: AwareDatetime
     snapshot_at: AwareDatetime
     app_version: Annotated[str, Field(max_length=32)]

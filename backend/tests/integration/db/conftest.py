@@ -116,6 +116,7 @@ def app_url(admin_url, admin_engine):
             "fea.model_branches, fea.model_drafts TO {}",
             "GRANT SELECT, INSERT ON fea.model_revisions TO {}",
             "GRANT SELECT, INSERT, UPDATE ON fea.analysis_runs TO {}",
+            "GRANT SELECT, INSERT ON fea.project_tool_checks TO {}",
             "GRANT SELECT, INSERT, UPDATE ON fea.artifacts TO {}",
             "GRANT SELECT ON fea.result_sets TO {}",
             "GRANT SELECT,INSERT ON fea.result_tombstones TO {}",

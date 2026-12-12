@@ -1,5 +1,6 @@
 """Bounded P-Delta admission, numerical publication and accounting on loopback only."""
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -19,6 +20,7 @@ from fea_backend.workers.runner.advanced import validate_advanced_output
 from fea_backend.domain.pdelta_task import PDeltaQuery, PDeltaRequest, PDeltaSubmission
 from fea_backend.domain.models import CanonicalModel
 from fea_backend.errors import BackendError
+from fea_backend.infrastructure.backup.common import HEAD as SCHEMA_HEAD
 from fea_backend.infrastructure.db.pdelta import PostgresPDeltaPublisher
 from fea_backend.infrastructure.artifacts.local import LocalArtifactStore
 from fea_backend.workers.runner.pdelta_task import PDeltaRunner
@@ -30,6 +32,11 @@ from tests.integration.db.test_free_spatial import (
 from tests.numerical.native3d.test_advanced3d import column
 
 pytestmark = pytest.mark.postgres
+
+
+def at_fixture_schema(sql: str) -> str:
+    # These historical SQL releases pin the schema that was current when they shipped.
+    return sql.replace("'0028_analysis_runs'", f"'{SCHEMA_HEAD}'")
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -183,8 +190,6 @@ def test_pdelta_approval_reservation_and_verified_publication(
 def test_pdelta_release_and_rollback_preserve_approval_and_usage(
     spatial_cloud, spatial_schema, admin_engine,
 ):
-    import re
-
     script, _ = spatial_schema
     previous = "9957d5ee2a14b5b813eeb0725d2ffc3ffe1b1c43736c24508047776406751022"
     current = re.search(r"approved_pdelta_sha256='([0-9a-f]{64})'", script("cloud-pdelta-resume.sql"))[1]
@@ -219,7 +224,8 @@ def test_pdelta_release_and_rollback_preserve_approval_and_usage(
             if operation == "rollback":
                 connection.execute(text("UPDATE fea.cloud_control SET accepting=false WHERE singleton"))
             connection.exec_driver_sql(
-                script(f"cloud-pdelta-{operation}.sql"), execution_options={"no_parameters": True}
+                at_fixture_schema(script(f"cloud-pdelta-{operation}.sql")),
+                execution_options={"no_parameters": True},
             )
         with admin_engine.connect() as connection:
             status = tuple(connection.execute(query).one())
@@ -274,17 +280,17 @@ def test_saved_nonlinear_case_cannot_run_as_linear_or_use_different_controls(spa
 def test_runtime_release_requires_pause_and_preserves_usage(
     spatial_cloud, spatial_schema, admin_engine, release, previous
 ):
-    import json
-
     script, _ = spatial_schema
-    release_path = Path(__file__).resolve().parents[3] / "runtime/release.json"
-    if release == "cloud-result-ui":
-        reviewed = json.loads(release_path.read_text())["sha256"]
-    else:
-        reviewed = "40caacfad1b74ab70cd466de0400ae59c1297f6b1695df227d38cd0cb26396bb"
+    activate = f"{release}-activate.sql"
+    resume = f"{release}-resume.sql"
+    match = re.search(r"new_runtime constant text := '([0-9a-f]{64})'", script(activate))
+    assert match is not None
+    reviewed = match[1]
 
     def apply(name, connection):
-        connection.exec_driver_sql(script(name), execution_options={"no_parameters": True})
+        connection.exec_driver_sql(
+            at_fixture_schema(script(name)), execution_options={"no_parameters": True}
+        )
 
     with admin_engine.begin() as connection:
         apply("cloud-pdelta.sql", connection)
@@ -303,8 +309,6 @@ def test_runtime_release_requires_pause_and_preserves_usage(
             VALUES(date_trunc('month',clock_timestamp() AT TIME ZONE 'UTC')::date,4,750,2)
         """)
 
-    activate = f"{release}-activate.sql"
-    resume = f"{release}-resume.sql"
     with pytest.raises(DBAPIError, match="requires paused admission"), admin_engine.begin() as connection:
         apply(activate, connection)
 

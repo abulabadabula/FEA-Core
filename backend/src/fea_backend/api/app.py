@@ -33,6 +33,7 @@ from fea_backend.api.proposals import router as proposal_router
 from fea_backend.api.results import router as result_router
 from fea_backend.api.spectra import router as spectrum_router
 from fea_backend.api.telemetry import RequestTelemetry
+from fea_backend.api.tool_checks import router as tool_check_router
 from fea_backend.api.unilateral import router as axial_router
 from fea_backend.application.analysis_plans.service import AnalysisPlanService
 from fea_backend.application.artifacts.service import ArtifactService
@@ -263,6 +264,7 @@ def create_app(
         else config.api_streams_per_identity,
     )
     app.include_router(model_router)
+    app.include_router(tool_check_router)
     app.include_router(preprocessing_router)
     app.include_router(mesh_router)
     app.include_router(analysis_plan_router)

@@ -5,6 +5,9 @@ DO $$ DECLARE target text; BEGIN
                                   'model_revisions','analysis_plans','artifacts','analysis_jobs'] LOOP
         EXECUTE format('DROP TRIGGER IF EXISTS fea_free_tier_guard_v1 ON fea.%I',target);
     END LOOP;
+    IF to_regclass('fea.project_tool_checks') IS NOT NULL THEN
+        DROP TRIGGER IF EXISTS fea_free_tier_guard_v1 ON fea.project_tool_checks;
+    END IF;
 END $$;
 DROP FUNCTION IF EXISTS fea.free_tier_write_guard();
 DROP FUNCTION IF EXISTS fea.free_tier_api(uuid,text);

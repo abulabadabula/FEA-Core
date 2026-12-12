@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { FieldGrid, Label, NumCell, SelCell, f, isBad, type Field } from '../../sheetCells';
 import { parseNumber } from '../../units';
 import '../beam-fea/beam-fea.css';
@@ -218,6 +218,7 @@ export default function PortalFrameTool({ storageKey }: ToolProps) {
     [input, hasBad],
   );
   const result: PortalResult | null = isPortalError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const cases = input.cases;
   const active = cases[Math.min(state.selected, cases.length - 1)];
   const res = result ? result.cases[result.chosen] : null;

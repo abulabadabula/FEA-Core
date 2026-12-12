@@ -4,8 +4,9 @@ import { Link } from 'wouter';
 
 import { Button } from '@/components/ui/button';
 import { TOOLS, TOOL_SERIES } from './toolRegistry';
+import { toolboxPath } from './projectChecks';
 
-export function Toolbox() {
+export function Toolbox({ projectId }: { projectId: string }) {
   const [activeSeries, setActiveSeries] = useState<(typeof TOOL_SERIES)[number]['id']>('loads');
   const tools = TOOLS.filter((tool) => tool.series === activeSeries);
 
@@ -49,7 +50,7 @@ export function Toolbox() {
               return (
                 <li key={tool.id}>
                   <Link
-                    href={`/tools/${tool.id}`}
+                    href={`${toolboxPath(projectId)}/tools/${tool.id}`}
                     className="flex items-start gap-3 rounded-lg border border-border p-3 transition-colors hover:border-primary/40 hover:bg-muted/40 focus-visible:outline-2 focus-visible:outline-ring"
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-primary/10">

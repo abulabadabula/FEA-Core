@@ -9,7 +9,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
 import '../beam-fea/beam-fea.css';
@@ -219,6 +219,7 @@ export default function TimberPoleWallTool({ storageKey }: ToolProps) {
     [state.values, problem],
   );
   const result: TimberPoleResult | null = isTimberPoleError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const errText = isTimberPoleError(outcome) ? outcome.error : '';
   const guide = useMemo(() => guideCheck(defaultInput()), []);
 

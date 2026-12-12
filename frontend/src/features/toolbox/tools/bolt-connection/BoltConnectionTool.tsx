@@ -4,7 +4,8 @@
 // drawings sit top right, next to the inputs; the code checks, bolt group forces and notes are
 // in the lower part of the page.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
@@ -40,7 +41,6 @@ interface State {
   spWbNr: string; spWbNc: string; spWbPv: string; spWbPh: string; spWbA1: string; spWbE1: string; spWbE2: string;
 }
 
-const storageKey = (t: ConnType) => `toolbox.bolt-${t === 'Fin plate' ? 'fin-plate' : 'beam-splice'}.v1`;
 const BEAM_FAMILIES: SteelFamily[] = ['UB', 'UC'];
 const SUP_FAMILIES: SteelFamily[] = ['UB', 'UC', 'PFC'];
 const THREADS = ['Threads in shear plane', 'Threads excluded'];
@@ -76,9 +76,9 @@ function normalise(s: State, fixed: ConnType): State {
   return next;
 }
 
-function loadState(fixed: ConnType): State {
+function loadState(fixed: ConnType, storageKey: string): State {
   try {
-    const raw = window.localStorage.getItem(storageKey(fixed));
+    const raw = window.localStorage.getItem(storageKey);
     if (raw) return normalise({ ...defaultState(), ...(JSON.parse(raw) as Partial<State>) }, fixed);
   } catch {
     // Fall through to the defaults.
@@ -125,17 +125,9 @@ function activeNumeric(s: State): string[] {
 // Page
 // ---------------------------------------------------------------------------
 
-export default function BoltConnectionTool({ connType }: { connType: ConnType }) {
-  const [state, setState] = useState<State>(() => loadState(connType));
+export default function BoltConnectionTool({ connType, storageKey }: ToolProps & { connType: ConnType }) {
+  const [state, setState] = useToolState(storageKey, key => loadState(connType, key));
   const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(storageKey(connType), JSON.stringify(state));
-    } catch {
-      // Storage can be blocked; the tool works without it.
-    }
-  }, [state, connType]);
 
   const set = (patch: Partial<State>) => setState((s) => normalise({ ...s, ...patch }, connType));
 
@@ -146,11 +138,11 @@ export default function BoltConnectionTool({ connType }: { connType: ConnType })
     [input, hasBad],
   );
   const result: BoltResult | null = isBoltError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const errText = isBoltError(outcome) ? outcome.error : '';
   const isFin = state.type === 'Fin plate';
 
   const reset = () => {
-    try { window.localStorage.removeItem(storageKey(connType)); } catch { /* ignore */ }
     setState(normalise(defaultState(), connType));
   };
 

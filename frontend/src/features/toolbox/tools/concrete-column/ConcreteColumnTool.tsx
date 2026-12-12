@@ -8,7 +8,7 @@ import { Fragment, useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, f } from '../../sheetCells';
 import { parseNumber } from '../../units';
 import '../beam-fea/beam-fea.css';
@@ -218,6 +218,7 @@ export default function ConcreteColumnTool({ storageKey }: ToolProps) {
     [input, problem],
   );
   const result: ColumnResult | null = isColumnError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const errText = isColumnError(outcome) ? outcome.error : '';
 
   const chart: NMChartData | null = useMemo(() => {

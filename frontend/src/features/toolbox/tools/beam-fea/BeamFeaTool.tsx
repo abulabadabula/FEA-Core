@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { FieldGrid, Label, NumCell, SelCell, f, isBad, type Field } from '../../sheetCells';
 import { parseNumber } from '../../units';
 import { ForceDiagrams, GeometryChart } from './BeamDiagrams';
@@ -236,6 +236,7 @@ export default function BeamFeaTool({ storageKey }: ToolProps) {
     [state, hasBad],
   );
   const result: BeamResult | null = isBeamError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
 
   const { material, sType } = state;
   const spans = state.sp.map(val).filter((v) => v > 0);

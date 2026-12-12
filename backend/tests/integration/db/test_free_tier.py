@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
 
+from fea_backend.domain.tool_checks import ToolCheckInput
 from fea_backend.errors import BackendError
 from fea_backend.infrastructure.db.free_tier import FreeTierGuard
 from fea_backend.infrastructure.db.uow import PostgresUnitOfWork
@@ -156,8 +157,9 @@ def test_project_capacity_and_local_compatibility(free_schema, admin_engine, app
 
 
 def test_database_size_guard_fails_before_business_write(
-    free_schema, admin_engine, app_engine, scopes
+    free_schema, admin_engine, app_engine, scopes, make_graph
 ):
+    make_graph(scopes[1])
     with admin_engine.begin() as connection:
         connection.exec_driver_sql(
             free_schema.replace("157286400", "1"), execution_options={"no_parameters": True}
@@ -167,6 +169,17 @@ def test_database_size_guard_fails_before_business_write(
             uow.projects.create("No space")
             uow.commit()
     assert error.value.code == "FREE_TIER_CAPACITY_REACHED"
+    with pytest.raises(BackendError) as check_error:
+        with PostgresUnitOfWork(app_engine, scopes[1], allow_job_submission=False) as uow:
+            uow.tool_checks.create(
+                ToolCheckInput(
+                    tool_id="section-properties", target_kind="component", target_reference="B-1",
+                    input_version=1, inputs={"width": "200"},
+                ),
+                uuid4(),
+            )
+            uow.commit()
+    assert check_error.value.code == "FREE_TIER_CAPACITY_REACHED"
     with admin_engine.connect() as connection:
         assert (
             connection.scalar(

@@ -148,6 +148,11 @@ DO $$ DECLARE target text; grantee text; BEGIN
         EXECUTE format('CREATE TRIGGER fea_free_tier_guard_v1 BEFORE INSERT OR UPDATE ON fea.%I '
                        'FOR EACH ROW EXECUTE FUNCTION fea.free_tier_write_guard()',target);
     END LOOP;
+    IF to_regclass('fea.project_tool_checks') IS NOT NULL THEN
+        DROP TRIGGER IF EXISTS fea_free_tier_guard_v1 ON fea.project_tool_checks;
+        CREATE TRIGGER fea_free_tier_guard_v1 BEFORE INSERT ON fea.project_tool_checks
+            FOR EACH ROW EXECUTE FUNCTION fea.free_tier_write_guard();
+    END IF;
     FOREACH grantee IN ARRAY ARRAY['anon','authenticated','service_role','fea_core_api','fea_core_worker'] LOOP
         IF EXISTS(SELECT 1 FROM pg_roles WHERE rolname=grantee) THEN
             EXECUTE format('REVOKE ALL ON fea.free_tier_usage FROM %I',grantee);

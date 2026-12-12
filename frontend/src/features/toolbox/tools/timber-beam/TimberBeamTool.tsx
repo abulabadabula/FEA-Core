@@ -8,7 +8,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Label, NumCell, SelCell, f } from '../../sheetCells';
 import '../beam-fea/beam-fea.css';
 import { ElevationChart, ForceCharts, SectionChart } from './TimberBeamDiagrams';
@@ -212,6 +212,7 @@ export default function TimberBeamTool({ storageKey }: ToolProps) {
     [resolved],
   );
   const result = isBeamError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const input = result ? resolved.input ?? null : null;
   const errText = isBeamError(outcome) ? outcome.error : '';
   const failing = result ? result.summary.filter((x) => x.status === 'NG').length : 0;

@@ -6,6 +6,7 @@ from uuid import UUID
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     DateTime,
     ForeignKey,
@@ -16,11 +17,41 @@ from sqlalchemy import (
     UniqueConstraint,
     Uuid,
     func,
+    text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from fea_backend.infrastructure.db.base import Base, ProjectOwned
+
+
+class AnalysisRunRow(ProjectOwned, Base):
+    __tablename__ = "analysis_runs"
+    id: Mapped[UUID] = mapped_column(Uuid, primary_key=True)
+    created_by: Mapped[UUID] = mapped_column(Uuid)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+    request: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    job_ids: Mapped[list[str]] = mapped_column(JSONB, server_default=text("'[]'::jsonb"))
+    paused: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    error_code: Mapped[str | None] = mapped_column(String(64))
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["tenant_id", "project_id"], ["fea.projects.tenant_id", "fea.projects.id"]
+        ),
+        ForeignKeyConstraint(
+            ["tenant_id", "created_by"], ["fea.memberships.tenant_id", "fea.memberships.user_id"]
+        ),
+        CheckConstraint(
+            "jsonb_typeof(request)='object' AND octet_length(request::text)<=32768",
+            name="request_size",
+        ),
+        CheckConstraint(
+            "jsonb_typeof(job_ids)='array' AND jsonb_array_length(job_ids)<=5", name="job_ids_size"
+        ),
+        Index("analysis_runs_jobs", "job_ids", postgresql_using="gin"),
+    )
 
 
 class PlanRow(ProjectOwned, Base):
@@ -146,6 +177,12 @@ class JobRow(ProjectOwned, Base):
     error_code: Mapped[str | None] = mapped_column(String(64))
     __table_args__ = (
         UniqueConstraint("tenant_id", "project_id", "id", name="uq_jobs_scope"),
+        ForeignKeyConstraint(
+            ["tenant_id", "project_id", "source_result_id"],
+            ["fea.result_sets.tenant_id", "fea.result_sets.project_id", "fea.result_sets.id"],
+            name="fk_spectrum_parent",
+            use_alter=True,
+        ),
         ForeignKeyConstraint(
             ["tenant_id", "project_id", "source_job_id"],
             ["fea.analysis_jobs.tenant_id", "fea.analysis_jobs.project_id", "fea.analysis_jobs.id"],

@@ -1,91 +1,38 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { useAuth } from '@/contexts/AuthContext';
+import { ProjectToolRun } from '@/features/toolbox/ProjectToolRun';
+import { toolboxPath } from '@/features/toolbox/projectChecks';
 import { getTool } from '@/features/toolbox/toolRegistry';
 import type {
   AgentContext, AgentEvent, CalculatorCard, JobResponse, ModelProposal, ProposalCard,
-  Publication, RevisionMetadata, TaskCard, RectangularSectionInput, CircularSectionInput,
+  Publication, RevisionMetadata, TaskCard,
 } from '@/lib/backend/contracts';
-import type { SectionResult } from '@/features/toolbox/tools/section-properties/sectionCalc';
 import type { WorkspaceAgentPort } from './WorkspaceAgentPort';
 
-function Calculator({ card }: { card: CalculatorCard }) {
+function Calculator({ project, card }: { project: string; card: CalculatorCard }) {
   const tool = getTool(card.toolId);
   if (!tool) return null;
-  if (card.sectionInput && tool.id === 'section-properties') {
-    return <SectionCalculation input={card.sectionInput} />;
-  }
-  if (!card.reaction || tool.id !== 'pad-footing') {
-    return <a className="text-sm underline" href={`/tools/${tool.id}`} target="_blank" rel="noopener">
+  const agentSection = tool.id === 'section-properties' ? card.sectionInput ?? undefined : undefined;
+  const agentReaction = tool.id === 'pad-footing' ? card.reaction ?? undefined : undefined;
+  if (!agentSection && !agentReaction) {
+    return <a className="text-sm underline" href={`${toolboxPath(project)}/tools/${tool.id}`} target="_blank" rel="noopener">
       Open {tool.title}
     </a>;
   }
   return <Dialog>
-    <DialogTrigger asChild><Button size="sm" variant="outline">Review reaction in Pad Footing</Button></DialogTrigger>
+    <DialogTrigger asChild><Button size="sm" variant="outline">
+      {agentSection ? 'Review section properties' : 'Review reaction in Pad Footing'}
+    </Button></DialogTrigger>
     <DialogContent className="max-h-[90dvh] max-w-[min(95vw,100rem)] overflow-auto">
-      <DialogTitle>Pad Footing</DialogTitle>
-      <DialogDescription>Confirm the reaction and enter the remaining inputs to calculate in this browser.</DialogDescription>
+      <DialogTitle>{tool.title}</DialogTitle>
+      <DialogDescription>Review the proposed inputs and save the check in this project.</DialogDescription>
       <div className="sx-root">
-        <Suspense fallback={<p role="status">Loading calculator…</p>}>
-          <tool.component storageKey="agent-pad-footing" agentReaction={card.reaction} />
-        </Suspense>
+        <ProjectToolRun projectId={project} tool={tool} agentReaction={agentReaction} agentSection={agentSection} />
       </div>
     </DialogContent>
   </Dialog>;
-}
-
-function SectionCalculation({ input }: { input: RectangularSectionInput | CircularSectionInput }) {
-  const rectangle = input.shape === 'rectangle';
-  const [width, setWidth] = useState(String(rectangle ? input.widthMm : input.diameterMm));
-  const [depth, setDepth] = useState(rectangle ? String(input.depthMm) : '');
-  const [result, setResult] = useState<SectionResult>();
-  const [error, setError] = useState('');
-  const [working, setWorking] = useState(false);
-  const inRange = (value: number) => Number.isFinite(value) && value > 0 && value <= 1_000_000;
-  const valid = inRange(Number(width)) && (!rectangle || inRange(Number(depth)));
-
-  async function calculate() {
-    if (!valid || working) return;
-    setWorking(true);
-    setError('');
-    setResult(undefined);
-    try {
-      const { computeSection, isSectionError } = await import('@/features/toolbox/tools/section-properties/sectionCalc');
-      const value = computeSection(rectangle
-        ? [{ kind: 'rect', sign: 1, x: 0, y: 0, w: Number(width), h: Number(depth) }]
-        : [{ kind: 'circle', sign: 1, cx: 0, cy: 0, d: Number(width) }]);
-      if (isSectionError(value)) setError(value.error);
-      else setResult(value);
-    } catch {
-      setError('The section calculator could not be loaded.');
-    } finally {
-      setWorking(false);
-    }
-  }
-  const format = new Intl.NumberFormat('en', { maximumSignificantDigits: 9 });
-  return <div className="space-y-2">
-    <p>Review the proposed {input.shape} dimensions before calculating.</p>
-    <div className="flex flex-wrap items-end gap-2">
-      <label>{rectangle ? 'Width (mm)' : 'Diameter (mm)'}
-        <input className="block w-28 rounded border p-1" type="number" value={width} disabled={working}
-          onChange={event => { setWidth(event.target.value); setResult(undefined); }} />
-      </label>
-      {rectangle && <label>Depth (mm)
-        <input className="block w-28 rounded border p-1" type="number" value={depth} disabled={working}
-          onChange={event => { setDepth(event.target.value); setResult(undefined); }} />
-      </label>}
-      <Button size="sm" variant="outline" disabled={!valid || working} onClick={() => void calculate()}>
-        Calculate section properties
-      </Button>
-    </div>
-    {result && <dl aria-label="Calculated section properties" className="grid grid-cols-[auto_1fr] gap-x-2 tabular-nums">
-      <dt>Area</dt><dd>{format.format(result.A)} mm²</dd>
-      <dt>Centroidal Ix</dt><dd>{format.format(result.Ix)} mm⁴</dd>
-      <dt>Centroidal Iy</dt><dd>{format.format(result.Iy)} mm⁴</dd>
-    </dl>}
-    {error && <p role="alert">{error}</p>}
-  </div>;
 }
 
 function Task({ project, card, openResults }: {
@@ -270,7 +217,7 @@ export function AgentCards({ project, event, port, notify }: {
 }) {
   return event.cards?.length ? <ul className="my-2 space-y-2 text-sm">
     {event.cards.map((card, index) => <li key={`${card.kind}-${index}`} className="rounded border p-2">
-      {card.kind === 'calculator' && <Calculator card={card} />}
+      {card.kind === 'calculator' && <Calculator project={project} card={card} />}
       {card.kind === 'task' && <Task project={project} card={card} openResults={event.context && port?.openTaskResults
         ? value => { if (event.context) port.openTaskResults?.(event.context, value, notify); } : undefined} />}
       {card.kind === 'proposal' && event.context && <Restore project={project} card={card} context={event.context} port={port} />}

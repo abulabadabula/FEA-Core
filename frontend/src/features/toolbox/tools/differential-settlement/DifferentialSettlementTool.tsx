@@ -7,7 +7,8 @@
 // entered, to scale) and the settlement topography sit on the right and stay in view
 // while the tables on the left are edited.
 
-import { useDeferredValue, useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useMemo, useState } from 'react';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import { Check, Copy, Download, Plus, RotateCcw, Trash2 } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
@@ -41,7 +42,6 @@ interface State {
   layers: LayerRow[]; verts: VertRow[]; strips: StripRow[]; pads: PadRow[]; piles: PileRow[];
 }
 
-const STORAGE_KEY = 'toolbox.differential-settlement.v1';
 const MAX = { layers: 12, verts: 30, strips: 20, pads: 20, piles: 20 };
 const MAX_POINTS = 3000;
 const METHODS: PileMethod[] = ['Stiffness', 'Reference Q-s'];
@@ -69,9 +69,9 @@ const defaultState = (): State => ({
   ],
 });
 
-function loadState(): State {
+function loadState(storageKey: string): State {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = window.localStorage.getItem(storageKey);
     if (raw) {
       const saved = JSON.parse(raw) as Partial<State>;
       const base = defaultState();
@@ -170,17 +170,10 @@ const sy = (id: string, k: string) => `${id}${k}`;
 // The tool
 // ---------------------------------------------------------------------------
 
-export default function DifferentialSettlementTool() {
-  const [state, setState] = useState<State>(loadState);
+export default function DifferentialSettlementTool({ storageKey }: ToolProps) {
+  const [state, setState] = useToolState(storageKey, loadState);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // Storage can be blocked; the tool works without it.
-    }
-  }, [state]);
 
   const set = (patch: Partial<State>) => setState((s) => ({ ...s, ...patch }));
   type ListKey = 'layers' | 'verts' | 'strips' | 'pads' | 'piles';
@@ -200,6 +193,7 @@ export default function DifferentialSettlementTool() {
     [deferred, hasBad],
   );
   const result: SettlementResult | null = isSolveError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null && !busy);
   const errText = isSolveError(outcome) ? outcome.error : '';
 
   const plan: PlanModel = useMemo(() => ({
@@ -214,7 +208,6 @@ export default function DifferentialSettlementTool() {
   const limN = val(state.limN);
 
   const reset = () => {
-    try { window.localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
     setState(defaultState());
   };
 

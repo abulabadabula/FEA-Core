@@ -1,10 +1,11 @@
 // The toolbox is driven by this list. To add a tool: create its page component,
-// then add one entry here. It appears on the project list page and gets the
-// route /tools/<id>. Tool pages are loaded on demand.
+// then add one entry here and register its ID with the check API.
+// Tool pages are loaded on demand inside the selected project.
 
 import { lazy, type ComponentType, type LazyExoticComponent } from 'react';
 import { Bolt, Link2, Wrench, Activity, ArrowDownToLine, BrickWall, Fence, Grid3x3, Landmark, PanelBottom, RectangleHorizontal, Ruler, Sigma, Spline, Warehouse, Wind, type LucideIcon } from 'lucide-react';
 import type { ToolProps } from './useToolState';
+import type { ToolCheckInput } from '@/lib/backend/contracts';
 
 export const TOOL_SERIES = [
   { id: 'loads', title: 'Loads & building design' },
@@ -19,7 +20,7 @@ export const TOOL_SERIES = [
 
 export interface ToolDef {
   series: (typeof TOOL_SERIES)[number]['id'];
-  id: string;
+  id: ToolCheckInput['tool_id'];
   title: string;
   description: string;
   icon: LucideIcon;

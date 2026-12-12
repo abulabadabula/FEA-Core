@@ -1,5 +1,6 @@
 import BoltConnectionTool from './BoltConnectionTool';
+import type { ToolProps } from '../../useToolState';
 
-export default function FinPlateTool() {
-  return <BoltConnectionTool connType="Fin plate" />;
+export default function FinPlateTool(props: ToolProps) {
+  return <BoltConnectionTool {...props} connType="Fin plate" />;
 }

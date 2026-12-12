@@ -7,6 +7,7 @@ import Auth from "@/pages/Auth";
 import Projects from "@/pages/Projects";
 import { EditorShell } from "@/components/editor/EditorShell";
 import ToolPage from "@/features/toolbox/ToolPage";
+import { ProjectToolbox } from "@/features/toolbox/ProjectToolbox";
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -53,9 +54,27 @@ function AppRouter() {
         </ProtectedRoute>
       </Route>
 
+      <Route path="/editor/:projectId/toolbox/tools/:toolId">
+        {params => <ProtectedRoute>
+          <ToolPage projectId={params.projectId} toolId={params.toolId} />
+        </ProtectedRoute>}
+      </Route>
+
+      <Route path="/editor/:projectId/toolbox/checks/:checkNumber">
+        {params => <ProtectedRoute>
+          <ToolPage projectId={params.projectId} checkNumber={params.checkNumber} />
+        </ProtectedRoute>}
+      </Route>
+
+      <Route path="/editor/:projectId/toolbox">
+        {params => <ProtectedRoute>
+          <ProjectToolbox projectId={params.projectId} />
+        </ProtectedRoute>}
+      </Route>
+
       <Route path="/tools/:toolId">
         <ProtectedRoute>
-          <ToolPage />
+          <Redirect to="/projects" />
         </ProtectedRoute>
       </Route>
 

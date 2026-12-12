@@ -7,7 +7,7 @@ import { Check, Copy, RotateCcw } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
 import { f, isBad } from '../../sheetCells';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import '../beam-fea/beam-fea.css';
 import './nzs1170-loads.css';
 import CombosTab from './CombosTab';
@@ -61,6 +61,7 @@ export default function NzsLoadsTool({ storageKey }: ToolProps) {
     [input, hasBad],
   );
   const result: NzsResult | null = isNzsError(outcome) ? null : outcome;
+  useToolCheckInputs(state, result !== null);
   const errText = isNzsError(outcome) ? outcome.error : '';
 
   const reset = () => setState(defaultState());

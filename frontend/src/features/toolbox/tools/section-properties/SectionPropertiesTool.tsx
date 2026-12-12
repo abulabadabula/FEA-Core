@@ -9,7 +9,7 @@ import { useMemo, useState } from 'react';
 import { Check, Copy, Plus, Trash2 } from 'lucide-react';
 
 import { gridKeyDown } from '../../gridKeyDown';
-import { useToolState, type ToolProps } from '../../useToolState';
+import { useToolCheckInputs, useToolState, type ToolProps } from '../../useToolState';
 import {
   LENGTH_UNITS,
   formatNumber,
@@ -362,8 +362,18 @@ function Preview({ parts, result }: { parts: Part[]; result: SectionResult }) {
 // The tool
 // ---------------------------------------------------------------------------
 
-export default function SectionPropertiesTool({ storageKey }: ToolProps) {
-  const [state, setState] = useToolState(storageKey, loadState);
+export default function SectionPropertiesTool({ storageKey, agentSection }: ToolProps) {
+  const [state, setState] = useToolState(storageKey, key => {
+    if (!agentSection) return loadState(key);
+    const initial = defaultState();
+    initial.shape = agentSection.shape;
+    if (agentSection.shape === 'rectangle') {
+      initial.values.rectangle = { b: String(agentSection.widthMm), d: String(agentSection.depthMm) };
+    } else {
+      initial.values.circle = { D: String(agentSection.diameterMm) };
+    }
+    return initial;
+  });
   const [copied, setCopied] = useState(false);
 
   const shape = SHAPE_BY_ID.get(state.shape);
@@ -382,6 +392,7 @@ export default function SectionPropertiesTool({ storageKey }: ToolProps) {
       ? computed.error
       : null;
   const result = computed && !isSectionError(computed) ? computed : null;
+  useToolCheckInputs(state, result !== null);
 
   // Calculated in the input unit; shown in the output unit.
   const factor = toMm(state.unitIn) / toMm(state.unitOut);
@@ -460,6 +471,7 @@ export default function SectionPropertiesTool({ storageKey }: ToolProps) {
           Shape
           <select
             className="sx-select"
+            aria-label="Shape"
             value={state.shape}
             onChange={(event) => patch({ shape: event.target.value })}
           >

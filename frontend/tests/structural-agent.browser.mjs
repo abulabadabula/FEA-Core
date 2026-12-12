@@ -188,9 +188,13 @@ server = await createServer({
   assert.equal(await planarProperties.getByText('Iy', { exact: true }).count(), 0);
   console.log('2D and 3D read-only conversations passed through local FastAPI. Recovery reused the original turn after a lost response.');
   await ask('Calculate an 80 by 120 mm rectangular section');
-  await conversation.getByRole('button', { name: 'Calculate section properties' }).click();
-  await conversation.getByLabel('Calculated section properties').getByText('9,600 mm²', { exact: true }).waitFor();
-  console.log('The Agent calculator card ran the existing section-properties engine in the browser.');
+  await conversation.getByRole('button', { name: 'Review section properties' }).click();
+  const section = page.getByRole('dialog', { name: 'Section properties' });
+  await section.getByLabel('Shape', { exact: true }).waitFor();
+  assert.equal(await section.getByLabel('Shape', { exact: true }).inputValue(), 'rectangle');
+  await section.getByText('9600', { exact: true }).first().waitFor();
+  await page.keyboard.press('Escape');
+  console.log('The Agent calculator card opened the project check with the proposed section inputs.');
 
   await page.getByRole('button', { name: 'Back to Start', exact: true }).click();
   await locateFirst.click();
