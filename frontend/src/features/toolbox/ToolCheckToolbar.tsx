@@ -1,9 +1,11 @@
 import { createContext, useContext, type ReactNode } from 'react';
+import { SheetButton } from './reports/SheetButton';
 import { Save } from 'lucide-react';
 import { targetKinds, type TargetKind } from './projectChecks';
 
 export const ToolCheckControlsContext = createContext<{
   projectName?: string;
+  report?: { title: string; id: string; ready: boolean };
   kind: TargetKind;
   reference: string;
   targetReference: string;
@@ -20,7 +22,7 @@ export function useToolCheckControls() {
   return useContext(ToolCheckControlsContext);
 }
 
-export function ToolCheckToolbar({ children, actions }: { children?: ReactNode; actions?: ReactNode }) {
+export function ToolCheckToolbar({ children, actions, setReporting }: { children?: ReactNode; actions?: ReactNode; setReporting?: (on: boolean) => void }) {
   const check = useToolCheckControls();
 
   return <>
@@ -50,6 +52,7 @@ export function ToolCheckToolbar({ children, actions }: { children?: ReactNode; 
               {check.saving ? 'Saving…' : 'Run & save check'}
             </button>
           )}
+          {check?.report && <SheetButton setReporting={setReporting} {...check.report} project={check.projectName ?? ''} reference={check.targetReference} />}
           {actions}
         </span>
       )}

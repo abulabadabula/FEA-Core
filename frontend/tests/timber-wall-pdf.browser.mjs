@@ -59,12 +59,13 @@ async function verify() {
       assert.ok(pdf.length > 20000);
       console.log(file.suggestedFilename(), pdf.length);
       const doc = await getDocument({data: new Uint8Array(pdf), useSystemFonts: true}).promise;
-      assert.equal(doc.numPages, 6);
+      if (!page.url().includes('?tool=')) assert.equal(doc.numPages, 6);
       const pages = [];
       for (let i = 1; i <= doc.numPages; i++) {
         const content = await (await doc.getPage(i)).getTextContent();
         pages.push(content.items.map(x => x.str).join(' ').replace(/\s+/g, ' '));
       }
+      console.log('Pages', doc.numPages);
       await doc.destroy();
       return pages;
     }
@@ -101,6 +102,16 @@ async function verify() {
     assert.match(water[3], /Round rails use/);
     assert.match(water[5], /cohesionless founding CHECK/);
     assert.ok(assets.some(path => path.endsWith('.wasm')));
+    const tools = await page.locator('header option').evaluateAll(nodes => nodes.map(n => n.value));
+    for (const id of tools.filter(id => id !== 'timber-pole-wall')) {
+      console.log('Testing', id);
+      await page.goto(url + '?tool=' + id);
+      await button.waitFor({ timeout: 5000 });
+      const report = await exportFile(id + '.pdf');
+      assert.match(report[0], /Local preview/);
+      assert.ok(report.join('').length > 300);
+      if (id === 'nzs1170-loads') assert.match(report.join(' '), /Wind.*Earthquake.*Combinations/);
+    }
     assert.deepEqual(blocked, []);
     assert.deepEqual(errors, []);
   } finally {

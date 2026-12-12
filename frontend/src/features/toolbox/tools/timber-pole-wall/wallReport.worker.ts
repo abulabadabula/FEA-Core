@@ -7,14 +7,18 @@ import template from './wallReport.typ?raw';
 import type { TimberPoleResult } from './timberPoleCalc';
 import type { Header } from './timberPoleFields';
 
+import sheetTemplate from '../../reports/sheet.typ?raw';
+import type { SheetSnapshot } from '../../reports/snapshot';
+
 interface Snapshot {
+  kind?: 'wall';
   header: Header;
   result: TimberPoleResult;
   drawings: Record<string, string>;
   labels: Record<string, Uint8Array>;
 }
 
-async function compile({ header, result, drawings, labels }: Snapshot) {
+function wallData({ header, result, labels }: Snapshot) {
   const { selected, rows, input, scope, derived, capacities, badHeights } = result;
   const data = JSON.stringify({
     header, selected, input, scope, derived, rail: capacities.rail, badHeights,
@@ -27,6 +31,12 @@ async function compile({ header, result, drawings, labels }: Snapshot) {
     return value;
   });
 
+  return data;
+}
+
+async function compile(snapshot: Snapshot | SheetSnapshot) {
+  const { drawings, labels } = snapshot;
+  const data = snapshot.kind === 'sheet' ? JSON.stringify(snapshot.report) : wallData(snapshot);
   await init({ module_or_path: wasm });
   const builder = new TypstCompilerBuilder();
   builder.set_dummy_access_model();
@@ -38,7 +48,7 @@ async function compile({ header, result, drawings, labels }: Snapshot) {
   for (const font of fonts) await builder.add_raw_font(font);
   const compiler = await builder.build();
   const encoder = new TextEncoder();
-  compiler.add_source('/wall.typ', template);
+  compiler.add_source('/wall.typ', snapshot.kind === 'sheet' ? sheetTemplate : template);
   compiler.map_shadow('/wall.json', encoder.encode(data));
   for (const [name, svg] of Object.entries(drawings)) compiler.map_shadow('/' + name + '.svg', encoder.encode(svg));
   for (const [key, bytes] of Object.entries(labels)) compiler.map_shadow('/' + key + '.png', bytes);
@@ -51,7 +61,7 @@ async function compile({ header, result, drawings, labels }: Snapshot) {
 }
 
 // A single export owns this worker and its WASM memory until completion or cancellation.
-self.onmessage = async (event: MessageEvent<Snapshot>) => {
+self.onmessage = async (event: MessageEvent<Snapshot | SheetSnapshot>) => {
   try {
     const pdf = await compile(event.data);
     self.postMessage({ pdf }, { transfer: [pdf.buffer] });

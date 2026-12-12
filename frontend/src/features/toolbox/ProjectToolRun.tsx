@@ -93,12 +93,13 @@ export function ProjectToolRun({ projectId, projectName, tool, previous, canCrea
 
   return <ToolCheckContext.Provider value={context}>
     <ToolCheckControlsContext.Provider value={{
+      report: tool.id === 'timber-pole-wall' ? undefined : { title: tool.title, id: tool.id, ready: inputs !== null },
       projectName, kind, reference, targetReference, canCreate, saving, canSave: current !== null,
       setKind, setReference, save: record, feedback,
     }}>
       <ToolInputBoundary onFailure={() => setInputs(null)}>
         <Suspense fallback={<p className="sx-note" role="status">Loading calculator…</p>}>
-          <fieldset disabled={saving || !canCreate} className="min-w-0">
+          <fieldset data-calculation="" disabled={saving || !canCreate} className="min-w-0">
             <tool.component storageKey={storageKey} agentReaction={agentReaction} agentSection={agentSection} />
           </fieldset>
         </Suspense>

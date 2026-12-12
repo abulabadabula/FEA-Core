@@ -43,6 +43,7 @@ const PANELS: Record<TabId, (p: TabProps) => JSX.Element> = {
 
 export default function NzsLoadsTool({ storageKey }: ToolProps) {
   const [state, setState] = useToolState(storageKey, loadState);
+  const [reporting, setReporting] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const set = (patch: Partial<State>) => setState((s) => ({ ...s, ...patch }));
@@ -106,7 +107,7 @@ export default function NzsLoadsTool({ storageKey }: ToolProps) {
 
   return (
     <div className="nl-root" onKeyDown={gridKeyDown}>
-      <ToolCheckToolbar actions={<>
+      <ToolCheckToolbar setReporting={setReporting} actions={<>
         <button type="button" className="sx-btn" onClick={copy} disabled={!result} title="Copy the results as text">
           {copied ? <Check size={13} /> : <Copy size={13} />}
           {copied ? 'Copied' : 'Copy results'}
@@ -142,7 +143,10 @@ export default function NzsLoadsTool({ storageKey }: ToolProps) {
         ))}
       </div>
       <div id="nl-panel" role="tabpanel" aria-labelledby={`nl-tab-${state.tab}`}>
-        <Panel {...props} />
+        {reporting ? TABS.map(tab => {
+          const Page = PANELS[tab.id];
+          return <section key={tab.id}><h2>{tab.label}</h2><Page {...props} /></section>;
+        }) : <Panel {...props} />}
       </div>
     </div>
   );
