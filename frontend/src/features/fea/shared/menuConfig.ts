@@ -1,5 +1,5 @@
 export type FEAModule = '2d' | '3d';
-export const structuralAgentMenuItem = { label: 'Structural Agent', action: 'tools.structuralAgent' };
+export const structuralAgentAction = 'tools.structuralAgent';
 export type MenuEntry = { label: string; action?: string; children?: MenuEntry[] };
 export type MenuGroup = { label: string; items: MenuEntry[] };
 export type FEACommand = { run: () => void; disabled?: boolean; checked?: boolean };
@@ -41,6 +41,8 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
       ...(mode === '3d' ? [{ label: 'Standard Views', children: ['ISO', 'XY', 'XZ', 'YZ'].map(label => ({ label, action: `view.${label}` })) }] : []),
 
       { label: 'Left Panel', action: 'view.left' }, { label: 'Right Panel', action: 'view.right' },
+      { label: 'Snap to Grid', action: 'tools.snap' },
+      { label: 'Coordinate Units', children: ['m','cm','mm'].map(unit=>({label:unit,action:`units.${unit}`})) },
     ] },
     { label: 'Draw', items: [
       { label: 'Node', action: 'draw.node' }, { label: 'Frame', action: 'draw.frame' },
@@ -91,11 +93,6 @@ export function getFEAMenus(mode: FEAModule): MenuGroup[] {
       { label: 'Grid', action: 'view.grid' },
       { label: 'Object Labels', action: 'view.labels' },
       { label: 'Assignment Symbols', action: 'view.assignments' },
-    ] },
-    { label: 'Tools', items: [
-      structuralAgentMenuItem,
-      { label: 'Snap to Grid', action: 'tools.snap' },
-      { label: 'Coordinate Units', children: ['m','cm','mm'].map(unit=>({label:unit,action:`units.${unit}`})) },
     ] },
   ];
 }

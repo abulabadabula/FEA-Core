@@ -30,7 +30,7 @@ import { pickExistingNode } from '@/features/fea/shared/drawingEvents';
 import { useDrawingCommandMemory } from '@/features/fea/shared/useDrawingCommandMemory';
 import { useDrawingKeys } from '@/features/fea/shared/useDrawingKeys';
 import { FEAChrome } from '@/features/fea/shared/FEAChrome';
-import { structuralAgentMenuItem, type FEACommands } from '@/features/fea/shared/menuConfig';
+import { structuralAgentAction, type FEACommands } from '@/features/fea/shared/menuConfig';
 import { LoadCombinationsDialog } from '@/features/fea/shared/LoadCombinationsDialog';
 import { parseProject, readProject } from './projectStorage';
 import { ServerModelDialog } from '@/features/fea/shared/ServerModelDialog';
@@ -305,7 +305,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
     ...Object.fromEntries((['restraints','constraints','frames','releases','areas','jointLoads','frameLoads','areaLoads'] as const).map(key=>[`assign.${key}`,{run:()=>sendCommand(`assign.${key}`),disabled:!sameKind(key==='restraints'||key==='constraints'||key==='jointLoads'?'node':key==='frames'||key==='releases'||key==='frameLoads'?'frame':'shell')}])),
     'assign.groups':{run:()=>sendCommand('assign.groups'),disabled:!selection.length||!selection.every(key=>hasObject(model,key))},
     'tools.check':{run:()=>{chooseTool('select');analysis.openAnalysis('check');}},
-    ...(openAgent && { [structuralAgentMenuItem.action]: { run: openAgent } }),
+    ...(openAgent && { [structuralAgentAction]: { run: openAgent } }),
   };
   const currentCommands=useRef<FEACommands>({});
   const displayedModel=useMemo(()=>({...model,loads:model.loads.filter(load=>String(load.patternId)===displayPattern)}),[model,displayPattern]);
@@ -319,7 +319,7 @@ function ThreeProject({ storageKey }: { storageKey: string }) {
       setModel(restored.model); if (restored.library) dispatch(replacePropertyLibrary(restored.library)); setHistory([]); setFuture([]);
       setReadError(''); setStorageError(''); setSelection([]); setEditing(null); setWorkflow('Draw'); setTool('select'); setDisplayPattern(''); setFitVersion(v => v + 1);
     }}/>
-    <FEAChrome mode="3d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentMenuItem.action)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
+    <FEAChrome mode="3d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentAction)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={workflow!=='Draw'||tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={model.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>analysis.exitResults())} onResults={()=>navigate(()=>{setEditing(null);setWorkflow('Draw');setTool('select');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
     {buildingOpen&&<BuildingDefinitionDialog model={model} onApply={commit} onClose={()=>setBuildingOpen(false)}/>}

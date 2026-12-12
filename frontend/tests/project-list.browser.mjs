@@ -127,7 +127,34 @@ try {
   await upload.focus();
   await Promise.all([page.waitForEvent('filechooser'), upload.press('Enter')]);
   checks.push('Project entry shows PDF and both FEA modes on the left, with tools and history on the right');
-  const series = tools.getByRole('group', { name: 'Toolbox series' });
+  const catalogue = tools.getByRole('region', { name: 'Project Toolbox' });
+  const series = catalogue.getByRole('group', { name: 'Toolbox series' });
+  assert.equal(await page.getByRole('button', { name: 'Agent', exact: true }).count(), 1);
+  assert.equal(await page.getByRole('button', { name: 'Tools', exact: true }).count(), 0);
+  const seismic = await catalogue.getByRole('link', { name: /Seismic load distribution/ }).boundingBox();
+  const loads = await catalogue.getByRole('link', { name: /NZS 1170 loads/ }).boundingBox();
+  assert.ok(seismic.x + seismic.width <= loads.x && Math.abs(seismic.y - loads.y) < 2);
+
+  const search = catalogue.getByRole('searchbox', { name: 'Search all tools' });
+  await search.fill('biaxial footing');
+  await catalogue.getByRole('link', { name: /Pad footing/ }).waitFor();
+  assert.equal(await catalogue.getByRole('link', { name: /NZS 1170 loads/ }).count(), 0);
+  await search.fill('no tools should match this phrase');
+  await catalogue.getByText('No tools match your search.').waitFor();
+  await search.fill('a');
+  const pages = catalogue.getByRole('navigation', { name: 'Tool pages' });
+  await pages.getByRole('button', { name: 'Next tools' }).waitFor();
+  assert.equal(await catalogue.getByRole('link').count(), 12);
+  await page.screenshot({ path: path.join(output, 'toolbox-search-desktop.png') });
+  await pages.getByRole('button', { name: 'Next tools' }).click();
+  assert.ok((await catalogue.getByRole('link').count()) < 12);
+  assert.equal(await pages.getByRole('button', { name: 'Next tools' }).isDisabled(), true);
+  await pages.getByRole('button', { name: 'Previous tools' }).click();
+  assert.equal(await catalogue.getByRole('link').count(), 12);
+  await catalogue.getByRole('button', { name: 'Clear search' }).click();
+  assert.equal(await search.inputValue(), '');
+  await catalogue.getByRole('link', { name: /NZS 1170 loads/ }).waitFor();
+  checks.push('Toolbox grid, cross-category search, empty results, and forward/back pagination');
   await series.getByRole('button', { name: 'Timber', exact: true }).click();
   assert.equal(await page.getByRole('link', { name: /Plywood shear wall/ }).getAttribute('href'),
     '/editor/one/toolbox/tools/plywood-shear-wall');

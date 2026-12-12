@@ -106,8 +106,11 @@ server = await createServer({
   await page.goto(origin + alpha, { waitUntil: 'domcontentloaded', timeout: 60000 });
   const dock = page.getByRole('region', { name: 'Structural Agent' });
   const openAgent = async () => {
-    await page.getByRole('button', { name: 'Tools', exact: true }).click();
-    await page.getByRole('menuitem', { name: 'Structural Agent', exact: true }).click();
+    assert.equal(await page.getByRole('button', { name: 'Tools', exact: true }).count(), 0);
+    const trigger = page.getByRole('button', { name: 'Agent', exact: true });
+    await trigger.waitFor();
+    assert.equal(await trigger.count(), 1);
+    await trigger.click();
   };
   await openAgent();
   await dock.getByText('Open a 2D or 3D FEA workspace', { exact: false }).waitFor();
@@ -115,7 +118,7 @@ server = await createServer({
   await page.getByRole('button', { name: '3D FEA', exact: true }).click();
   const canvas = page.getByLabel('3D Structural Model View');
   await canvas.waitFor();
-  await page.getByRole('toolbar', { name: '3D FEA toolbar' }).getByRole('button', { name: 'Agent', exact: true }).click();
+  await page.getByRole('navigation', { name: 'FEA menu bar' }).getByRole('button', { name: 'Agent', exact: true }).click();
   const readSelection = dock.getByRole('button', { name: 'Reference current selection' });
   await readSelection.click();
   await dock.getByText('Select a frame', { exact: false }).waitFor();

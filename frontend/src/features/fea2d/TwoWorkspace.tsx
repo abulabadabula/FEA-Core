@@ -32,7 +32,7 @@ import { pickExistingNode } from '@/features/fea/shared/drawingEvents';
 import { useDrawingCommandMemory } from '@/features/fea/shared/useDrawingCommandMemory';
 import { useDrawingKeys } from '@/features/fea/shared/useDrawingKeys';
 import { FEAChrome } from '@/features/fea/shared/FEAChrome';
-import { structuralAgentMenuItem, type FEACommands } from '@/features/fea/shared/menuConfig';
+import { structuralAgentAction, type FEACommands } from '@/features/fea/shared/menuConfig';
 import { useWorkspaceAgent } from '@/features/structural-agent/useWorkspaceAgent';
 import { LoadCombinationsDialog } from '@/features/fea/shared/LoadCombinationsDialog';
 import { AnalysisDefinitionDialog, type AnalysisCategory } from '@/features/fea3d/AnalysisDefinitionDialog';
@@ -49,7 +49,7 @@ import { addArea, addFrame, checkModel2D, deleteSelection, emptyModel2D, ensureN
 type Tool = 'select' | 'node' | 'frame' | 'area';
 const tools: { id: Tool; label: string; hint: string }[] = [
   { id:'select',label:'Select',hint:'Click a node or element to inspect it.' },
-  { id:'node',label:'Node',hint:'Click the XY plane to create a node. Tools → Snap to Grid uses 0.5 m intersections.' },
+  { id:'node',label:'Node',hint:'Click the XY plane to create a node. View → Snap to Grid uses 0.5 m intersections.' },
   { id:'frame',label:'Frame',hint:'Pick existing nodes. Each end node starts the next frame. Right-click exits Draw.' },
   { id:'area',label:'Area element',hint:'Pick 3 or 4 existing boundary nodes. Enter closes the area and exits Draw; right-click cancels.' },
 ];
@@ -287,7 +287,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
     'define.cases':{run:()=>setAnalysisCategory('loadCases')},'define.mass':{run:()=>{switchTool('select');openModalDefinition('mass');}},'define.spectrum':{run:()=>setAnalysisCategory('spectrum')},'define.history':{run:()=>setAnalysisCategory('history')},'define.combinations':{run:()=>setCombinationsOpen(true)},
     ...Object.fromEntries((['restraints','frames','areas','jointLoads','frameLoads','areaLoads'] as const).map(kind=>[`assign.${kind}`,{run:()=>openAssignment(kind),disabled:!selections.length||!selections.every(item=>item.type===(kind==='restraints'||kind==='jointLoads'?'node':kind==='frames'||kind==='frameLoads'?'frame':'area'))}])),
     'tools.check':{run:()=>{switchTool('select');analysis.openAnalysis('check');}},'tools.snap':{run:()=>dispatch(toggleFeaGridSnap()),checked:snapEnabled},
-    ...(openAgent && { [structuralAgentMenuItem.action]: { run: openAgent } }),
+    ...(openAgent && { [structuralAgentAction]: { run: openAgent } }),
   };
   const analysisModel={...emptySpatialModel(),patterns:definitions.patterns,massSources:definitions.massSources,functions:definitions.functions,loadCases:definitions.loadCases,combinations:definitions.combinations};
   currentCommands.current=viewCommands(commands,post,locked);
@@ -298,7 +298,7 @@ function TwoProject({storageKey}:{storageKey:string}) {
       setModel(next); setHistory([]); setFuture([]); setReadError(''); setSelection(null); setPending([]); setEditing(null); setTool('select'); setPanelMode('properties'); setDisplayPattern('');
       setMessage('Server revision loaded. Further edits stay local until Save revision succeeds.');
     }}/>
-    <FEAChrome mode="2d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentMenuItem.action)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
+    <FEAChrome mode="2d" readOnly={post || locked} commands={Object.fromEntries(Object.entries(viewCommands(commands,post,locked)).map(([id,command])=>[id,{...command,run:()=>{if(id.startsWith('view.')||id.startsWith('units.')||id===structuralAgentAction)currentCommands.current[id]?.run();else navigate(()=>currentCommands.current[id]?.run());}}]))} selecting={tool==='select'} leftOpen={leftPanelOpen} rightOpen={rightPanelOpen&&(!narrow||!leftPanelOpen)}>
       <WorkspaceViews patterns={definitions.patterns} patternId={displayPattern} onPattern={id=>{setDisplayPattern(id);setShowAssignments(true);}} analysis={analysis} onModel={()=>navigate(()=>{setView(modelView.current);analysis.exitResults();})} onResults={()=>navigate(()=>{setTool('select');setPending([]);setEditing(null);setPanelMode('properties');analysis.openResults();if(!leftPanelOpen)dispatch(toggleLeftPanel());if(!rightPanelOpen)dispatch(toggleRightPanel());})}/>
     </FEAChrome>
       <input ref={fileRef} type="file" accept=".json,application/json" className="hidden" onChange={async e=>{const file=e.target.files?.[0];e.target.value='';if(!file)return;try{const next=parseModel2D(await file.text());setEditing(null);commit(next);setReadError('');setPending([]);setSelection(null);setView({x:0,y:0,width:1000,height:650});}catch(error){setMessage(String(error));}}}/>

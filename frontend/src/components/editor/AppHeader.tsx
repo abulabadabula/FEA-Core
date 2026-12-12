@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import {
+  Bot,
   FileText,
   ArrowLeft,
   Undo2,
@@ -32,7 +33,6 @@ import type { SectionType } from '@/core/section/sectionGeometry';
 import type { Material } from '@/app/store/slices/propertiesSlice';
 import type { StructuralElement } from '@/features/drawing/elements/elementTypes';
 import { useStructuralAgent } from '@/features/structural-agent/AgentDock';
-import { structuralAgentMenuItem } from '@/features/fea/shared/menuConfig';
 
 const SECTION_MENU_ITEMS: Array<{ value: SectionType; label: string }> = [
   { value: 'Rectangular', label: 'Rectangular' },
@@ -94,18 +94,15 @@ export function AppHeader() {
     setIsLoadMenuOpen(false);
   };
 
-  const agentMenu = agent && (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild><Button variant="ghost" size="sm">Tools</Button></DropdownMenuTrigger>
-      <DropdownMenuContent align="start">
-        <DropdownMenuItem onSelect={agent.openAgent}>{structuralAgentMenuItem.label}</DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+  const agentButton = agent && (
+    <Button variant="ghost" size="sm" className="shrink-0" onClick={agent.openAgent}>
+      <Bot className="h-4 w-4" aria-hidden="true" />Agent
+    </Button>
   );
   if (mode === 'start' && !hasPdf) return (
     <header className="h-12 flex items-center gap-2 px-4 bg-editor-toolbar border-b border-border shrink-0 font-semibold">
       <BackToProjectsButton />
-      {agentMenu}
+      {agentButton}
     </header>
   );
 
@@ -133,7 +130,7 @@ export function AppHeader() {
                 {item}
               </button>
             ))}
-            {agentMenu}
+            {agentButton}
 
             <DropdownMenu open={isMaterialMenuOpen} onOpenChange={setIsMaterialMenuOpen}>
               <DropdownMenuTrigger asChild>
